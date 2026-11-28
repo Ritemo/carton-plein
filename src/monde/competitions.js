@@ -101,7 +101,7 @@ const prixVente = j => 25 + j.pot * j.pot * 12;
 function promouvoir(id) {
   const F = C.formation, j = F.jeunes.find(x => x.id === id); if (!j || j.prog < 100) return null;
   const ji = C.effectif.length;
-  C.effectif.push({ nom: j.nom, p: j.p, l: j.l, k: j.k || pick(Object.keys(COULEURS)), note: Math.max(0, j.pot - 2), buts: 0, matchs: 0, formé: true });
+  C.effectif.push({ nom: j.nom, p: j.p, l: j.l, k: j.k || pick(Object.keys(COULEURS)), note: Math.max(0, j.pot - 2), buts: 0, matchs: 0, formé: true, age: j.age }); initJoueur(C.effectif[C.effectif.length - 1], C.effectif.length - 1);
   const r = RAR_POT[j.pot], cartes = j.c.map(t => nouvelleCarte(t, ji, r));
   cartes.forEach(c => C.cartes.push(c));
   F.jeunes = F.jeunes.filter(x => x.id !== id); F.recrues++;
@@ -174,7 +174,7 @@ function recruter(id) {
   const o = M.liste.find(x => x.id === id); if (!o || C.pieces < o.prix) return null;
   C.pieces -= o.prix;
   const ji = C.effectif.length;
-  C.effectif.push({ nom: o.nom, p: o.p, l: o.l, k: o.k || pick(Object.keys(COULEURS)), note: o.q - 1, buts: 0, matchs: 0, recrue: true, pays: o.pays });
+  C.effectif.push({ nom: o.nom, p: o.p, l: o.l, k: o.k || pick(Object.keys(COULEURS)), note: o.q - 1, buts: 0, matchs: 0, recrue: true, pays: o.pays, age: o.age }); initJoueur(C.effectif[C.effectif.length - 1], C.effectif.length - 1);
   const r = RAR_POT[o.q], cartes = o.c.map(t => { const c = nouvelleCarte(t, ji, r); c.niv = Math.min(RARETES[r].max, o.q <= 2 ? 2 : 1); return c; });
   cartes.forEach(c => C.cartes.push(c));
   M.liste = M.liste.filter(x => x.id !== id);

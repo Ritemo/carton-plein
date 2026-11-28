@@ -44,7 +44,8 @@ function migrer(c) { // sauvegardes de la v7 et de la v8
   if ((c.v || 1) < 7 && !c.nouveautesV16) c.nouveautesV17 = true;
   // titres de division (champion de Ligue 3, de Ligue 2...) : désormais dans la vitrine
   if ((c.v || 1) < 8) (c.palmares || []).forEach(p => { if (p.rang === 1 && !c.trophees.some(t => t.k === 'titre' && t.s === p.s)) c.trophees.push({ s: p.s, k: 'titre', nom: `Champion de ${PAYS[p.pays || c.pays].divs[p.div]}` }); });
-  if ((c.v || 1) < 10) (c.effectif || []).forEach((j, i) => initJoueur(j, i));
+  // tout joueur sans âge ni expérience (recrue ou jeune formé d'avant la v35) est complété à chaque chargement
+  (c.effectif || []).forEach((j, i) => initJoueur(j, i));
   if ((c.v || 1) < 9) {
     // nouvelles défenses : Bloc devient un repli sans fiche. On rembourse ce qui a été payé (anciens prix).
     let rendu = 0; const ancienPrix = l => 60 + 20 * (l - 1);
