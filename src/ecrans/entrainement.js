@@ -128,7 +128,7 @@ function finAtelier(k, score) {
   const mult = 1 + 0.25 * niveauInfra('entrainement');
   const xp = Math.round([1, 2, 4, 6][rang] * mult), forme = [0, 3, 6, 10][rang], pieces = Math.round([0, 5, 10, 20][rang] * mult);
   const progres = [];
-  C.effectif.forEach((j, i) => { if (j.vendu) return; initJoueur(j, i); j.xp += xp; while (j.note < NOTE_MAX && j.xp >= seuilXP(j.note)) { j.xp -= seuilXP(j.note); j.note++; progres.push(`${j.nom} passe à +${j.note}`); } });
+  C.effectif.forEach((j, i) => { if (j.vendu || j.parti) return; initJoueur(j, i); j.xp += xp; while (j.note < NOTE_MAX && j.xp >= seuilXP(j.note)) { j.xp -= seuilXP(j.note); j.note++; progres.push(`${j.nom} passe à +${j.note}`); } });
   C.forme = forme; C.pieces += pieces; C.entrainement = cleEntrainement(); sauver();
   const med = ['Séance ratée', 'Bronze', 'Argent', 'Or'][rang];
   if (rang === 3) { Son.jingle(); confettis(); }

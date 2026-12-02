@@ -45,7 +45,7 @@ const PRESSE = [
 ];
 const pressePrete = () => C && !S && C.journee > 0 && C.journee % 4 === 1 && C.presse !== `${C.saison}-${C.journee}` && !!prochainMatch();
 function repondrePresse(qi, ri) {
-  const R = PRESSE[qi].r[ri], j = C.effectif.map((x, i) => ({ x, i })).filter(o => !o.x.vendu);
+  const R = PRESSE[qi].r[ri], j = C.effectif.map((x, i) => ({ x, i })).filter(o => !o.x.vendu && !o.x.parti);
   if (R.e === 'pieces') C.pieces += R.n;
   if (R.e === 'forme') C.forme = (C.forme || 0) + R.n;
   if (R.e === 'pari') { C.forme = (C.forme || 0) + 6; C.pari = true; }

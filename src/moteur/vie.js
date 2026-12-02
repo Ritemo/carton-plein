@@ -21,7 +21,7 @@ function progresserJoueurs() {
   (S.buteurs || []).forEach(ji => (gains[ji] = (gains[ji] || 0) + 3));
   const bonus = 1 + 0.25 * niveauInfra('entrainement');
   Object.entries(gains).forEach(([ji, n]) => {
-    const j = C.effectif[ji]; if (!j || j.vendu) return;
+    const j = C.effectif[ji]; if (!j || j.vendu || j.parti) return;
     initJoueur(j, ji);
     const cadreAvant = estCadre(j);
     j.jm++; j.xp += Math.round(n * bonus);
@@ -34,7 +34,7 @@ function progresserJoueurs() {
 function vieillir() {
   const retraites = [];
   C.effectif.forEach((j, i) => {
-    if (j.vendu) return;
+    if (j.vendu || j.parti) return; // un joueur vendu ne vieillit plus et ne part pas « à la retraite »
     initJoueur(j, i); j.age++;
     const part = j.age >= 35 || (j.age >= 33 && hasard() < 0.5);
     if (!part) return;
