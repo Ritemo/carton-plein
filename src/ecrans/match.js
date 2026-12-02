@@ -69,15 +69,16 @@ function zoneAction() {
   } else if (ph === 'occasion' || ph === 'tirAdverse' || ph === 'penalty') {
     const moi = ph === 'occasion', pen = ph === 'penalty', gk = S.main.find(c => c.t === 'gardien');
     if (!moi && !S.tendance) S.tendance = { col: (S.ombre && S.ombre.tirs && pickPoids(S.ombre.tirs)) || pick(['G', 'C', 'D']) };
+    if (!moi && S.comp !== 'direct' && !S.tirPrevu) S.tirPrevu = prevoirTir(S.tendance.col);
     const T = S.tirEtat || (S.tirEtat = { zone: null, col: null });
     const jauge = (vert, jaune) => `<div class="jauge-tir" id="jt"><i class="z-rouge"></i><i class="z-jaune" style="left:${50 - jaune / 2}%;width:${jaune}%"></i><i class="z-vert" style="left:${50 - vert / 2}%;width:${vert}%"></i><b id="curseur"></b></div>`;
     ac.innerHTML = `<div class="ruban lil">${moi ? (T.zone ? 'Frappe au bon moment !' : 'Occasion ! Vise une zone') : T.col ? 'Plonge au bon moment !' : pen ? 'Penalty ! Choisis ton côté' : S.eq.ia.nom + ' frappe ! Choisis ton côté'}</div>
-      ${sceneTir({ moi, choix: true, zone: T.zone, col: T.col, gardienEq: moi ? S.eq.ia : S.eq.p })}
+      ${sceneTir({ moi, choix: true, zone: T.zone, col: T.col, gardienEq: moi ? S.eq.ia : S.eq.p, indice: !moi && !T.col && S.tirPrevu ? S.tirPrevu.indice : null })}
       ${moi ? (T.zone ? `${jauge(T.vert, T.jaune)}<div class="sous-cage"><b class="c-vert">Vert</b> : avantage au tireur. <b class="c-orange">Orange</b> : avantage au gardien. <b class="c-rouge">Rouge</b> : à côté.</div>`
         : `<div class="sous-cage">${S.res.total} sur ${S.cible} : le gardien va plonger d'un côté. ${S.res.valides.some(c => c.t === 'frappe') ? 'Ta Frappe élargit la zone verte.' : ''}</div>`)
         : T.col ? `${jauge(T.vert, T.jaune)}<div class="sous-cage"><b class="c-vert">Vert</b> : arrêt assuré si tu es du bon côté. <b class="c-orange">Orange</b> : tu peux le toucher. <b class="c-rouge">Rouge</b> : plongeon raté.</div>`
         : S.comp === 'direct' ? `<div class="sous-cage">${echap(S.ami.pseudo)} vise en même temps que toi. À toi de deviner.</div>`
-        : `<div class="sous-cage">${img('ampoule', 'mini-ic')} Le tireur frappe souvent <b>${cote(S.tendance.col)}</b>.${pen && gk ? `<br><label class="sacrif"><input type="checkbox" id="sacr"> Sacrifier ton Gardien (${gk.val}) pour couvrir 2 côtés</label>` : ''}</div>`}`;
+        : `<div class="sous-cage">${img('ampoule', 'mini-ic')} Il frappe souvent <b>${cote(S.tendance.col)}</b>. Mais regarde bien : au dernier moment, son appel de balle trahit souvent son côté.${pen && gk ? `<br><label class="sacrif"><input type="checkbox" id="sacr"> Sacrifier ton Gardien (${gk.val}) pour couvrir 2 côtés</label>` : ''}</div>`}`;
     if (moi && T.zone) { bt.innerHTML = `<button class="btn gros" id="bFrappe">Frapper !</button>`; lancerJauge(); }
     if (!moi && T.col) { bt.innerHTML = `<button class="btn gros" id="bPlonge">Plonger !</button>`; lancerJauge(); }
   } else if (ph === 'attenteTir') {
@@ -246,6 +247,7 @@ function sceneTir(o) {
     <svg class="but-svg" viewBox="0 0 300 150" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="maille" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 0 L12 12 M12 0 L0 12" stroke="rgba(255,255,255,.35)" stroke-width="1"/></pattern></defs><rect x="10" y="8" width="280" height="142" fill="url(#maille)"/><path d="M10 150 L10 8 L290 8 L290 150" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><path d="M10 150 L10 8 L290 8 L290 150" fill="none" stroke="#000" stroke-width="2" transform="translate(0,0)"/></svg>
     ${zonesHTML}
     <div class="gk" style="transform:${gkT}">${gardienSVG(o.gardienEq)}</div>
+    ${o.indice ? `<div class="indice-tir ind-${o.indice}" style="--attente:${600 + Math.floor(Math.random() * 900)}ms;--duree:${jaugeDure() ? 550 : 900}ms" aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M30 52 L30 18 M18 28 L30 14 L42 28" fill="none" stroke="#ffd84d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>` : ''}
     <img class="balle-t" src="${IMG.ballon}" alt="" style="left:${bp[0]}%;top:${bp[1]}%">
   </div>`;
 }
@@ -257,7 +259,9 @@ function choisirZone(z) {
 }
 let JAUGE = null;
 // niveau Normal (et défi, direct) : zone verte plus étroite, curseur plus rapide
-const jaugeDure = () => S && (S.comp === 'defi' || S.comp === 'direct' || reglages().difficulte !== 'facile') && !S.tuto;
+// rodage : les 6 premiers matchs d'une première carrière gardent la jauge large, même en Normal
+const rodage = () => !COOP && C && C.saison === 1 && (C.matchsCoach || 0) < 6 && !profil().experimente && S && S.comp !== 'defi' && S.comp !== 'direct';
+const jaugeDure = () => S && (S.comp === 'defi' || S.comp === 'direct' || reglages().difficulte !== 'facile') && !S.tuto && !rodage();
 function lancerJauge() {
   cancelAnimationFrame(JAUGE && JAUGE.raf);
   const cur = $('#curseur'); if (!cur) return;
@@ -306,8 +310,9 @@ async function plongeon() {
   }
   const couverts = [col];
   if (T.sac) { const g = S.main.find(x => x.t === 'gardien'); if (g) retirerJouees([g]); couverts.push(col === 'C' ? pick(['G', 'D']) : 'C'); }
-  const { zone: z, colTir, bonCote, arret } = issuePlongeon(qualite, couverts, S.tendance.col);
-  noterTir(false, qualite, { bonCote, arret, col });
+  const prevu = S.tirPrevu; S.tirPrevu = null;
+  const { zone: z, colTir, bonCote, arret } = issuePlongeon(qualite, couverts, S.tendance.col, prevu && prevu.colTir);
+  noterTir(false, qualite, { bonCote, arret, col, suivi: !!prevu && col === prevu.indice });
   const t = { moiTire: false, zone: z, gk: arret || qualite !== 'rouge' ? col : 'C', couverts, marque: !arret, rebond: [POS_ZONE[z][0] + (colTir === 'D' ? 12 : -12), Math.min(88, POS_ZONE[z][1] + 26)] };
   t.texte = arret ? `${qualite === 'vert' ? 'Plongeon parfait' : 'Du bout des gants'} : tir ${nomZone(z)}${T.sac ? ', ton sacrifice a payé' : ''}.`
     : !bonCote ? `Tir ${nomZone(z)}, tu as plongé ${cote(col)}.` : qualite === 'rouge' ? 'Bon côté, mais plongeon raté : trop tôt ou trop tard.' : 'Bon côté, mais le ballon passe sous les gants.';

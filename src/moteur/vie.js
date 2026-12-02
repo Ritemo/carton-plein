@@ -5,7 +5,8 @@
 // Assez d'expérience : sa note monte (donc toutes ses cartes). 20 matchs joués : cadre du club (+1).
 // Chaque été il prend un an ; vers 33 ans il raccroche et un jeune formé au club reprend ses cartes.
 const NOTE_MAX = 7, CADRE_MATCHS = 20;
-const seuilXP = note => 12 + 6 * Math.max(0, note);
+// au-delà de la note 5, chaque palier coûte nettement plus
+const seuilXP = note => 12 + 6 * Math.max(0, note) + 12 * Math.max(0, note - 4);
 const estCadre = j => (j.jm || 0) >= CADRE_MATCHS;
 function initJoueur(j, i) {
   if (j.age == null) j.age = 19 + (hacher((j.nom || '') + i) % 13);

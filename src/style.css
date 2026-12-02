@@ -751,3 +751,11 @@ body.direct .jauge .repere{display:none}
 @media (prefers-reduced-motion: reduce){.tk.actif .tk-anneau,.ap-ban,.ap-eclair{animation:none}}
 #actionPlein .ap-calc .tot.prov{color:#cfc6ff;font-size:30px}
 #actionPlein .ap-jauge i{transition:transform 420ms cubic-bezier(.23,1,.32,1)}
+/* indice du tireur : une flèche brève qui trahit son côté */
+.indice-tir{position:absolute;z-index:3;left:50%;bottom:12%;width:24%;aspect-ratio:1;transform:translateX(-50%);opacity:0;pointer-events:none;animation:indiceTir var(--duree) ease-out var(--attente) 1 both;filter:drop-shadow(0 0 6px rgba(255,216,77,.8))}
+.indice-tir svg{width:100%;height:100%}
+.indice-tir.ind-G svg{transform:rotate(-48deg)}.indice-tir.ind-D svg{transform:rotate(48deg)}
+@keyframes indiceTir{0%{opacity:0;transform:translateX(-50%) scale(.8)}20%{opacity:1;transform:translateX(-50%) scale(1.05)}70%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(1)}}
+@media (prefers-reduced-motion: reduce){.indice-tir{animation:indiceTir var(--duree) linear var(--attente) 1 both}}
+.choix-rgl.conseille{box-shadow:0 0 0 3px #ffd23f}
+.choix-rgl .reco{font-style:normal;font-size:11px;background:#ffd23f;color:#1c1240;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}

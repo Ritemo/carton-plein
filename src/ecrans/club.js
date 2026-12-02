@@ -194,20 +194,22 @@ function intro() {
 }
 // au début d'une carrière : le niveau, une fois pour toutes (modifiable ensuite dans Réglages)
 function choisirNiveau(suite) {
-  modal(`${img('dede', 'grande-ic')}<h1 class="lil">Quel niveau ?</h1><p class="petit">Tu pourras changer plus tard dans le menu, Réglages.</p><div class="rgl">
-    <button class="choix-rgl" data-niv="facile"><b>Facile</b><small>Pour découvrir, ou pour les plus jeunes. Adversaires plus faibles, mur affiché au point près.</small></button>
-    <button class="choix-rgl" data-niv="normal"><b>Normal</b><small>Le vrai défi : mur en fourchette, adversaires coriaces.</small></button></div>`, () => {
+  // un joueur qui découvre le jeu se voit conseiller le Facile ; un habitué (20 matchs coachés), le Normal
+  const habitue = !!profil().experimente, reco = '<i class="reco lil">Conseillé</i>';
+  modal(`${img('dede', 'grande-ic')}<h1 class="lil">Quel niveau ?</h1><p class="petit">${habitue ? 'Tu connais la maison.' : 'Première carrière ? Commence en Facile : le Normal est taillé pour les coachs qui maîtrisent déjà les combos.'} Tu pourras changer plus tard dans le menu, Réglages.</p><div class="rgl">
+    <button class="choix-rgl ${habitue ? '' : 'conseille'}" data-niv="facile"><b>Facile ${habitue ? '' : reco}</b><small>Pour découvrir, ou pour les plus jeunes. Adversaires plus faibles, mur affiché au point près.</small></button>
+    <button class="choix-rgl ${habitue ? 'conseille' : ''}" data-niv="normal"><b>Normal ${habitue ? reco : ''}</b><small>Le vrai défi : mur en fourchette, adversaires coriaces.</small></button></div>`, () => {
     document.querySelectorAll('[data-niv]').forEach(b => (b.onclick = () => { Son.clic(); changerReglage('difficulte', b.dataset.niv); fermerModal(); suite(); }));
   });
 }
-// série sans victoire au niveau Normal : Dédé propose le Facile (une fois par série)
+// série de trois matchs sans victoire au niveau Normal : Dédé propose le Facile (une fois par série)
 function proposerFacile() {
   if (COOP || !C || !C.carnet || reglages().difficulte !== 'normal') return;
-  const L = (C.carnet.derniers || []).filter(m => m.comp === 'ligue' && m.s === C.saison).slice(0, 5), p = profil();
-  if (L.length < 5 || L.some(m => { const [a, b] = m.score.split('-').map(Number); return a > b; })) return;
+  const L = (C.carnet.derniers || []).filter(m => m.comp === 'ligue' && m.s === C.saison).slice(0, 3), p = profil();
+  if (L.length < 3 || L.some(m => { const [a, b] = m.score.split('-').map(Number); return a > b; })) return;
   if (p.propFacile && p.propFacile.s === C.saison && C.journee - p.propFacile.j < 6) return;
   p.propFacile = { s: C.saison, j: C.journee }; majProfil(p);
-  modal(`${img('dede', 'grande-ic')}<h1 class="lil">Coup de main ?</h1><p>Cinq matchs sans victoire... Ça arrive aux meilleurs. Tu veux passer en <b>Facile</b> le temps de reprendre confiance ? Tu pourras revenir en Normal quand tu veux (menu, Réglages).</p>
+  modal(`${img('dede', 'grande-ic')}<h1 class="lil">Coup de main ?</h1><p>Trois matchs sans victoire... Ça arrive aux meilleurs. Tu veux passer en <b>Facile</b> le temps de reprendre confiance ? Tu pourras revenir en Normal quand tu veux (menu, Réglages).</p>
     <div class="btns col"><button class="btn" id="fOui">Passer en Facile</button><button class="btn sec" id="fNon">Non, je m’accroche</button></div>`, () => {
     $('#fOui').onclick = () => { changerReglage('difficulte', 'facile'); fermerModal(); toast('Niveau Facile'); };
     $('#fNon').onclick = fermerModal;

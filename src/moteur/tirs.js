@@ -10,8 +10,16 @@ function issueFrappe(zone, qualite, gkChoix) {
 }
 // Le tireur adverse suit sa tendance une fois sur deux.
 // Plongeon : vert = arrêt assuré du bon côté, orange = une chance sur deux, rouge = plongeon raté.
-function issuePlongeon(qualite, couverts, tendance) {
+// Le côté du tir est décidé avant le plongeon : le tireur le trahit par un indice (son appel de balle),
+// juste 7 fois sur 10. Lire l'indice devient une compétence, plus un pile ou face.
+const FIABILITE_INDICE = 0.7;
+function prevoirTir(tendance) {
   const colTir = hasard() < 0.5 ? tendance : pick(['G', 'C', 'D'].filter(c => c !== tendance));
+  const indice = hasard() < FIABILITE_INDICE ? colTir : pick(['G', 'C', 'D'].filter(c => c !== colTir));
+  return { colTir, indice };
+}
+function issuePlongeon(qualite, couverts, tendance, colImpose) {
+  const colTir = colImpose || (hasard() < 0.5 ? tendance : pick(['G', 'C', 'D'].filter(c => c !== tendance)));
   const zone = (hasard() < 0.5 ? 'H' : 'B') + colTir, bonCote = couverts.includes(colTir);
   const arret = bonCote && (qualite === 'vert' || (qualite === 'jaune' && hasard() < 0.5));
   return { zone, colTir, bonCote, arret };

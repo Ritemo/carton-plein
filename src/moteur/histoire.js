@@ -65,7 +65,7 @@ const CHAPITRES = [
   { id: 'l1', ok: () => C.div === 1, qui: 'president', txt: c => `${c} en première division. Il y a quelques années, on jouait devant trois cents personnes. Merci, coach.` }
 ];
 function chapitreDuMatch(b) {
-  C.victoires = (C.victoires || 0) + (b.gp > b.gc ? 1 : 0); C.matchsCoach = (C.matchsCoach || 0) + 1;
+  C.victoires = (C.victoires || 0) + (b.gp > b.gc ? 1 : 0); C.matchsCoach = (C.matchsCoach || 0) + 1; if (C.matchsCoach >= 20 && !COOP) { const pr = profil(); if (!pr.experimente) { pr.experimente = true; majProfil(pr); } }
   C.chapitres = C.chapitres || {};
   const ch = CHAPITRES.find(x => !C.chapitres[x.id] && x.ok(b));
   if (!ch) return null;

@@ -29,7 +29,7 @@ function verserCarnet(gp, gc) {
   });
   K.tirsCol = K.tirsCol || { G: 0, C: 0, D: 0 }; K.plongeonsCol = K.plongeonsCol || { G: 0, C: 0, D: 0 };
   m.tirs.forEach(t => { K.tirs[t.q] = (K.tirs[t.q] || 0) + 1; if (t.marque) K.tirs.buts++; if (t.col) K.tirsCol[t.col]++; });
-  m.plongeons.forEach(t => { K.plongeons[t.q] = (K.plongeons[t.q] || 0) + 1; if (t.bonCote) K.plongeons.bonCote++; if (t.arret) K.plongeons.arrets++; if (t.col) K.plongeonsCol[t.col]++; });
+  m.plongeons.forEach(t => { K.plongeons[t.q] = (K.plongeons[t.q] || 0) + 1; if (t.bonCote) K.plongeons.bonCote++; if (t.suivi) K.plongeons.indice = (K.plongeons.indice || 0) + 1; if (t.arret) K.plongeons.arrets++; if (t.col) K.plongeonsCol[t.col]++; });
   const eff = m.tf.length ? m.tf.reduce((a, t) => a + t.eff, 0) / m.tf.length : 1;
   K.derniers.unshift({ s: C.saison, j: C.journee, div: C.div, comp: S.comp || 'ligue', opp: S.opp, score: `${gp}-${gc}`, mur: Math.round(facteurAdversaire(S.opp) * 100) / 100,
     eff: Math.round(eff * 100) / 100, tf: m.tf.map(t => `${t.att ? 'A' : 'D'}:${t.combo || '-'}${t.coul ? '+c' + t.coul : ''}${t.cons.length ? '+' + t.cons.join('/') : ''}=${t.total}(${Math.round(t.eff * 100)}%)`).join(' '),
