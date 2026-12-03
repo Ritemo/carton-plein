@@ -768,3 +768,18 @@ body.direct .jauge .repere{display:none}
 .ft-elan i{display:block;height:100%;background:#29c46a;transform-origin:left;transform:scaleX(1)}
 .choix-rgl.conseille{box-shadow:0 0 0 3px #ffd23f}
 .choix-rgl .reco{font-style:normal;font-size:11px;background:#ffd23f;color:#1c1240;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+/* entraînement : nouveaux ateliers */
+.choix-rgl .at-info{color:#ffd84d;opacity:.9;margin-top:2px}
+.at-rec{opacity:.7;margin-top:-6px}
+.pen-at .fiche-tireur{margin-top:8px}
+.lec-main{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 8px}
+.lec-main .carte{width:100%}
+.lec-calc{text-align:center;font-size:15px;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.lec-calc b{color:#ffd84d;font-size:19px}
+.rf-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:320px;margin:8px auto}
+.rf-c{aspect-ratio:1;border-radius:16px;border:3px solid #000;background:#2e8b47;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15);position:relative;touch-action:manipulation}
+.rf-c.on::after{content:'';position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 40%,#ddd 41% 60%,#111 61% 66%,#fff 67%);border:2px solid #000;animation:rfPop 140ms cubic-bezier(.23,1,.32,1)}
+.rf-c.ok{background:#29c46a}.rf-c.ko{background:#c62828}
+@keyframes rfPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.rf-t{text-align:center;font-size:22px;font-variant-numeric:tabular-nums}
+#atScore{font-variant-numeric:tabular-nums;display:inline-block}
