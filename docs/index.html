@@ -1336,8 +1336,8 @@ function activerConsignes(sel) {
 const PIOCHE_ORIENTEE = 3;
 function piocher(n, oriente) {
   const att = oriente ? enAttaque() : null;
-  // seulement avant une attaque : la défense, elle, ne manquait pas de cartes
-  let reste = n == null ? Infinity : n, guide = oriente && att ? PIOCHE_ORIENTEE : 0;
+  // avant une attaque ; et avant le tout dernier temps fort s'il est défensif (plus rien à boucher derrière)
+  let reste = n == null ? Infinity : n, guide = oriente && (att || S.tf === NB_TF - 1) ? PIOCHE_ORIENTEE : 0;
   while (S.main.length < tailleMain() && reste-- > 0) {
     if (!S.pioche.length) { S.pioche = melanger(S.defausse); S.defausse = []; if (!S.pioche.length) return; }
     let i = -1;
@@ -1395,9 +1395,10 @@ function preparerTF() {
   S.minute = Math.round(8 + S.tf * 14 + rnd(6));
   S.type = tirerTypeTF(S.tf);
   if (enAttaque()) {
-    let m = (85 + i * 15 + rnd(17) - 8) * f;
+    // coup franc : 2 cartes et un combo fixe, il ne profite pas des fiches ni des grosses combinaisons ;
+    // son mur suit donc la difficulté moins vite (f^0,65 au lieu de f : en Ligue 1, une vraie occasion, un but avec une bonne Frappe), sinon il devient impossible en Ligue 1
+    let m = (85 + i * 15 + rnd(17) - 8) * (S.type === 'cf' ? Math.pow(f, 0.65) * 0.85 : f);
     if (st === 'bloc') m *= 1.1; if (st === 'contre') m *= 0.9;
-    if (S.type === 'cf') m *= 0.85;
     S.cible = Math.round(m); S.intention = null;
   } else {
     const pool = S.ombre && S.ombre.intentions ? [pickPoids(S.ombre.intentions)] : st === 'possession' ? ['tiki', 'unedeux', 'contre', 'unedeux', 'ct'] : st === 'aerien' ? ['ct', 'ct', 'debord', 'ct', 'contre'] : ['unedeux', 'contre', 'solo', 'ct', 'tiki', 'debord', 'percee'];

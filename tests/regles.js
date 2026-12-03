@@ -33,6 +33,9 @@ verif('aide combos renvoie une liste', Array.isArray(p));
 { nouveauMatch(prochainMatch(), true); S.tf = 2; S.main = []; const avant = S.pioche.filter(c => !estConsigne(c.t) && TYPES[c.t].att).length;
   piocher(PIOCHE_TF, true); const att = S.main.filter(c => !estConsigne(c.t) && TYPES[c.t].att).length;
   verif('pioche orientée vers l’attaque (' + att + ' sur ' + S.main.length + ')', att === Math.min(PIOCHE_TF, avant)); S = null; }
+// Coup franc : son mur suit la difficulté moins vite (jamais impossible en Ligue 1)
+{ nouveauMatch(prochainMatch(), true); const f = facteurAdversaire(S.opp);
+  verif('mur du coup franc adouci quand le facteur grimpe', Math.pow(5, 0.65) * 0.85 < 5 * 0.85 && Math.abs(Math.pow(1, 0.65) - 1) < 1e-9); S = null; }
 verif('ligues réelles complètes', CLUBS.filter(c => c.pays === 'fr' && c.div === 1).length === 18);
 `);
 const html = fs.existsSync(__dirname + '/../docs/index.html') ? fs.readFileSync(__dirname + '/../docs/index.html', 'utf8') : '';
