@@ -22,6 +22,13 @@ let refus = false; try { importerSauvegarde('n’importe quoi'); } catch (e) { r
 // Aide aux combos : chaque possibilité annoncée est jouable
 nouveauMatch(prochainMatch(), true); const p = possibilites();
 verif('aide combos renvoie une liste', Array.isArray(p));
+// Carnet : chaque temps fort note la portée (meilleur total possible / mur) et l'agrège par division
+{ nouveauMatch(prochainMatch(), true); S.tf = 0; S.carnet = null;
+  const m = meilleurCoup(true); S.sel = m.sel.length ? m.sel : S.main.slice(0, 1); const rr = calcul(S.sel); noterChoix(rr);
+  const t = S.carnet.tf[0]; verif('portée notée en %', t.mx > 0 && t.pr >= 0 && t.sb > 0);
+  verserCarnet(1, 0); const P = C.carnet.portee[C.div + 'A'];
+  verif('portée agrégée par division', P && P.tf === 1 && P.hors + P.occ + P.ok === 1);
+  verif('portée visible dans le résumé du match', /\|m\d+/.test(C.carnet.derniers[0].tf)); S = null; }
 verif('ligues réelles complètes', CLUBS.filter(c => c.pays === 'fr' && c.div === 1).length === 18);
 `);
 const html = fs.existsSync(__dirname + '/../docs/index.html') ? fs.readFileSync(__dirname + '/../docs/index.html', 'utf8') : '';
