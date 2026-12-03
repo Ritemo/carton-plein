@@ -386,7 +386,7 @@ function rafraichirTableau() { const s = document.querySelector('#tableau .sc');
 function suiteTF() {
   Son.clic(); S.histo.push(S.marque || ''); S.marque = ''; S.duelAdv = null; S.tf++; S.dejaVu = false; if (S.tf === NB_TF / 2) Son.sifflet(false);
   if (S.coopMoitie === 1 && S.tf === NB_TF / 2) return pauseCoop();
-  const go = () => { piocher(PIOCHE_TF); preparerTF(); };
+  const go = () => { piocher(PIOCHE_TF, true); preparerTF(); };
   const e = S.comp === 'defi' || S.comp === 'direct' ? null : tirerEvenement(); if (!e) return go();
   const T = TEXTE_EVT[e.id](e);
   modal(`${img(T.ic, 'grande-ic')}<h1 class="lil">${T.titre}</h1><p>${T.txt}</p><div class="btns col">${T.a ? `<button class="btn" id="eA">${T.a}</button><button class="btn sec" id="eB">${T.b}</button>` : `<button class="btn" id="eA">Continuer</button>`}</div>`, () => {

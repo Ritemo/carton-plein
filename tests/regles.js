@@ -29,6 +29,10 @@ verif('aide combos renvoie une liste', Array.isArray(p));
   verserCarnet(1, 0); const P = C.carnet.portee[C.div + 'A'];
   verif('portée agrégée par division', P && P.tf === 1 && P.hors + P.occ + P.ok === 1);
   verif('portée visible dans le résumé du match', /\|m\d+/.test(C.carnet.derniers[0].tf)); S = null; }
+// Pioche orientée : avant une attaque, on pioche des cartes d'attaque s'il en reste
+{ nouveauMatch(prochainMatch(), true); S.tf = 2; S.main = []; const avant = S.pioche.filter(c => !estConsigne(c.t) && TYPES[c.t].att).length;
+  piocher(PIOCHE_TF, true); const att = S.main.filter(c => !estConsigne(c.t) && TYPES[c.t].att).length;
+  verif('pioche orientée vers l’attaque (' + att + ' sur ' + S.main.length + ')', att === Math.min(PIOCHE_TF, avant)); S = null; }
 verif('ligues réelles complètes', CLUBS.filter(c => c.pays === 'fr' && c.div === 1).length === 18);
 `);
 const html = fs.existsSync(__dirname + '/../docs/index.html') ? fs.readFileSync(__dirname + '/../docs/index.html', 'utf8') : '';

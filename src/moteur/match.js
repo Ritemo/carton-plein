@@ -36,11 +36,20 @@ function activerConsignes(sel) {
     if (c.t === 'relance') { for (let i = 0; i < 2; i++) { if (!S.pioche.length) { S.pioche = melanger(S.defausse); S.defausse = []; } if (S.pioche.length) S.main.push(S.pioche.pop()); } }
   });
 }
-function piocher(n) {
-  let reste = n == null ? Infinity : n;
+// Pioche orientée : avant une attaque, les cartes piochées sont des cartes d'attaque tant qu'il en reste.
+// Sans cela, la 2e attaque d'un match arrivait souvent sans rien en main (mesuré en Ligue 1 : 4 fois sur 5 sans espoir).
+// Avec 3 cartes orientées, les 2e et 3e attaques redeviennent aussi jouables que la 1re (simulation sur 800 matchs) ;
+// la défense, qui avait de la marge, n'est pas orientée.
+const PIOCHE_ORIENTEE = 3;
+function piocher(n, oriente) {
+  const att = oriente ? enAttaque() : null;
+  // seulement avant une attaque : la défense, elle, ne manquait pas de cartes
+  let reste = n == null ? Infinity : n, guide = oriente && att ? PIOCHE_ORIENTEE : 0;
   while (S.main.length < tailleMain() && reste-- > 0) {
     if (!S.pioche.length) { S.pioche = melanger(S.defausse); S.defausse = []; if (!S.pioche.length) return; }
-    S.main.push(S.pioche.pop());
+    let i = -1;
+    if (guide > 0) { guide--; for (let k = S.pioche.length - 1; k >= 0; k--) if (!estConsigne(S.pioche[k].t) && !!TYPES[S.pioche[k].t].att === att) { i = k; break; } }
+    S.main.push(i >= 0 ? S.pioche.splice(i, 1)[0] : S.pioche.pop());
   }
 }
 const enAttaque = () => (S.tf % 2 === 0) !== !!S.inverse;
