@@ -751,11 +751,20 @@ body.direct .jauge .repere{display:none}
 @media (prefers-reduced-motion: reduce){.tk.actif .tk-anneau,.ap-ban,.ap-eclair{animation:none}}
 #actionPlein .ap-calc .tot.prov{color:#cfc6ff;font-size:30px}
 #actionPlein .ap-jauge i{transition:transform 420ms cubic-bezier(.23,1,.32,1)}
-/* indice du tireur : une flèche brève qui trahit son côté */
-.indice-tir{position:absolute;z-index:3;left:50%;bottom:12%;width:24%;aspect-ratio:1;transform:translateX(-50%);opacity:0;pointer-events:none;animation:indiceTir var(--duree) ease-out var(--attente) 1 both;filter:drop-shadow(0 0 6px rgba(255,216,77,.8))}
-.indice-tir svg{width:100%;height:100%}
-.indice-tir.ind-G svg{transform:rotate(-48deg)}.indice-tir.ind-D svg{transform:rotate(48deg)}
-@keyframes indiceTir{0%{opacity:0;transform:translateX(-50%) scale(.8)}20%{opacity:1;transform:translateX(-50%) scale(1.05)}70%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(1)}}
-@media (prefers-reduced-motion: reduce){.indice-tir{animation:indiceTir var(--duree) linear var(--attente) 1 both}}
+/* tir adverse : le tireur s'élance, sa fiche sous le but */
+.tireur-elan{position:absolute;z-index:3;left:50%;bottom:-4%;width:13%;aspect-ratio:2/3;transform:translate(-150%,0);transform-origin:50% 100%;pointer-events:none}
+.tireur-elan svg{width:100%;height:100%;overflow:visible}
+.fiche-tireur{background:rgba(12,6,34,.55);border:1.5px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 10px;margin-top:6px;text-align:left}
+.ft-t{font-size:13px;color:#ffd84d;margin-bottom:4px}
+.ft-flou{font-size:14px}
+.ft-barres{display:flex;gap:10px;justify-content:center;align-items:flex-end;height:64px;margin:2px 0 4px}
+.ft-b{flex:1;max-width:70px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;font-variant-numeric:tabular-nums}
+.ft-b i{display:block;width:100%;max-height:44px;background:linear-gradient(#ff9a3c,#e2582b);border:1.5px solid #000;border-radius:5px 5px 2px 2px}
+.ft-b span{font-size:12px;font-weight:800}
+.ft-b small{font-size:10px;opacity:.75}
+.ft-lit{font-size:12px;color:#ffc4c4;margin:2px 0}
+.ft-aide{font-size:11.5px;opacity:.85;line-height:1.35}
+.ft-elan{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden}
+.ft-elan i{display:block;height:100%;background:#29c46a;transform-origin:left;transform:scaleX(1)}
 .choix-rgl.conseille{box-shadow:0 0 0 3px #ffd23f}
 .choix-rgl .reco{font-style:normal;font-size:11px;background:#ffd23f;color:#1c1240;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}

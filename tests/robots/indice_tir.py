@@ -8,9 +8,9 @@ with sync_playwright() as p:
     for i in range(4):
         if pg.query_selector('#bSc'): pg.click('#bSc'); pg.wait_for_timeout(150)
     pg.click('#bJouer'); pg.wait_for_timeout(300); pg.click('#mGo'); pg.wait_for_timeout(500)
-    pg.evaluate("()=>{S.phase='tirAdverse'; S.res={valides:[],total:10}; S.tirEtat=null; S.tirPrevu=null; zoneAction();}")
-    for k in range(9):
+    pg.evaluate("()=>{S.phase='tirAdverse'; S.res={valides:[],total:Math.round(S.cible*0.93)}; S.tirEtat=null; S.tirPrevu=null; zoneAction();}")
+    for k in range(14):
         pg.wait_for_timeout(200); 
-        if k in (1,4,6): pg.screenshot(path=f'/tmp/ind{k}.png')
+        if k in (1,8): pg.screenshot(path=f'/tmp/ind{k}.png')
     print(pg.evaluate("JSON.stringify(S.tirPrevu)"), errs)
     b.close()

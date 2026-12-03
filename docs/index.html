@@ -762,12 +762,21 @@ body.direct .jauge .repere{display:none}
 @media (prefers-reduced-motion: reduce){.tk.actif .tk-anneau,.ap-ban,.ap-eclair{animation:none}}
 #actionPlein .ap-calc .tot.prov{color:#cfc6ff;font-size:30px}
 #actionPlein .ap-jauge i{transition:transform 420ms cubic-bezier(.23,1,.32,1)}
-/* indice du tireur : une flèche brève qui trahit son côté */
-.indice-tir{position:absolute;z-index:3;left:50%;bottom:12%;width:24%;aspect-ratio:1;transform:translateX(-50%);opacity:0;pointer-events:none;animation:indiceTir var(--duree) ease-out var(--attente) 1 both;filter:drop-shadow(0 0 6px rgba(255,216,77,.8))}
-.indice-tir svg{width:100%;height:100%}
-.indice-tir.ind-G svg{transform:rotate(-48deg)}.indice-tir.ind-D svg{transform:rotate(48deg)}
-@keyframes indiceTir{0%{opacity:0;transform:translateX(-50%) scale(.8)}20%{opacity:1;transform:translateX(-50%) scale(1.05)}70%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(1)}}
-@media (prefers-reduced-motion: reduce){.indice-tir{animation:indiceTir var(--duree) linear var(--attente) 1 both}}
+/* tir adverse : le tireur s'élance, sa fiche sous le but */
+.tireur-elan{position:absolute;z-index:3;left:50%;bottom:-4%;width:13%;aspect-ratio:2/3;transform:translate(-150%,0);transform-origin:50% 100%;pointer-events:none}
+.tireur-elan svg{width:100%;height:100%;overflow:visible}
+.fiche-tireur{background:rgba(12,6,34,.55);border:1.5px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 10px;margin-top:6px;text-align:left}
+.ft-t{font-size:13px;color:#ffd84d;margin-bottom:4px}
+.ft-flou{font-size:14px}
+.ft-barres{display:flex;gap:10px;justify-content:center;align-items:flex-end;height:64px;margin:2px 0 4px}
+.ft-b{flex:1;max-width:70px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;font-variant-numeric:tabular-nums}
+.ft-b i{display:block;width:100%;max-height:44px;background:linear-gradient(#ff9a3c,#e2582b);border:1.5px solid #000;border-radius:5px 5px 2px 2px}
+.ft-b span{font-size:12px;font-weight:800}
+.ft-b small{font-size:10px;opacity:.75}
+.ft-lit{font-size:12px;color:#ffc4c4;margin:2px 0}
+.ft-aide{font-size:11.5px;opacity:.85;line-height:1.35}
+.ft-elan{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden}
+.ft-elan i{display:block;height:100%;background:#29c46a;transform-origin:left;transform:scaleX(1)}
 .choix-rgl.conseille{box-shadow:0 0 0 3px #ffd23f}
 .choix-rgl .reco{font-style:normal;font-size:11px;background:#ffd23f;color:#1c1240;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
 
@@ -2388,20 +2397,41 @@ function issueFrappe(zone, qualite, gkChoix) {
   const marque = qualite === 'vert' ? (!devine || hasard() < (lucarne ? 0.5 : 0.3)) : qualite === 'jaune' ? (!devine && hasard() < 0.7) : false;
   return { gk, devine, marque, horsCadre: qualite === 'rouge' };
 }
-// Le tireur adverse suit sa tendance une fois sur deux.
-// Plongeon : vert = arrêt assuré du bon côté, orange = une chance sur deux, rouge = plongeon raté.
-// Le côté du tir est décidé avant le plongeon : le tireur le trahit par un indice (son appel de balle),
-// juste 7 fois sur 10. Lire l'indice devient une compétence, plus un pile ou face.
-const FIABILITE_INDICE = 0.7;
-function prevoirTir(tendance) {
-  const colTir = hasard() < 0.5 ? tendance : pick(['G', 'C', 'D'].filter(c => c !== tendance));
-  const indice = hasard() < FIABILITE_INDICE ? colTir : pick(['G', 'C', 'D'].filter(c => c !== colTir));
-  return { colTir, indice };
+// ---------- Fiche du tireur ----------
+// Le côté du tir suit une vraie répartition, que le gardien peut lire :
+// - l'habitude du tireur (plus marquée dans les petits clubs, les grands sont plus équilibrés) ;
+// - la situation (mené au score, il revient à son côté fort ; sur penalty, il évite le centre) ;
+// - ta propre habitude : s'il te voit plonger souvent du même côté, il tire ailleurs.
+// On ne devine jamais à coup sûr : au mieux, un gardien attentif est du bon côté une fois sur deux.
+function ficheTireur(o) {
+  const t = o.tendance, autres = ['G', 'C', 'D'].filter(c => c !== t), p = { G: 0, C: 0, D: 0 };
+  p[t] = 0.4 + 0.12 * (1 - (o.force == null ? 0.5 : o.force)) + (o.mene ? 0.08 : 0);
+  const reste = 1 - p[t];
+  if (t === 'C') { p.G = reste / 2; p.D = reste / 2; } else { const opp = t === 'G' ? 'D' : 'G'; p[opp] = reste * 0.65; p.C = reste * 0.35; }
+  if (o.penalty) { const c = p.C * 0.5; p.C -= c; p.G += c / 2; p.D += c / 2; }
+  // il te lit : ton côté favori (sur au moins 5 plongeons) perd jusqu'à 15 points
+  let lit = null; const L = o.lecture || {}, n = (L.G || 0) + (L.C || 0) + (L.D || 0);
+  if (n >= 5) {
+    const fav = ['G', 'C', 'D'].reduce((a, b) => ((L[b] || 0) > (L[a] || 0) ? b : a)), part = (L[fav] || 0) / n;
+    if (part > 0.42) {
+      const dep = Math.min(0.15, (part - 0.38) * 0.6, p[fav] - 0.08), aut = ['G', 'C', 'D'].filter(c => c !== fav), tot = p[aut[0]] + p[aut[1]];
+      p[fav] -= dep; aut.forEach(c => (p[c] += dep * p[c] / tot)); lit = fav;
+    }
+  }
+  return { p, lit };
 }
+function tirerCote(p) { const x = hasard(); return x < p.G ? 'G' : x < p.G + p.C ? 'C' : 'D'; }
+// Course d'élan : le tireur penche vers son côté, mais pas toujours (plus l'information est bonne, plus c'est fiable)
+function penchant(colTir, niveauInfo) {
+  if (niveauInfo < 2) return null;
+  const fiable = niveauInfo >= 3 ? 0.65 : 0.55;
+  return hasard() < fiable ? colTir : pick(['G', 'C', 'D'].filter(c => c !== colTir));
+}
+// Plongeon : même du bon côté, rien n'est garanti. Vert : arrêt 85 %, orange : 45 %, rouge : raté.
 function issuePlongeon(qualite, couverts, tendance, colImpose) {
   const colTir = colImpose || (hasard() < 0.5 ? tendance : pick(['G', 'C', 'D'].filter(c => c !== tendance)));
   const zone = (hasard() < 0.5 ? 'H' : 'B') + colTir, bonCote = couverts.includes(colTir);
-  const arret = bonCote && (qualite === 'vert' || (qualite === 'jaune' && hasard() < 0.5));
+  const arret = bonCote && (qualite === 'vert' ? hasard() < 0.85 : qualite === 'jaune' && hasard() < 0.45);
   return { zone, colTir, bonCote, arret };
 }
 // Qualité selon la position du curseur (0 à 1) et la largeur des zones vertes et orange (en %)
@@ -3485,16 +3515,16 @@ function zoneAction() {
   } else if (ph === 'occasion' || ph === 'tirAdverse' || ph === 'penalty') {
     const moi = ph === 'occasion', pen = ph === 'penalty', gk = S.main.find(c => c.t === 'gardien');
     if (!moi && !S.tendance) S.tendance = { col: (S.ombre && S.ombre.tirs && pickPoids(S.ombre.tirs)) || pick(['G', 'C', 'D']) };
-    if (!moi && S.comp !== 'direct' && !S.tirPrevu) S.tirPrevu = prevoirTir(S.tendance.col);
+    if (!moi && S.comp !== 'direct' && !S.tirPrevu) S.tirPrevu = preparerTirAdverse(pen);
     const T = S.tirEtat || (S.tirEtat = { zone: null, col: null });
     const jauge = (vert, jaune) => `<div class="jauge-tir" id="jt"><i class="z-rouge"></i><i class="z-jaune" style="left:${50 - jaune / 2}%;width:${jaune}%"></i><i class="z-vert" style="left:${50 - vert / 2}%;width:${vert}%"></i><b id="curseur"></b></div>`;
     ac.innerHTML = `<div class="ruban lil">${moi ? (T.zone ? 'Frappe au bon moment !' : 'Occasion ! Vise une zone') : T.col ? 'Plonge au bon moment !' : pen ? 'Penalty ! Choisis ton côté' : S.eq.ia.nom + ' frappe ! Choisis ton côté'}</div>
-      ${sceneTir({ moi, choix: true, zone: T.zone, col: T.col, gardienEq: moi ? S.eq.ia : S.eq.p, indice: !moi && !T.col && S.tirPrevu ? S.tirPrevu.indice : null })}
+      ${sceneTir({ moi, choix: true, zone: T.zone, col: T.col, gardienEq: moi ? S.eq.ia : S.eq.p, elan: !moi && !T.col && S.tirPrevu ? S.tirPrevu : null })}
       ${moi ? (T.zone ? `${jauge(T.vert, T.jaune)}<div class="sous-cage"><b class="c-vert">Vert</b> : avantage au tireur. <b class="c-orange">Orange</b> : avantage au gardien. <b class="c-rouge">Rouge</b> : à côté.</div>`
         : `<div class="sous-cage">${S.res.total} sur ${S.cible} : le gardien va plonger d'un côté. ${S.res.valides.some(c => c.t === 'frappe') ? 'Ta Frappe élargit la zone verte.' : ''}</div>`)
         : T.col ? `${jauge(T.vert, T.jaune)}<div class="sous-cage"><b class="c-vert">Vert</b> : arrêt assuré si tu es du bon côté. <b class="c-orange">Orange</b> : tu peux le toucher. <b class="c-rouge">Rouge</b> : plongeon raté.</div>`
         : S.comp === 'direct' ? `<div class="sous-cage">${echap(S.ami.pseudo)} vise en même temps que toi. À toi de deviner.</div>`
-        : `<div class="sous-cage">${img('ampoule', 'mini-ic')} Il frappe souvent <b>${cote(S.tendance.col)}</b>. Mais regarde bien : au dernier moment, son appel de balle trahit souvent son côté.${pen && gk ? `<br><label class="sacrif"><input type="checkbox" id="sacr"> Sacrifier ton Gardien (${gk.val}) pour couvrir 2 côtés</label>` : ''}</div>`}`;
+        : `<div class="sous-cage">${S.tirPrevu ? ficheHTML(S.tirPrevu) : ''}${pen && gk ? `<br><label class="sacrif"><input type="checkbox" id="sacr"> Sacrifier ton Gardien (${gk.val}) pour couvrir 2 côtés</label>` : ''}</div>`}`;
     if (moi && T.zone) { bt.innerHTML = `<button class="btn gros" id="bFrappe">Frapper !</button>`; lancerJauge(); }
     if (!moi && T.col) { bt.innerHTML = `<button class="btn gros" id="bPlonge">Plonger !</button>`; lancerJauge(); }
   } else if (ph === 'attenteTir') {
@@ -3545,6 +3575,7 @@ function zoneAction() {
   on('bJouer', jouer); on('bPasse', () => jouer(true)); on('bChg', changer); on('bAnn', () => { S.modeChange = false; S.sel = []; zoneAction(); }); on('bSuite', suiteTF); on('bAide2', aideCombos);
   ac.querySelectorAll('[data-z]').forEach(b => (b.onclick = () => choisirZone(b.dataset.z)));
   ac.querySelectorAll('[data-col]').forEach(b => (b.onclick = () => plonger(b.dataset.col)));
+  if ((ph === 'tirAdverse' || ph === 'penalty') && S.tirPrevu && !(S.tirEtat && S.tirEtat.col)) animerElan();
   const bf = $('#bFrappe'); if (bf) bf.onclick = frapper;
   const bpl = $('#bPlonge'); if (bpl) bpl.onclick = plongeon;
   const jt = $('#jt'); if (jt) jt.onclick = () => (S.phase === 'occasion' ? frapper() : plongeon());
@@ -3651,6 +3682,44 @@ function gardienSVG(eq) {
 }
 const POS_ZONE = { HG: [19, 22], HC: [50, 22], HD: [81, 22], BG: [19, 60], BC: [50, 60], BD: [81, 60] };
 const POS_GK = { G: 'translate(-112%,10%) rotate(-75deg)', C: 'translate(0,-28%)', D: 'translate(112%,10%) rotate(75deg)' };
+// ---------- tir adverse : fiche du tireur et course d'élan ----------
+// Plus ta défense a approché leur total, mieux tu lis le tireur (niveau 1 à 3).
+function preparerTirAdverse(pen) {
+  const r = S.res && S.cible && S.res.total != null ? S.res.total / S.cible : 0.85;
+  const niveau = pen ? 2 : r >= 0.9 ? 3 : r >= 0.8 ? 2 : 1;
+  const lecture = { G: 0, C: 0, D: 0 }, K = (C && C.carnet && C.carnet.plongeonsCol) || {}, M = S.mesPlongeons || {};
+  ['G', 'C', 'D'].forEach(c => (lecture[c] = (K[c] || 0) + 2 * (M[c] || 0)));
+  const f = ficheTireur({ tendance: S.tendance.col, force: S.eq.ia.force, mene: S.score.ia < S.score.p, penalty: pen, lecture });
+  const colTir = tirerCote(f.p);
+  return { p: f.p, lit: f.lit, niveau, colTir, penche: penchant(colTir, niveau), t0: performance.now(), duree: jaugeDure() ? 2600 : 3200, raf: 0 };
+}
+function ficheHTML(P) {
+  const pc = c => Math.round(P.p[c] * 100), arr = c => (P.niveau >= 3 ? pc(c) : Math.round(pc(c) / 10) * 10);
+  const fav = ['G', 'C', 'D'].reduce((a, b) => (P.p[b] > P.p[a] ? b : a));
+  const lecture = ['', 'Lecture floue : ta défense était loin de leur total.', 'Lecture correcte.', 'Lecture fine : ta défense les a presque arrêtés.'][P.niveau];
+  return `<div class="fiche-tireur"><div class="ft-t lil">Fiche du tireur</div>
+    ${P.niveau === 1 ? `<div class="ft-flou">Il préfère tirer <b>${cote(fav)}</b>.</div>`
+      : `<div class="ft-barres">${['G', 'C', 'D'].map(c => `<div class="ft-b"><i style="height:${arr(c)}%"></i><span>${arr(c)} %</span><small>${{ G: 'Gauche', C: 'Centre', D: 'Droite' }[c]}</small></div>`).join('')}</div>`}
+    ${P.lit ? `<div class="ft-lit">${img('ampoule', 'mini-ic')} Il a remarqué que tu plonges souvent ${cote(P.lit)}.</div>` : ''}
+    <div class="ft-aide">${lecture}${P.niveau >= 2 ? ' Regarde sa course d’élan : elle peut le trahir… ou te tromper.' : ''}<br><b>Plonge tôt</b> : zone verte large. <b>Attends</b> : tu le lis mieux, mais la zone rétrécit.</div>
+    <div class="ft-elan"><i id="elanVert"></i></div></div>`;
+}
+// anime la course d'élan ; sans choix à la fin, le gardien reste au centre
+function animerElan() {
+  const P = S && S.tirPrevu; if (!P || (S.tirEtat && S.tirEtat.col)) return;
+  cancelAnimationFrame(P.raf);
+  const pas = () => {
+    if (!S || S.tirPrevu !== P || (S.tirEtat && S.tirEtat.col)) return;
+    const u = Math.min(1, (performance.now() - P.t0) / P.duree), el = $('#tireurElan'), corps = $('#tireurCorps'), ev = $('#elanVert');
+    if (el) el.style.transform = `translate(${(-150 + 110 * u).toFixed(1)}%, ${(-20 * u).toFixed(1)}%) scale(${(1 - 0.15 * u).toFixed(3)})`;
+    const k = Math.max(0, Math.min(1, (u - 0.35) / 0.55)), sens = { G: -1, C: 0, D: 1 }[P.penche] || 0, deg = (P.niveau >= 3 ? 13 : 7) * sens * k * k;
+    if (corps) corps.setAttribute('transform', `rotate(${deg.toFixed(1)} 20 50)`);
+    if (ev) ev.style.transform = `scaleX(${(1.3 - 0.7 * u) / 1.3})`;
+    if (u >= 1) return plonger('C');
+    P.raf = requestAnimationFrame(pas);
+  };
+  P.raf = requestAnimationFrame(pas);
+}
 function sceneTir(o) {
   const f = o.final;
   const zonesHTML = o.choix && o.moi && !o.zone ? `<div class="zones6">${ZONES.map(z => `<button class="z6" data-z="${z}" aria-label="Viser ${nomZone(z)}"></button>`).join('')}</div>`
@@ -3663,7 +3732,7 @@ function sceneTir(o) {
     <svg class="but-svg" viewBox="0 0 300 150" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="maille" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 0 L12 12 M12 0 L0 12" stroke="rgba(255,255,255,.35)" stroke-width="1"/></pattern></defs><rect x="10" y="8" width="280" height="142" fill="url(#maille)"/><path d="M10 150 L10 8 L290 8 L290 150" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><path d="M10 150 L10 8 L290 8 L290 150" fill="none" stroke="#000" stroke-width="2" transform="translate(0,0)"/></svg>
     ${zonesHTML}
     <div class="gk" style="transform:${gkT}">${gardienSVG(o.gardienEq)}</div>
-    ${o.indice ? `<div class="indice-tir ind-${o.indice}" style="--attente:${600 + Math.floor(Math.random() * 900)}ms;--duree:${jaugeDure() ? 550 : 900}ms" aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M30 52 L30 18 M18 28 L30 14 L42 28" fill="none" stroke="#ffd84d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>` : ''}
+    ${o.elan ? `<div class="tireur-elan" id="tireurElan" aria-hidden="true"><svg viewBox="0 0 40 60"><ellipse cx="20" cy="56" rx="11" ry="3" fill="rgba(0,0,0,.35)"/><g id="tireurCorps"><rect x="11" y="20" width="18" height="24" rx="7" fill="${S.eq.ia.c1}" stroke="#000" stroke-width="2"/><rect x="11" y="41" width="18" height="6" rx="2" fill="${S.eq.ia.c2}" stroke="#000" stroke-width="1.5"/><rect x="13" y="46" width="5" height="10" rx="2" fill="#f1c9a5" stroke="#000" stroke-width="1.5"/><rect x="22" y="46" width="5" height="10" rx="2" fill="#f1c9a5" stroke="#000" stroke-width="1.5"/><circle cx="20" cy="12" r="8" fill="#3b2a1a" stroke="#000" stroke-width="2"/></g></svg></div>` : ''}
     <img class="balle-t" src="${IMG.ballon}" alt="" style="left:${bp[0]}%;top:${bp[1]}%">
   </div>`;
 }
@@ -3709,7 +3778,9 @@ function plonger(col) {
   if (S.phase !== 'tirAdverse' && S.phase !== 'penalty') return;
   Son.init(); Son.clic();
   const gant = (S.res && S.res.valides && S.res.valides.some(c => c.t === 'gardien')) || aStar('mur');
-  S.tirEtat = { zone: null, col, sac: S.phase === 'penalty' && document.getElementById('sacr') && document.getElementById('sacr').checked, vert: Math.round((18 + (gant ? 8 : 0)) * (jaugeDure() ? 0.6 : 1)), jaune: jaugeDure() ? 50 : 62 };
+  // plonger tôt : zone verte large ; attendre la course d'élan : zone verte plus étroite
+  const P = S.tirPrevu, attente = P ? Math.min(1, (performance.now() - P.t0) / P.duree) : 0; if (P) { cancelAnimationFrame(P.raf); P.attente = attente; }
+  S.tirEtat = { zone: null, col, sac: S.phase === 'penalty' && document.getElementById('sacr') && document.getElementById('sacr').checked, vert: Math.max(5, Math.round((18 + (gant ? 8 : 0)) * (jaugeDure() ? 0.6 : 1) * (1.3 - 0.7 * attente))), jaune: jaugeDure() ? 50 : 62 };
   zoneAction();
 }
 async function plongeon() {
@@ -3728,7 +3799,8 @@ async function plongeon() {
   if (T.sac) { const g = S.main.find(x => x.t === 'gardien'); if (g) retirerJouees([g]); couverts.push(col === 'C' ? pick(['G', 'D']) : 'C'); }
   const prevu = S.tirPrevu; S.tirPrevu = null;
   const { zone: z, colTir, bonCote, arret } = issuePlongeon(qualite, couverts, S.tendance.col, prevu && prevu.colTir);
-  noterTir(false, qualite, { bonCote, arret, col, suivi: !!prevu && col === prevu.indice });
+  S.mesPlongeons = S.mesPlongeons || { G: 0, C: 0, D: 0 }; S.mesPlongeons[col]++;
+  noterTir(false, qualite, { bonCote, arret, col, suivi: !!prevu && !!prevu.penche && col === prevu.penche && prevu.attente > 0.5 });
   const t = { moiTire: false, zone: z, gk: arret || qualite !== 'rouge' ? col : 'C', couverts, marque: !arret, rebond: [POS_ZONE[z][0] + (colTir === 'D' ? 12 : -12), Math.min(88, POS_ZONE[z][1] + 26)] };
   t.texte = arret ? `${qualite === 'vert' ? 'Plongeon parfait' : 'Du bout des gants'} : tir ${nomZone(z)}${T.sac ? ', ton sacrifice a payé' : ''}.`
     : !bonCote ? `Tir ${nomZone(z)}, tu as plongé ${cote(col)}.` : qualite === 'rouge' ? 'Bon côté, mais plongeon raté : trop tôt ou trop tard.' : 'Bon côté, mais le ballon passe sous les gants.';
