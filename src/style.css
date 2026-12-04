@@ -783,3 +783,5 @@ body.direct .jauge .repere{display:none}
 @keyframes rfPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .rf-t{text-align:center;font-size:22px;font-variant-numeric:tabular-nums}
 #atScore{font-variant-numeric:tabular-nums;display:inline-block}
+.ap-ban small{display:block;font-size:17px;letter-spacing:.02em;color:#fff;text-align:center;margin-top:2px}
+.tk-badge .tk-num{font:800 3.8px system-ui,sans-serif;text-anchor:middle}

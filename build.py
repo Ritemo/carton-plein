@@ -10,6 +10,10 @@ ecrans = '\n'.join(src(f) for f in ordre['ecrans']).replace('__IMG__', json.dump
 html = page.replace('__CSS__', src('style.css')).replace('__JEU__', jeu).replace('__ECRANS__', ecrans)
 assert '—' not in html, 'tiret cadratin interdit'
 assert not re.search(r'__(CSS|JEU|ECRANS|IMG)__', html), 'marqueur non remplacé'
+# deux fonctions globales du même nom : la seconde écrase la première sans prévenir (bug déjà vécu avec plongeon)
+_noms = re.findall(r'^(?:async )?function ([A-Za-z_$][\w$]*)\s*\(', html, re.M)
+_doubles = sorted({n for n in _noms if _noms.count(n) > 1})
+assert not _doubles, 'fonctions définies deux fois : ' + ', '.join(_doubles)
 docs = os.path.join(ICI, 'docs'); os.makedirs(docs, exist_ok=True)
 open(os.path.join(docs, 'index.html'), 'w', encoding='utf-8').write(html)
 for f in ('sw.js', 'manifest.json', 'icone.svg'):

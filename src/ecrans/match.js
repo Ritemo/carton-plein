@@ -222,9 +222,10 @@ async function jouer(force) {
   if (t === 'occasion' || t === 'tirAdverse') { S.phase = t; return zoneAction(); }
   S.marque = finTempsFort(t, r);
   S.phase = t;
-  if (t === 'but') { if (!sonFait) Son.but(); celebrer('but', nomButeur()); confettis(); }
+  // l'action en images a déjà fêté le but (ou l'arrêt) : pas de deuxième célébration par-dessus
+  if (t === 'but') { if (!sonFait) { Son.but(); celebrer('but', nomButeur()); } confettis(); }
   if (t === 'butAdverse') { if (!sonFait) Son.perdu(); flash('But adverse'); }
-  if (t === 'stoppe') { if (!sonFait) Son.arret(); const g = r.valides.find(c => c.t === 'gardien'); celebrer(g ? 'arret' : 'stop', g ? C.effectif[g.ji].nom : null); }
+  if (t === 'stoppe') { if (!sonFait) { Son.arret(); const g = r.valides.find(c => c.t === 'gardien'); celebrer(g ? 'arret' : 'stop', g ? C.effectif[g.ji].nom : null); } }
   if (t === 'rate' && !sonFait) Son.perdu();
   rafraichirTableau(); zoneAction();
 }

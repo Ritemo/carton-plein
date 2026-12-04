@@ -45,14 +45,30 @@ function poser(o, x, y) {
   const dx = x - o.x, dy = y - o.y; o.x = x; o.y = y;
   const [sx, sy] = proj(x, y); o.g.setAttribute('transform', `translate(${sx.toFixed(1)},${sy.toFixed(1)})`);
   const d = Math.hypot(dx, dy * 1.9);
-  if (o.nez && d > 0.08) {
-    o.ang = Math.atan2(-dx, dy * 1.9) * 180 / Math.PI; o.nez.setAttribute('transform', `rotate(${o.ang.toFixed(0)})`);
-    o.phase = (o.phase || 0) + d * 0.7; o.bob.setAttribute('transform', `scale(${(1 + 0.07 * Math.abs(Math.sin(o.phase))).toFixed(3)})`);
+  if (o.joueur && d > 0.05) {
+    // il se tourne en douceur vers sa course, et ses jambes et ses bras battent la mesure
+    const cible = Math.atan2(-dx, dy * 1.9) * 180 / Math.PI; let dA = ((cible - o.ang + 540) % 360) - 180;
+    o.ang += dA * Math.min(1, 0.35 + d * 0.08); if (!o.plonge) o.corps.setAttribute('transform', `rotate(${o.ang.toFixed(0)})`);
+    o.phase = (o.phase || 0) + d * 0.55; o.calme = 0; membres(o, Math.sin(o.phase));
   }
   if (o.motif && d > 0.02) { o.rot = (o.rot || 0) + d * 22; o.motif.setAttribute('transform', `rotate(${(o.rot % 360).toFixed(0)})`); }
 }
+function membres(o, k) {
+  const [jg, jd, bg, bd] = o.membres;
+  jg.setAttribute('cx', (2.6 * k).toFixed(2)); jd.setAttribute('cx', (-2.6 * k).toFixed(2));
+  bg.setAttribute('cx', (-1.6 * k).toFixed(2)); bd.setAttribute('cx', (1.6 * k).toFixed(2));
+}
 const ecran = o => proj(o.x, o.y);
-function aller(o, x, y, d, e) { const x0 = o.x, y0 = o.y; e = e || doux; return tween(d, u => { const k = e(u); poser(o, x0 + (x - x0) * k, y0 + (y - y0) * k); }); }
+// un objet en mouvement commandé est « occupé » : l'ambiance ne le déplace pas ; à l'arrivée, c'est sa nouvelle place
+function aller(o, x, y, d, e) {
+  const x0 = o.x, y0 = o.y; e = e || doux; o.occ = (o.occ || 0) + 1;
+  return tween(d, u => { const k = e(u); poser(o, x0 + (x - x0) * k, y0 + (y - y0) * k); }).then(() => { o.occ--; if (o.ancre) { o.ancre.x = o.x; o.ancre.y = o.y; } });
+}
+// plongeon du gardien : il s'étire sur le côté
+function plongerGardien(o, x, y, d) {
+  o.plonge = true;
+  return Promise.all([aller(o, x, y, d, frappe), tween(d, u => o.saut.setAttribute('transform', `scale(${(1 + 0.45 * Math.sin(Math.PI * Math.min(1, u * 1.3))).toFixed(3)},${(1 - 0.12 * Math.sin(Math.PI * u)).toFixed(3)})`))]);
+}
 // le son part quand le ballon arrive à l'œil (92 % du trajet), en avance de la latence du haut-parleur
 function allerSon(o, x, y, d, e, fn) {
   e = e || doux; let uc = 1; for (let u = 0; u <= 1; u += 0.01) if (e(u) >= 0.92) { uc = u; break; }
@@ -173,8 +189,9 @@ function fxConfettis(sc, sx, sy, cols) {
 }
 function fxFilet(filet) { return tween(520, u => filet.setAttribute('transform', `scale(1,${(1 + 0.6 * Math.sin(Math.PI * Math.min(1, u * 1.6)) * (1 - u * 0.6)).toFixed(3)})`), true); }
 function fxFoule(sc) { return tween(1500, u => sc.foule.setAttribute('transform', `translate(0,${(-1.6 * Math.abs(Math.sin(u * Math.PI * 6)) * (1 - u)).toFixed(2)})`), true); }
-function banniere(sc, txt, cls) {
+function banniere(sc, txt, cls, sous) {
   const b = document.createElement('div'); b.className = 'ap-ban lil ' + (cls || ''); b.textContent = txt;
+  if (sous) { const s = document.createElement('small'); s.textContent = sous; b.appendChild(s); }
   sc.ov.querySelector('.ap-terrain').appendChild(b); setTimeout(() => b.remove(), 1900);
 }
 function eclair(sc) { const f = document.createElement('div'); f.className = 'ap-eclair'; sc.ov.querySelector('.ap-terrain').appendChild(f); setTimeout(() => f.remove(), 500); }
@@ -202,21 +219,30 @@ const phrase = (k, n, m) => { const L = COMM[k]; return L[Math.floor(Math.random
 const nomCourt = ji => { const n = (C.effectif[ji] || {}).nom || ''; const p = n.split(' '); return p.length > 1 ? p.slice(1).join(' ') : n; };
 
 // ---------- jetons de joueurs ----------
+// Joueur vu d'en haut : épaules aux couleurs du maillot, tête, bras et jambes qui bougent quand il court.
+// Le groupe « corps » tourne dans le sens de la course (local +x = vers l'avant).
+const CHEVEUX = ['#2b1d12', '#3b2a1a', '#111111', '#6b4423', '#c99a55', '#1d1d1d'];
 function jeton(sc, x, y, o) {
   const g = el('g', { class: 'tk' + (o.part ? ' part' : '') }, sc.calque);
-  el('ellipse', { cx: 1.3, cy: 2.2, rx: 6.4, ry: 5.4, fill: '#000', opacity: 0.32 }, g);
-  el('circle', { r: 9.8, class: 'tk-anneau' }, g);
-  const saut = el('g', {}, g), bob = el('g', {}, saut), nez = el('g', {}, bob);
-  el('path', { d: 'M5.6 -2.8 L9.2 0 L5.6 2.8 Z', fill: o.c2, stroke: '#000', 'stroke-width': 0.5 }, nez);
-  el('circle', { r: 6.2, fill: o.c1, stroke: o.c2, 'stroke-width': 1.7 }, bob);
-  if (o.num != null) { const t = el('text', { y: 2.1, class: 'tk-num', fill: clair(o.c1) ? '#111' : '#fff' }, bob); t.textContent = o.num; }
+  el('ellipse', { cx: 1.6, cy: 2.6, rx: 6.6, ry: 5.2, fill: '#000', opacity: 0.3 }, g);
+  el('circle', { r: 10.5, class: 'tk-anneau' }, g);
+  const saut = el('g', {}, g), corps = el('g', {}, saut);
+  const peau = o.gk ? o.c2 : '#e9b98f';
+  const jg = el('ellipse', { rx: 2.3, ry: 1.5, cy: -2.3, fill: '#1b1b1b' }, corps), jd = el('ellipse', { rx: 2.3, ry: 1.5, cy: 2.3, fill: '#1b1b1b' }, corps);
+  const bg = el('circle', { r: 1.7, cy: -6.4, fill: o.gk ? o.c2 : peau, stroke: '#000', 'stroke-width': 0.5 }, corps), bd = el('circle', { r: 1.7, cy: 6.4, fill: o.gk ? o.c2 : peau, stroke: '#000', 'stroke-width': 0.5 }, corps);
+  // maillot : couleur principale, liseré de la deuxième (sauf si elle est claire : un liseré blanc mangerait le maillot)
+  el('ellipse', { rx: 3.8, ry: 6.2, fill: o.c1, stroke: clair(o.c2) && !clair(o.c1) ? '#111' : o.c2, 'stroke-width': 1 }, corps);
+  if (clair(o.c2) && !clair(o.c1)) el('rect', { x: -0.6, y: -5.6, width: 1.2, height: 11.2, rx: 0.6, fill: o.c2, opacity: 0.85 }, corps);
+  el('circle', { r: 2.9, cx: 0.4, fill: CHEVEUX[(o.num || x | 0) % CHEVEUX.length], stroke: '#000', 'stroke-width': 0.6 }, corps);
+  if (o.num != null && !o.part) { const b = el('g', { transform: 'translate(5.2,4.6)', class: 'tk-badge' }, g); el('circle', { r: 3.1, fill: '#120a33', stroke: o.c1, 'stroke-width': 0.8 }, b); const t = el('text', { y: 1.5, class: 'tk-num', fill: '#fff' }, b); t.textContent = o.num; }
   if (o.nom) {
-    const tag = el('g', { class: 'tk-tag', transform: 'translate(0,-14)' }, g), w = o.nom.length * 3.3 + 8;
+    const tag = el('g', { class: 'tk-tag', transform: 'translate(0,-16)' }, g), w = o.nom.length * 3.3 + 8;
     el('rect', { x: -w / 2, y: -5, width: w, height: 9, rx: 4.5, fill: '#120a33', stroke: '#ffd23f', 'stroke-width': 0.6 }, tag);
     const t = el('text', { y: 1.8, class: 'tk-nom' }, tag); t.textContent = o.nom;
     var etiquette = (nom) => { const w2 = nom.length * 3.3 + 8; tag.firstChild.setAttribute('x', -w2 / 2); tag.firstChild.setAttribute('width', w2); t.textContent = nom; };
   }
-  const j = { g, saut, bob, nez, x, y, joueur: true, etiquette }; poser(j, x, y); j.nez.setAttribute('transform', `rotate(${o.vers || -90})`); return j;
+  const j = { g, saut, corps, membres: [jg, jd, bg, bd], x, y, joueur: true, etiquette, ang: o.vers || -90, ancre: { x, y } };
+  poser(j, x, y); j.corps.setAttribute('transform', `rotate(${j.ang})`); return j;
 }
 
 function creerScene(r) {
@@ -251,7 +277,10 @@ function creerScene(r) {
   const blanc = c => ecart(c || '#888888', '#ffffff') <= 120;
   const moiC1 = blanc(eqP.c1) ? (eqP.c2 && !blanc(eqP.c2) ? eqP.c2 : '#2f7de1') : (eqP.c1 || '#2f7de1'), moiC2 = blanc(eqP.c1) ? '#ffffff' : (eqP.c2 && ecart(eqP.c2, moiC1) > 60 ? eqP.c2 : (clair(moiC1) ? '#1c1240' : '#ffffff'));
   const euxC1 = maillotAdverse(moiC1, eqA), euxC2 = euxC1 === eqA.c1 && eqA.c2 && ecart(eqA.c2, euxC1) > 60 ? eqA.c2 : (clair(euxC1) ? '#111' : '#fff');
-  const gkMoi = ['#7ee081', '#111'], gkEux = ['#ffb703', '#111'];
+  // gardiens : une couleur qu'aucune des deux équipes ne porte
+  const GK = ['#7ee081', '#ffb703', '#b388ff', '#ff6b9a', '#4dd0e1', '#c6ff3d'];
+  const gkPour = (...evit) => GK.find(c => evit.every(e => ecart(c, e) > 140)) || '#7ee081';
+  const gkMoi = [gkPour(moiC1, euxC1), '#111'], gkEux = [gkPour(moiC1, euxC1, gkMoi[0]), '#111'];
   const domicile = S.dom ? eqP : eqA;
 
   const racine = el('svg', { viewBox: '0 0 190 300', class: 'terrain-action', 'aria-label': 'L’action sur le terrain' }, ov.querySelector('.ap-terrain'));
@@ -282,16 +311,16 @@ function creerScene(r) {
     // un seul gardien dans le but : si deux gardiens ont une carte, ils partagent le même jeton
     if (gk && sc.jetonGardien) { sc.joueurs[c.ji] = sc.jetonGardien; return; }
     places.push([x, y]);
-    sc.joueurs[c.ji] = jeton(sc, x, y, { c1: gk ? gkMoi[0] : moiC1, c2: gk ? gkMoi[1] : moiC2, num: c.ji + 1, nom: nomCourt(c.ji), vers: att ? -90 : 90 });
+    sc.joueurs[c.ji] = jeton(sc, x, y, { gk, c1: gk ? gkMoi[0] : moiC1, c2: gk ? gkMoi[1] : moiC2, num: c.ji + 1, nom: nomCourt(c.ji), vers: att ? -90 : 90 });
     if (gk) sc.jetonGardien = sc.joueurs[c.ji];
   });
   if (att) {
     const pris = new Set(Object.keys(sc.joueurs).map(ji => +ji + 1)), libres = [7, 11, 9, 10, 14, 17, 19, 21].filter(n => !pris.has(n));
     sc.partenaires = [jeton(sc, 200, 28, { c1: moiC1, c2: moiC2, num: libres[0], part: true }), jeton(sc, 204, 74, { c1: moiC1, c2: moiC2, num: libres[1], part: true })];
     const ad = (x, y) => jeton(sc, x, y, { c1: euxC1, c2: euxC2, vers: 90 });
-    sc.eux = { gk: jeton(sc, 291, 50, { c1: gkEux[0], c2: gkEux[1], vers: 90 }), def: [ad(252, 36), ad(254, 64), ad(234, 50)], mil: [ad(206, 22), ad(198, 78)] };
+    sc.eux = { gk: jeton(sc, 291, 50, { gk: true, c1: gkEux[0], c2: gkEux[1], vers: 90 }), def: [ad(252, 36), ad(254, 64), ad(234, 50)], mil: [ad(206, 22), ad(198, 78)] };
   } else {
-    sc.gardien = sc.jetonGardien || jeton(sc, 8, 50, { c1: gkMoi[0], c2: gkMoi[1], num: 1, part: true, vers: 90 });
+    sc.gardien = sc.jetonGardien || jeton(sc, 8, 50, { gk: true, c1: gkMoi[0], c2: gkMoi[1], num: 1, part: true, vers: -90 });
     const ad = (x, y) => jeton(sc, x, y, { c1: euxC1, c2: euxC2, vers: 90 });
     sc.eux = { porteur: ad(200, 50), appui: [ad(178, 24), ad(170, 76)], fond: [ad(238, 38), ad(242, 64)] };
   }
@@ -310,7 +339,7 @@ function creerScene(r) {
   const hist = [];
   ANIM.continu.add((dt, brut) => {
     const K = sc.cam, [sx, sy] = ecran(B);
-    const [tx, ty] = K.focus || [sx * 0.85 + 95 * 0.15, sy + (att ? -32 : 32)];
+    const [tx, ty] = typeof K.focus === 'function' ? K.focus() : K.focus || [sx * 0.85 + 95 * 0.15, sy + (att ? -32 : 32)];
     const k = 1 - Math.exp(-dt / 230);
     K.x += (tx - K.x) * k; K.y += (ty - K.y) * k; K.z += (K.tz - K.z) * (1 - Math.exp(-dt / 320));
     const hw = 95 / K.z, hh = 150 / K.z;
@@ -324,6 +353,15 @@ function creerScene(r) {
     sc.trace.setAttribute('points', v > 14 ? hist.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') : '');
   });
   if (meteo) ANIM.continu.add(meteo);
+  // ambiance : chacun suit l'action à sa façon (les adversaires coulissent vers le ballon, les gardiens se placent)
+  const amb = att ? [...sc.eux.def, ...sc.eux.mil, ...sc.partenaires, ...Object.values(sc.joueurs)] : [...sc.eux.appui, ...sc.eux.fond, ...Object.values(sc.joueurs).filter(o => o !== sc.gardien)];
+  const gks = att ? [sc.eux.gk] : [sc.gardien];
+  ANIM.continu.add(dt => {
+    const vmax = 0.011 * dt;
+    const viser = (o, tx, ty) => { const dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d < 0.3) return; const k = Math.min(1, vmax / d); poser(o, o.x + dx * k, o.y + dy * k); };
+    new Set(amb).forEach(o => { if (o.occ > 0 || o.plonge) return; const eux = !sc.joueurs || !Object.values(sc.joueurs).includes(o); viser(o, o.ancre.x + (B.x - o.ancre.x) * (eux ? 0.12 : 0.06), o.ancre.y + (B.y - o.ancre.y) * (eux ? 0.3 : 0.12)); });
+    gks.forEach(o => { if (o && !(o.occ > 0) && !o.plonge) viser(o, o.ancre.x, 50 + (B.y - 50) * 0.35); });
+  });
   demarrerAnim();
   const legende = ov.querySelector('#apLeg');
   sc.dire = (x, y, txt) => { legende.textContent = txt; legende.classList.remove('ta-pop'); void legende.offsetWidth; legende.classList.add('ta-pop'); };
@@ -335,7 +373,8 @@ const pied = (sc, o) => ({ x: o.x + (sc.att ? 4.5 : -4.5), y: o.y });
 async function passerA(sc, vers, d, lob) {
   const cible = pied(sc, vers);
   fxTrace(sc, ecran(sc.ballon), proj(cible.x, cible.y));
-  if (lob) await lober(sc.ballon, cible.x, cible.y, d, 9); else await aller(sc.ballon, cible.x, cible.y, d, frappe);
+  const loin = Math.hypot(cible.x - sc.ballon.x, (cible.y - sc.ballon.y) * 1.9) > 55;
+  if (lob) await lober(sc.ballon, cible.x, cible.y, d, 9); else if (loin) await lober(sc.ballon, cible.x, cible.y, d, 3); else await aller(sc.ballon, cible.x, cible.y, d, frappe);
 }
 const plusProche = (L, o) => L.reduce((a, b) => (Math.hypot(b.x - o.x, b.y - o.y) < Math.hypot(a.x - o.x, a.y - o.y) ? b : a));
 
@@ -514,22 +553,31 @@ async function finAction(sc, issue) {
     await contact(() => Son.frappe());
     const [sx, sy] = ecran(B); fxAnneau(sc, sx, sy, '#fff');
     if (issue === 'but') {
-      aller(gk, 289, haut ? 42 : 58, 320);
+      plongerGardien(gk, 289, haut ? 40 : 60, 340); // il plonge du mauvais côté
       await allerSon(B, 304, vy, 360, frappe, () => Son.but());
       LENT = Math.min(LENT, lent0);
-      sc.dire(0, 0, 'BUT !'); banniere(sc, 'BUT !', 'but'); eclair(sc); majScore(1, 0);
+      const nom = nomCourt(sc.buteur || (sc.tireur && sc.tireur.ji));
+      sc.dire(0, 0, `But de ${nom} !`); banniere(sc, 'BUT !', 'but', nom); eclair(sc); majScore(1, 0);
       sc.cam.shake = 2.2; fxFilet(sc.filetHaut); fxFoule(sc);
       const [gx, gy] = proj(300, vy); fxConfettis(sc, gx, gy + 8, cols);
       try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) { }
-      await aller(B, 305, vy + (vy > 50 ? 1 : -1), 160);
+      aller(B, 305, vy + (vy > 50 ? 1 : -1), 160);
+      // le buteur file vers le poteau de corner, les copains le rejoignent
+      const coin = t.y < 50 ? 8 : 92, potes = [...new Set(Object.values(sc.joueurs))].filter(o => o !== t).concat(sc.partenaires).slice(0, 3);
+      sc.cam.focus = () => ecran(t); sc.cam.tz = 1.45;
+      const course = aller(t, 280, coin, 900, doux);
+      potes.forEach((o, i) => aller(o, 266 - i * 6, coin + (coin < 50 ? 8 + i * 6 : -8 - i * 6), 1100 + i * 120, doux));
+      await course; sauter(t, 300).then(() => sauter(t, 300));
+      await attendre(450);
       return true;
     }
-    const parade = aller(gk, 287, vy, 280);
+    const capte = Math.random() < 0.5, parade = plongerGardien(gk, 287, vy, 300);
     await allerSon(B, 285, vy, 320, frappe, () => { Son.perdu(); Son.oh(); });
     LENT = Math.min(LENT, lent0); await parade;
     const [px, py] = ecran(gk); fxEtincelle(sc, px, py);
-    sc.dire(0, 0, 'Arrêt du gardien'); banniere(sc, 'Arrêté !', 'rate');
-    await aller(B, 289, vy, 140);
+    sc.dire(0, 0, capte ? 'Le gardien capte le ballon' : 'Parade du gardien !'); banniere(sc, capte ? 'Arrêté !' : 'Repoussé !', 'rate');
+    // il capte, ou il repousse en corner
+    if (capte) await aller(B, 289, vy, 140); else await lober(B, 272, vy < 50 ? vy - 30 : vy + 30, 420, 5);
     return true;
   }
   // défense
@@ -540,10 +588,11 @@ async function finAction(sc, issue) {
     if (gk) {
       await approche(); sc.actif(G); sc.dire(0, 0, 'Ils frappent…'); sc.cam.focus = proj(35, 50); sc.cam.tz = 1.7;
       await contact(() => Son.frappe());
-      const vy = borne(P.y, 44, 56); aller(G, 10, vy, 240);
+      const vy = P.y < 50 ? 44 : 56; plongerGardien(G, 10, vy, 260);
       await allerSon(B, 14, vy, 320, frappe, () => Son.arret());
-      const [gx, gy] = ecran(G); fxEtincelle(sc, gx, gy); sauter(G, 280);
-      sc.dire(0, 0, 'Quel arrêt !'); banniere(sc, 'Arrêt !', 'arret'); fxFoule(sc);
+      const [gx, gy] = ecran(G); fxEtincelle(sc, gx, gy);
+      const nomG = Object.entries(sc.joueurs).find(([, o]) => o === G); sc.dire(0, 0, 'Quel arrêt !'); banniere(sc, 'Arrêt !', 'arret', nomG ? nomCourt(+nomG[0]) : ''); fxFoule(sc);
+      await lober(B, 30, vy < 50 ? vy - 25 : vy + 25, 420, 5); // repoussé loin du but
       return true;
     }
     const d = sc.joueurs[sc.pts[sc.pts.length - 1].c.ji]; sc.actif(d);
@@ -562,7 +611,7 @@ async function finAction(sc, issue) {
   if (issue === 'butAdverse') {
     await approche(); sc.dire(0, 0, 'Ils frappent…'); sc.cam.focus = proj(35, 50); sc.cam.tz = 1.7;
     await contact(() => Son.frappe());
-    const vy = P.y < 50 ? 56 : 44; aller(G, 10, P.y < 50 ? 42 : 58, 280);
+    const vy = P.y < 50 ? 56 : 44; plongerGardien(G, 10, P.y < 50 ? 40 : 60, 300);
     await allerSon(B, -4, vy, 360, frappe, () => { Son.perdu(); Son.oh(); });
     sc.dire(0, 0, 'But adverse'); majScore(0, 1); fxFilet(sc.filetBas); sc.cam.shake = 1.2;
     return true;
