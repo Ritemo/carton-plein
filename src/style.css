@@ -785,3 +785,59 @@ body.direct .jauge .repere{display:none}
 #atScore{font-variant-numeric:tabular-nums;display:inline-block}
 .ap-ban small{display:block;font-size:17px;letter-spacing:.02em;color:#fff;text-align:center;margin-top:2px}
 .tk-badge .tk-num{font:800 3.8px system-ui,sans-serif;text-anchor:middle}
+/* v44 : écran de match allégé, cartes lisibles */
+#adv.compact{padding-top:6px;padding-bottom:6px;min-height:0}
+#adv.compact .titre{margin:0}
+.jauge{margin-bottom:12px}
+.jauge .repere[data-l]::after{content:attr(data-l);position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);font:700 9.5px system-ui,sans-serif;color:rgba(255,255,255,.75);white-space:nowrap;letter-spacing:.02em}
+.jauge .repere.but[data-l]::after{color:#ffd84d}
+#main .carte .nom{font-size:11px;letter-spacing:-.01em}
+#main .carte .piece{font-size:15px}
+#main .carte .haut{font-size:14px}
+button.pz-i{background:none;border:0;color:inherit;font-family:inherit;font-size:12px;font-weight:700;white-space:normal;text-align:center;line-height:1.25;cursor:pointer;padding:4px 8px;border-radius:10px;transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+button.pz-i:active{transform:scale(.97)}
+#main .carte.lueur{animation:lueur 1300ms ease-out}
+@keyframes lueur{0%,100%{box-shadow:none}25%,60%{box-shadow:0 0 0 3px #ffd84d,0 0 18px 4px rgba(255,216,77,.55)}}
+@media (prefers-reduced-motion: reduce){#main .carte.lueur{animation:none;outline:3px solid #ffd84d}}
+.frise-fin{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.ff-tf{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px 6px;border-radius:12px;border:2px solid #000;background:#2a1f5c;font-size:12px;text-align:center;opacity:0;animation:ffIn 320ms cubic-bezier(.23,1,.32,1) forwards;animation-delay:calc(var(--i) * 70ms)}
+.ff-tf .mini-ic{width:18px;height:18px}
+.ff-tf b{font-size:13px;line-height:1.1}
+.ff-tf small{font-size:10.5px;opacity:.75;line-height:1.1;min-height:12px}
+.ff-min{position:absolute;top:3px;left:6px;font-size:10px;opacity:.6;font-variant-numeric:tabular-nums}
+.ff-tf.but{background:#1f7a43;box-shadow:inset 0 0 0 2px #ffd84d}.ff-tf.ok{background:#1f5a7a}.ff-tf.ko{background:#8a2b2b}.ff-tf.occ{background:#6b4f12}
+@keyframes ffIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hdm{display:flex;align-items:center;gap:10px;margin:4px 0 10px;padding:8px 12px;border-radius:14px;border:2px solid #000;background:linear-gradient(90deg,#3a2a8a,#2a1f5c)}
+.hdm .mini-ic{width:30px;height:30px}
+.hdm small{display:block;font-size:11px;color:#ffd84d}
+.hdm b{display:block;font-size:17px}
+.hdm span{font-size:12px;opacity:.8}
+@media (prefers-reduced-motion: reduce){.ff-tf{animation:none;opacity:1}}
+.table .nm .forme{display:inline-flex;gap:2px;margin-left:6px;vertical-align:middle;font-style:normal}
+.table .nm .forme b{width:13px;height:13px;border-radius:3px;font:800 8.5px/13px system-ui,sans-serif;text-align:center;color:#fff}
+.forme .f-V{background:#1f9d55}.forme .f-N{background:#8a8aa0}.forme .f-D{background:#c62828}
+.courbe{margin:4px 0 10px;padding:8px 10px 6px;border-radius:14px;border:2px solid #000;background:#221848}
+.courbe svg{width:100%;height:70px;display:block}
+.courbe .c-ref{stroke:rgba(255,255,255,.15);stroke-dasharray:3 4}
+.courbe .c-l{fill:none;stroke:#ffd23f;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.courbe .c-p{fill:#ffd23f;stroke:#000;stroke-width:1.5}
+.c-leg{display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:.85;gap:6px}
+.c-leg b{font-size:12px;opacity:1;text-align:center}
+/* vestiaire : à faire aujourd'hui */
+.a-faire{margin:10px 0 4px}
+.af-t{font-size:13px;color:#ffd84d;margin:0 0 6px 2px}
+.af-tuiles{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.af-tuiles.n1{grid-template-columns:1fr}.af-tuiles.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.af-tuiles .coupe-ligne{flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:3px;padding:10px 6px;margin:0;min-height:96px}
+.af-tuiles .coupe-ligne img{width:30px;height:30px;margin:0}
+.af-tuiles .coupe-ligne b{font-size:14px;line-height:1.1}
+.af-tuiles .coupe-ligne small{font-size:11px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+/* fondu court entre onglets */
+#vue.entree{animation:vueIn 180ms cubic-bezier(.23,1,.32,1)}
+@keyframes vueIn{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){#vue.entree{animation:none}}
+#nav{position:relative}
+#nav .nav-pill{position:absolute;left:0;top:4px;bottom:4px;border-radius:14px;background:rgba(255,210,63,.16);box-shadow:inset 0 0 0 2px rgba(255,210,63,.45);pointer-events:none;transition:transform 260ms cubic-bezier(.77,0,.175,1)}
+@media (prefers-reduced-motion: reduce){#nav .nav-pill{transition:none}}
+.courbe .c-t{font:700 9px system-ui,sans-serif;fill:rgba(255,255,255,.55)}
+.c-leg{justify-content:center}

@@ -796,6 +796,62 @@ body.direct .jauge .repere{display:none}
 #atScore{font-variant-numeric:tabular-nums;display:inline-block}
 .ap-ban small{display:block;font-size:17px;letter-spacing:.02em;color:#fff;text-align:center;margin-top:2px}
 .tk-badge .tk-num{font:800 3.8px system-ui,sans-serif;text-anchor:middle}
+/* v44 : écran de match allégé, cartes lisibles */
+#adv.compact{padding-top:6px;padding-bottom:6px;min-height:0}
+#adv.compact .titre{margin:0}
+.jauge{margin-bottom:12px}
+.jauge .repere[data-l]::after{content:attr(data-l);position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);font:700 9.5px system-ui,sans-serif;color:rgba(255,255,255,.75);white-space:nowrap;letter-spacing:.02em}
+.jauge .repere.but[data-l]::after{color:#ffd84d}
+#main .carte .nom{font-size:11px;letter-spacing:-.01em}
+#main .carte .piece{font-size:15px}
+#main .carte .haut{font-size:14px}
+button.pz-i{background:none;border:0;color:inherit;font-family:inherit;font-size:12px;font-weight:700;white-space:normal;text-align:center;line-height:1.25;cursor:pointer;padding:4px 8px;border-radius:10px;transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+button.pz-i:active{transform:scale(.97)}
+#main .carte.lueur{animation:lueur 1300ms ease-out}
+@keyframes lueur{0%,100%{box-shadow:none}25%,60%{box-shadow:0 0 0 3px #ffd84d,0 0 18px 4px rgba(255,216,77,.55)}}
+@media (prefers-reduced-motion: reduce){#main .carte.lueur{animation:none;outline:3px solid #ffd84d}}
+.frise-fin{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.ff-tf{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px 6px;border-radius:12px;border:2px solid #000;background:#2a1f5c;font-size:12px;text-align:center;opacity:0;animation:ffIn 320ms cubic-bezier(.23,1,.32,1) forwards;animation-delay:calc(var(--i) * 70ms)}
+.ff-tf .mini-ic{width:18px;height:18px}
+.ff-tf b{font-size:13px;line-height:1.1}
+.ff-tf small{font-size:10.5px;opacity:.75;line-height:1.1;min-height:12px}
+.ff-min{position:absolute;top:3px;left:6px;font-size:10px;opacity:.6;font-variant-numeric:tabular-nums}
+.ff-tf.but{background:#1f7a43;box-shadow:inset 0 0 0 2px #ffd84d}.ff-tf.ok{background:#1f5a7a}.ff-tf.ko{background:#8a2b2b}.ff-tf.occ{background:#6b4f12}
+@keyframes ffIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hdm{display:flex;align-items:center;gap:10px;margin:4px 0 10px;padding:8px 12px;border-radius:14px;border:2px solid #000;background:linear-gradient(90deg,#3a2a8a,#2a1f5c)}
+.hdm .mini-ic{width:30px;height:30px}
+.hdm small{display:block;font-size:11px;color:#ffd84d}
+.hdm b{display:block;font-size:17px}
+.hdm span{font-size:12px;opacity:.8}
+@media (prefers-reduced-motion: reduce){.ff-tf{animation:none;opacity:1}}
+.table .nm .forme{display:inline-flex;gap:2px;margin-left:6px;vertical-align:middle;font-style:normal}
+.table .nm .forme b{width:13px;height:13px;border-radius:3px;font:800 8.5px/13px system-ui,sans-serif;text-align:center;color:#fff}
+.forme .f-V{background:#1f9d55}.forme .f-N{background:#8a8aa0}.forme .f-D{background:#c62828}
+.courbe{margin:4px 0 10px;padding:8px 10px 6px;border-radius:14px;border:2px solid #000;background:#221848}
+.courbe svg{width:100%;height:70px;display:block}
+.courbe .c-ref{stroke:rgba(255,255,255,.15);stroke-dasharray:3 4}
+.courbe .c-l{fill:none;stroke:#ffd23f;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.courbe .c-p{fill:#ffd23f;stroke:#000;stroke-width:1.5}
+.c-leg{display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:.85;gap:6px}
+.c-leg b{font-size:12px;opacity:1;text-align:center}
+/* vestiaire : à faire aujourd'hui */
+.a-faire{margin:10px 0 4px}
+.af-t{font-size:13px;color:#ffd84d;margin:0 0 6px 2px}
+.af-tuiles{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.af-tuiles.n1{grid-template-columns:1fr}.af-tuiles.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.af-tuiles .coupe-ligne{flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:3px;padding:10px 6px;margin:0;min-height:96px}
+.af-tuiles .coupe-ligne img{width:30px;height:30px;margin:0}
+.af-tuiles .coupe-ligne b{font-size:14px;line-height:1.1}
+.af-tuiles .coupe-ligne small{font-size:11px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+/* fondu court entre onglets */
+#vue.entree{animation:vueIn 180ms cubic-bezier(.23,1,.32,1)}
+@keyframes vueIn{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){#vue.entree{animation:none}}
+#nav{position:relative}
+#nav .nav-pill{position:absolute;left:0;top:4px;bottom:4px;border-radius:14px;background:rgba(255,210,63,.16);box-shadow:inset 0 0 0 2px rgba(255,210,63,.45);pointer-events:none;transition:transform 260ms cubic-bezier(.77,0,.175,1)}
+@media (prefers-reduced-motion: reduce){#nav .nav-pill{transition:none}}
+.courbe .c-t{font:700 9px system-ui,sans-serif;fill:rgba(255,255,255,.55)}
+.c-leg{justify-content:center}
 
 </style>
 </head>
@@ -1085,7 +1141,7 @@ function quotas(div) {
 function nouvelleSaison() {
   C.journee = 0;
   const ids = clubsDiv(C.div);
-  C.classement = {}; ids.forEach(id => (C.classement[id] = { pts: 0, j: 0, g: 0, n: 0, p: 0, bp: 0, bc: 0 }));
+  C.classement = {}; ids.forEach(id => (C.classement[id] = { pts: 0, j: 0, g: 0, n: 0, p: 0, bp: 0, bc: 0 })); C.courbe = [];
   C.calendrier = melanger(ids.filter(id => id !== C.club));
   // le rival tombe en milieu de saison si on est dans la même division
   const ir = C.calendrier.indexOf(C.rival);
@@ -1107,6 +1163,9 @@ function enregistrer(a, b, ga, gb) {
   const A = C.classement[a], B = C.classement[b];
   A.j++; B.j++; A.bp += ga; A.bc += gb; B.bp += gb; B.bc += ga;
   if (ga > gb) { A.g++; A.pts += 3; B.p++; } else if (ga < gb) { B.g++; B.pts += 3; A.p++; } else { A.n++; B.n++; A.pts++; B.pts++; }
+  // forme : les 5 derniers résultats (V, N, D)
+  const r = ga > gb ? ['V', 'D'] : ga < gb ? ['D', 'V'] : ['N', 'N'];
+  A.f = (A.f || []).concat(r[0]).slice(-5); B.f = (B.f || []).concat(r[1]).slice(-5);
 }
 function poisson(l) { let k = 0, p = 1; const L = Math.exp(-l); do { k++; p *= hasard(); } while (p > L); return k - 1; }
 function simulerJournee() { // les autres matchs de la journée
@@ -1211,7 +1270,7 @@ function bilanMatch(tab) {
   const sc = `${clubPar(C.club).court} ${gp} - ${gc} ${clubPar(opp).court}` + (tab ? ` (t.a.b. ${tab.p}-${tab.ia})` : '');
   C.journal.unshift({ rival: rivalTxt, s: C.saison, j: C.journee + 1, div: C.div, pays: C.pays, comp: coupe ? `${coupe.nom} · ${coupe.tourJoue}` : null, txt: une, score: sc, opp });
   if (C.journal.length > 60) C.journal.length = 60;
-  if (comp === 'ligue') { C.journee++; majMercato(); C.offres = null; } // les offres de l'été expirent au 1er match
+  if (comp === 'ligue') { C.journee++; majMercato(); C.offres = null; C.courbe = (C.courbe || []).concat(classementTrie().findIndex(l => l.id === C.club) + 1); } // courbe : ta place après chaque journée // les offres de l'été expirent au 1er match
   progresserJeunes(comp === 'ligue' ? 1 : 0.6);
   // récompense au choix seulement après une victoire (ou une qualification)
   const recompenses = (gp > gc || (coupe && coupe.qualifie)) ? genRecompenses(comp === 'eur') : [];
@@ -1624,6 +1683,9 @@ function finTempsFort(type, r, tir) {
   if (type === 'but' || (type === 'occasion' && tir && tir.marque)) { S.score.p++; marque = 'p'; S.buteurs.push(buteurDe(r)); if (r && r.combo) S.stats.butsCombos.push(r.combo.id); if (S.tf < NB_TF / 2) S.stats.but1mt = true; }
   if (type === 'butAdverse' || (type === 'tirAdverse' && tir && tir.marque)) { S.score.ia++; marque = 'ia'; }
   if (type === 'stoppe' || (type === 'tirAdverse' && tir && !tir.marque)) S.stats.arrets++;
+  // frise du match (résumé de fin de match)
+  S.frise = S.frise || [];
+  S.frise.push({ att: enAttaque(), sp: S.type || 'normal', issue: type, marque, tir: tir ? !!tir.marque : null, combo: r && r.combo && r.valides && r.valides.length ? r.combo.nom : '', min: S.minute, ji: r && r.valides && r.valides.length ? r.valides.map(c => c.ji) : [] });
   return marque;
 }
 function retirerJouees(sel) { sel.forEach(c => { S.main = S.main.filter(x => x.id !== c.id); S.defausse.push(c); }); }
@@ -3119,6 +3181,7 @@ function regles() {
 // =====================================================================
 // LE CLUB (HUB) : vestiaire, effectif, boutique, classement, journal
 // =====================================================================
+let NAV_PREC = null;
 function hub(onglet) {
   ONGLET = onglet || ONGLET; document.body.className = 'hub'; Son.tension(0);
   barreHaut();
@@ -3128,7 +3191,15 @@ function hub(onglet) {
   const pret = C.formation.jeunes.some(j => j.prog >= 100);
   const tabs = [['vestiaire', 'stade', 'Vestiaire'], ['effectif', 'maillot', 'Effectif'], ['formation', 'chantier', 'Club'], ['boutique', 'boutique', 'Boutique'], ['competitions', 'classement', 'Compét.'], ['amis', 'poignee', 'Amis']];
   $('#nav').innerHTML = tabs.map(([id, ic, nom]) => `<button class="onglet ${id === ONGLET ? 'on' : ''}" data-o="${id}">${img(ic)}<span>${nom}</span>${id === 'formation' && pret ? '<i class="pastille-notif"></i>' : ''}</button>`).join('');
-  $('#nav').querySelectorAll('.onglet').forEach(b => (b.onclick = () => { Son.clic(); hub(b.dataset.o); }));
+  // l'onglet actif est souligné par une pastille qui glisse depuis l'onglet précédent
+  const iNew = tabs.findIndex(t => t[0] === ONGLET), iOld = NAV_PREC == null ? iNew : NAV_PREC;
+  $('#nav').insertAdjacentHTML('afterbegin', `<i class="nav-pill" style="width:${100 / tabs.length}%;transform:translateX(${iOld * 100}%)"></i>`);
+  if (iOld !== iNew) requestAnimationFrame(() => requestAnimationFrame(() => { const p = $('#nav .nav-pill'); if (p) p.style.transform = `translateX(${iNew * 100}%)`; }));
+  NAV_PREC = iNew;
+  $('#nav').querySelectorAll('.onglet').forEach(b => (b.onclick = () => {
+    Son.clic(); const change = b.dataset.o !== ONGLET; hub(b.dataset.o);
+    if (change) { const v = $('#vue'); v.classList.remove('entree'); void v.offsetWidth; v.classList.add('entree'); }
+  }));
   ({ vestiaire, effectif, formation, boutique, competitions, amis })[ONGLET]();
   if (urlCloud() && ONGLET !== 'amis') chargerSocial().then(majPastilleAmis).catch(() => { });
   if (!COOP) verserPrimeSolo();
@@ -3166,8 +3237,9 @@ function vestiaire() {
     : `${img(COUPES[cp.k].ic)} ${m.nom} · ${m.tour}`;
   const sousOpp = ligue ? `${rangDe(opp.id)}e · ${C.classement[opp.id].pts} pts` : opp.pays !== C.pays ? `${drapeau(opp.pays, 16)} ${nomDiv(C.divisions[opp.id] || opp.div, opp.pays)}` : nomDiv(C.divisions[opp.id]);
   const rep = C.ansD1 ? `<span class="chip">${img('etoile')}Réputation ${C.ansD1}</span>` : '';
+  // à faire aujourd'hui : petites tuiles côte à côte sous le match
+  const aFaire = [pressePrete() && !COOP ? `<button class="coupe-ligne presse" id="bPresse" data-merc="1">${img('journal')}<b class="lil">Presse</b><small>Les journalistes t’attendent</small></button>` : '', carteEntrainement(), carteTourneeHTML()].filter(Boolean);
   vue(`<div class="page">${bandeauCoop()}
-    ${bulle('dede', conseil)}
     <div class="prochain ${derby ? 'derby' : ''} ${!ligue ? 'coupe ' + (m.comp === 'eur' ? 'europe' : '') : ''}">
       <div class="pm-haut lil">${entete}</div>
       <div class="pm-affiche"><div class="pm-club">${blason(moi, 64)}<b class="lil">${moi.nom}</b><small>${ligue ? `${rang}e · ${l.pts} pts` : nomDiv(C.div)}</small></div><div class="pm-vs lil">VS</div><div class="pm-club">${blason(opp, 64)}<b class="lil">${opp.nom}</b><small>${sousOpp}</small></div></div>
@@ -3175,9 +3247,8 @@ function vestiaire() {
       <div class="pm-detail">${STYLES[opp.style].txt}. Météo : ${met.txt.toLowerCase()}.${C.ansD1 ? ` Réputation ${C.ansD1} : tout le monde te prend au sérieux, adversaires +${Math.round(DIFF.r * C.ansD1 * 100)} %.` : ''}</div>
       <button class="btn gros large" id="bJouer">${COOP && C.coop.relais ? 'Jouer la 2e mi-temps' : COOP ? 'Jouer la 1re mi-temps' : ligue ? 'Jouer le match' : 'Jouer le ' + m.tour.toLowerCase()}</button>
     </div>
-    ${pressePrete() && !COOP ? `<button class="coupe-ligne presse" id="bPresse" data-merc="1">${img('journal')}<b class="lil">Conférence de presse</b><small>Les journalistes t’attendent</small></button>` : ''}
-    ${carteEntrainement()}
-    ${carteTourneeHTML()}
+    ${aFaire.length ? `<div class="a-faire"><div class="af-t lil">Aujourd’hui</div><div class="af-tuiles n${aFaire.length}">${aFaire.join('')}</div></div>` : ''}
+    ${bulle('dede', conseil)}
     ${C.offres && C.offres.length && C.journee === 0 && !COOP ? `<button class="coupe-ligne mercato" id="bOffres" data-merc="1">${img('poignee')}<b class="lil">${C.offres.length} club${C.offres.length > 1 ? 's' : ''} te ${C.offres.length > 1 ? 'veulent' : 'veut'}</b><small>Voir les offres avant le 1er match</small></button>` : ''}
     ${fenetreMercato() ? `<button class="coupe-ligne mercato" id="bMerc" data-merc="1">${img('poignee')}<b class="lil">Mercato ${fenetreMercato() === 'ete' ? 'd’été' : 'd’hiver'} ouvert</b><small>${C.mercato ? C.mercato.liste.length : 0} joueurs à recruter</small></button>` : ''}
     ${coupesResume()}
@@ -3382,10 +3453,21 @@ function competitions() {
   vue(`<div class="page"><div class="segments">${segs.map(([k, n]) => `<button class="seg ${SEG === k ? 'on' : ''}" data-g="${k}">${n}</button>`).join('')}</div>${corps}</div>`);
   document.querySelectorAll('[data-g]').forEach(b => (b.onclick = () => { Son.clic(); SEG = b.dataset.g; competitions(); }));
 }
+// ta place au fil de la saison (1er en haut)
+function courbeHTML(n) {
+  const L = C.courbe || []; if (L.length < 2) return '';
+  const W = 300, H = 70, x = i => 24 + i * (W - 34) / Math.max(1, (C.calendrier.length || L.length) - 1), y = r => 8 + (r - 1) * (H - 16) / Math.max(1, n - 1);
+  const pts = L.map((r, i) => `${x(i).toFixed(1)},${y(r).toFixed(1)}`).join(' '), der = L[L.length - 1];
+  return `<div class="courbe"><svg viewBox="0 0 ${W} ${H}" aria-label="Ta place au fil de la saison">
+    <line x1="24" x2="${W - 10}" y1="${y(1)}" y2="${y(1)}" class="c-ref"/><line x1="24" x2="${W - 10}" y1="${y(n)}" y2="${y(n)}" class="c-ref"/>
+    <text x="2" y="${y(1) + 3}" class="c-t">1er</text><text x="2" y="${y(n) + 3}" class="c-t">${n}e</text><polyline points="${pts}" class="c-l"/><circle cx="${x(L.length - 1)}" cy="${y(der)}" r="4" class="c-p"/></svg>
+    <div class="c-leg"><b class="lil">${der}${der === 1 ? 'er' : 'e'} aujourd’hui · meilleure place : ${Math.min(...L)}${Math.min(...L) === 1 ? 'er' : 'e'}</b></div></div>`;
+}
 function segClassement() {
   const t = classementTrie(), n = t.length, Q = quotas(C.div), poule = aGroupes(C.pays, C.div) ? ` · groupe ${C.groupes[C.club]}` : '';
   return `<h1 class="lil titre-page">${nomDiv(C.div)}${poule}</h1><p class="astuce">${C.journee ? `Après ${C.journee} journée${C.journee > 1 ? 's' : ''} sur ${C.calendrier.length}` : `${C.calendrier.length} journées, matchs aller`}</p>
-    <div class="table">${t.map((l, i) => { const cl = clubPar(l.id); const zone = i < Q.up ? 'montee' : i < Q.europe ? 'europe' : i >= n - Q.down ? 'descente' : ''; return `<div class="ligne ${l.id === C.club ? 'moi' : ''} ${zone}"><span class="rg lil">${i + 1}</span>${blason(cl, 22)}<span class="nm">${cl.nom}${l.id === C.rival ? ' ' + img('derby', 'mini-ic') : ''}</span><span class="st">${l.j} j · ${l.bp}-${l.bc}</span><span class="pt lil">${l.pts}</span></div>`; }).join('')}</div>
+    ${courbeHTML(n)}
+    <div class="table">${t.map((l, i) => { const cl = clubPar(l.id); const zone = i < Q.up ? 'montee' : i < Q.europe ? 'europe' : i >= n - Q.down ? 'descente' : ''; return `<div class="ligne ${l.id === C.club ? 'moi' : ''} ${zone}"><span class="rg lil">${i + 1}</span>${blason(cl, 22)}<span class="nm">${cl.nom}${l.id === C.rival ? ' ' + img('derby', 'mini-ic') : ''}${l.f && l.f.length ? `<i class="forme">${l.f.map(x => `<b class="f-${x}">${x}</b>`).join('')}</i>` : ''}</span><span class="st">${l.j} j · ${l.bp}-${l.bc}</span><span class="pt lil">${l.pts}</span></div>`; }).join('')}</div>
     <p class="astuce">${Q.up ? `<span class="pastille montee"></span> ${Q.up === 1 ? 'Le premier monte' : `Les ${Q.up} premiers montent`}. ` : '<span class="pastille europe"></span> 1er et 2e : Coupe des Champions. 3e et 4e : Coupe d’Europe. '}${Q.down ? `<span class="pastille descente"></span> Les ${Q.down} derniers descendent.` : ''}</p>`;
 }
 function segCoupes() {
@@ -3516,18 +3598,30 @@ function afficherMatch() {
   }));
   const adv = $('#adv');
   const nb = n => S.fourchette ? `<span class="fourch">${S.fourchette[0]}<small>-</small>${S.fourchette[1]}</span>` : `<span class="${n >= 100 ? 'l3' : ''}">${n}</span>`;
-  adv.classList.toggle('special', !!sp); adv.classList.remove('en-action');
+  // l'explication de la règle ne sert qu'aux débuts ; ensuite, la jauge la montre (seuils « occasion » et « but »)
+  const explique = !!S.tuto || (!profil().experimente && (C.matchsCoach || 0) < 6);
+  adv.classList.toggle('special', !!sp); adv.classList.remove('en-action'); adv.classList.toggle('compact', !explique && !sp);
   if (S.comp === 'direct') adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${echap(S.ami.pseudo)} ${att ? 'défend' : 'attaque'}</div><div class="sous">${att ? 'Il pose ses défenseurs en même temps que toi. Fais le plus gros total.' : 'Il prépare son attaque en même temps. Défends fort.'}</div></div><div class="cible ${att ? 'mur' : 'danger'} lil">${img(att ? 'mur' : 'feu', 'fond')}<span>?</span></div>`;
-  else if (att) adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${sp ? sp.nom + ' !' : S.eq.ia.nom + ' défend'}</div><div class="sous">${sp ? sp.txt : (S.fourchette ? 'Le mur est quelque part dans la fourchette. Au-dessus : <b>but</b>. Dès 70 % : <b>occasion</b>.' : 'Dépasse le mur : <b>but</b>. Dès 70 % : <b>occasion</b>.')}</div></div><div class="cible mur lil">${img('mur', 'fond')}${nb(S.cible)}</div>`;
+  else if (att) adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${sp ? sp.nom + ' !' : S.eq.ia.nom + ' défend'}</div>${sp ? `<div class="sous">${sp.txt}</div>` : explique ? `<div class="sous">${S.fourchette ? 'Le mur est quelque part dans la fourchette. Au-dessus : <b>but</b>. Dès 70 % : <b>occasion</b>.' : 'Dépasse le mur : <b>but</b>. Dès 70 % : <b>occasion</b>.'}</div>` : ''}</div><div class="cible mur lil">${img('mur', 'fond')}${nb(S.cible)}</div>`;
   else if (S.type === 'penalty') adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">Penalty pour ${S.eq.ia.nom}</div><div class="sous">Faute dans la surface !</div></div><div class="cible danger lil">${img('filet', 'fond')}</div>`;
-  else adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${S.eq.ia.nom} : ${comboPar(S.intention).nom}</div><div class="sous">Atteins <b>${S.fourchette ? `${S.fourchette[0]} à ${S.fourchette[1]}` : S.cible}</b> avec tes défenseurs.</div></div><div class="cible danger lil">${img('feu', 'fond')}${nb(S.cible)}</div>`;
+  else adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${S.eq.ia.nom} : ${comboPar(S.intention).nom}</div>${explique ? `<div class="sous">Atteins <b>${S.fourchette ? `${S.fourchette[0]} à ${S.fourchette[1]}` : S.cible}</b> avec tes défenseurs.</div>` : ''}</div><div class="cible danger lil">${img('feu', 'fond')}${nb(S.cible)}</div>`;
   zoneAction();
 }
 function zoneAction() {
   const att = enAttaque(), ac = $('#action'), bt = $('#actions'), mn = $('#main');
   const tb = $('#tuto-b'); if (tb) tb.innerHTML = bulleTuto();
   const pz = $('#possibles');
-  if (pz) { const t = S.phase === 'choix' && !S.modeChange && !S.tuto ? indice() : ''; pz.innerHTML = t ? `<span class="pz-i">${img('ampoule', 'ic')}${t}</span>` : ''; }
+  if (pz) {
+    const t = S.phase === 'choix' && !S.modeChange && !S.tuto ? indice() : '';
+    pz.innerHTML = t ? `<button class="pz-i">${img('ampoule', 'ic')}${t}</button>` : '';
+    // toucher l'indice fait briller les cartes qui entrent dans une combinaison, sans dire laquelle jouer
+    const b = pz.querySelector('.pz-i');
+    if (b) b.onclick = () => {
+      const ids = new Set(possibilites().filter(p => p.type === 'combo').flatMap(p => p.sel.map(c => c.id)));
+      if (!ids.size) return;
+      Son.clic(); document.querySelectorAll('#main .carte').forEach(el => { if (ids.has(+el.dataset.id)) { el.classList.remove('lueur'); void el.offsetWidth; el.classList.add('lueur'); } });
+    };
+  }
   bt.innerHTML = '';
   const ph = S.phase;
   if (ph === 'choix' || ph === 'calcul' || ph === 'attente') {
@@ -3536,7 +3630,7 @@ function zoneAction() {
     const sb = seuilBut();
     ac.innerHTML = `<div class="ruban lil ${vide ? 'vide' : ''}">${vide ? (S.modeChange ? 'Échange : touche les cartes à remplacer' : `${att ? 'Ton attaque' : 'Ta défense'} : jusqu'à ${maxJouees()} carte${maxJouees() > 1 ? 's' : ''}${S.main.some(c => estConsigne(c.t)) ? ' + 1 consigne' : ''}`) : r.combo.nom + (r.niv > 1 ? ` <small>niv. ${r.niv}</small>` : '')}</div>
       <div class="calcul"><div class="boite-pts"><span class="n lil">${vide ? 0 : pts}</span><small>points</small></div><div class="fois lil">×</div><div class="boite-mult"><span class="n lil">${vide ? 1 : fmt(mult)}</span><small>combo</small></div><div class="fois lil">=</div><div class="total"><span class="n lil">${vide ? 0 : tot}</span></div></div>
-      <div class="jauge"><div class="rempli"></div>${S.fourchette ? (() => { const R = refCible(), s = att ? sb : 1, a = S.fourchette[0] * s / R / 1.3 * 100, b = S.fourchette[1] * s / R / 1.3 * 100; return `<span class="repere occ" style="left:${0.7 * S.fourchette[0] / R / 1.3 * 100}%"></span><span class="bande" style="left:${a}%;width:${b - a}%"></span>`; })() : `<span class="repere occ" style="left:${70 / 1.3}%"></span>`}<span class="repere but" style="left:${(S.fourchette ? (att ? sb : 1) * S.fourchette[1] / refCible() : (att ? sb : 1)) * 100 / 1.3}%">${img(att ? 'ballon' : 'bouclier')}</span></div>
+      <div class="jauge"><div class="rempli"></div>${S.fourchette ? (() => { const R = refCible(), s = att ? sb : 1, a = S.fourchette[0] * s / R / 1.3 * 100, b = S.fourchette[1] * s / R / 1.3 * 100; return `<span class="repere occ" data-l="occasion" style="left:${0.7 * S.fourchette[0] / R / 1.3 * 100}%"></span><span class="bande" style="left:${a}%;width:${b - a}%"></span>`; })() : `<span class="repere occ" data-l="occasion" style="left:${70 / 1.3}%"></span>`}<span class="repere but" data-l="${att ? 'but' : 'stoppé'}" style="left:${(S.fourchette ? (att ? sb : 1) * S.fourchette[1] / refCible() : (att ? sb : 1)) * 100 / 1.3}%">${img(att ? 'ballon' : 'bouclier')}</span></div>
       <div class="detail">${vide ? '' : detailCalcul(r)}</div>
       ${!vide && r.futur && r.futur.length ? `<div class="futur">${img('sablier', 'mini-ic')} Au prochain temps fort : ${r.futur.map(t => TYPES[t].txt.replace('Ton prochain temps fort ', '').replace(' au prochain temps fort', '').replace('Prochain objectif adverse', 'objectif adverse')).join(' · ')}</div>` : ''}`;
     majJauge(enCalc ? (S.anim.total == null ? 0 : S.anim.total) : (vide ? 0 : r.total));
@@ -3943,9 +4037,35 @@ function seanceTab() {
   };
   modal(`${img('filet', 'grande-ic')}<h1 class="lil">Égalité !</h1><p>${S.score.p} - ${S.score.ia} : tout se joue aux tirs au but. 5 tirs chacun, puis mort subite.</p><div class="btns"><button class="btn gros" id="mGo">C'est parti</button></div>`, () => ($('#mGo').onclick = () => { fermerModal(); rendre(null); }));
 }
+// ---------- résumé visuel : les temps forts du match, puis l'homme du match ----------
+const ISSUES = {
+  but: ['BUT', 'but'], occasion: ['Occasion', 'occ'], rate: ['Mur', 'rate'], stoppe: ['Stoppé', 'ok'], butAdverse: ['But encaissé', 'ko'], tirAdverse: ['Tir adverse', 'occ'], rien: ['Rien', 'rate']
+};
+function friseHTML() {
+  const F = S.frise || []; if (!F.length) return '';
+  return `<div class="frise-fin">${F.map((f, i) => {
+    let [lib, cls] = ISSUES[f.issue] || [f.issue, 'rate'];
+    if (f.issue === 'occasion') [lib, cls] = f.tir ? ['But', 'but'] : ['Occasion ratée', 'rate'];
+    if (f.issue === 'tirAdverse') [lib, cls] = f.tir ? ['But encaissé', 'ko'] : ['Arrêt', 'ok'];
+    if (f.sp === 'penalty') lib = (f.tir ? 'Penalty encaissé' : 'Penalty arrêté');
+    return `<div class="ff-tf ${f.att ? 'a' : 'd'} ${cls}" style="--i:${i}"><span class="ff-min lil">${f.min || ''}’</span>${img(f.att ? 'ballon' : 'bouclier', 'mini-ic')}<b>${lib}</b><small>${f.combo || (f.sp && f.sp !== 'normal' ? TF_SPECIAUX[f.sp] ? TF_SPECIAUX[f.sp].nom : '' : '')}</small></div>`;
+  }).join('')}</div>`;
+}
+// homme du match : celui qui a le plus pesé (cartes jouées, buts, arrêts décisifs)
+function hommeDuMatch() {
+  const sc = {};
+  (S.frise || []).forEach(f => f.ji.forEach(ji => (sc[ji] = (sc[ji] || 0) + 1 + (f.issue === 'stoppe' || (f.issue === 'tirAdverse' && !f.tir) ? 0.5 : 0))));
+  (S.buteurs || []).forEach(ji => (sc[ji] = (sc[ji] || 0) + 3));
+  const L = Object.entries(sc).filter(([ji]) => C.effectif[ji] && !C.effectif[ji].parti).sort((a, b) => b[1] - a[1]);
+  if (!L.length) return null;
+  const ji = +L[0][0], buts = (S.buteurs || []).filter(x => x === ji).length, cartes = (S.frise || []).reduce((n, f) => n + f.ji.filter(x => x === ji).length, 0);
+  return { ji, txt: [buts ? `${buts} but${buts > 1 ? 's' : ''}` : '', `${cartes} carte${cartes > 1 ? 's' : ''} jouée${cartes > 1 ? 's' : ''}`].filter(Boolean).join(', ') };
+}
 function ecranFin(tab) {
   const gp = S.score.p, gc = S.score.ia, opp = S.eq.ia;
   const derby = S.opp === C.rival, cr = derby ? coachRival() : null;
+  const hdm = hommeDuMatch();
+  if (hdm && !COOP) { S.xpMatch = S.xpMatch || {}; S.xpMatch[hdm.ji] = (S.xpMatch[hdm.ji] || 0) + 2; }
   const bilan = bilanMatch(tab), cp = bilan.coupe;
   if (COOP) finMatchCoop(gp, gc, cp && cp.gagne);
   const chap = chapitreDuMatch({ gp, gc, derby, trophee: cp && cp.gagne });
@@ -3959,6 +4079,8 @@ function ecranFin(tab) {
     <div class="score-fin lil">${blason(S.eq.p, 50)}<span>${gp} - ${gc}</span>${blason(opp, 50)}</div>
     ${tab ? `<div class="buteurs">Tirs au but : ${tab.p} - ${tab.ia}</div>` : ''}
     ${S.buteurs.length ? `<div class="buteurs">${img('ballon', 'mini-ic')} ${S.buteurs.map(ji => C.effectif[ji].nom).join(', ')}</div>` : ''}
+    ${friseHTML()}
+    ${hdm ? `<div class="hdm">${img('etoile', 'mini-ic')}<div><small class="lil">Homme du match</small><b class="lil">${C.effectif[hdm.ji].nom}</b><span>${hdm.txt} · +2 expérience</span></div></div>` : ''}
     ${cpTxt}
     <div class="journal-une"><div class="une-logo lil">${img('journal', 'mini-ic')} La Une</div><div class="une-t">${bilan.une}</div><div class="une-s">Meilleure action : ${S.stats.meilleurCombo || 'aucune'} à ${S.stats.meilleur}</div>${C.journal[0] && C.journal[0].rival ? `<div class="une-s">${C.journal[0].rival}</div>` : ''}</div>
     ${bilan.defi ? `<div class="cp-res ${bilan.defiOk ? 'or' : ''}">${img('medaille', 'mini-ic')} Défi « ${bilan.defi.txt} » ${bilan.defiOk ? `réussi : +${PRIME_DEFI}` : 'manqué'}</div>` : ''}

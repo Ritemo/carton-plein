@@ -103,7 +103,7 @@ function quotas(div) {
 function nouvelleSaison() {
   C.journee = 0;
   const ids = clubsDiv(C.div);
-  C.classement = {}; ids.forEach(id => (C.classement[id] = { pts: 0, j: 0, g: 0, n: 0, p: 0, bp: 0, bc: 0 }));
+  C.classement = {}; ids.forEach(id => (C.classement[id] = { pts: 0, j: 0, g: 0, n: 0, p: 0, bp: 0, bc: 0 })); C.courbe = [];
   C.calendrier = melanger(ids.filter(id => id !== C.club));
   // le rival tombe en milieu de saison si on est dans la même division
   const ir = C.calendrier.indexOf(C.rival);
@@ -125,6 +125,9 @@ function enregistrer(a, b, ga, gb) {
   const A = C.classement[a], B = C.classement[b];
   A.j++; B.j++; A.bp += ga; A.bc += gb; B.bp += gb; B.bc += ga;
   if (ga > gb) { A.g++; A.pts += 3; B.p++; } else if (ga < gb) { B.g++; B.pts += 3; A.p++; } else { A.n++; B.n++; A.pts++; B.pts++; }
+  // forme : les 5 derniers résultats (V, N, D)
+  const r = ga > gb ? ['V', 'D'] : ga < gb ? ['D', 'V'] : ['N', 'N'];
+  A.f = (A.f || []).concat(r[0]).slice(-5); B.f = (B.f || []).concat(r[1]).slice(-5);
 }
 function poisson(l) { let k = 0, p = 1; const L = Math.exp(-l); do { k++; p *= hasard(); } while (p > L); return k - 1; }
 function simulerJournee() { // les autres matchs de la journée
@@ -229,7 +232,7 @@ function bilanMatch(tab) {
   const sc = `${clubPar(C.club).court} ${gp} - ${gc} ${clubPar(opp).court}` + (tab ? ` (t.a.b. ${tab.p}-${tab.ia})` : '');
   C.journal.unshift({ rival: rivalTxt, s: C.saison, j: C.journee + 1, div: C.div, pays: C.pays, comp: coupe ? `${coupe.nom} · ${coupe.tourJoue}` : null, txt: une, score: sc, opp });
   if (C.journal.length > 60) C.journal.length = 60;
-  if (comp === 'ligue') { C.journee++; majMercato(); C.offres = null; } // les offres de l'été expirent au 1er match
+  if (comp === 'ligue') { C.journee++; majMercato(); C.offres = null; C.courbe = (C.courbe || []).concat(classementTrie().findIndex(l => l.id === C.club) + 1); } // courbe : ta place après chaque journée // les offres de l'été expirent au 1er match
   progresserJeunes(comp === 'ligue' ? 1 : 0.6);
   // récompense au choix seulement après une victoire (ou une qualification)
   const recompenses = (gp > gc || (coupe && coupe.qualifie)) ? genRecompenses(comp === 'eur') : [];

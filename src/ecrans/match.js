@@ -36,18 +36,30 @@ function afficherMatch() {
   }));
   const adv = $('#adv');
   const nb = n => S.fourchette ? `<span class="fourch">${S.fourchette[0]}<small>-</small>${S.fourchette[1]}</span>` : `<span class="${n >= 100 ? 'l3' : ''}">${n}</span>`;
-  adv.classList.toggle('special', !!sp); adv.classList.remove('en-action');
+  // l'explication de la règle ne sert qu'aux débuts ; ensuite, la jauge la montre (seuils « occasion » et « but »)
+  const explique = !!S.tuto || (!profil().experimente && (C.matchsCoach || 0) < 6);
+  adv.classList.toggle('special', !!sp); adv.classList.remove('en-action'); adv.classList.toggle('compact', !explique && !sp);
   if (S.comp === 'direct') adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${echap(S.ami.pseudo)} ${att ? 'défend' : 'attaque'}</div><div class="sous">${att ? 'Il pose ses défenseurs en même temps que toi. Fais le plus gros total.' : 'Il prépare son attaque en même temps. Défends fort.'}</div></div><div class="cible ${att ? 'mur' : 'danger'} lil">${img(att ? 'mur' : 'feu', 'fond')}<span>?</span></div>`;
-  else if (att) adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${sp ? sp.nom + ' !' : S.eq.ia.nom + ' défend'}</div><div class="sous">${sp ? sp.txt : (S.fourchette ? 'Le mur est quelque part dans la fourchette. Au-dessus : <b>but</b>. Dès 70 % : <b>occasion</b>.' : 'Dépasse le mur : <b>but</b>. Dès 70 % : <b>occasion</b>.')}</div></div><div class="cible mur lil">${img('mur', 'fond')}${nb(S.cible)}</div>`;
+  else if (att) adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${sp ? sp.nom + ' !' : S.eq.ia.nom + ' défend'}</div>${sp ? `<div class="sous">${sp.txt}</div>` : explique ? `<div class="sous">${S.fourchette ? 'Le mur est quelque part dans la fourchette. Au-dessus : <b>but</b>. Dès 70 % : <b>occasion</b>.' : 'Dépasse le mur : <b>but</b>. Dès 70 % : <b>occasion</b>.'}</div>` : ''}</div><div class="cible mur lil">${img('mur', 'fond')}${nb(S.cible)}</div>`;
   else if (S.type === 'penalty') adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">Penalty pour ${S.eq.ia.nom}</div><div class="sous">Faute dans la surface !</div></div><div class="cible danger lil">${img('filet', 'fond')}</div>`;
-  else adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${S.eq.ia.nom} : ${comboPar(S.intention).nom}</div><div class="sous">Atteins <b>${S.fourchette ? `${S.fourchette[0]} à ${S.fourchette[1]}` : S.cible}</b> avec tes défenseurs.</div></div><div class="cible danger lil">${img('feu', 'fond')}${nb(S.cible)}</div>`;
+  else adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${S.eq.ia.nom} : ${comboPar(S.intention).nom}</div>${explique ? `<div class="sous">Atteins <b>${S.fourchette ? `${S.fourchette[0]} à ${S.fourchette[1]}` : S.cible}</b> avec tes défenseurs.</div>` : ''}</div><div class="cible danger lil">${img('feu', 'fond')}${nb(S.cible)}</div>`;
   zoneAction();
 }
 function zoneAction() {
   const att = enAttaque(), ac = $('#action'), bt = $('#actions'), mn = $('#main');
   const tb = $('#tuto-b'); if (tb) tb.innerHTML = bulleTuto();
   const pz = $('#possibles');
-  if (pz) { const t = S.phase === 'choix' && !S.modeChange && !S.tuto ? indice() : ''; pz.innerHTML = t ? `<span class="pz-i">${img('ampoule', 'ic')}${t}</span>` : ''; }
+  if (pz) {
+    const t = S.phase === 'choix' && !S.modeChange && !S.tuto ? indice() : '';
+    pz.innerHTML = t ? `<button class="pz-i">${img('ampoule', 'ic')}${t}</button>` : '';
+    // toucher l'indice fait briller les cartes qui entrent dans une combinaison, sans dire laquelle jouer
+    const b = pz.querySelector('.pz-i');
+    if (b) b.onclick = () => {
+      const ids = new Set(possibilites().filter(p => p.type === 'combo').flatMap(p => p.sel.map(c => c.id)));
+      if (!ids.size) return;
+      Son.clic(); document.querySelectorAll('#main .carte').forEach(el => { if (ids.has(+el.dataset.id)) { el.classList.remove('lueur'); void el.offsetWidth; el.classList.add('lueur'); } });
+    };
+  }
   bt.innerHTML = '';
   const ph = S.phase;
   if (ph === 'choix' || ph === 'calcul' || ph === 'attente') {
@@ -56,7 +68,7 @@ function zoneAction() {
     const sb = seuilBut();
     ac.innerHTML = `<div class="ruban lil ${vide ? 'vide' : ''}">${vide ? (S.modeChange ? 'Échange : touche les cartes à remplacer' : `${att ? 'Ton attaque' : 'Ta défense'} : jusqu'à ${maxJouees()} carte${maxJouees() > 1 ? 's' : ''}${S.main.some(c => estConsigne(c.t)) ? ' + 1 consigne' : ''}`) : r.combo.nom + (r.niv > 1 ? ` <small>niv. ${r.niv}</small>` : '')}</div>
       <div class="calcul"><div class="boite-pts"><span class="n lil">${vide ? 0 : pts}</span><small>points</small></div><div class="fois lil">×</div><div class="boite-mult"><span class="n lil">${vide ? 1 : fmt(mult)}</span><small>combo</small></div><div class="fois lil">=</div><div class="total"><span class="n lil">${vide ? 0 : tot}</span></div></div>
-      <div class="jauge"><div class="rempli"></div>${S.fourchette ? (() => { const R = refCible(), s = att ? sb : 1, a = S.fourchette[0] * s / R / 1.3 * 100, b = S.fourchette[1] * s / R / 1.3 * 100; return `<span class="repere occ" style="left:${0.7 * S.fourchette[0] / R / 1.3 * 100}%"></span><span class="bande" style="left:${a}%;width:${b - a}%"></span>`; })() : `<span class="repere occ" style="left:${70 / 1.3}%"></span>`}<span class="repere but" style="left:${(S.fourchette ? (att ? sb : 1) * S.fourchette[1] / refCible() : (att ? sb : 1)) * 100 / 1.3}%">${img(att ? 'ballon' : 'bouclier')}</span></div>
+      <div class="jauge"><div class="rempli"></div>${S.fourchette ? (() => { const R = refCible(), s = att ? sb : 1, a = S.fourchette[0] * s / R / 1.3 * 100, b = S.fourchette[1] * s / R / 1.3 * 100; return `<span class="repere occ" data-l="occasion" style="left:${0.7 * S.fourchette[0] / R / 1.3 * 100}%"></span><span class="bande" style="left:${a}%;width:${b - a}%"></span>`; })() : `<span class="repere occ" data-l="occasion" style="left:${70 / 1.3}%"></span>`}<span class="repere but" data-l="${att ? 'but' : 'stoppé'}" style="left:${(S.fourchette ? (att ? sb : 1) * S.fourchette[1] / refCible() : (att ? sb : 1)) * 100 / 1.3}%">${img(att ? 'ballon' : 'bouclier')}</span></div>
       <div class="detail">${vide ? '' : detailCalcul(r)}</div>
       ${!vide && r.futur && r.futur.length ? `<div class="futur">${img('sablier', 'mini-ic')} Au prochain temps fort : ${r.futur.map(t => TYPES[t].txt.replace('Ton prochain temps fort ', '').replace(' au prochain temps fort', '').replace('Prochain objectif adverse', 'objectif adverse')).join(' · ')}</div>` : ''}`;
     majJauge(enCalc ? (S.anim.total == null ? 0 : S.anim.total) : (vide ? 0 : r.total));
@@ -463,9 +475,35 @@ function seanceTab() {
   };
   modal(`${img('filet', 'grande-ic')}<h1 class="lil">Égalité !</h1><p>${S.score.p} - ${S.score.ia} : tout se joue aux tirs au but. 5 tirs chacun, puis mort subite.</p><div class="btns"><button class="btn gros" id="mGo">C'est parti</button></div>`, () => ($('#mGo').onclick = () => { fermerModal(); rendre(null); }));
 }
+// ---------- résumé visuel : les temps forts du match, puis l'homme du match ----------
+const ISSUES = {
+  but: ['BUT', 'but'], occasion: ['Occasion', 'occ'], rate: ['Mur', 'rate'], stoppe: ['Stoppé', 'ok'], butAdverse: ['But encaissé', 'ko'], tirAdverse: ['Tir adverse', 'occ'], rien: ['Rien', 'rate']
+};
+function friseHTML() {
+  const F = S.frise || []; if (!F.length) return '';
+  return `<div class="frise-fin">${F.map((f, i) => {
+    let [lib, cls] = ISSUES[f.issue] || [f.issue, 'rate'];
+    if (f.issue === 'occasion') [lib, cls] = f.tir ? ['But', 'but'] : ['Occasion ratée', 'rate'];
+    if (f.issue === 'tirAdverse') [lib, cls] = f.tir ? ['But encaissé', 'ko'] : ['Arrêt', 'ok'];
+    if (f.sp === 'penalty') lib = (f.tir ? 'Penalty encaissé' : 'Penalty arrêté');
+    return `<div class="ff-tf ${f.att ? 'a' : 'd'} ${cls}" style="--i:${i}"><span class="ff-min lil">${f.min || ''}’</span>${img(f.att ? 'ballon' : 'bouclier', 'mini-ic')}<b>${lib}</b><small>${f.combo || (f.sp && f.sp !== 'normal' ? TF_SPECIAUX[f.sp] ? TF_SPECIAUX[f.sp].nom : '' : '')}</small></div>`;
+  }).join('')}</div>`;
+}
+// homme du match : celui qui a le plus pesé (cartes jouées, buts, arrêts décisifs)
+function hommeDuMatch() {
+  const sc = {};
+  (S.frise || []).forEach(f => f.ji.forEach(ji => (sc[ji] = (sc[ji] || 0) + 1 + (f.issue === 'stoppe' || (f.issue === 'tirAdverse' && !f.tir) ? 0.5 : 0))));
+  (S.buteurs || []).forEach(ji => (sc[ji] = (sc[ji] || 0) + 3));
+  const L = Object.entries(sc).filter(([ji]) => C.effectif[ji] && !C.effectif[ji].parti).sort((a, b) => b[1] - a[1]);
+  if (!L.length) return null;
+  const ji = +L[0][0], buts = (S.buteurs || []).filter(x => x === ji).length, cartes = (S.frise || []).reduce((n, f) => n + f.ji.filter(x => x === ji).length, 0);
+  return { ji, txt: [buts ? `${buts} but${buts > 1 ? 's' : ''}` : '', `${cartes} carte${cartes > 1 ? 's' : ''} jouée${cartes > 1 ? 's' : ''}`].filter(Boolean).join(', ') };
+}
 function ecranFin(tab) {
   const gp = S.score.p, gc = S.score.ia, opp = S.eq.ia;
   const derby = S.opp === C.rival, cr = derby ? coachRival() : null;
+  const hdm = hommeDuMatch();
+  if (hdm && !COOP) { S.xpMatch = S.xpMatch || {}; S.xpMatch[hdm.ji] = (S.xpMatch[hdm.ji] || 0) + 2; }
   const bilan = bilanMatch(tab), cp = bilan.coupe;
   if (COOP) finMatchCoop(gp, gc, cp && cp.gagne);
   const chap = chapitreDuMatch({ gp, gc, derby, trophee: cp && cp.gagne });
@@ -479,6 +517,8 @@ function ecranFin(tab) {
     <div class="score-fin lil">${blason(S.eq.p, 50)}<span>${gp} - ${gc}</span>${blason(opp, 50)}</div>
     ${tab ? `<div class="buteurs">Tirs au but : ${tab.p} - ${tab.ia}</div>` : ''}
     ${S.buteurs.length ? `<div class="buteurs">${img('ballon', 'mini-ic')} ${S.buteurs.map(ji => C.effectif[ji].nom).join(', ')}</div>` : ''}
+    ${friseHTML()}
+    ${hdm ? `<div class="hdm">${img('etoile', 'mini-ic')}<div><small class="lil">Homme du match</small><b class="lil">${C.effectif[hdm.ji].nom}</b><span>${hdm.txt} · +2 expérience</span></div></div>` : ''}
     ${cpTxt}
     <div class="journal-une"><div class="une-logo lil">${img('journal', 'mini-ic')} La Une</div><div class="une-t">${bilan.une}</div><div class="une-s">Meilleure action : ${S.stats.meilleurCombo || 'aucune'} à ${S.stats.meilleur}</div>${C.journal[0] && C.journal[0].rival ? `<div class="une-s">${C.journal[0].rival}</div>` : ''}</div>
     ${bilan.defi ? `<div class="cp-res ${bilan.defiOk ? 'or' : ''}">${img('medaille', 'mini-ic')} Défi « ${bilan.defi.txt} » ${bilan.defiOk ? `réussi : +${PRIME_DEFI}` : 'manqué'}</div>` : ''}

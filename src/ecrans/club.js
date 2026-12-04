@@ -247,6 +247,7 @@ function regles() {
 // =====================================================================
 // LE CLUB (HUB) : vestiaire, effectif, boutique, classement, journal
 // =====================================================================
+let NAV_PREC = null;
 function hub(onglet) {
   ONGLET = onglet || ONGLET; document.body.className = 'hub'; Son.tension(0);
   barreHaut();
@@ -256,7 +257,15 @@ function hub(onglet) {
   const pret = C.formation.jeunes.some(j => j.prog >= 100);
   const tabs = [['vestiaire', 'stade', 'Vestiaire'], ['effectif', 'maillot', 'Effectif'], ['formation', 'chantier', 'Club'], ['boutique', 'boutique', 'Boutique'], ['competitions', 'classement', 'Compét.'], ['amis', 'poignee', 'Amis']];
   $('#nav').innerHTML = tabs.map(([id, ic, nom]) => `<button class="onglet ${id === ONGLET ? 'on' : ''}" data-o="${id}">${img(ic)}<span>${nom}</span>${id === 'formation' && pret ? '<i class="pastille-notif"></i>' : ''}</button>`).join('');
-  $('#nav').querySelectorAll('.onglet').forEach(b => (b.onclick = () => { Son.clic(); hub(b.dataset.o); }));
+  // l'onglet actif est souligné par une pastille qui glisse depuis l'onglet précédent
+  const iNew = tabs.findIndex(t => t[0] === ONGLET), iOld = NAV_PREC == null ? iNew : NAV_PREC;
+  $('#nav').insertAdjacentHTML('afterbegin', `<i class="nav-pill" style="width:${100 / tabs.length}%;transform:translateX(${iOld * 100}%)"></i>`);
+  if (iOld !== iNew) requestAnimationFrame(() => requestAnimationFrame(() => { const p = $('#nav .nav-pill'); if (p) p.style.transform = `translateX(${iNew * 100}%)`; }));
+  NAV_PREC = iNew;
+  $('#nav').querySelectorAll('.onglet').forEach(b => (b.onclick = () => {
+    Son.clic(); const change = b.dataset.o !== ONGLET; hub(b.dataset.o);
+    if (change) { const v = $('#vue'); v.classList.remove('entree'); void v.offsetWidth; v.classList.add('entree'); }
+  }));
   ({ vestiaire, effectif, formation, boutique, competitions, amis })[ONGLET]();
   if (urlCloud() && ONGLET !== 'amis') chargerSocial().then(majPastilleAmis).catch(() => { });
   if (!COOP) verserPrimeSolo();
@@ -294,8 +303,9 @@ function vestiaire() {
     : `${img(COUPES[cp.k].ic)} ${m.nom} · ${m.tour}`;
   const sousOpp = ligue ? `${rangDe(opp.id)}e · ${C.classement[opp.id].pts} pts` : opp.pays !== C.pays ? `${drapeau(opp.pays, 16)} ${nomDiv(C.divisions[opp.id] || opp.div, opp.pays)}` : nomDiv(C.divisions[opp.id]);
   const rep = C.ansD1 ? `<span class="chip">${img('etoile')}Réputation ${C.ansD1}</span>` : '';
+  // à faire aujourd'hui : petites tuiles côte à côte sous le match
+  const aFaire = [pressePrete() && !COOP ? `<button class="coupe-ligne presse" id="bPresse" data-merc="1">${img('journal')}<b class="lil">Presse</b><small>Les journalistes t’attendent</small></button>` : '', carteEntrainement(), carteTourneeHTML()].filter(Boolean);
   vue(`<div class="page">${bandeauCoop()}
-    ${bulle('dede', conseil)}
     <div class="prochain ${derby ? 'derby' : ''} ${!ligue ? 'coupe ' + (m.comp === 'eur' ? 'europe' : '') : ''}">
       <div class="pm-haut lil">${entete}</div>
       <div class="pm-affiche"><div class="pm-club">${blason(moi, 64)}<b class="lil">${moi.nom}</b><small>${ligue ? `${rang}e · ${l.pts} pts` : nomDiv(C.div)}</small></div><div class="pm-vs lil">VS</div><div class="pm-club">${blason(opp, 64)}<b class="lil">${opp.nom}</b><small>${sousOpp}</small></div></div>
@@ -303,9 +313,8 @@ function vestiaire() {
       <div class="pm-detail">${STYLES[opp.style].txt}. Météo : ${met.txt.toLowerCase()}.${C.ansD1 ? ` Réputation ${C.ansD1} : tout le monde te prend au sérieux, adversaires +${Math.round(DIFF.r * C.ansD1 * 100)} %.` : ''}</div>
       <button class="btn gros large" id="bJouer">${COOP && C.coop.relais ? 'Jouer la 2e mi-temps' : COOP ? 'Jouer la 1re mi-temps' : ligue ? 'Jouer le match' : 'Jouer le ' + m.tour.toLowerCase()}</button>
     </div>
-    ${pressePrete() && !COOP ? `<button class="coupe-ligne presse" id="bPresse" data-merc="1">${img('journal')}<b class="lil">Conférence de presse</b><small>Les journalistes t’attendent</small></button>` : ''}
-    ${carteEntrainement()}
-    ${carteTourneeHTML()}
+    ${aFaire.length ? `<div class="a-faire"><div class="af-t lil">Aujourd’hui</div><div class="af-tuiles n${aFaire.length}">${aFaire.join('')}</div></div>` : ''}
+    ${bulle('dede', conseil)}
     ${C.offres && C.offres.length && C.journee === 0 && !COOP ? `<button class="coupe-ligne mercato" id="bOffres" data-merc="1">${img('poignee')}<b class="lil">${C.offres.length} club${C.offres.length > 1 ? 's' : ''} te ${C.offres.length > 1 ? 'veulent' : 'veut'}</b><small>Voir les offres avant le 1er match</small></button>` : ''}
     ${fenetreMercato() ? `<button class="coupe-ligne mercato" id="bMerc" data-merc="1">${img('poignee')}<b class="lil">Mercato ${fenetreMercato() === 'ete' ? 'd’été' : 'd’hiver'} ouvert</b><small>${C.mercato ? C.mercato.liste.length : 0} joueurs à recruter</small></button>` : ''}
     ${coupesResume()}
@@ -510,10 +519,21 @@ function competitions() {
   vue(`<div class="page"><div class="segments">${segs.map(([k, n]) => `<button class="seg ${SEG === k ? 'on' : ''}" data-g="${k}">${n}</button>`).join('')}</div>${corps}</div>`);
   document.querySelectorAll('[data-g]').forEach(b => (b.onclick = () => { Son.clic(); SEG = b.dataset.g; competitions(); }));
 }
+// ta place au fil de la saison (1er en haut)
+function courbeHTML(n) {
+  const L = C.courbe || []; if (L.length < 2) return '';
+  const W = 300, H = 70, x = i => 24 + i * (W - 34) / Math.max(1, (C.calendrier.length || L.length) - 1), y = r => 8 + (r - 1) * (H - 16) / Math.max(1, n - 1);
+  const pts = L.map((r, i) => `${x(i).toFixed(1)},${y(r).toFixed(1)}`).join(' '), der = L[L.length - 1];
+  return `<div class="courbe"><svg viewBox="0 0 ${W} ${H}" aria-label="Ta place au fil de la saison">
+    <line x1="24" x2="${W - 10}" y1="${y(1)}" y2="${y(1)}" class="c-ref"/><line x1="24" x2="${W - 10}" y1="${y(n)}" y2="${y(n)}" class="c-ref"/>
+    <text x="2" y="${y(1) + 3}" class="c-t">1er</text><text x="2" y="${y(n) + 3}" class="c-t">${n}e</text><polyline points="${pts}" class="c-l"/><circle cx="${x(L.length - 1)}" cy="${y(der)}" r="4" class="c-p"/></svg>
+    <div class="c-leg"><b class="lil">${der}${der === 1 ? 'er' : 'e'} aujourd’hui · meilleure place : ${Math.min(...L)}${Math.min(...L) === 1 ? 'er' : 'e'}</b></div></div>`;
+}
 function segClassement() {
   const t = classementTrie(), n = t.length, Q = quotas(C.div), poule = aGroupes(C.pays, C.div) ? ` · groupe ${C.groupes[C.club]}` : '';
   return `<h1 class="lil titre-page">${nomDiv(C.div)}${poule}</h1><p class="astuce">${C.journee ? `Après ${C.journee} journée${C.journee > 1 ? 's' : ''} sur ${C.calendrier.length}` : `${C.calendrier.length} journées, matchs aller`}</p>
-    <div class="table">${t.map((l, i) => { const cl = clubPar(l.id); const zone = i < Q.up ? 'montee' : i < Q.europe ? 'europe' : i >= n - Q.down ? 'descente' : ''; return `<div class="ligne ${l.id === C.club ? 'moi' : ''} ${zone}"><span class="rg lil">${i + 1}</span>${blason(cl, 22)}<span class="nm">${cl.nom}${l.id === C.rival ? ' ' + img('derby', 'mini-ic') : ''}</span><span class="st">${l.j} j · ${l.bp}-${l.bc}</span><span class="pt lil">${l.pts}</span></div>`; }).join('')}</div>
+    ${courbeHTML(n)}
+    <div class="table">${t.map((l, i) => { const cl = clubPar(l.id); const zone = i < Q.up ? 'montee' : i < Q.europe ? 'europe' : i >= n - Q.down ? 'descente' : ''; return `<div class="ligne ${l.id === C.club ? 'moi' : ''} ${zone}"><span class="rg lil">${i + 1}</span>${blason(cl, 22)}<span class="nm">${cl.nom}${l.id === C.rival ? ' ' + img('derby', 'mini-ic') : ''}${l.f && l.f.length ? `<i class="forme">${l.f.map(x => `<b class="f-${x}">${x}</b>`).join('')}</i>` : ''}</span><span class="st">${l.j} j · ${l.bp}-${l.bc}</span><span class="pt lil">${l.pts}</span></div>`; }).join('')}</div>
     <p class="astuce">${Q.up ? `<span class="pastille montee"></span> ${Q.up === 1 ? 'Le premier monte' : `Les ${Q.up} premiers montent`}. ` : '<span class="pastille europe"></span> 1er et 2e : Coupe des Champions. 3e et 4e : Coupe d’Europe. '}${Q.down ? `<span class="pastille descente"></span> Les ${Q.down} derniers descendent.` : ''}</p>`;
 }
 function segCoupes() {

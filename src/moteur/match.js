@@ -329,6 +329,9 @@ function finTempsFort(type, r, tir) {
   if (type === 'but' || (type === 'occasion' && tir && tir.marque)) { S.score.p++; marque = 'p'; S.buteurs.push(buteurDe(r)); if (r && r.combo) S.stats.butsCombos.push(r.combo.id); if (S.tf < NB_TF / 2) S.stats.but1mt = true; }
   if (type === 'butAdverse' || (type === 'tirAdverse' && tir && tir.marque)) { S.score.ia++; marque = 'ia'; }
   if (type === 'stoppe' || (type === 'tirAdverse' && tir && !tir.marque)) S.stats.arrets++;
+  // frise du match (résumé de fin de match)
+  S.frise = S.frise || [];
+  S.frise.push({ att: enAttaque(), sp: S.type || 'normal', issue: type, marque, tir: tir ? !!tir.marque : null, combo: r && r.combo && r.valides && r.valides.length ? r.combo.nom : '', min: S.minute, ji: r && r.valides && r.valides.length ? r.valides.map(c => c.ji) : [] });
   return marque;
 }
 function retirerJouees(sel) { sel.forEach(c => { S.main = S.main.filter(x => x.id !== c.id); S.defausse.push(c); }); }
