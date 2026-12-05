@@ -308,6 +308,7 @@ function creerScene(r) {
   const cam = el('g', {}, racine);
   const decor = dessinerTerrain(cam, domicile.c1 || '#888', domicile.c2 || '#ddd');
   const sc = { ov, att, pts, buteur, i: 0, dernier: null, porteur: null, tireur: null, joueurs: {}, partenaires: [], eux: {} };
+  sc.coul = { moiC1, moiC2, euxC1, euxC2, gkMoi, gkEux };
   sc.foule = decor.foule; sc.filetHaut = decor.filetHaut; sc.filetBas = decor.filetBas;
   sc.fxSous = el('g', {}, cam); sc.trace = el('polyline', { fill: 'none', stroke: '#fff', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.45 }, cam);
   sc.calque = el('g', {}, cam);
@@ -614,7 +615,7 @@ async function finAction(sc, issue) {
   const B = sc.ballon, cols = [S.eq.p.c1 || '#ffd23f', S.eq.p.c2 || '#fff', '#ffd23f'];
   const majScore = (p, ia) => { const e = sc.ov.querySelector('#apSc'); if (e) { e.textContent = `${S.score.p + p} - ${S.score.ia + ia}`; e.classList.add('ap-tape'); } };
   if (sc.att) {
-    if (issue === 'occasion') { if (sc.tireur) sc.actif(sc.tireur.o); sc.dire(0, 0, 'Occasion ! À toi de tirer'); sc.cam.tz = 1.6; await attendre(320); return false; }
+    if (issue === 'occasion') { if (sc.tireur) sc.actif(sc.tireur.o); return cameraTV(sc, 'occasion'); }
     if (issue !== 'but' && issue !== 'rate') return false;
     let t = sc.tireur ? sc.tireur.o : null;
     if (!t) {
@@ -624,32 +625,12 @@ async function finAction(sc, issue) {
       await aller(t, tx - 4.5, ty, 320); await contact(() => Son.touche()); await aller(B, tx, ty, 280, frappe);
     }
     sc.actif(t);
-    const gk = sc.eux.gk, haut = t.y < 50, vy = issue === 'but' ? (haut ? 56 : 44) : borne(t.y, 44, 56);
-    // ralenti et gros plan sur le but
-    sc.cam.focus = proj(270, (t.y + vy) / 2); sc.cam.tz = 1.75;
-    Son.nappe(1.1, 750, 0.08, 0.8);
-    await attendre(380);
-    const lent0 = LENT; LENT = LENT * 1.6;
-    await contact(() => Son.frappe());
-    const [sx, sy] = ecran(B); fxAnneau(sc, sx, sy, '#fff');
+    // la conclusion se joue en caméra TV, puis on revient au ciel pour la suite
+    await cameraTV(sc, issue);
+    const gk = sc.eux.gk, vy = t.y < 50 ? 56 : 44;
     if (issue === 'but') {
-      // trois façons de marquer : frappe placée (enroulée), frappe puissante, ou ballon piqué si le gardien sort
-      const v = t.x > 252 && Math.random() < 0.35 ? 'pique' : unDe(['placee', 'placee', 'puissante']);
-      if (v === 'pique') {
-        aller(gk, 278, t.y, 260); // le gardien sort, le tireur le lobe
-        const l = lober(B, 304, vy, 520, 12), son = attendre(Math.max(0, 520 * 0.9 - Son.latence() * 1000 / LENT)).then(() => Son.but()); await l; await son;
-      } else {
-        plongerGardien(gk, 289, haut ? 40 : 60, 340); // il plonge du mauvais côté
-        if (v === 'placee') { const son = attendre(Math.max(0, 400 * 0.8 - Son.latence() * 1000 / LENT)).then(() => Son.but()); await courbe(B, 304, vy, 400, haut ? -9 : 9, frappe); await son; }
-        else await allerSon(B, 304, vy, 280, frappe, () => Son.but());
-      }
-      LENT = Math.min(LENT, lent0);
-      const nom = nomCourt(sc.buteur || (sc.tireur && sc.tireur.ji));
-      sc.dire(0, 0, `But de ${nom} !`); banniere(sc, 'BUT !', 'but', nom); eclair(sc); majScore(1, 0);
-      sc.cam.shake = 2.2; fxFilet(sc.filetHaut); fxFoule(sc);
+      poser(B, 305, vy); majScore(1, 0); fxFilet(sc.filetHaut); fxFoule(sc);
       const [gx, gy] = proj(300, vy); fxConfettis(sc, gx, gy + 8, cols);
-      try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) { }
-      aller(B, 305, vy + (vy > 50 ? 1 : -1), 160);
       // le buteur file vers le poteau de corner, les copains le rejoignent
       const coin = t.y < 50 ? 8 : 92, potes = [...new Set(Object.values(sc.joueurs))].filter(o => o !== t).concat(sc.partenaires).slice(0, 3);
       sc.cam.focus = () => ecran(t); sc.cam.tz = 1.45;
@@ -659,60 +640,24 @@ async function finAction(sc, issue) {
       await attendre(450);
       return true;
     }
-    // tir non cadré, sur le poteau, capté ou repoussé
-    const v = unDe(['capte', 'capte', 'repousse', 'repousse', 'poteau', 'cote']);
-    if (v === 'poteau' || v === 'cote') {
-      const py = v === 'poteau' ? (haut ? 41 : 59) : (haut ? 35 : 65);
-      plongerGardien(gk, 288, py, 320);
-      await allerSon(B, v === 'poteau' ? 299 : 306, py, 320, frappe, () => { Son.perdu(); Son.oh(); });
-      LENT = Math.min(LENT, lent0);
-      if (v === 'poteau') { Son.touche(); sc.cam.shake = 1.2; const [px, py2] = ecran(B); fxEtincelle(sc, px, py2); await lober(B, 268, py + (py < 50 ? -16 : 16), 460, 6); }
-      sc.dire(0, 0, v === 'poteau' ? 'Sur le poteau !' : 'Juste à côté !'); banniere(sc, v === 'poteau' ? 'Poteau !' : 'À côté !', 'rate');
-      return true;
-    }
-    const capte = v === 'capte', parade = plongerGardien(gk, 287, vy, 300);
-    await allerSon(B, 285, vy, 320, frappe, () => { Son.perdu(); Son.oh(); });
-    LENT = Math.min(LENT, lent0); await parade;
-    const [px, py] = ecran(gk); fxEtincelle(sc, px, py);
-    sc.dire(0, 0, capte ? 'Le gardien capte le ballon' : 'Parade du gardien !'); banniere(sc, capte ? 'Arrêté !' : 'Repoussé !', 'rate');
-    if (capte) await aller(B, 289, vy, 140); else await lober(B, 272, vy < 50 ? vy - 30 : vy + 30, 420, 5);
+    poser(B, 289, vy); sc.cam.focus = proj(270, 50); sc.cam.tz = 1.5;
+    aller(gk, 289, 50, 300); await aller(B, 289, 50, 300);
     return true;
   }
   // défense
   const P = sc.eux.porteur, G = sc.gardien;
   const approche = async () => { if (P.x > 74) await Promise.all([aller(P, 74, borne(P.y, 38, 62), 440), aller(B, 69.5, borne(P.y, 38, 62), 440)]); };
-  if (issue === 'stoppe') {
-    const gk = sc.pts.length && sc.pts[sc.pts.length - 1].c.t === 'gardien';
-    if (gk) {
-      await approche(); sc.actif(G); sc.dire(0, 0, 'Ils frappent…'); sc.cam.focus = proj(35, 50); sc.cam.tz = 1.7;
-      await contact(() => Son.frappe());
-      const vy = P.y < 50 ? 44 : 56; plongerGardien(G, 10, vy, 260);
-      await allerSon(B, 14, vy, 320, frappe, () => Son.arret());
-      const [gx, gy] = ecran(G); fxEtincelle(sc, gx, gy);
-      const nomG = Object.entries(sc.joueurs).find(([, o]) => o === G); sc.dire(0, 0, 'Quel arrêt !'); banniere(sc, 'Arrêt !', 'arret', nomG ? nomCourt(+nomG[0]) : ''); fxFoule(sc);
-      await lober(B, 30, vy < 50 ? vy - 25 : vy + 25, 420, 5); // repoussé loin du but
-      return true;
-    }
-    const d = sc.joueurs[sc.pts[sc.pts.length - 1].c.ji]; sc.actif(d);
-    await allerSon(d, P.x - 5, P.y + 3, 280, doux, () => Son.arret());
-    const [sx, sy] = ecran(P); fxPoussiere(sc, sx, sy);
-    sc.dire(0, 0, 'Ballon récupéré !'); banniere(sc, 'Récupéré !', 'arret');
-    await Promise.all([vaciller(P, 320), aller(B, d.x + 4.5, d.y, 220, frappe)]);
-    await Promise.all([aller(d, d.x + 32, d.y, 460), aller(B, d.x + 36.5, d.y, 460)]);
-    return true;
-  }
-  if (issue === 'tirAdverse') {
-    await approche(); sc.dire(0, 0, 'Ils vont tirer, à toi de jouer !'); sc.cam.focus = proj(40, 50); sc.cam.tz = 1.6;
-    await Promise.all([aller(P, Math.max(42, P.x - 12), P.y, 320), aller(B, Math.max(37.5, P.x - 16.5), P.y, 320)]);
-    return false;
-  }
-  if (issue === 'butAdverse') {
-    await approche(); sc.dire(0, 0, 'Ils frappent…'); sc.cam.focus = proj(35, 50); sc.cam.tz = 1.7;
-    await contact(() => Son.frappe());
-    const vy = P.y < 50 ? 56 : 44; plongerGardien(G, 10, P.y < 50 ? 40 : 60, 300);
-    await allerSon(B, -4, vy, 360, frappe, () => { Son.perdu(); Son.oh(); });
-    sc.dire(0, 0, 'But adverse'); majScore(0, 1); fxFilet(sc.filetBas); sc.cam.shake = 1.2;
-    return true;
+  if (issue === 'stoppe' || issue === 'tirAdverse' || issue === 'butAdverse') {
+    await approche(); sc.cam.focus = proj(40, 50); sc.cam.tz = 1.6;
+    const fait = await cameraTV(sc, issue);
+    if (issue === 'tirAdverse') return false;
+    const vy = P.y < 50 ? 56 : 44;
+    if (issue === 'butAdverse') { poser(B, -4, vy); majScore(0, 1); fxFilet(sc.filetBas); sc.cam.shake = 1.2; return fait; }
+    // le ballon est dégagé loin du but
+    const d = sc.joueurs[sc.pts[sc.pts.length - 1].c.ji] || G; sc.actif(d);
+    poser(B, 30, vy); fxFoule(sc);
+    await Promise.all([aller(B, 70, vy < 50 ? 20 : 80, 420, frappe), vaciller(P, 320)]);
+    return fait;
   }
   return false;
 }

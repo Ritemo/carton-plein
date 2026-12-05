@@ -13,7 +13,7 @@ with sync_playwright() as p:
       S.main.forEach(c=>S.sel.push(c)); issue=()=>'{issue}'; jouer(true); }}"""
     pg.evaluate(js)
     t0=0
-    for k in range(40):
+    for k in range(64):
         pg.wait_for_timeout(250); 
         if k%2==0: pg.screenshot(path=f'/tmp/an_{tag}_{k:02d}.png', clip={'x':0,'y':0,'width':390,'height':844})
     print(errs, pg.evaluate("S.phase"))
