@@ -841,3 +841,34 @@ button.pz-i:active{transform:scale(.97)}
 @media (prefers-reduced-motion: reduce){#nav .nav-pill{transition:none}}
 .courbe .c-t{font:700 9px system-ui,sans-serif;fill:rgba(255,255,255,.55)}
 .c-leg{justify-content:center}
+/* entraînement v45 */
+.at-tete{gap:8px;justify-content:flex-start}
+.at-tete .mini-ic{width:28px;height:28px}
+.at-tete b{flex:1}
+.at-barre{display:flex;align-items:center;gap:8px}
+.at-jauge{position:relative;flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,.12);border:2px solid #000;overflow:visible}
+.at-jauge i{position:absolute;inset:0;border-radius:5px;background:linear-gradient(90deg,#ffb703,#ffd84d);transform-origin:left;transform:scaleX(0);transition:transform 260ms cubic-bezier(.23,1,.32,1)}
+.at-pal{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;border-radius:2px;border:1px solid #000}
+.at-pal.p1{background:#cd7f32}.at-pal.p2{background:#d9dde3}.at-pal.p3{background:#ffd23f}
+.at-med{min-width:58px;font-size:13px;text-align:center;border-radius:8px;padding:2px 6px;border:2px solid transparent}
+.at-med.r1{background:#cd7f32;border-color:#000}.at-med.r2{background:#d9dde3;color:#1c1240;border-color:#000}.at-med.r3{background:#ffd23f;color:#1c1240;border-color:#000}
+.at-mod{margin:-4px 0 0;text-align:center;font-size:12.5px;color:#ffd84d}
+.at-mod .mini-ic{width:16px;height:16px;vertical-align:-3px}
+.at-mod.libre{color:#cfc6ff}
+.at-zone{position:relative;touch-action:none}
+.at-fx{position:absolute;z-index:5;transform:translate(-50%,-50%);font-size:24px;pointer-events:none;white-space:nowrap;text-shadow:0 3px 0 #000;animation:atFx 900ms cubic-bezier(.23,1,.32,1) forwards}
+.at-fx.or{color:#ffd84d}.at-fx.ok{color:#7ee081}.at-fx.ko{color:#ff7a7a;font-size:20px}
+@keyframes atFx{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+.at-secoue{animation:atSec 260ms ease-out}
+@keyframes atSec{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+.at-decompte{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;font-size:76px;color:#ffd84d;text-shadow:0 5px 0 #000;background:rgba(10,5,30,.35);border-radius:16px;pointer-events:none}
+.at-apercu{display:flex;justify-content:center;padding:30px 0;opacity:.8}
+.at-liste .choix-rgl .at-cons{color:#ffd84d}
+.at-medaille{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #000;vertical-align:-2px;margin-left:4px}
+.at-medaille.r1{background:#cd7f32}.at-medaille.r2{background:#d9dde3}.at-medaille.r3{background:#ffd23f}
+.coupe-ligne.entrainement.libre{background:linear-gradient(#4b3f8a,#352a6b)}
+.rf-but{position:relative;padding:12px 12px 6px;border:5px solid #fff;border-bottom:0;border-radius:10px 10px 0 0;background:repeating-linear-gradient(0deg,transparent 0 13px,rgba(255,255,255,.28) 13px 14px),repeating-linear-gradient(90deg,transparent 0 13px,rgba(255,255,255,.28) 13px 14px),#1f6b3a;max-width:340px;margin:6px auto 0;box-shadow:0 6px 0 #0c3a1d}
+.rf-but .rf-grille{margin:0 auto}
+.rf-c{background:rgba(255,255,255,.06);box-shadow:none;border:2px dashed rgba(255,255,255,.35)}
+.rf-c.ok{background:#29c46a;border-style:solid}.rf-c.ko{background:#c62828;border-style:solid}
+@media (prefers-reduced-motion: reduce){.at-fx,.at-secoue{animation:none}.at-fx{opacity:1}}

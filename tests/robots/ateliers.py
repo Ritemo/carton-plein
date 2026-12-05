@@ -30,7 +30,7 @@ with sync_playwright() as p:
                 if on: on.dispatch_event('pointerdown')
             else:
                 box=pg.query_selector('#atZone').bounding_box(); pg.mouse.click(box['x']+box['width']*random.random(), box['y']+box['height']/2)
-            if t==8: pg.screenshot(path=f'/tmp/at_{k}.png')
+            if t==14: pg.screenshot(path=f'/tmp/at_{k}.png')
             pg.wait_for_timeout(250)
         ok=bool(pg.query_selector('#atFin'))
         print(k, 'fin' if ok else 'PAS FINI', pg.evaluate("()=>JSON.stringify([C.recordsEntr, C.entrainement, !!S])"))
