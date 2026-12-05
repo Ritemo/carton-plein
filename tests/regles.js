@@ -25,11 +25,14 @@ verif('aide combos renvoie une liste', Array.isArray(p));
 // Discipline : rien au hasard pour les cartons, alerte avant toute blessure, suspensions purgées
 { nouvelleCarriere('amiens'); nouveauMatch(prochainMatch(), false);
   const ji = C.effectif.findIndex(j => j.l === 'DEF'); C.effectif[ji].car = 'normal';
-  const tac = { t: 'tacle', ji, id: 1 }, mk = (cs) => ({ valides: cs });
-  disciplineTF('butAdverse', mk([tac])); verif('averti au 1er tacle raté', etatJoueur(ji) === 'averti');
-  disciplineTF('stoppe', mk([tac])); verif('averti puis tacle : jaune', S.disc.jaune[ji] && etatJoueur(ji) === 'jaune');
-  { const jr = C.effectif.findIndex((j, i) => i !== ji && j.l === 'DEF'); C.effectif[jr].car = 'rugueux'; disciplineTF('butAdverse', mk([{ t: 'tacle', ji: jr, id: 3 }])); verif('jamais de jaune sans avertissement', !S.disc.jaune[jr] && etatJoueur(jr) === 'averti'); }
-  const evts = []; let e; while ((e = evenementDiscipline())) evts.push(e.id); verif('fenêtres averti puis jaune (' + evts + ')', evts.indexOf('averti') === 0 && evts.includes('jaune'));
+  const tac = { t: 'tacle', ji, id: 1 }, mk = (cs, tot = 40) => ({ valides: cs, total: tot }); S.cible = 100;
+  disciplineTF('tirAdverse', mk([tac], 60)); verif('tacle raté de peu : pas de faute', !S.disc.tension[ji] && !S.disc.jaune[ji]);
+  disciplineTF('stoppe', mk([tac], 120)); verif('tacle réussi : rien', !S.disc.jaune[ji]);
+  disciplineTF('butAdverse', mk([tac], 30)); verif('tacle en retard : jaune', S.disc.jaune[ji] && etatJoueur(ji) === 'jaune');
+  { const j2 = C.effectif.findIndex((j, i) => i !== ji && j.l === 'DEF'); C.effectif[j2].car = 'normal';
+    disciplineTF('butAdverse', mk([{ t: 'tacle', ji: j2, id: 3 }, { t: 'tacle', ji: ji, id: 4 }], 30));
+    verif('une seule faute par action', !!S.disc.rouge[ji] !== !!S.disc.jaune[j2]); }
+  const evts = []; let e; while ((e = evenementDiscipline())) evts.push(e.id); { const k = evts.filter(x => x === 'jaune' || x === 'rouge'); verif('fenêtres jaune puis rouge (' + k + ')', k.join() === 'jaune,rouge'); }
   // charge : 3 temps forts d'affilée = essoufflé, jamais blessé avant l'alerte
   const jm = C.effectif.findIndex((j, i) => i !== ji && j.l === 'MIL'); const pc = { t: 'passe', ji: jm, id: 2 };
   for (let k = 0; k < 3; k++) disciplineTF('but', mk([pc]));

@@ -924,3 +924,4 @@ button.pz-i:active{transform:scale(.97)}
 @media (prefers-reduced-motion: reduce){.grand-carton,.carte .etat-j.souffle{animation:none}}
 .grand-carton.souffle{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffb266,#ff8a1f);transform:none;animation-name:gcFade}
 .tag.jn{background:rgba(255,255,255,.12);color:#fff}
+.pz-carton{display:flex;align-items:center;gap:4px;justify-content:center;margin:0 auto 4px;padding:4px 10px;border-radius:9px;background:rgba(255,210,63,.14);color:#ffe27a;font-size:12px;font-weight:700;width:max-content;max-width:100%;animation:gcFade 200ms var(--ease-out,ease-out)}

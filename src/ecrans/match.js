@@ -52,6 +52,9 @@ function zoneAction() {
   if (pz) {
     const t = S.phase === 'choix' && !S.modeChange && !S.tuto ? indice() : '';
     pz.innerHTML = t ? `<button class="pz-i">${img('ampoule', 'ic')}${t}</button>` : '';
+    // un tacle sélectionné alors que la défense est loin du compte : on prévient avant de jouer
+    const tr = S.phase === 'choix' && !S.modeChange ? tacleEnRetard(S.sel) : null;
+    if (tr) pz.insertAdjacentHTML('afterbegin', `<div class="pz-carton"><span class="mc ${tr.peine === 'rouge' ? 'carton-r' : 'carton-j'}"></span>Tacle en retard de ${echap(tr.nom)} (défense sous ${tr.pct} %) : ${tr.peine === 'jaune' ? 'carton jaune' : 'carton rouge'}</div>`);
     // toucher l'indice fait briller les cartes qui entrent dans une combinaison, sans dire laquelle jouer
     const b = pz.querySelector('.pz-i');
     if (b) b.onclick = () => {
@@ -424,7 +427,7 @@ function aideCombos() {
     <div class="lcombo"><div class="ics">${img('interception')}${img('marquage')}${img('tacle')}</div><div class="lt"><b>Bonne lecture</b><small>Interception contre les actions à Passes, Marquage contre Centre-Tête et Débordement, Tacle contre Solo et Percée</small></div><div class="lm"><span class="lil">×2</span></div></div>
     <div class="lcombo"><div class="ics">${img('tacle')}${img('passe')}${img('frappe')}</div><div class="lt"><b>Jeu collectif</b><small>Des joueurs des 3 lignes dans la même action : lettre D, M ou A en bas de chaque carte</small></div><div class="lm"><span class="lil">+1</span></div></div>
     <h2 class="lil">Cartons et blessures</h2>
-    <div class="lcombo"><div class="ics"><span class="mc carton-j"></span></div><div class="lt"><b>Cartons</b><small>Les tacles (et les défenses ratées) mettent un joueur sous tension. D’abord un avertissement (liseré jaune sur ses cartes), puis le jaune, puis le rouge. 3 jaunes dans la saison : 1 match de suspension. Les rugueux s’énervent plus vite, les calmes moins.</small></div></div>
+    <div class="lcombo"><div class="ics"><span class="mc carton-j"></span></div><div class="lt"><b>Cartons</b><small>Seul un tacle en retard est une faute : tu tacles alors que ta défense est très loin du compte (sous 40 % de leur attaque ; 55 % pour un rugueux, 25 % pour un calme). Un message te prévient avant de jouer. Faute : jaune ; une 2e faute du même joueur : rouge. Un tacle simplement raté n’est pas une faute. 3 jaunes dans la saison : 1 match de suspension.</small></div></div>
     <div class="lcombo"><div class="ics"><span class="mc carton-b"></span></div><div class="lt"><b>Blessures</b><small>Un joueur utilisé à chaque temps fort s’essouffle (pastille orange). Le rejouer alors peut le blesser. Un temps fort sans lui et il récupère. L’infirmerie réduit le risque.</small></div></div>
     <h2 class="lil">Couleurs</h2>
     <div class="lcombo"><div class="ics">${Object.keys(COULEURS).map(pastilleK).join('')}</div><div class="lt"><b>Trio</b><small>3 cartes de joueurs de la même couleur : ${Object.values(COULEURS).map(k => k.nom).join(', ')}</small></div><div class="lm"><span class="lil">+1</span></div></div>

@@ -1,18 +1,17 @@
 // =====================================================================
 // DISCIPLINE ET BLESSURES : ça dépend de ce que tu joues, avec une alerte avant chaque risque
-// - Cartons : chaque tacle met le joueur sous tension, deux fois plus sur une défense ratée (selon son caractère) ;
-//   marquage et interception comptent à moitié, seulement sur une défense ratée.
-//   Tension 1 : averti (liseré jaune sur ses cartes). Averti puis tension 1,5 : carton jaune.
-//   Avec un jaune : un tacle sur une défense ratée (ou tension 3) = rouge.
+// - Cartons : seul un tacle « en retard » est une faute : la défense était très loin du compte
+//   (sous 40 % de leur attaque ; 55 % pour un rugueux, 25 % pour un calme). Un message prévient avant de jouer.
+//   Faute : jaune (liseré jaune sur ses cartes). Une 2e faute du même joueur : rouge. Une seule faute par action.
 //   3 jaunes dans la saison = 1 match de suspension. Un rouge = 1 match.
 // - Blessures : chaque temps fort joué charge le joueur (+1), chaque temps fort au repos le soulage (−0,5).
 //   Charge 3 : essoufflé (alerte orange). Le rejouer alors fait courir un risque affiché, réduit par l'infirmerie.
 //   Blessé : il sort (sans suite) ou serre les dents (−3 ce match, touché −2 au match suivant).
 //   Se blesser en étant déjà touché : absent 1 match.
 // =====================================================================
-const CARACTERES = { calme: { nom: 'Calme', t: 0.5, ok: 0.25 }, normal: { nom: 'Normal', t: 1, ok: 0.5 }, rugueux: { nom: 'Rugueux', t: 1.5, ok: 1 } };
+const CARACTERES = { calme: { nom: 'Calme', retard: 0.25 }, normal: { nom: 'Normal', retard: 0.4 }, rugueux: { nom: 'Rugueux', retard: 0.55 } };
 const escD = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const T_AVERTI = 1, T_JAUNE = 1.5, T_ROUGE = 3, CH_ALERTE = 3;
+const T_AVERTI = 1, CH_ALERTE = 3;
 function caractere(j, i) {
   if (!j) return 'normal';
   if (!j.car) { const h = hacher((j.nom || '') + 'car' + (i || 0)) % 100, def = j.l === 'DEF'; j.car = h < (def ? 35 : 15) ? 'rugueux' : h >= 75 ? 'calme' : 'normal'; }
@@ -50,20 +49,20 @@ function disciplineTF(type, r) {
     if (avant < CH_ALERTE && D.charge[ji] >= CH_ALERTE && !D.souffleVu && !D.blesse[ji]) { D.souffleVu = true; D.file.push({ id: 'souffle', ji, nom: C.effectif[ji].nom, risque }); }
   });
   Object.keys(C.effectif).forEach(k => { const ji = +k; if (!joues.includes(ji) && D.charge[ji]) D.charge[ji] = Math.max(0, D.charge[ji] - 0.5); });
-  // ---- cartons de ton équipe : les tacles ----
+  // ---- cartons de ton équipe : seulement les tacles « en retard » ----
+  // Un tacle est en retard quand la défense est loin du compte (moins de 55 % de leur attaque ; 70 % pour un rugueux, 40 % pour un calme).
+  // Une seule faute par action au maximum : celle du joueur le plus exposé.
   if (!att) {
-    const rate = type === 'butAdverse' || type === 'tirAdverse';
-    // le tacle pèse le plus ; un marquage ou une interception ne compte que sur une défense ratée, à moitié
-    r.valides.filter(c => c.t === 'tacle' || c.t === 'marquage' || c.t === 'interception').forEach(c => {
-      const ji = c.ji; if (D.rouge[ji]) return;
-      const K = CARACTERES[caractere(C.effectif[ji], ji)], add = c.t === 'tacle' ? (rate ? K.t : K.ok) : (rate ? K.t * 0.5 : 0); if (!add) return;
-      const avant = D.tension[ji] || 0;
-      // jamais de jaune sans avertissement : le premier écart s'arrête à « averti »
-      const t = avant < T_AVERTI ? Math.min(avant + add, T_JAUNE - 0.1) : avant + add; D.tension[ji] = t;
-      if (D.jaune[ji] && (t >= T_ROUGE || (rate && c.t === 'tacle'))) { D.rouge[ji] = true; D.file.push({ id: 'rouge', ji, nom: C.effectif[ji].nom, deuxJaunes: true }); }
-      else if (!D.jaune[ji] && t >= T_JAUNE) { D.jaune[ji] = true; D.file.push({ id: 'jaune', ji, nom: C.effectif[ji].nom, saison: (C.effectif[ji].jaunes || 0) + 1 }); }
-      else if (t >= T_AVERTI && t - add < T_AVERTI && !D.avertiVu && (D.avertiVu = true)) D.file.push({ id: 'averti', ji, nom: C.effectif[ji].nom, car: K.nom });
-    });
+    const ref = refCible(), ratio = ref ? (r.total || 0) / ref : 1;
+    const fautifs = r.valides.filter(c => c.t === 'tacle' && !D.rouge[c.ji]).map(c => ({ c, K: CARACTERES[caractere(C.effectif[c.ji], c.ji)] }))
+      .filter(o => ratio < o.K.retard).sort((a, b) => (D.tension[b.c.ji] || 0) - (D.tension[a.c.ji] || 0) || b.K.retard - a.K.retard);
+    const f = fautifs[0];
+    if (f) {
+      const ji = f.c.ji, t = (D.tension[ji] || 0) + 1; D.tension[ji] = t;
+      const pct = Math.round(f.K.retard * 100);
+      if (D.jaune[ji]) { D.rouge[ji] = true; D.file.push({ id: 'rouge', ji, nom: C.effectif[ji].nom, deuxJaunes: true }); }
+      else { D.jaune[ji] = true; D.file.push({ id: 'jaune', ji, nom: C.effectif[ji].nom, saison: (C.effectif[ji].jaunes || 0) + 1, pct }); }
+    }
   } else {
     // ---- cartons adverses : tes dribbles et tes courses qui passent les font fauter ----
     const reussi = type === 'but' || type === 'occasion';
@@ -73,6 +72,16 @@ function disciplineTF(type, r) {
       if (D.adv >= 3 && !S.rougeAdv) D.file.push({ id: 'rougeAdv' });
     }
   }
+}
+// avant de jouer : la sélection contient-elle un tacle en retard ? (même règle que disciplineTF)
+function tacleEnRetard(sel) {
+  if (!disciplineActive() || !S.disc || enAttaque() || !sel.some(c => c.t === 'tacle')) return null;
+  const ref = refCible(), ratio = ref ? calcul(sel).total / ref : 1, D = S.disc;
+  const f = sel.filter(c => c.t === 'tacle' && !D.rouge[c.ji]).map(c => ({ c, K: CARACTERES[caractere(C.effectif[c.ji], c.ji)] })).filter(o => ratio < o.K.retard)
+    .sort((a, b) => (D.tension[b.c.ji] || 0) - (D.tension[a.c.ji] || 0) || b.K.retard - a.K.retard)[0];
+  if (!f) return null;
+  const ji = f.c.ji, peine = D.jaune[ji] ? 'rouge' : 'jaune';
+  return { nom: C.effectif[ji].nom, peine, pct: Math.round(f.K.retard * 100) };
 }
 // prochain événement de discipline à afficher entre deux temps forts (prioritaire sur les autres)
 function evenementDiscipline() {
@@ -103,8 +112,8 @@ function bilanDiscipline() {
 }
 // textes des fenêtres entre deux temps forts
 const TEXTE_DISC = {
-  averti: e => ({ titre: 'Attention', ic: 'feu', carton: 'averti', txt: `L’arbitre a ${e.nom} à l’œil (${e.car.toLowerCase()}). Un autre tacle sur une défense ratée et c’est le jaune.` }),
-  jaune: e => ({ titre: 'Carton jaune', ic: 'feu', carton: 'jaune', txt: `${e.nom} est averti. ${e.saison >= 3 ? 'C’est son 3e de la saison : il sera suspendu au prochain match.' : `${e.saison}/3 cette saison.`} Un tacle sur une défense ratée et il sort.` }),
+  averti: e => ({ titre: 'Tacle en retard', ic: 'feu', carton: 'averti', txt: `${e.nom} a taclé alors que la défense était loin du compte (moins de ${e.pct} % de leur attaque). L’arbitre l’a à l’œil : un autre tacle en retard et c’est le jaune.` }),
+  jaune: e => ({ titre: 'Carton jaune', ic: 'feu', carton: 'jaune', txt: `Tacle en retard de ${e.nom} : ta défense était sous ${e.pct} % de leur attaque. ${e.saison >= 3 ? 'C’est son 3e de la saison : il sera suspendu au prochain match.' : `${e.saison}/3 cette saison.`} Un tacle en retard de plus et il sort.` }),
   rouge: e => ({ titre: 'Carton rouge !', ic: 'feu', carton: 'rouge', txt: `Deuxième jaune pour ${e.nom} : expulsé. Ses cartes quittent le match, et il sera suspendu au prochain.` }),
   jauneAdv: () => ({ titre: 'Jaune pour eux', ic: 'feu', carton: 'jaune', txt: `${S.eq.ia.nom} ne suit plus tes dribbles : un défenseur est averti. Encore une action réussie en dribble ou en course et il sort.` }),
   rougeAdv: () => ({ titre: 'Rouge pour eux !', ic: 'feu', carton: 'rouge', txt: `Tes dribbleurs les ont usés : ${S.eq.ia.nom} finit à 10. Leurs objectifs baissent de 15 % jusqu’à la fin.` }),

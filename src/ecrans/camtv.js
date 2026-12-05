@@ -72,13 +72,15 @@ function tvBallon(p) {
   el('circle', { r: 5, fill: '#fff', stroke: '#111', 'stroke-width': 0.9 }, g);
   el('path', { d: 'M0 -2.2 L2.1 -0.7 L1.3 1.8 L-1.3 1.8 L-2.1 -0.7Z', fill: '#111' }, g);
   el('path', { d: 'M0 -2.2 L0 -5 M2.1 -0.7 L4.7 -1.6 M1.3 1.8 L2.9 4.1 M-1.3 1.8 L-2.9 4.1 M-2.1 -0.7 L-4.7 -1.6', stroke: '#111', 'stroke-width': 0.6 }, g);
-  const B = { g, ombre, trace, x: 0, y: 0, s: 1, h: 0, rot: 0, hist: [] };
-  B.place = (x, y, s, h = 0) => {
-    B.rot += Math.hypot(x - B.x, y - B.y) * 9; B.x = x; B.y = y; B.s = s; B.h = h;
+  const B = { g, ombre, trace, x: 0, y: 0, s: 1, h: 0, rot: 0, hist: [], prof: 0 };
+  // prof : où le ballon est au sol (profondeur) ; y : où on le voit. L'ombre reste au sol.
+  B.place = (x, y, s, h = 0, prof) => {
+    B.rot += Math.hypot(x - B.x, y - B.y) * 9; B.x = x; B.y = y; B.s = s; B.h = h; B.prof = prof == null ? y : prof;
     g.setAttribute('transform', `translate(${x.toFixed(1)},${(y - h).toFixed(1)}) rotate(${B.rot.toFixed(0)}) scale(${s.toFixed(3)})`);
-    ombre.setAttribute('cx', x.toFixed(1)); ombre.setAttribute('cy', (y + 4 * s).toFixed(1)); ombre.setAttribute('rx', (4 * s).toFixed(2)); ombre.setAttribute('ry', (1.3 * s).toFixed(2));
+    ombre.setAttribute('cx', x.toFixed(1)); ombre.setAttribute('cy', (Math.max(B.prof, y) + 4 * s).toFixed(1)); ombre.setAttribute('rx', (4 * s).toFixed(2)); ombre.setAttribute('ry', (1.3 * s).toFixed(2));
     ombre.setAttribute('opacity', Math.max(0.15, 1 - h / 40).toFixed(2));
     B.hist.push([x, y - h]); if (B.hist.length > 7) B.hist.shift();
+    if (B.onPlace) B.onPlace();
     trace.setAttribute('d', B.hist.length > 1 ? 'M' + B.hist.map(q => q.map(v => v.toFixed(1)).join(' ')).join(' L') : '');
     trace.setAttribute('stroke-width', (2.6 * s).toFixed(2));
   };
@@ -102,10 +104,12 @@ function tvPlonger(K, tx, ty, d, haut) {
 // trajectoire du ballon vers un point du but, avec courbe latérale (effet) et hauteur (lob). onArrive est joué un peu avant l'arrivée (latence du son).
 function tvTir(B, tx, ty, d, o = {}) {
   const x0 = B.x, y0 = B.y, s0 = B.s, s1 = o.s1 || 0.38, cb = o.effet || 0, hh = o.lob || 0;
+  // un tir vers la cage : au sol, le ballon finit sur la ligne de but (la hauteur à l'écran, c'est sa hauteur réelle)
+  const p0 = B.prof || y0, p1 = o.prof != null ? o.prof : ty < TV.LIGNE ? TV.LIGNE : ty;
   let fait = false; const uc = o.uSon || 0.94;
   return tween(d, u => {
     const k = o.lin ? u : 1 - Math.pow(1 - u, 1.6), x = x0 + (tx - x0) * k + cb * Math.sin(Math.PI * k), y = y0 + (ty - y0) * k, h = hh * Math.sin(Math.PI * k) * (1 - k * 0.15);
-    B.place(x, y, s0 + (s1 - s0) * Math.pow(k, 0.7), h);
+    B.place(x, y, s0 + (s1 - s0) * Math.pow(k, 0.7), h, p0 + (p1 - p0) * k);
     if (o.onArrive && !fait && u >= uc - Son.latence() * 1000 / (d * LENT)) { fait = true; o.onArrive(); }
   }).then(() => { if (o.onArrive && !fait) o.onArrive(); });
 }
@@ -127,72 +131,119 @@ async function cameraTV(sc, issue) {
   const svg = el('svg', { viewBox: '0 0 200 300', preserveAspectRatio: 'xMidYMid slice' }, tv);
   const monde = el('g', {}, svg);
   const D = tvDecor(monde, att ? (K.moiC1 || '#2f7de1') : (K.euxC1 || '#c33'));
-  // un défenseur qui revient, et le gardien sur sa ligne
+  // ---- on décide tout de suite la fin de l'action et où ira le ballon (pour dégager le couloir de tir) ----
+  const types = new Set(sc.pts.map(p => p.c.t)), nomCarte = t => { const p = sc.pts.find(q => q.c.t === t); return p ? nomCourt(p.c.ji) : ''; };
+  let v;
+  if (issue === 'occasion' || issue === 'tirAdverse') v = 'fige';
+  else if (issue === 'but' || issue === 'butAdverse') v = att && Math.random() < 0.25 ? 'pique' : unDe(['placee', 'placee', 'puissante']);
+  else if (att) v = unDe(['capte', 'capte', 'repousse', 'repousse', 'poteau', 'cote', 'barre', 'contre']);
+  else {
+    // en défense, la fin dépend des cartes jouées : pas toujours le gardien
+    const L = ['cote', 'barre'];
+    if (types.has('gardien')) L.push('capte', 'parade', 'parade');
+    if (types.has('tacle')) L.push('tacle', 'tacle', 'contre');
+    if (types.has('marquage')) L.push('contre', 'contre', 'poteau');
+    if (types.has('interception')) L.push('intercepte', 'intercepte');
+    if (L.length === 2) L.push('capte', 'contre');
+    v = unDe(L);
+  }
+  const haut = v === 'barre' ? true : Math.random() < 0.5, gauche = Math.random() < 0.5, cx = gauche ? 72 : 128, cy = haut ? 117 : 140;
+  const eff = v === 'placee' ? (gauche ? -10 : 10) : v === 'capte' || v === 'parade' || v === 'repousse' ? (gauche ? -5 : 5) : 0;
+  // abscisse du couloir de tir à une profondeur donnée
+  const couloir = y => { const k = borne((280 - y) / (280 - TV.LIGNE), 0, 1); return 108 + (cx - 108) * k + eff * Math.sin(Math.PI * k); };
   const defs = [tvJoueur(monde, { c1: defC[0], c2: defC[1] }), tvJoueur(monde, { c1: defC[0], c2: defC[1], peau: '#8d5a3b' })];
-  defs[0].place(62, 196, 1.08); defs[1].place(150, 186, 1.0); defs.forEach(j => { j.jambes(8, -8); j.bras(14, -14); });
+  const posA = { x: borne(couloir(202) - 27, 14, 186), y: 202 }, posB = { x: borne(couloir(190) + 27, 14, 186), y: 190 };
+  if (v === 'contre') posA.x = borne(couloir(212) - 20, 14, 186);
+  defs[0].place(posA.x - 14, posA.y - 6, 1.08); defs[1].place(posB.x + 16, posB.y - 8, 1.0); defs.forEach(j => { j.jambes(8, -8); j.bras(14, -14); });
   const gk = tvJoueur(monde, { c1: gkC[0] || '#ffd23f', c2: gkC[1] || '#111', gants: '#f2f2f2', short: '#111' });
   gk.place(100, 149, 0.86); gk.bras(28, -28); gk.jambes(10, -10);
-  const ball = tvBallon(monde);
+  const couche = el('g', {}, monde), ball = tvBallon(couche);
   const tir = tvJoueur(monde, { c1: tirC[0] || '#2f7de1', c2: tirC[1] || '#fff', dos: true, nom: att ? nomTir : '', num: numTir });
   tir.place(128, 318, 2.1); ball.place(108, 280, 1.05); ball.sansTrace();
   el('rect', { x: 0, y: 0, width: 200, height: 300, fill: 'url(#tvVig)', 'pointer-events': 'none' }, svg);
+  // ordre d'affichage par profondeur : le ballon passe derrière un joueur plus proche de la caméra, jamais à travers
+  const acteurs = [{ n: defs[0].g, y: () => defs[0].y }, { n: defs[1].g, y: () => defs[1].y }, { n: gk.g, y: () => gk.y }, { n: couche, y: () => ball.prof + 0.5 }, { n: tir.g, y: () => tir.y }];
+  let ordre = '';
+  const trier = () => { const t = acteurs.slice().sort((a, b) => a.y() - b.y()), k = t.map(a => acteurs.indexOf(a)).join(); if (k !== ordre) { ordre = k; t.forEach(a => monde.appendChild(a.n)); } };
+  ball.onPlace = trier; ANIM.continu.add(trier); trier();
   requestAnimationFrame(() => tv.classList.add('on'));
   Son.nappe(1.15, 900, 0.07, 0.8);
   // la caméra pousse doucement vers le but
   tween(2600, u => { const z = 1 + 0.1 * doux(u); monde.setAttribute('transform', `translate(${(100 - 100 * z).toFixed(1)},${(150 - 150 * z).toFixed(1)}) scale(${z.toFixed(3)})`); });
-  // les défenseurs se jettent, le gardien se met sur ses appuis
-  tweenDefenseurs(defs);
+  // les défenseurs reviennent sur les côtés du couloir, le gardien se met sur ses appuis
+  tvCourir(defs[0], posA.x - 14, posA.y - 6, posA.x, posA.y, 1.08, 1.12, 900, 2);
+  tvCourir(defs[1], posB.x + 16, posB.y - 8, posB.x, posB.y, 1.0, 1.04, 900, 2);
   const appuis = tween(700, u => { const ph = Math.sin(u * Math.PI * 6); gk.place(100 + ph * 1.2, 149, 0.86); gk.jambes(14, -14); gk.bras(36 + ph * 4, -36 - ph * 4); });
   await attendre(260);
   // course d'élan : deux, trois appuis
   await tvCourir(tir, 128, 318, 118, 294, 2.1, 1.95, 620, 2.5);
   await appuis;
+  const fin = async () => { ANIM.continu.delete(trier); };
 
   // ---- mini-jeu : l'image se fige juste avant la frappe ----
-  if (issue === 'occasion' || issue === 'tirAdverse') {
+  if (v === 'fige') {
     await tween(260, u => { tir.jambes(-40 * u, 18 * u); tir.bras(-30 * u, 50 * u); tir.place(118 - 3 * u, 294 - 2 * u, 1.95); });
     tv.classList.add('fige');
     const f = document.createElement('div'); f.className = 'tv-fige lil'; f.innerHTML = att ? 'À toi de tirer !<small>Choisis où frapper</small>' : 'À toi d’arrêter !<small>Lis le tireur</small>';
     tv.appendChild(f); Son.oh && Son.oh();
     sc.dire(0, 0, att ? 'Occasion ! À toi de tirer' : 'Ils vont tirer, à toi de jouer !');
-    await attendre(650);
+    await attendre(650); fin();
     return false;
   }
-
-  // ---- la frappe ----
-  const contre = !att && issue === 'stoppe' && !gkDef;
-  await tween(170, u => { tir.jambes(-42 * u, 15 * u); tir.bras(-25 * u, 45 * u); });
-  await contact(() => Son.frappe());
-  tween(220, u => { tir.jambes(-42 + 120 * doux(u), 15 - 10 * u); tir.place(115, 292 - 3 * u, 1.95); });
-  const lent0 = LENT; LENT = LENT * 1.25;
-  const haut = Math.random() < 0.5, gauche = Math.random() < 0.5, cx = gauche ? 70 : 130, cy = haut ? 116 : 140;
+  const lent0 = LENT, ralenti = () => { LENT = LENT * 1.25; }, normal = () => { LENT = Math.min(LENT, lent0); };
   const nomBut = att ? nomTir : S.eq.ia.court;
-  let sonFait = false;
+  const armer = () => tween(170, u => { tir.jambes(-42 * u, 15 * u); tir.bras(-25 * u, 45 * u); });
+  const frapper = async () => { await armer(); await contact(() => Son.frappe()); tween(220, u => { tir.jambes(-42 + 120 * doux(u), 15 - 10 * u); tir.place(115, 292 - 3 * u, 1.95); }); ralenti(); };
+  const tomber = (J, cote) => tween(420, u => { J.place(J.x + cote * 0.4, J.y + 0.3, J.s, cote * 55 * doux(u)); J.bras(-60 * u, 60 * u); });
 
-  if (contre) {
-    // un défenseur se jette dans la trajectoire
-    const d = defs[0]; tween(240, u => { d.place(62 + 30 * u, 196 + 18 * u, 1.08 + 0.15 * u, -70 * doux(u)); d.jambes(40 * u, 60 * u); });
-    await tvTir(ball, 98, 228, 240, { s1: 0.8, lin: true, onArrive: () => Son.arret() });
+  // ---- le ballon ne part même pas : tacle ou interception devant le tireur ----
+  if (v === 'tacle' || v === 'intercepte') {
+    const d = v === 'tacle' ? defs[0] : defs[1], dx0 = d.x, dy0 = d.y, cote = v === 'tacle' ? 1 : -1;
+    armer();
+    if (v === 'tacle') {
+      // il arrive de côté et glisse dans les pieds
+      await tween(260, u => { const k = doux(u); d.place(dx0 + (88 - dx0) * k, dy0 + (268 - dy0) * k, d.s + (1.7 - d.s) * k); d.jambes(Math.sin(u * 12) * 26, -Math.sin(u * 12) * 26); });
+      await contact(() => { Son.touche(); Son.frappe(); });
+      tween(240, u => { d.place(88 + 14 * u, 268 + 6 * u, 1.7, -72 * doux(u)); d.jambes(70 * u, 40 * u); });
+    } else {
+      // il coupe la trajectoire et pique le ballon du bout du pied
+      await tween(280, u => { const k = doux(u); d.place(dx0 + (126 - dx0) * k, dy0 + (262 - dy0) * k, d.s + (1.6 - d.s) * k); d.jambes(Math.sin(u * 12) * 26, -Math.sin(u * 12) * 26); });
+      await contact(() => Son.touche());
+      tween(200, u => { d.jambes(-50 * u, 10 * u); });
+    }
+    tomber(tir, cote * -1);
+    await tvTir(ball, v === 'tacle' ? 186 : 18, 300, 420, { s1: 1.25, lob: 8, prof: 300 });
+    const n = nomCarte(v === 'tacle' ? 'tacle' : 'interception');
+    banniere(sc, v === 'tacle' ? 'Tacle !' : 'Intercepté !', 'arret', n); sc.dire(0, 0, v === 'tacle' ? `Tacle parfait${n ? ' de ' + n : ''} !` : `${n || 'La défense'} lui chipe le ballon`);
+    fxTvFoule(D.foule); await attendre(650);
+  } else if (v === 'contre') {
+    // le défenseur se jette dans le couloir, le ballon lui arrive dessus
+    await frapper();
+    const d = defs[0], yc = 212, xc = couloir(yc);
+    tween(220, u => { d.place(d.x + (xc - 4 - d.x) * u, d.y + (yc - d.y) * u, d.s, -60 * doux(u)); d.jambes(40 * u, 60 * u); d.bras(-70 * u, 50 * u); });
+    await tvTir(ball, xc, yc - 14, 240, { s1: 0.85, lin: true, prof: yc + 1, uSon: 0.9, onArrive: () => (att ? (Son.perdu(), Son.oh()) : Son.arret()) });
     fxTvChoc(monde, ball.x, ball.y);
-    tvTir(ball, 20, 240, 360, { s1: 0.9, lob: 18 });
-    LENT = Math.min(LENT, lent0);
-    banniere(sc, 'Contré !', 'arret'); sc.dire(0, 0, 'Le tir est contré !');
-    sonFait = true; await attendre(600);
+    await tvTir(ball, gauche ? 196 : 4, 236, 380, { s1: 1, lob: 20, prof: 236 });
+    normal();
+    const n = att ? '' : nomCarte('marquage') || nomCarte('tacle');
+    banniere(sc, 'Contré !', att ? 'rate' : 'arret', n); sc.dire(0, 0, att ? 'Le tir est contré' : `${n || 'La défense'} contre le tir !`);
+    await attendre(600);
   } else if (issue === 'but' || issue === 'butAdverse') {
-    const v = att && Math.random() < 0.25 ? 'pique' : unDe(['placee', 'placee', 'puissante']);
+    await frapper();
     if (v === 'pique') {
       tween(380, u => { gk.place(100, 149 + 24 * doux(u), 0.86 + 0.2 * doux(u)); gk.bras(60 * u, -60 * u); });
       await tvTir(ball, cx, 132, 700, { lob: 46, s1: 0.4, onArrive: () => Son.but() });
     } else {
       const loin = gauche ? 1 : -1; // le gardien part de l'autre côté
       setTimeout(() => tvPlonger(gk, 100 + loin * 30, haut ? 128 : 146, 420, haut), 90 * LENT);
-      if (v === 'placee') await tvTir(ball, cx, cy, 620, { effet: gauche ? -14 : 14, s1: 0.4, onArrive: () => (att ? Son.but() : (Son.perdu(), Son.oh())) });
-      else await tvTir(ball, cx, cy, 400, { s1: 0.38, lin: true, onArrive: () => (att ? Son.but() : (Son.perdu(), Son.oh())) });
+      const son = () => (att ? Son.but() : (Son.perdu(), Son.oh()));
+      if (v === 'placee') await tvTir(ball, cx, cy, 620, { effet: eff, s1: 0.4, onArrive: son });
+      else await tvTir(ball, cx, cy, 400, { s1: 0.38, lin: true, onArrive: son });
     }
-    sonFait = true;
     fxTvFilet(D, ball.x, ball.y);
-    tween(260, u => ball.place(ball.x + (100 - ball.x) * 0.08 * u, ball.y - 4 * u, 0.36, 0));
-    LENT = Math.min(LENT, lent0);
+    // le ballon meurt au fond du filet (un peu plus haut et plus petit : il s'éloigne)
+    { const bx = ball.x, by = ball.y; tween(260, u => ball.place(bx + (100 - bx) * 0.08 * u, by - 4 * u, 0.36, 0, TV.LIGNE - 8)); }
+    normal();
     if (att) {
       eclair(sc); banniere(sc, 'BUT !', 'but', nomBut);
       fxTvFoule(D.foule); fxTvFlashs(svg);
@@ -201,40 +252,55 @@ async function cameraTV(sc, issue) {
       tv.querySelector('.tv-l3').classList.add('but');
     } else { banniere(sc, 'But…', 'rate'); sc.dire(0, 0, 'But adverse'); }
     await attendre(900);
+  } else if (v === 'poteau' || v === 'cote' || v === 'barre') {
+    await frapper();
+    const px = v === 'barre' ? cx : gauche ? (v === 'poteau' ? TV.G + 1 : TV.G - 10) : (v === 'poteau' ? TV.D - 1 : TV.D + 10);
+    const py = v === 'barre' ? TV.BARRE - 9 : haut ? 122 : 142;
+    setTimeout(() => tvPlonger(gk, 100 + (gauche ? -26 : 26), haut ? 128 : 142, 440, haut), 110 * LENT);
+    const son = () => (att ? (Son.perdu(), Son.oh()) : Son.arret());
+    await tvTir(ball, px, py, 520, { effet: gauche ? -6 : 6, s1: 0.4, onArrive: son });
+    if (v === 'poteau') { Son.touche(); fxTvChoc(monde, ball.x, ball.y); fxTvPoteau(D.cadre); await tvTir(ball, gauche ? 34 : 166, 196, 440, { s1: 0.75, lob: 16, prof: 196 }); }
+    else { const bx = ball.x; await tvTir(ball, v === 'barre' ? bx : bx + (gauche ? -14 : 14), v === 'barre' ? 92 : py - 6, 260, { s1: 0.3, lin: true, prof: TV.LIGNE - 14 }); }
+    normal();
+    const t = v === 'poteau' ? 'Poteau !' : v === 'barre' ? 'Au-dessus !' : 'À côté !';
+    banniere(sc, t, att ? 'rate' : 'arret'); sc.dire(0, 0, v === 'poteau' ? 'Sur le poteau !' : v === 'barre' ? 'Par-dessus la barre !' : 'Juste à côté !');
+    if (!att) fxTvFoule(D.foule);
+    await attendre(650);
   } else {
-    // raté (attaque) ou arrêt du gardien (défense)
-    const v = att ? unDe(['capte', 'capte', 'repousse', 'repousse', 'poteau', 'cote']) : unDe(['capte', 'repousse', 'repousse']);
-    if (v === 'poteau' || v === 'cote') {
-      const px = gauche ? (v === 'poteau' ? TV.G + 1 : TV.G - 9) : (v === 'poteau' ? TV.D - 1 : TV.D + 9);
-      setTimeout(() => tvPlonger(gk, 100 + (gauche ? -26 : 26), 140, 440, haut), 110 * LENT);
-      await tvTir(ball, px, haut ? 122 : 142, 520, { effet: gauche ? -8 : 8, s1: 0.4, onArrive: () => { Son.perdu(); Son.oh(); } });
-      if (v === 'poteau') { Son.touche(); fxTvChoc(monde, ball.x, ball.y); fxTvPoteau(D.cadre); await tvTir(ball, gauche ? 30 : 170, 190, 420, { s1: 0.7, lob: 16 }); }
-      else await tvTir(ball, gauche ? -20 : 220, haut ? 118 : 138, 220, { s1: 0.34, lin: true });
-      LENT = Math.min(LENT, lent0);
-      banniere(sc, v === 'poteau' ? 'Poteau !' : 'À côté !', 'rate'); sc.dire(0, 0, v === 'poteau' ? 'Sur le poteau !' : 'Juste à côté !');
-    } else {
-      // le gardien part du bon côté
-      const parade = tvPlonger(gk, cx + (gauche ? 6 : -6), cy, 400, haut);
-      await tvTir(ball, cx + (gauche ? 4 : -4), cy - 2, 520, { effet: gauche ? -6 : 6, s1: 0.42, uSon: 0.97, onArrive: () => (att ? (Son.perdu(), Son.oh()) : Son.arret()) });
-      await parade; fxTvChoc(monde, ball.x, ball.y);
-      if (v === 'capte') await tween(220, u => ball.place(ball.x + (gk.x - ball.x) * u * 0.5, ball.y + 3 * u, 0.42, 0));
-      else await tvTir(ball, gauche ? 10 : 190, 112, 420, { s1: 0.5, lob: 22 });
-      LENT = Math.min(LENT, lent0);
-      const t = att ? (v === 'capte' ? 'Arrêté !' : 'Repoussé !') : 'Arrêt !';
-      banniere(sc, t, att ? 'rate' : 'arret', att ? '' : nomGk); sc.dire(0, 0, att ? (v === 'capte' ? 'Le gardien capte le ballon' : 'Parade du gardien !') : 'Quel arrêt !');
-      if (!att) fxTvFoule(D.foule);
+    // le gardien part du bon côté : il capte, il repousse, ou il repousse et un défenseur dégage derrière
+    await frapper();
+    const parade = tvPlonger(gk, cx + (gauche ? 6 : -6), cy, 400, haut);
+    await tvTir(ball, cx + (gauche ? 4 : -4), cy - 2, 520, { effet: eff, s1: 0.42, uSon: 0.97, onArrive: () => (att ? (Son.perdu(), Son.oh()) : Son.arret()) });
+    await parade; fxTvChoc(monde, ball.x, ball.y);
+    if (v === 'capte') { const bx = ball.x, by = ball.y; await tween(220, u => ball.place(bx + (gk.x - bx) * u * 0.5, by + 3 * u, 0.42, 0, TV.LIGNE + 1)); }
+    else {
+      // repoussé vers l'avant, sur le côté (jamais derrière la ligne)
+      const rx = gauche ? 40 : 160, ry = 186;
+      await tvTir(ball, rx, ry, 440, { s1: 0.72, lob: 16, prof: ry });
+      if (v === 'parade') {
+        // un défenseur surgit et dégage en touche
+        const d = gauche ? defs[0] : defs[1], dx0 = d.x, dy0 = d.y;
+        await tween(260, u => { const k = doux(u); d.place(dx0 + (rx - (gauche ? 6 : -6) - dx0) * k, dy0 + (ry + 2 - dy0) * k, d.s); d.jambes(Math.sin(u * 12) * 28, -Math.sin(u * 12) * 28); });
+        await contact(() => Son.frappe());
+        tween(200, u => d.jambes(-50 + 110 * u, 10));
+        await tvTir(ball, gauche ? -30 : 230, 150, 420, { s1: 0.6, lob: 34, prof: 175 });
+      }
     }
-    sonFait = true; await attendre(700);
+    normal();
+    let t, cl = att ? 'rate' : 'arret', sous = '';
+    if (att) t = v === 'capte' ? 'Arrêté !' : 'Repoussé !';
+    else if (v === 'parade') { t = 'Parade et dégagement !'; sous = nomGk; }
+    else { t = 'Arrêt !'; sous = nomGk; }
+    banniere(sc, t, cl, sous);
+    sc.dire(0, 0, att ? (v === 'capte' ? 'Le gardien capte le ballon' : 'Parade du gardien !') : v === 'parade' ? 'Parade, et la défense dégage derrière !' : 'Quel arrêt !');
+    if (!att) fxTvFoule(D.foule);
+    await attendre(700);
   }
+  const sonFait = true; fin();
   // retour à la vue du ciel
   tv.classList.remove('on'); tv.classList.add('sort'); setTimeout(() => tv.remove(), 320);
   await attendre(160);
   return sonFait;
-}
-function tweenDefenseurs(defs) {
-  const [a, b] = defs;
-  tween(900, u => { const ph = Math.sin(u * Math.PI * 4); a.place(62 + 14 * doux(u), 196 + 6 * doux(u), 1.08 + 0.05 * u); a.jambes(ph * 26, -ph * 26); a.bras(-ph * 20, ph * 20); });
-  tween(900, u => { const ph = Math.sin(u * Math.PI * 4 + 1); b.place(150 - 18 * doux(u), 186 + 8 * doux(u), 1.0 + 0.05 * u); b.jambes(ph * 26, -ph * 26); b.bras(-ph * 20, ph * 20); });
 }
 function fxTvFilet(D, x, y) {
   D.poche.setAttribute('cx', x.toFixed(1)); D.poche.setAttribute('cy', y.toFixed(1));
