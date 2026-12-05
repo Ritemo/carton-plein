@@ -53,6 +53,21 @@ function drapeau(p, w) {
   else f = `<rect width="30" height="20" fill="${d[1]}"/><rect x="12.5" width="5" height="20" fill="${d[2]}"/><rect y="7.5" width="30" height="5" fill="${d[2]}"/>`;
   return `<svg class="drapeau" width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true">${f}<rect width="30" height="20" fill="none" stroke="#1c1240" stroke-width="2.4" rx="2"/></svg>`;
 }
+// absents et touchés pour le prochain match
+function infirmerieHTML() {
+  const L = C.effectif.map((j, i) => ({ j, i })).filter(o => !o.j.vendu && !o.j.parti && (o.j.susp || o.j.touche));
+  if (!L.length) return '';
+  return `<div class="pm-absents">${L.map(({ j }) => j.susp ? `<span class="chip rouge"><span class="mc ${j.raison === 'blessé' ? 'carton-b' : j.raison === 'rouge' ? 'carton-r' : 'carton-j'}"></span>${echap(j.nom)} ${j.raison === 'blessé' ? 'blessé' : 'suspendu'}</span>` : `<span class="chip orange"><span class="mc carton-b"></span>${echap(j.nom)} touché −2</span>`).join('')}</div>`;
+}
+// caractère, jaunes, suspension, blessure : sous le nom du joueur dans l'effectif
+function etatSaison(j, i) {
+  const car = caractere(j, i), t = [];
+  if (car !== 'normal') t.push(`<em class="tag car-${car}">${CARACTERES[car].nom}</em>`);
+  if (j.jaunes) t.push(`<em class="tag jn"><span class="mc carton-j"></span>${j.jaunes}/3</em>`);
+  if (j.susp) t.push(`<em class="tag rouge">${j.raison === 'blessé' ? 'blessé' : 'suspendu'} : prochain match</em>`);
+  else if (j.touche) t.push('<em class="tag orange">touché −2</em>');
+  return t.length ? `<div class="j-etat">${t.join('')}</div>` : '';
+}
 function carteHTML(c, opts) {
   opts = opts || {};
   const T = TYPES[c.t], j = C.effectif[c.ji], v = c.val != null ? c.val : valeurCarte(c);
@@ -61,7 +76,9 @@ function carteHTML(c, opts) {
   const sp = cons ? `<span class="sp effet">${T.txt}</span>` : c.sp ? `<span class="sp">${SPECIAUX[c.t].nom}</span>` : '';
   const tag = opts.tag || 'button', k = j && j.k ? COULEURS[j.k].hex : '#8a7fb0';
   const st = `--k:${k};` + (opts.style || '');
-  return `<${tag} class="carte t-${c.t} r-${c.r} ${cons ? 'consigne' : `k-${(j && j.k) || 'bleu'}`} ${opts.cls || ''}" data-id="${c.id}" style="${st}"><span class="art">${img(ICT[c.t])}</span><span class="haut lil ${T.nom.length > 10 ? 'long' : ''}">${T.nom}</span>${sp}${cons ? '' : `<span class="piece lil">${v}</span>`}${opts.plus ? `<span class="plus lil">${opts.plus}</span>` : ''}<span class="nom">${j && !cons ? `<i class="lg lg-${j.l}" title="${NOM_LIGNE[j.l]}">${j.l[0]}</i>` : ''}${j ? j.nom : ''}</span>${pips}</${tag}>`;
+  const et = opts.disc && !cons && typeof etatJoueur === 'function' ? etatJoueur(c.ji) : '';
+  const badge = et ? `<span class="etat-j ${et}" title="${{ jaune: 'Déjà averti : un tacle raté = rouge', averti: 'À l’œil de l’arbitre', souffle: 'Essoufflé : risque de blessure s’il rejoue' }[et]}"></span>` : '';
+  return `<${tag} class="carte t-${c.t} r-${c.r} ${cons ? 'consigne' : `k-${(j && j.k) || 'bleu'}`} ${opts.cls || ''}" data-id="${c.id}" style="${st}">${badge}<span class="art">${img(ICT[c.t])}</span><span class="haut lil ${T.nom.length > 10 ? 'long' : ''}">${T.nom}</span>${sp}${cons ? '' : `<span class="piece lil">${v}</span>`}${opts.plus ? `<span class="plus lil">${opts.plus}</span>` : ''}<span class="nom">${j && !cons ? `<i class="lg lg-${j.l}" title="${NOM_LIGNE[j.l]}">${j.l[0]}</i>` : ''}${j ? j.nom : ''}</span>${pips}</${tag}>`;
 }
 function bulle(qui, txt) { return `<div class="bulle">${img(qui === 'president' ? 'president' : 'dede', 'portrait')}<div><b class="lil">${qui === 'president' ? 'Le président' : 'Dédé, l’intendant'}</b><p>${txt}</p></div></div>`; }
 // Célébrations : but (le buteur fait la roue) et arrêt (gants + ballon dévié)
@@ -311,6 +328,7 @@ function vestiaire() {
       <div class="pm-affiche"><div class="pm-club">${blason(moi, 64)}<b class="lil">${moi.nom}</b><small>${ligue ? `${rang}e · ${l.pts} pts` : nomDiv(C.div)}</small></div><div class="pm-vs lil">VS</div><div class="pm-club">${blason(opp, 64)}<b class="lil">${opp.nom}</b><small>${sousOpp}</small></div></div>
       <div class="pm-infos"><span class="chip">${img('tactique')}${STYLES[opp.style].nom}</span><span class="chip">${img(met.ic)}${met.nom}</span>${rep}</div>
       <div class="pm-detail">${STYLES[opp.style].txt}. Météo : ${met.txt.toLowerCase()}.${C.ansD1 ? ` Réputation ${C.ansD1} : tout le monde te prend au sérieux, adversaires +${Math.round(DIFF.r * C.ansD1 * 100)} %.` : ''}</div>
+      ${infirmerieHTML()}
       <button class="btn gros large" id="bJouer">${COOP && C.coop.relais ? 'Jouer la 2e mi-temps' : COOP ? 'Jouer la 1re mi-temps' : ligue ? 'Jouer le match' : 'Jouer le ' + m.tour.toLowerCase()}</button>
     </div>
     ${aFaire.length ? `<div class="a-faire"><div class="af-t lil">Aujourd’hui</div><div class="af-tuiles n${aFaire.length}">${aFaire.join('')}</div></div>` : ''}
@@ -402,7 +420,7 @@ function joueurs(segs) {
   liste.sort((a, b) => (ordre[a.j.l] ?? 2) - (ordre[b.j.l] ?? 2));
   vue(`<div class="page">${segs}
     <p class="astuce">${liste.length} joueurs. Chaque joueur apporte ses cartes ; sa note s’ajoute à leur valeur. Ils progressent en jouant (barre d’expérience) ; après ${CADRE_MATCHS} matchs joués, un joueur devient cadre (+1).${ouvert ? '' : ' Les ventes se font pendant le mercato.'}</p>
-    ${liste.map(({ j, i }) => { const cs = C.cartes.filter(c => c.ji === i); return `<div class="joueur"><div class="j-id"><b class="lil">${pastilleK(j.k)} ${j.nom}${estCadre(j) ? ' <em class="tag or">cadre</em>' : ''}${j.recrue ? ' <em class="tag">recrue</em>' : j.formé ? ' <em class="tag">formé</em>' : ''}</b><small>${j.p}${j.age ? ` · ${j.age} ans` : ''}${j.note ? ` · note +${j.note}` : ''}${j.buts ? ` · ${j.buts} but${j.buts > 1 ? 's' : ''}` : ''}</small>${j.note < NOTE_MAX ? `<div class="xp" title="Expérience"><i style="transform:scaleX(${Math.min(1, (j.xp || 0) / seuilXP(j.note))})"></i></div>` : ''}</div><div class="j-cartes">${cs.map(c => `<span class="mini-t r-${c.r}">${img(ICT[c.t])}</span>`).join('')}</div>${ouvert ? `<button class="btn sec petit" data-vj="${i}">Vendre ${valeurJoueur(i)} ${img('piece', 'mini-piece')}</button>` : ''}</div>`; }).join('')}
+    ${liste.map(({ j, i }) => { const cs = C.cartes.filter(c => c.ji === i); return `<div class="joueur"><div class="j-id"><b class="lil">${pastilleK(j.k)} ${j.nom}${estCadre(j) ? ' <em class="tag or">cadre</em>' : ''}${j.recrue ? ' <em class="tag">recrue</em>' : j.formé ? ' <em class="tag">formé</em>' : ''}</b><small>${j.p}${j.age ? ` · ${j.age} ans` : ''}${j.note ? ` · note +${j.note}` : ''}${j.buts ? ` · ${j.buts} but${j.buts > 1 ? 's' : ''}` : ''}</small>${etatSaison(j, i)}${j.note < NOTE_MAX ? `<div class="xp" title="Expérience"><i style="transform:scaleX(${Math.min(1, (j.xp || 0) / seuilXP(j.note))})"></i></div>` : ''}</div><div class="j-cartes">${cs.map(c => `<span class="mini-t r-${c.r}">${img(ICT[c.t])}</span>`).join('')}</div>${ouvert ? `<button class="btn sec petit" data-vj="${i}">Vendre ${valeurJoueur(i)} ${img('piece', 'mini-piece')}</button>` : ''}</div>`; }).join('')}
   </div>`);
   document.querySelectorAll('[data-vj]').forEach(b => (b.onclick = () => {
     const i = +b.dataset.vj, j = C.effectif[i], err = peutVendre(i);

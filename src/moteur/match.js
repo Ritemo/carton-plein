@@ -17,6 +17,7 @@ function nouveauMatch(m, auto, opts) {
   S.meteo = C.meteoProchaine || pick(Object.keys(METEOS));
   if (opts) { Object.assign(S, opts); if (opts.style) S.style = opts.style; if (opts.meteo) S.meteo = opts.meteo; }
   if (!auto && !estAmical() && C.forme) { S.forme = C.forme; C.forme = 0; }
+  initDiscipline();
   piocher();
   preparerTF();
 }
@@ -143,6 +144,7 @@ function valeurEnMatch(c, att, n) {
     if (c.t === 'gardien' && (aStar('mur') || (c.sp && SPECIAUX.gardien.double))) { v *= 2; notes.push('×2'); }
     if (!att && ((LECTURE[c.t] && LECTURE[c.t].includes(S.intention)) || (c.sp && SPECIAUX[c.t].lectureTout))) { v *= 2; notes.push('lecture ×2'); }
     if ((S.diminues || []).includes(c.ji)) { v = Math.max(0, v - 3); notes.push('blessé −3'); }
+    else if ((S.touches || []).includes(c.ji)) { v = Math.max(0, v - 2); notes.push('touché −2'); }
     const kc = couleurCarte(c), kStar = { rouge: 'kRouge', bleu: 'kBleu', vert: 'kVert', jaune: 'kJaune' }[kc];
     if (kStar && aStar(kStar)) { v += 2; notes.push(`${STARS.find(x => x.id === kStar).nom} +2`); }
     if (advActif('horsjeu') && c.t === 'course') { v = 0; notes.push('hors-jeu'); }
@@ -311,6 +313,7 @@ function buteurDe(r) {
   return pref ? pref.ji : 10;
 }
 function finTempsFort(type, r, tir) {
+  disciplineTF(type, r);
   // mémorise le combo favori du joueur (l'adversaire s'adapte)
   if (r && r.combo && r.valides && r.valides.length && TYPES[r.valides[0].t].att && r.combo.mult > 1 && r.combo.id !== 'cf') {
     S.combos = S.combos || {}; S.combos[r.combo.id] = (S.combos[r.combo.id] || 0) + 1;

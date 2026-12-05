@@ -7,7 +7,7 @@ const INFRAS = {
   boutique: { nom: 'Boutique du club', ic: 'maillot', niveaux: [100, 200, 350], effet: n => `+${[0, 3, 6, 10][n]} pièces après chaque match`, txt: 'Maillots et écharpes aux couleurs du club.' },
   pelouse: { nom: 'Pelouse et éclairage', ic: 'soleil', niveaux: [200, 400], effet: n => `+${n} point${n > 1 ? 's' : ''} sur chaque carte à domicile`, txt: 'Un billard sous les projecteurs : on joue mieux chez soi.' },
   entrainement: { nom: 'Centre d’entraînement', ic: 'sablier', niveaux: [120, 250, 450], effet: n => `entraînements et expérience +${25 * n} %${n >= 2 ? ', 2 séances par journée' : ''}`, txt: 'Les joueurs progressent plus vite.' },
-  infirmerie: { nom: 'Infirmerie', ic: 'bouclier', niveaux: [150, 300], effet: n => n >= 2 ? 'plus de blessure en match' : 'deux fois moins de blessures', txt: 'Kiné, cryo, bons soins.' }
+  infirmerie: { nom: 'Infirmerie', ic: 'bouclier', niveaux: [150, 300], effet: n => n >= 2 ? 'risque de blessure 10 % (au lieu de 30)' : 'risque de blessure 20 % (au lieu de 30)', txt: 'Kiné, cryo, bons soins.' }
 };
 const infraClub = () => { C.infras = C.infras || {}; return (C.infras[C.club] = C.infras[C.club] || {}); };
 const niveauInfra = k => (typeof C !== 'undefined' && C ? infraClub()[k] || 0 : 0);

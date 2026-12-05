@@ -8,6 +8,7 @@
     "monde/clubs.js",
     "monde/competitions.js",
     "moteur/objectifs.js",
+    "moteur/discipline.js",
     "moteur/tirs.js",
     "moteur/installations.js",
     "moteur/vie.js",

@@ -133,7 +133,7 @@ function zoneAction() {
   mn.innerHTML = S.main.map((c, i) => {
     const sel = S.sel.some(x => x.id === c.id), utile = TYPES[c.t].att === att || !!TYPES[c.t].consigne;
     const cls = (sel ? 'sel ' : '') + (!visible || (!utile && !S.modeChange) ? 'off ' : '') + (S.modeChange && sel ? 'change ' : '') + (ph === 'choix' && !S.dejaVu ? 'distrib' : '');
-    return carteHTML(c, { cls, plus: visible && utile ? plusDe(c) : '', style: `--i:${i}` });
+    return carteHTML(c, { cls, plus: visible && utile ? plusDe(c) : '', style: `--i:${i}`, disc: true });
   }).join('');
   S.dejaVu = true;
   mn.querySelectorAll('.carte').forEach(el => (el.onclick = () => { const c = S.main.find(x => x.id === +el.dataset.id); if (c) choisirCarte(c); }));
@@ -400,6 +400,7 @@ function suiteTF() {
   Son.clic(); S.histo.push(S.marque || ''); S.marque = ''; S.duelAdv = null; S.tf++; S.dejaVu = false; if (S.tf === NB_TF / 2) Son.sifflet(false);
   if (S.coopMoitie === 1 && S.tf === NB_TF / 2) return pauseCoop();
   const go = () => { piocher(PIOCHE_TF, true); preparerTF(); };
+  if (S.disc && S.disc.file.length) return suiteDiscipline(go); // cartons et blessures d'abord
   const e = S.comp === 'defi' || S.comp === 'direct' ? null : tirerEvenement(); if (!e) return go();
   const T = TEXTE_EVT[e.id](e);
   modal(`${img(T.ic, 'grande-ic')}<h1 class="lil">${T.titre}</h1><p>${T.txt}</p><div class="btns col">${T.a ? `<button class="btn" id="eA">${T.a}</button><button class="btn sec" id="eB">${T.b}</button>` : `<button class="btn" id="eA">Continuer</button>`}</div>`, () => {
@@ -407,11 +408,24 @@ function suiteTF() {
     const b = $('#eB'); if (b) b.onclick = () => { appliquerEvenement(e, 'b'); fermerModal(); go(); };
   });
 }
+// plusieurs cartons ou blessures d'affilée : on les montre l'un après l'autre
+function suiteDiscipline(go) {
+  const ed = evenementDiscipline(); if (!ed) return go();
+  const T = TEXTE_DISC[ed.id](ed);
+  if (T.carton === 'rouge' || T.carton === 'jaune') Son.sifflet(false);
+  modal(`<div class="grand-carton ${T.carton}"></div><h1 class="lil">${T.titre}</h1><p>${T.txt}</p><div class="btns col">${T.a ? `<button class="btn" id="eA">${T.a}</button><button class="btn sec" id="eB">${T.b}</button>` : `<button class="btn" id="eA">Continuer</button>`}</div>`, () => {
+    $('#eA').onclick = () => { appliquerDiscipline(ed, 'a'); fermerModal(); suiteDiscipline(go); };
+    const b = $('#eB'); if (b) b.onclick = () => { appliquerDiscipline(ed, 'b'); fermerModal(); suiteDiscipline(go); };
+  });
+}
 function aideCombos() {
   const l = (k) => { const n = C.niveaux[k.id] || 1; return `<div class="lcombo"><div class="ics">${k.ics.map(x => img(x)).join('')}</div><div class="lt"><b>${k.nom}</b><small>${k.txt}</small></div><div class="lm"><span class="lil">×${fmt(k.mult + 0.5 * (n - 1))}</span>${n > 1 ? `<small>niv. ${n}</small>` : ''}</div></div>`; };
   modal(`<h1 class="lil">Combinaisons</h1><h2 class="lil">Attaque</h2>${COMBOS_ATT.map(l).join('')}<h2 class="lil">Défense</h2>${COMBOS_DEF.map(l).join('')}
     <div class="lcombo"><div class="ics">${img('interception')}${img('marquage')}${img('tacle')}</div><div class="lt"><b>Bonne lecture</b><small>Interception contre les actions à Passes, Marquage contre Centre-Tête et Débordement, Tacle contre Solo et Percée</small></div><div class="lm"><span class="lil">×2</span></div></div>
     <div class="lcombo"><div class="ics">${img('tacle')}${img('passe')}${img('frappe')}</div><div class="lt"><b>Jeu collectif</b><small>Des joueurs des 3 lignes dans la même action : lettre D, M ou A en bas de chaque carte</small></div><div class="lm"><span class="lil">+1</span></div></div>
+    <h2 class="lil">Cartons et blessures</h2>
+    <div class="lcombo"><div class="ics"><span class="mc carton-j"></span></div><div class="lt"><b>Cartons</b><small>Les tacles (et les défenses ratées) mettent un joueur sous tension. D’abord un avertissement (liseré jaune sur ses cartes), puis le jaune, puis le rouge. 3 jaunes dans la saison : 1 match de suspension. Les rugueux s’énervent plus vite, les calmes moins.</small></div></div>
+    <div class="lcombo"><div class="ics"><span class="mc carton-b"></span></div><div class="lt"><b>Blessures</b><small>Un joueur utilisé à chaque temps fort s’essouffle (pastille orange). Le rejouer alors peut le blesser. Un temps fort sans lui et il récupère. L’infirmerie réduit le risque.</small></div></div>
     <h2 class="lil">Couleurs</h2>
     <div class="lcombo"><div class="ics">${Object.keys(COULEURS).map(pastilleK).join('')}</div><div class="lt"><b>Trio</b><small>3 cartes de joueurs de la même couleur : ${Object.values(COULEURS).map(k => k.nom).join(', ')}</small></div><div class="lm"><span class="lil">+1</span></div></div>
     <div class="lcombo"><div class="ics">${pastilleK('rouge')}${pastilleK('rouge')}${pastilleK('rouge')}${pastilleK('rouge')}</div><div class="lt"><b>Carton plein</b><small>4 cartes de la même couleur</small></div><div class="lm"><span class="lil">+2</span></div></div>
@@ -524,6 +538,7 @@ function ecranFin(tab) {
     ${bilan.defi ? `<div class="cp-res ${bilan.defiOk ? 'or' : ''}">${img('medaille', 'mini-ic')} Défi « ${bilan.defi.txt} » ${bilan.defiOk ? `réussi : +${PRIME_DEFI}` : 'manqué'}</div>` : ''}
     ${(bilan.objFaits || []).map(o => `<div class="cp-res or">${img('trophee', 'mini-ic')} Objectif du président atteint : ${OBJ_SAISON[o.id].txt(o)} (+${OBJ_SAISON[o.id].prime})</div>`).join('')}
     ${cr ? `<div class="cp-res">${img('journal', 'mini-ic')} ${cr.nom} ${pick(REACTIONS[gp > gc ? 'gagne' : gp < gc ? 'perd' : 'nul'])}</div>` : ''}
+    ${(bilan.discipline || []).map(x => `<div class="cp-res"><span class="mc ${x.ic}"></span> ${x.txt}</div>`).join('')}
     ${(bilan.progres || []).map(x => `<div class="cp-res">${img('fusee', 'mini-ic')} <b>${x.nom}</b> ${x.txt}</div>`).join('')}
     <div class="gain lil">${img('piece')} +${bilan.gain} pièces${bilan.recettes ? ` <small>(dont ${bilan.recettes} de recettes)</small>` : ''}</div>
     ${bilan.recompenses.length ? `<h2 class="lil centre">Choisis ta récompense</h2>

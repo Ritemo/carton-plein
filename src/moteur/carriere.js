@@ -227,7 +227,7 @@ function bilanMatch(tab) {
   C.pieces += gain;
   S.buteurs.forEach(ji => C.effectif[ji] && C.effectif[ji].buts++);
   C.effectif.forEach(j => j.matchs++);
-  const progres = progresserJoueurs();
+  const progres = progresserJoueurs(), discipline = bilanDiscipline();
   const une = titreJournal(gp, gc, coupe, tab);
   const sc = `${clubPar(C.club).court} ${gp} - ${gc} ${clubPar(opp).court}` + (tab ? ` (t.a.b. ${tab.p}-${tab.ia})` : '');
   C.journal.unshift({ rival: rivalTxt, s: C.saison, j: C.journee + 1, div: C.div, pays: C.pays, comp: coupe ? `${coupe.nom} · ${coupe.tourJoue}` : null, txt: une, score: sc, opp });
@@ -239,7 +239,7 @@ function bilanMatch(tab) {
   C.meteoProchaine = pick(Object.keys(METEOS));
   nouvelleBoutique();
   sauver();
-  return { gain, une, recompenses, coupe, defi: D, defiOk, objFaits, progres, recettes };
+  return { gain, une, recompenses, coupe, defi: D, defiOk, objFaits, progres, recettes, discipline };
 }
 function titreJournal(gp, gc, coupe, tab) {
   const moi = clubPar(C.club).nom, eux = clubPar(S.opp).nom;

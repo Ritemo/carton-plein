@@ -22,6 +22,25 @@ let refus = false; try { importerSauvegarde('n’importe quoi'); } catch (e) { r
 // Aide aux combos : chaque possibilité annoncée est jouable
 nouveauMatch(prochainMatch(), true); const p = possibilites();
 verif('aide combos renvoie une liste', Array.isArray(p));
+// Discipline : rien au hasard pour les cartons, alerte avant toute blessure, suspensions purgées
+{ nouvelleCarriere('amiens'); nouveauMatch(prochainMatch(), false);
+  const ji = C.effectif.findIndex(j => j.l === 'DEF'); C.effectif[ji].car = 'normal';
+  const tac = { t: 'tacle', ji, id: 1 }, mk = (cs) => ({ valides: cs });
+  disciplineTF('butAdverse', mk([tac])); verif('averti au 1er tacle raté', etatJoueur(ji) === 'averti');
+  disciplineTF('stoppe', mk([tac])); verif('averti puis tacle : jaune', S.disc.jaune[ji] && etatJoueur(ji) === 'jaune');
+  { const jr = C.effectif.findIndex((j, i) => i !== ji && j.l === 'DEF'); C.effectif[jr].car = 'rugueux'; disciplineTF('butAdverse', mk([{ t: 'tacle', ji: jr, id: 3 }])); verif('jamais de jaune sans avertissement', !S.disc.jaune[jr] && etatJoueur(jr) === 'averti'); }
+  const evts = []; let e; while ((e = evenementDiscipline())) evts.push(e.id); verif('fenêtres averti puis jaune (' + evts + ')', evts.indexOf('averti') === 0 && evts.includes('jaune'));
+  // charge : 3 temps forts d'affilée = essoufflé, jamais blessé avant l'alerte
+  const jm = C.effectif.findIndex((j, i) => i !== ji && j.l === 'MIL'); const pc = { t: 'passe', ji: jm, id: 2 };
+  for (let k = 0; k < 3; k++) disciplineTF('but', mk([pc]));
+  verif('pas de blessure avant l’alerte', !S.disc.blesse[jm]); verif('essoufflé après 3 temps forts', S.disc.charge[jm] >= 3);
+  disciplineTF('stoppe', mk([tac])); verif('le repos fait récupérer', S.disc.charge[jm] === 2.5);
+  // fin de match : jaunes cumulés, 3e jaune = suspension, purgée au match suivant
+  C.effectif[ji].jaunes = 2; const L = bilanDiscipline();
+  verif('3e jaune : suspendu', C.effectif[ji].susp === 1 && L.length >= 1);
+  nouveauMatch(prochainMatch(), false); verif('suspendu absent du paquet', S.absents.includes(ji) && !S.pioche.some(c => c.ji === ji));
+  bilanDiscipline(); verif('suspension purgée', !C.effectif[ji].susp);
+}
 // Carnet : chaque temps fort note la portée (meilleur total possible / mur) et l'agrège par division
 { nouveauMatch(prochainMatch(), true); S.tf = 0; S.carnet = null;
   const m = meilleurCoup(true); S.sel = m.sel.length ? m.sel : S.main.slice(0, 1); const rr = calcul(S.sel); noterChoix(rr);

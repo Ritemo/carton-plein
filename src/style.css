@@ -895,3 +895,32 @@ button.pz-i:active{transform:scale(.97)}
 .ap-score,.ap-comm{z-index:4}
 .ap-ban,.ap-eclair{z-index:5}
 @media (prefers-reduced-motion: reduce){.ap-tv,.tv-l3,.tv-fige{transition:opacity 200ms;animation:none}}
+/* cartons et blessures */
+.mc{display:inline-block;width:9px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px;box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.mc.carton-j{background:#ffd23f}.mc.carton-r{background:#ff3b3b}
+.mc.carton-b{width:12px;height:12px;border-radius:3px;background:#fff;position:relative}
+.mc.carton-b::before,.mc.carton-b::after{content:"";position:absolute;background:#e23b3b;left:50%;top:50%;transform:translate(-50%,-50%)}
+.mc.carton-b::before{width:8px;height:2.4px}.mc.carton-b::after{width:2.4px;height:8px}
+.grand-carton{width:58px;height:80px;margin:4px auto 10px;border-radius:7px;box-shadow:0 6px 0 rgba(0,0,0,.3);transform:rotate(-8deg);animation:gcSort 420ms var(--ease-out,ease-out) both}
+.grand-carton.jaune{background:linear-gradient(160deg,#ffe46b,#f4bf17)}.grand-carton.rouge{background:linear-gradient(160deg,#ff6a5a,#d71f1f)}
+.grand-carton.averti{background:transparent;border:3px dashed #ffd23f;box-shadow:none}
+.grand-carton.blesse{width:70px;height:70px;border-radius:14px;background:#fff;transform:none;position:relative}
+.grand-carton.blesse::before,.grand-carton.blesse::after{content:"";position:absolute;background:#e23b3b;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:3px}
+.grand-carton.blesse::before{width:44px;height:14px}.grand-carton.blesse::after{width:14px;height:44px}
+@keyframes gcSort{from{opacity:0;transform:translateY(16px) rotate(4deg) scale(.95)}to{opacity:1;transform:rotate(-8deg)}}
+.grand-carton.blesse{animation-name:gcFade}@keyframes gcFade{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+.carte .etat-j{position:absolute;top:5px;right:5px;z-index:3;width:10px;height:13px;border-radius:2px;pointer-events:none}
+.carte .etat-j.jaune{background:#ffd23f;box-shadow:0 0 0 1.5px #1c1240}
+.carte .etat-j.averti{border:2px dashed #ffd23f;width:9px;height:12px}
+.carte .etat-j.souffle{width:13px;height:13px;border-radius:50%;background:#ff8a1f;box-shadow:0 0 0 1.5px #1c1240;animation:etSouffle 1.4s ease-in-out infinite}
+@keyframes etSouffle{50%{opacity:.45}}
+.carte:has(.etat-j.jaune),.carte:has(.etat-j.averti){outline:2px solid rgba(255,210,63,.75);outline-offset:-2px}
+.carte:has(.etat-j.souffle){outline:2px solid rgba(255,138,31,.8);outline-offset:-2px}
+.j-etat{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.j-etat .tag,.pm-absents .chip{font-size:10.5px}
+.tag.car-rugueux{background:rgba(255,90,60,.18);color:#ffb3a3}.tag.car-calme{background:rgba(80,200,140,.16);color:#9fe8c4}
+.tag.rouge,.chip.rouge{background:rgba(255,59,59,.2);color:#ffb0b0}.tag.orange,.chip.orange{background:rgba(255,138,31,.2);color:#ffc58f}
+.pm-absents{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:2px 0 8px}
+@media (prefers-reduced-motion: reduce){.grand-carton,.carte .etat-j.souffle{animation:none}}
+.grand-carton.souffle{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffb266,#ff8a1f);transform:none;animation-name:gcFade}
+.tag.jn{background:rgba(255,255,255,.12);color:#fff}

@@ -906,6 +906,35 @@ button.pz-i:active{transform:scale(.97)}
 .ap-score,.ap-comm{z-index:4}
 .ap-ban,.ap-eclair{z-index:5}
 @media (prefers-reduced-motion: reduce){.ap-tv,.tv-l3,.tv-fige{transition:opacity 200ms;animation:none}}
+/* cartons et blessures */
+.mc{display:inline-block;width:9px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px;box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.mc.carton-j{background:#ffd23f}.mc.carton-r{background:#ff3b3b}
+.mc.carton-b{width:12px;height:12px;border-radius:3px;background:#fff;position:relative}
+.mc.carton-b::before,.mc.carton-b::after{content:"";position:absolute;background:#e23b3b;left:50%;top:50%;transform:translate(-50%,-50%)}
+.mc.carton-b::before{width:8px;height:2.4px}.mc.carton-b::after{width:2.4px;height:8px}
+.grand-carton{width:58px;height:80px;margin:4px auto 10px;border-radius:7px;box-shadow:0 6px 0 rgba(0,0,0,.3);transform:rotate(-8deg);animation:gcSort 420ms var(--ease-out,ease-out) both}
+.grand-carton.jaune{background:linear-gradient(160deg,#ffe46b,#f4bf17)}.grand-carton.rouge{background:linear-gradient(160deg,#ff6a5a,#d71f1f)}
+.grand-carton.averti{background:transparent;border:3px dashed #ffd23f;box-shadow:none}
+.grand-carton.blesse{width:70px;height:70px;border-radius:14px;background:#fff;transform:none;position:relative}
+.grand-carton.blesse::before,.grand-carton.blesse::after{content:"";position:absolute;background:#e23b3b;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:3px}
+.grand-carton.blesse::before{width:44px;height:14px}.grand-carton.blesse::after{width:14px;height:44px}
+@keyframes gcSort{from{opacity:0;transform:translateY(16px) rotate(4deg) scale(.95)}to{opacity:1;transform:rotate(-8deg)}}
+.grand-carton.blesse{animation-name:gcFade}@keyframes gcFade{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+.carte .etat-j{position:absolute;top:5px;right:5px;z-index:3;width:10px;height:13px;border-radius:2px;pointer-events:none}
+.carte .etat-j.jaune{background:#ffd23f;box-shadow:0 0 0 1.5px #1c1240}
+.carte .etat-j.averti{border:2px dashed #ffd23f;width:9px;height:12px}
+.carte .etat-j.souffle{width:13px;height:13px;border-radius:50%;background:#ff8a1f;box-shadow:0 0 0 1.5px #1c1240;animation:etSouffle 1.4s ease-in-out infinite}
+@keyframes etSouffle{50%{opacity:.45}}
+.carte:has(.etat-j.jaune),.carte:has(.etat-j.averti){outline:2px solid rgba(255,210,63,.75);outline-offset:-2px}
+.carte:has(.etat-j.souffle){outline:2px solid rgba(255,138,31,.8);outline-offset:-2px}
+.j-etat{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.j-etat .tag,.pm-absents .chip{font-size:10.5px}
+.tag.car-rugueux{background:rgba(255,90,60,.18);color:#ffb3a3}.tag.car-calme{background:rgba(80,200,140,.16);color:#9fe8c4}
+.tag.rouge,.chip.rouge{background:rgba(255,59,59,.2);color:#ffb0b0}.tag.orange,.chip.orange{background:rgba(255,138,31,.2);color:#ffc58f}
+.pm-absents{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:2px 0 8px}
+@media (prefers-reduced-motion: reduce){.grand-carton,.carte .etat-j.souffle{animation:none}}
+.grand-carton.souffle{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffb266,#ff8a1f);transform:none;animation-name:gcFade}
+.tag.jn{background:rgba(255,255,255,.12);color:#fff}
 
 </style>
 </head>
@@ -1319,7 +1348,7 @@ function bilanMatch(tab) {
   C.pieces += gain;
   S.buteurs.forEach(ji => C.effectif[ji] && C.effectif[ji].buts++);
   C.effectif.forEach(j => j.matchs++);
-  const progres = progresserJoueurs();
+  const progres = progresserJoueurs(), discipline = bilanDiscipline();
   const une = titreJournal(gp, gc, coupe, tab);
   const sc = `${clubPar(C.club).court} ${gp} - ${gc} ${clubPar(opp).court}` + (tab ? ` (t.a.b. ${tab.p}-${tab.ia})` : '');
   C.journal.unshift({ rival: rivalTxt, s: C.saison, j: C.journee + 1, div: C.div, pays: C.pays, comp: coupe ? `${coupe.nom} · ${coupe.tourJoue}` : null, txt: une, score: sc, opp });
@@ -1331,7 +1360,7 @@ function bilanMatch(tab) {
   C.meteoProchaine = pick(Object.keys(METEOS));
   nouvelleBoutique();
   sauver();
-  return { gain, une, recompenses, coupe, defi: D, defiOk, objFaits, progres, recettes };
+  return { gain, une, recompenses, coupe, defi: D, defiOk, objFaits, progres, recettes, discipline };
 }
 function titreJournal(gp, gc, coupe, tab) {
   const moi = clubPar(C.club).nom, eux = clubPar(S.opp).nom;
@@ -1425,6 +1454,7 @@ function nouveauMatch(m, auto, opts) {
   S.meteo = C.meteoProchaine || pick(Object.keys(METEOS));
   if (opts) { Object.assign(S, opts); if (opts.style) S.style = opts.style; if (opts.meteo) S.meteo = opts.meteo; }
   if (!auto && !estAmical() && C.forme) { S.forme = C.forme; C.forme = 0; }
+  initDiscipline();
   piocher();
   preparerTF();
 }
@@ -1551,6 +1581,7 @@ function valeurEnMatch(c, att, n) {
     if (c.t === 'gardien' && (aStar('mur') || (c.sp && SPECIAUX.gardien.double))) { v *= 2; notes.push('×2'); }
     if (!att && ((LECTURE[c.t] && LECTURE[c.t].includes(S.intention)) || (c.sp && SPECIAUX[c.t].lectureTout))) { v *= 2; notes.push('lecture ×2'); }
     if ((S.diminues || []).includes(c.ji)) { v = Math.max(0, v - 3); notes.push('blessé −3'); }
+    else if ((S.touches || []).includes(c.ji)) { v = Math.max(0, v - 2); notes.push('touché −2'); }
     const kc = couleurCarte(c), kStar = { rouge: 'kRouge', bleu: 'kBleu', vert: 'kVert', jaune: 'kJaune' }[kc];
     if (kStar && aStar(kStar)) { v += 2; notes.push(`${STARS.find(x => x.id === kStar).nom} +2`); }
     if (advActif('horsjeu') && c.t === 'course') { v = 0; notes.push('hors-jeu'); }
@@ -1719,6 +1750,7 @@ function buteurDe(r) {
   return pref ? pref.ji : 10;
 }
 function finTempsFort(type, r, tir) {
+  disciplineTF(type, r);
   // mémorise le combo favori du joueur (l'adversaire s'adapte)
   if (r && r.combo && r.valides && r.valides.length && TYPES[r.valides[0].t].att && r.combo.mult > 1 && r.combo.id !== 'cf') {
     S.combos = S.combos || {}; S.combos[r.combo.id] = (S.combos[r.combo.id] || 0) + 1;
@@ -2488,9 +2520,8 @@ function joueurSurLeTerrain() {
 function tirerEvenement() {
   if (S.auto || S.tuto || S.tf >= NB_TF || (S.evts || []).length >= 2 || hasard() > 0.11) return null;
   const derniers = S.histo[S.histo.length - 1];
-  const inf = niveauInfra('infirmerie'), pool = ['rougeAdv', 'ferveur', 'orage'];
-  if (inf === 0 || (inf === 1 && hasard() < 0.5)) pool.push('blessure'); // l'infirmerie évite les blessures
-  if (S.tf >= 3) pool.push('rouge');
+  // cartons et blessures ne tombent plus au hasard : voir discipline.js
+  const pool = ['ferveur', 'orage'];
   if (derniers === 'p' || derniers === 'ia') pool.push('var', 'var');
   const id = pick(pool.filter(x => !(S.evts || []).includes(x)));
   if (!id) return null;
@@ -2529,6 +2560,129 @@ const TEXTE_EVT = {
   orage: () => ({ titre: 'L’orage éclate', ic: 'pluie', txt: 'Le terrain devient glissant : météo Pluie battante jusqu’à la fin.' }),
   var: e => ({ titre: 'VAR !', ic: 'journal', txt: e.annule === 'p' ? 'Hors-jeu de quelques centimètres : ton dernier but est annulé.' : 'Faute avant le but : leur dernier but est annulé !' })
 };
+
+// =====================================================================
+// DISCIPLINE ET BLESSURES : ça dépend de ce que tu joues, avec une alerte avant chaque risque
+// - Cartons : chaque tacle met le joueur sous tension, deux fois plus sur une défense ratée (selon son caractère) ;
+//   marquage et interception comptent à moitié, seulement sur une défense ratée.
+//   Tension 1 : averti (liseré jaune sur ses cartes). Averti puis tension 1,5 : carton jaune.
+//   Avec un jaune : un tacle sur une défense ratée (ou tension 3) = rouge.
+//   3 jaunes dans la saison = 1 match de suspension. Un rouge = 1 match.
+// - Blessures : chaque temps fort joué charge le joueur (+1), chaque temps fort au repos le soulage (−0,5).
+//   Charge 3 : essoufflé (alerte orange). Le rejouer alors fait courir un risque affiché, réduit par l'infirmerie.
+//   Blessé : il sort (sans suite) ou serre les dents (−3 ce match, touché −2 au match suivant).
+//   Se blesser en étant déjà touché : absent 1 match.
+// =====================================================================
+const CARACTERES = { calme: { nom: 'Calme', t: 0.5, ok: 0.25 }, normal: { nom: 'Normal', t: 1, ok: 0.5 }, rugueux: { nom: 'Rugueux', t: 1.5, ok: 1 } };
+const escD = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const T_AVERTI = 1, T_JAUNE = 1.5, T_ROUGE = 3, CH_ALERTE = 3;
+function caractere(j, i) {
+  if (!j) return 'normal';
+  if (!j.car) { const h = hacher((j.nom || '') + 'car' + (i || 0)) % 100, def = j.l === 'DEF'; j.car = h < (def ? 35 : 15) ? 'rugueux' : h >= 75 ? 'calme' : 'normal'; }
+  return j.car;
+}
+const disciplineActive = () => !!(S && !S.tuto && !S.auto && !estAmical() && S.comp !== 'defi' && S.comp !== 'direct');
+function risqueBlessure() { const inf = niveauInfra('infirmerie'); return inf >= 2 ? 0.1 : inf === 1 ? 0.2 : 0.3; }
+function initDiscipline() {
+  S.disc = { tension: {}, jaune: {}, rouge: {}, charge: {}, blesse: {}, file: [], adv: 0, advJaune: false };
+  // suspendus et absents ne jouent pas ce match ; les « touchés » jouent diminués
+  S.absents = []; S.touches = [];
+  if (estAmical() || S.tuto) return;
+  C.effectif.forEach((j, ji) => { if (j.vendu || j.parti) return; if ((j.susp || 0) > 0) S.absents.push(ji); else if (j.touche) S.touches.push(ji); });
+  if (S.absents.length) S.pioche = S.pioche.filter(c => estConsigne(c.t) || !S.absents.includes(c.ji));
+}
+// état d'un joueur pendant le match, pour les badges des cartes
+function etatJoueur(ji) {
+  const D = S && S.disc; if (!D) return '';
+  if (D.jaune[ji]) return 'jaune';
+  if ((D.tension[ji] || 0) >= T_AVERTI) return 'averti';
+  if ((D.charge[ji] || 0) >= CH_ALERTE) return 'souffle';
+  return '';
+}
+function disciplineTF(type, r) {
+  if (!disciplineActive() || !S.disc || !r || !r.valides) return;
+  const D = S.disc, joues = [...new Set(r.valides.filter(c => !estConsigne(c.t)).map(c => c.ji))];
+  const att = !!(r.valides[0] && TYPES[r.valides[0].t] && TYPES[r.valides[0].t].att);
+  // ---- blessures : la charge de chacun ----
+  const risque = risqueBlessure();
+  joues.forEach(ji => {
+    if (D.blesse[ji]) return;
+    const avant = D.charge[ji] || 0;
+    if (avant >= CH_ALERTE && hasard() < risque * (S.touches.includes(ji) ? 1.5 : 1)) { D.blesse[ji] = true; D.file.push({ id: 'blessure', ji, nom: C.effectif[ji].nom, risque }); }
+    D.charge[ji] = avant + 1;
+    if (avant < CH_ALERTE && D.charge[ji] >= CH_ALERTE && !D.souffleVu && !D.blesse[ji]) { D.souffleVu = true; D.file.push({ id: 'souffle', ji, nom: C.effectif[ji].nom, risque }); }
+  });
+  Object.keys(C.effectif).forEach(k => { const ji = +k; if (!joues.includes(ji) && D.charge[ji]) D.charge[ji] = Math.max(0, D.charge[ji] - 0.5); });
+  // ---- cartons de ton équipe : les tacles ----
+  if (!att) {
+    const rate = type === 'butAdverse' || type === 'tirAdverse';
+    // le tacle pèse le plus ; un marquage ou une interception ne compte que sur une défense ratée, à moitié
+    r.valides.filter(c => c.t === 'tacle' || c.t === 'marquage' || c.t === 'interception').forEach(c => {
+      const ji = c.ji; if (D.rouge[ji]) return;
+      const K = CARACTERES[caractere(C.effectif[ji], ji)], add = c.t === 'tacle' ? (rate ? K.t : K.ok) : (rate ? K.t * 0.5 : 0); if (!add) return;
+      const avant = D.tension[ji] || 0;
+      // jamais de jaune sans avertissement : le premier écart s'arrête à « averti »
+      const t = avant < T_AVERTI ? Math.min(avant + add, T_JAUNE - 0.1) : avant + add; D.tension[ji] = t;
+      if (D.jaune[ji] && (t >= T_ROUGE || (rate && c.t === 'tacle'))) { D.rouge[ji] = true; D.file.push({ id: 'rouge', ji, nom: C.effectif[ji].nom, deuxJaunes: true }); }
+      else if (!D.jaune[ji] && t >= T_JAUNE) { D.jaune[ji] = true; D.file.push({ id: 'jaune', ji, nom: C.effectif[ji].nom, saison: (C.effectif[ji].jaunes || 0) + 1 }); }
+      else if (t >= T_AVERTI && t - add < T_AVERTI && !D.avertiVu && (D.avertiVu = true)) D.file.push({ id: 'averti', ji, nom: C.effectif[ji].nom, car: K.nom });
+    });
+  } else {
+    // ---- cartons adverses : tes dribbles et tes courses qui passent les font fauter ----
+    const reussi = type === 'but' || type === 'occasion';
+    if (reussi && r.valides.some(c => c.t === 'dribble' || c.t === 'course')) {
+      D.adv++;
+      if (D.adv === 2) D.file.push({ id: 'jauneAdv' });
+      if (D.adv >= 3 && !S.rougeAdv) D.file.push({ id: 'rougeAdv' });
+    }
+  }
+}
+// prochain événement de discipline à afficher entre deux temps forts (prioritaire sur les autres)
+function evenementDiscipline() {
+  const D = S && S.disc; if (!D || !D.file.length) return null;
+  return D.file.shift();
+}
+// fin de match côté carrière : jaunes cumulés, suspensions, joueurs touchés
+function bilanDiscipline() {
+  const lignes = [];
+  if (!S || estAmical() || S.tuto) return lignes;
+  // ceux qui manquaient ce match ont purgé leur peine ; les touchés sont soignés
+  (S.absents || []).forEach(ji => { const j = C.effectif[ji]; if (j && j.susp > 0) { j.susp--; if (!j.susp) delete j.raison; } });
+  (S.touches || []).forEach(ji => { const j = C.effectif[ji]; if (j) delete j.touche; });
+  const D = S.disc; if (!D || S.auto) return lignes;
+  Object.keys(D.jaune).forEach(k => {
+    const j = C.effectif[k]; if (!j || D.rouge[k]) return;
+    j.jaunes = (j.jaunes || 0) + 1;
+    if (j.jaunes >= 3) { j.jaunes = 0; j.susp = (j.susp || 0) + 1; j.raison = '3 jaunes'; lignes.push({ ic: 'carton-j', txt: `<b>${escD(j.nom)}</b> prend son 3e jaune : suspendu au prochain match` }); }
+    else lignes.push({ ic: 'carton-j', txt: `<b>${escD(j.nom)}</b> : ${j.jaunes} jaune${j.jaunes > 1 ? 's' : ''} cette saison (suspendu à 3)` });
+  });
+  Object.keys(D.rouge).forEach(k => { const j = C.effectif[k]; if (!j) return; j.susp = (j.susp || 0) + 1; j.raison = 'rouge'; lignes.push({ ic: 'carton-r', txt: `<b>${escD(j.nom)}</b>, expulsé, est suspendu au prochain match` }); });
+  Object.keys(D.blesse).forEach(k => {
+    const j = C.effectif[k]; if (!j) return;
+    if (D.blesse[k] === 'grave') { j.susp = (j.susp || 0) + 1; j.raison = 'blessé'; lignes.push({ ic: 'carton-b', txt: `<b>${escD(j.nom)}</b> s’est blessé une deuxième fois : absent au prochain match` }); }
+    else if (D.blesse[k] === 'dents') { j.touche = 1; lignes.push({ ic: 'carton-b', txt: `<b>${escD(j.nom)}</b> a joué blessé : touché au prochain match (−2)` }); }
+  });
+  return lignes;
+}
+// textes des fenêtres entre deux temps forts
+const TEXTE_DISC = {
+  averti: e => ({ titre: 'Attention', ic: 'feu', carton: 'averti', txt: `L’arbitre a ${e.nom} à l’œil (${e.car.toLowerCase()}). Un autre tacle sur une défense ratée et c’est le jaune.` }),
+  jaune: e => ({ titre: 'Carton jaune', ic: 'feu', carton: 'jaune', txt: `${e.nom} est averti. ${e.saison >= 3 ? 'C’est son 3e de la saison : il sera suspendu au prochain match.' : `${e.saison}/3 cette saison.`} Un tacle sur une défense ratée et il sort.` }),
+  rouge: e => ({ titre: 'Carton rouge !', ic: 'feu', carton: 'rouge', txt: `Deuxième jaune pour ${e.nom} : expulsé. Ses cartes quittent le match, et il sera suspendu au prochain.` }),
+  jauneAdv: () => ({ titre: 'Jaune pour eux', ic: 'feu', carton: 'jaune', txt: `${S.eq.ia.nom} ne suit plus tes dribbles : un défenseur est averti. Encore une action réussie en dribble ou en course et il sort.` }),
+  rougeAdv: () => ({ titre: 'Rouge pour eux !', ic: 'feu', carton: 'rouge', txt: `Tes dribbleurs les ont usés : ${S.eq.ia.nom} finit à 10. Leurs objectifs baissent de 15 % jusqu’à la fin.` }),
+  souffle: e => ({ titre: 'Essoufflé', ic: 'baisse', carton: 'souffle', txt: `${e.nom} a joué beaucoup de temps forts : ses cartes ont une pastille orange. Si tu le rejoues maintenant, il risque la blessure (${Math.round(e.risque * 100)} %). Un temps fort sans lui et il récupère.` }),
+  blessure: e => ({ titre: 'Blessure', ic: 'baisse', carton: 'blesse', txt: `${e.nom} était essoufflé et se tient la cuisse (risque ${Math.round(e.risque * 100)} %).`, a: 'Le faire sortir (ses cartes quittent le match, pas de suite)', b: 'Il serre les dents (−3 ce match, touché au prochain)' })
+};
+function appliquerDiscipline(e, choix) {
+  const D = S.disc;
+  if (e.id === 'rouge') sortirJoueur(e.ji);
+  if (e.id === 'rougeAdv') S.rougeAdv = true;
+  if (e.id === 'blessure') {
+    if (choix === 'a') { sortirJoueur(e.ji); D.blesse[e.ji] = S.touches.includes(e.ji) ? 'grave' : 'sorti'; }
+    else { S.diminues = (S.diminues || []).concat(e.ji); D.blesse[e.ji] = S.touches.includes(e.ji) ? 'grave' : 'dents'; }
+  }
+}
 
 // =====================================================================
 // TIRS : règles des occasions, penalties et plongeons (sans affichage)
@@ -2589,7 +2743,7 @@ const INFRAS = {
   boutique: { nom: 'Boutique du club', ic: 'maillot', niveaux: [100, 200, 350], effet: n => `+${[0, 3, 6, 10][n]} pièces après chaque match`, txt: 'Maillots et écharpes aux couleurs du club.' },
   pelouse: { nom: 'Pelouse et éclairage', ic: 'soleil', niveaux: [200, 400], effet: n => `+${n} point${n > 1 ? 's' : ''} sur chaque carte à domicile`, txt: 'Un billard sous les projecteurs : on joue mieux chez soi.' },
   entrainement: { nom: 'Centre d’entraînement', ic: 'sablier', niveaux: [120, 250, 450], effet: n => `entraînements et expérience +${25 * n} %${n >= 2 ? ', 2 séances par journée' : ''}`, txt: 'Les joueurs progressent plus vite.' },
-  infirmerie: { nom: 'Infirmerie', ic: 'bouclier', niveaux: [150, 300], effet: n => n >= 2 ? 'plus de blessure en match' : 'deux fois moins de blessures', txt: 'Kiné, cryo, bons soins.' }
+  infirmerie: { nom: 'Infirmerie', ic: 'bouclier', niveaux: [150, 300], effet: n => n >= 2 ? 'risque de blessure 10 % (au lieu de 30)' : 'risque de blessure 20 % (au lieu de 30)', txt: 'Kiné, cryo, bons soins.' }
 };
 const infraClub = () => { C.infras = C.infras || {}; return (C.infras[C.club] = C.infras[C.club] || {}); };
 const niveauInfra = k => (typeof C !== 'undefined' && C ? infraClub()[k] || 0 : 0);
@@ -3041,6 +3195,21 @@ function drapeau(p, w) {
   else f = `<rect width="30" height="20" fill="${d[1]}"/><rect x="12.5" width="5" height="20" fill="${d[2]}"/><rect y="7.5" width="30" height="5" fill="${d[2]}"/>`;
   return `<svg class="drapeau" width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true">${f}<rect width="30" height="20" fill="none" stroke="#1c1240" stroke-width="2.4" rx="2"/></svg>`;
 }
+// absents et touchés pour le prochain match
+function infirmerieHTML() {
+  const L = C.effectif.map((j, i) => ({ j, i })).filter(o => !o.j.vendu && !o.j.parti && (o.j.susp || o.j.touche));
+  if (!L.length) return '';
+  return `<div class="pm-absents">${L.map(({ j }) => j.susp ? `<span class="chip rouge"><span class="mc ${j.raison === 'blessé' ? 'carton-b' : j.raison === 'rouge' ? 'carton-r' : 'carton-j'}"></span>${echap(j.nom)} ${j.raison === 'blessé' ? 'blessé' : 'suspendu'}</span>` : `<span class="chip orange"><span class="mc carton-b"></span>${echap(j.nom)} touché −2</span>`).join('')}</div>`;
+}
+// caractère, jaunes, suspension, blessure : sous le nom du joueur dans l'effectif
+function etatSaison(j, i) {
+  const car = caractere(j, i), t = [];
+  if (car !== 'normal') t.push(`<em class="tag car-${car}">${CARACTERES[car].nom}</em>`);
+  if (j.jaunes) t.push(`<em class="tag jn"><span class="mc carton-j"></span>${j.jaunes}/3</em>`);
+  if (j.susp) t.push(`<em class="tag rouge">${j.raison === 'blessé' ? 'blessé' : 'suspendu'} : prochain match</em>`);
+  else if (j.touche) t.push('<em class="tag orange">touché −2</em>');
+  return t.length ? `<div class="j-etat">${t.join('')}</div>` : '';
+}
 function carteHTML(c, opts) {
   opts = opts || {};
   const T = TYPES[c.t], j = C.effectif[c.ji], v = c.val != null ? c.val : valeurCarte(c);
@@ -3049,7 +3218,9 @@ function carteHTML(c, opts) {
   const sp = cons ? `<span class="sp effet">${T.txt}</span>` : c.sp ? `<span class="sp">${SPECIAUX[c.t].nom}</span>` : '';
   const tag = opts.tag || 'button', k = j && j.k ? COULEURS[j.k].hex : '#8a7fb0';
   const st = `--k:${k};` + (opts.style || '');
-  return `<${tag} class="carte t-${c.t} r-${c.r} ${cons ? 'consigne' : `k-${(j && j.k) || 'bleu'}`} ${opts.cls || ''}" data-id="${c.id}" style="${st}"><span class="art">${img(ICT[c.t])}</span><span class="haut lil ${T.nom.length > 10 ? 'long' : ''}">${T.nom}</span>${sp}${cons ? '' : `<span class="piece lil">${v}</span>`}${opts.plus ? `<span class="plus lil">${opts.plus}</span>` : ''}<span class="nom">${j && !cons ? `<i class="lg lg-${j.l}" title="${NOM_LIGNE[j.l]}">${j.l[0]}</i>` : ''}${j ? j.nom : ''}</span>${pips}</${tag}>`;
+  const et = opts.disc && !cons && typeof etatJoueur === 'function' ? etatJoueur(c.ji) : '';
+  const badge = et ? `<span class="etat-j ${et}" title="${{ jaune: 'Déjà averti : un tacle raté = rouge', averti: 'À l’œil de l’arbitre', souffle: 'Essoufflé : risque de blessure s’il rejoue' }[et]}"></span>` : '';
+  return `<${tag} class="carte t-${c.t} r-${c.r} ${cons ? 'consigne' : `k-${(j && j.k) || 'bleu'}`} ${opts.cls || ''}" data-id="${c.id}" style="${st}">${badge}<span class="art">${img(ICT[c.t])}</span><span class="haut lil ${T.nom.length > 10 ? 'long' : ''}">${T.nom}</span>${sp}${cons ? '' : `<span class="piece lil">${v}</span>`}${opts.plus ? `<span class="plus lil">${opts.plus}</span>` : ''}<span class="nom">${j && !cons ? `<i class="lg lg-${j.l}" title="${NOM_LIGNE[j.l]}">${j.l[0]}</i>` : ''}${j ? j.nom : ''}</span>${pips}</${tag}>`;
 }
 function bulle(qui, txt) { return `<div class="bulle">${img(qui === 'president' ? 'president' : 'dede', 'portrait')}<div><b class="lil">${qui === 'president' ? 'Le président' : 'Dédé, l’intendant'}</b><p>${txt}</p></div></div>`; }
 // Célébrations : but (le buteur fait la roue) et arrêt (gants + ballon dévié)
@@ -3299,6 +3470,7 @@ function vestiaire() {
       <div class="pm-affiche"><div class="pm-club">${blason(moi, 64)}<b class="lil">${moi.nom}</b><small>${ligue ? `${rang}e · ${l.pts} pts` : nomDiv(C.div)}</small></div><div class="pm-vs lil">VS</div><div class="pm-club">${blason(opp, 64)}<b class="lil">${opp.nom}</b><small>${sousOpp}</small></div></div>
       <div class="pm-infos"><span class="chip">${img('tactique')}${STYLES[opp.style].nom}</span><span class="chip">${img(met.ic)}${met.nom}</span>${rep}</div>
       <div class="pm-detail">${STYLES[opp.style].txt}. Météo : ${met.txt.toLowerCase()}.${C.ansD1 ? ` Réputation ${C.ansD1} : tout le monde te prend au sérieux, adversaires +${Math.round(DIFF.r * C.ansD1 * 100)} %.` : ''}</div>
+      ${infirmerieHTML()}
       <button class="btn gros large" id="bJouer">${COOP && C.coop.relais ? 'Jouer la 2e mi-temps' : COOP ? 'Jouer la 1re mi-temps' : ligue ? 'Jouer le match' : 'Jouer le ' + m.tour.toLowerCase()}</button>
     </div>
     ${aFaire.length ? `<div class="a-faire"><div class="af-t lil">Aujourd’hui</div><div class="af-tuiles n${aFaire.length}">${aFaire.join('')}</div></div>` : ''}
@@ -3390,7 +3562,7 @@ function joueurs(segs) {
   liste.sort((a, b) => (ordre[a.j.l] ?? 2) - (ordre[b.j.l] ?? 2));
   vue(`<div class="page">${segs}
     <p class="astuce">${liste.length} joueurs. Chaque joueur apporte ses cartes ; sa note s’ajoute à leur valeur. Ils progressent en jouant (barre d’expérience) ; après ${CADRE_MATCHS} matchs joués, un joueur devient cadre (+1).${ouvert ? '' : ' Les ventes se font pendant le mercato.'}</p>
-    ${liste.map(({ j, i }) => { const cs = C.cartes.filter(c => c.ji === i); return `<div class="joueur"><div class="j-id"><b class="lil">${pastilleK(j.k)} ${j.nom}${estCadre(j) ? ' <em class="tag or">cadre</em>' : ''}${j.recrue ? ' <em class="tag">recrue</em>' : j.formé ? ' <em class="tag">formé</em>' : ''}</b><small>${j.p}${j.age ? ` · ${j.age} ans` : ''}${j.note ? ` · note +${j.note}` : ''}${j.buts ? ` · ${j.buts} but${j.buts > 1 ? 's' : ''}` : ''}</small>${j.note < NOTE_MAX ? `<div class="xp" title="Expérience"><i style="transform:scaleX(${Math.min(1, (j.xp || 0) / seuilXP(j.note))})"></i></div>` : ''}</div><div class="j-cartes">${cs.map(c => `<span class="mini-t r-${c.r}">${img(ICT[c.t])}</span>`).join('')}</div>${ouvert ? `<button class="btn sec petit" data-vj="${i}">Vendre ${valeurJoueur(i)} ${img('piece', 'mini-piece')}</button>` : ''}</div>`; }).join('')}
+    ${liste.map(({ j, i }) => { const cs = C.cartes.filter(c => c.ji === i); return `<div class="joueur"><div class="j-id"><b class="lil">${pastilleK(j.k)} ${j.nom}${estCadre(j) ? ' <em class="tag or">cadre</em>' : ''}${j.recrue ? ' <em class="tag">recrue</em>' : j.formé ? ' <em class="tag">formé</em>' : ''}</b><small>${j.p}${j.age ? ` · ${j.age} ans` : ''}${j.note ? ` · note +${j.note}` : ''}${j.buts ? ` · ${j.buts} but${j.buts > 1 ? 's' : ''}` : ''}</small>${etatSaison(j, i)}${j.note < NOTE_MAX ? `<div class="xp" title="Expérience"><i style="transform:scaleX(${Math.min(1, (j.xp || 0) / seuilXP(j.note))})"></i></div>` : ''}</div><div class="j-cartes">${cs.map(c => `<span class="mini-t r-${c.r}">${img(ICT[c.t])}</span>`).join('')}</div>${ouvert ? `<button class="btn sec petit" data-vj="${i}">Vendre ${valeurJoueur(i)} ${img('piece', 'mini-piece')}</button>` : ''}</div>`; }).join('')}
   </div>`);
   document.querySelectorAll('[data-vj]').forEach(b => (b.onclick = () => {
     const i = +b.dataset.vj, j = C.effectif[i], err = peutVendre(i);
@@ -3749,7 +3921,7 @@ function zoneAction() {
   mn.innerHTML = S.main.map((c, i) => {
     const sel = S.sel.some(x => x.id === c.id), utile = TYPES[c.t].att === att || !!TYPES[c.t].consigne;
     const cls = (sel ? 'sel ' : '') + (!visible || (!utile && !S.modeChange) ? 'off ' : '') + (S.modeChange && sel ? 'change ' : '') + (ph === 'choix' && !S.dejaVu ? 'distrib' : '');
-    return carteHTML(c, { cls, plus: visible && utile ? plusDe(c) : '', style: `--i:${i}` });
+    return carteHTML(c, { cls, plus: visible && utile ? plusDe(c) : '', style: `--i:${i}`, disc: true });
   }).join('');
   S.dejaVu = true;
   mn.querySelectorAll('.carte').forEach(el => (el.onclick = () => { const c = S.main.find(x => x.id === +el.dataset.id); if (c) choisirCarte(c); }));
@@ -4016,6 +4188,7 @@ function suiteTF() {
   Son.clic(); S.histo.push(S.marque || ''); S.marque = ''; S.duelAdv = null; S.tf++; S.dejaVu = false; if (S.tf === NB_TF / 2) Son.sifflet(false);
   if (S.coopMoitie === 1 && S.tf === NB_TF / 2) return pauseCoop();
   const go = () => { piocher(PIOCHE_TF, true); preparerTF(); };
+  if (S.disc && S.disc.file.length) return suiteDiscipline(go); // cartons et blessures d'abord
   const e = S.comp === 'defi' || S.comp === 'direct' ? null : tirerEvenement(); if (!e) return go();
   const T = TEXTE_EVT[e.id](e);
   modal(`${img(T.ic, 'grande-ic')}<h1 class="lil">${T.titre}</h1><p>${T.txt}</p><div class="btns col">${T.a ? `<button class="btn" id="eA">${T.a}</button><button class="btn sec" id="eB">${T.b}</button>` : `<button class="btn" id="eA">Continuer</button>`}</div>`, () => {
@@ -4023,11 +4196,24 @@ function suiteTF() {
     const b = $('#eB'); if (b) b.onclick = () => { appliquerEvenement(e, 'b'); fermerModal(); go(); };
   });
 }
+// plusieurs cartons ou blessures d'affilée : on les montre l'un après l'autre
+function suiteDiscipline(go) {
+  const ed = evenementDiscipline(); if (!ed) return go();
+  const T = TEXTE_DISC[ed.id](ed);
+  if (T.carton === 'rouge' || T.carton === 'jaune') Son.sifflet(false);
+  modal(`<div class="grand-carton ${T.carton}"></div><h1 class="lil">${T.titre}</h1><p>${T.txt}</p><div class="btns col">${T.a ? `<button class="btn" id="eA">${T.a}</button><button class="btn sec" id="eB">${T.b}</button>` : `<button class="btn" id="eA">Continuer</button>`}</div>`, () => {
+    $('#eA').onclick = () => { appliquerDiscipline(ed, 'a'); fermerModal(); suiteDiscipline(go); };
+    const b = $('#eB'); if (b) b.onclick = () => { appliquerDiscipline(ed, 'b'); fermerModal(); suiteDiscipline(go); };
+  });
+}
 function aideCombos() {
   const l = (k) => { const n = C.niveaux[k.id] || 1; return `<div class="lcombo"><div class="ics">${k.ics.map(x => img(x)).join('')}</div><div class="lt"><b>${k.nom}</b><small>${k.txt}</small></div><div class="lm"><span class="lil">×${fmt(k.mult + 0.5 * (n - 1))}</span>${n > 1 ? `<small>niv. ${n}</small>` : ''}</div></div>`; };
   modal(`<h1 class="lil">Combinaisons</h1><h2 class="lil">Attaque</h2>${COMBOS_ATT.map(l).join('')}<h2 class="lil">Défense</h2>${COMBOS_DEF.map(l).join('')}
     <div class="lcombo"><div class="ics">${img('interception')}${img('marquage')}${img('tacle')}</div><div class="lt"><b>Bonne lecture</b><small>Interception contre les actions à Passes, Marquage contre Centre-Tête et Débordement, Tacle contre Solo et Percée</small></div><div class="lm"><span class="lil">×2</span></div></div>
     <div class="lcombo"><div class="ics">${img('tacle')}${img('passe')}${img('frappe')}</div><div class="lt"><b>Jeu collectif</b><small>Des joueurs des 3 lignes dans la même action : lettre D, M ou A en bas de chaque carte</small></div><div class="lm"><span class="lil">+1</span></div></div>
+    <h2 class="lil">Cartons et blessures</h2>
+    <div class="lcombo"><div class="ics"><span class="mc carton-j"></span></div><div class="lt"><b>Cartons</b><small>Les tacles (et les défenses ratées) mettent un joueur sous tension. D’abord un avertissement (liseré jaune sur ses cartes), puis le jaune, puis le rouge. 3 jaunes dans la saison : 1 match de suspension. Les rugueux s’énervent plus vite, les calmes moins.</small></div></div>
+    <div class="lcombo"><div class="ics"><span class="mc carton-b"></span></div><div class="lt"><b>Blessures</b><small>Un joueur utilisé à chaque temps fort s’essouffle (pastille orange). Le rejouer alors peut le blesser. Un temps fort sans lui et il récupère. L’infirmerie réduit le risque.</small></div></div>
     <h2 class="lil">Couleurs</h2>
     <div class="lcombo"><div class="ics">${Object.keys(COULEURS).map(pastilleK).join('')}</div><div class="lt"><b>Trio</b><small>3 cartes de joueurs de la même couleur : ${Object.values(COULEURS).map(k => k.nom).join(', ')}</small></div><div class="lm"><span class="lil">+1</span></div></div>
     <div class="lcombo"><div class="ics">${pastilleK('rouge')}${pastilleK('rouge')}${pastilleK('rouge')}${pastilleK('rouge')}</div><div class="lt"><b>Carton plein</b><small>4 cartes de la même couleur</small></div><div class="lm"><span class="lil">+2</span></div></div>
@@ -4140,6 +4326,7 @@ function ecranFin(tab) {
     ${bilan.defi ? `<div class="cp-res ${bilan.defiOk ? 'or' : ''}">${img('medaille', 'mini-ic')} Défi « ${bilan.defi.txt} » ${bilan.defiOk ? `réussi : +${PRIME_DEFI}` : 'manqué'}</div>` : ''}
     ${(bilan.objFaits || []).map(o => `<div class="cp-res or">${img('trophee', 'mini-ic')} Objectif du président atteint : ${OBJ_SAISON[o.id].txt(o)} (+${OBJ_SAISON[o.id].prime})</div>`).join('')}
     ${cr ? `<div class="cp-res">${img('journal', 'mini-ic')} ${cr.nom} ${pick(REACTIONS[gp > gc ? 'gagne' : gp < gc ? 'perd' : 'nul'])}</div>` : ''}
+    ${(bilan.discipline || []).map(x => `<div class="cp-res"><span class="mc ${x.ic}"></span> ${x.txt}</div>`).join('')}
     ${(bilan.progres || []).map(x => `<div class="cp-res">${img('fusee', 'mini-ic')} <b>${x.nom}</b> ${x.txt}</div>`).join('')}
     <div class="gain lil">${img('piece')} +${bilan.gain} pièces${bilan.recettes ? ` <small>(dont ${bilan.recettes} de recettes)</small>` : ''}</div>
     ${bilan.recompenses.length ? `<h2 class="lil centre">Choisis ta récompense</h2>
