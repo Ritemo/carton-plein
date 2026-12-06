@@ -1184,6 +1184,9 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 #actionPlein .ap-cam-in{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 #actionPlein .ap-cam-in svg{display:block}
 #actionPlein .terrain-action{position:relative;z-index:1;pointer-events:none;background:none}
+/* l'indice peut tenir sur deux lignes courtes dans sa hauteur fixe */
+#possibles button.pz-i{white-space:normal;line-height:1.1;font-size:11.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:26px;padding:0 6px}
+#possibles button.pz-i .ic{display:inline-block;vertical-align:-3px;margin-right:3px}
 
 </style>
 </head>
@@ -1937,7 +1940,7 @@ function indice() {
   const main = S.main.filter(c => TYPES[c.t].att === att && !sel.includes(c));
   if (!nbActions(sel)) {
     const n = possibilites().length;
-    return n ? `Ta main cache ${n} combinaison${n > 1 ? 's' : ''}` : 'Pas de combinaison dans ta main : joue tes meilleures cartes';
+    return n ? `Ta main cache ${n} combinaison${n > 1 ? 's' : ''}` : 'Aucune combinaison : joue tes meilleures cartes';
   }
   if (nbActions(sel) >= max) return '';
   const r = calcul(sel), compte = {};

@@ -242,7 +242,7 @@ function indice() {
   const main = S.main.filter(c => TYPES[c.t].att === att && !sel.includes(c));
   if (!nbActions(sel)) {
     const n = possibilites().length;
-    return n ? `Ta main cache ${n} combinaison${n > 1 ? 's' : ''}` : 'Pas de combinaison dans ta main : joue tes meilleures cartes';
+    return n ? `Ta main cache ${n} combinaison${n > 1 ? 's' : ''}` : 'Aucune combinaison : joue tes meilleures cartes';
   }
   if (nbActions(sel) >= max) return '';
   const r = calcul(sel), compte = {};
