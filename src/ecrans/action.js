@@ -352,7 +352,7 @@ function creerScene(r) {
     const pris = new Set(Object.keys(sc.joueurs).map(ji => +ji + 1)), libres = [7, 11, 9, 10, 14, 17, 19, 21].filter(n => !pris.has(n));
     sc.partenaires = [jeton(sc, 200, 28, { c1: moiC1, c2: moiC2, num: libres[0], part: true }), jeton(sc, 204, 74, { c1: moiC1, c2: moiC2, num: libres[1], part: true })];
     const ad = (x, y) => jeton(sc, x, y, { c1: euxC1, c2: euxC2, vers: 90 });
-    sc.eux = { gk: jeton(sc, 291, 50, { gk: true, c1: gkEux[0], c2: gkEux[1], vers: 90 }), def: [ad(252, 36), ad(254, 64), ad(234, 50)], mil: [ad(206, 22), ad(198, 78)] };
+    sc.eux = { gk: jeton(sc, 291, 50, { gk: true, c1: gkEux[0], c2: gkEux[1], vers: 90 }), def: [ad(252, 36), ad(254, 64), ad(234, 50)], mil: Object.keys(sc.joueurs).length >= 3 ? [ad(204, 50)] : [ad(206, 22), ad(198, 78)] }; // moins de monde quand beaucoup de mes joueurs sont à l'image
   } else {
     sc.gardien = sc.jetonGardien || jeton(sc, 8, 50, { gk: true, c1: gkMoi[0], c2: gkMoi[1], num: 1, part: true, vers: -90 });
     const ad = (x, y) => jeton(sc, x, y, { c1: euxC1, c2: euxC2, vers: 90 });
@@ -393,7 +393,7 @@ function creerScene(r) {
   const gks = att ? [sc.eux.gk] : [sc.gardien];
   const mesJ = new Set(Object.values(sc.joueurs)), tous = [...new Set([...amb, ...gks, ...(att ? [] : [sc.eux.porteur])])].filter(Boolean);
   ANIM.continu.add(dt => {
-    const vmax = 0.011 * dt, now = performance.now();
+    const vmax = 0.008 * dt, now = performance.now();
     const viser = (o, tx, ty) => { const dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d < 0.3) return; const k = Math.min(1, vmax / d); poser(o, o.x + dx * k, o.y + dy * k); };
     // bloc zonal : chacun garde son couloir et ne fait que coulisser vers le ballon
     new Set(amb).forEach(o => { if (o.occ > 0 || o.plonge) return; const eux = !mesJ.has(o), kx = eux ? 0.1 : att ? 0.05 : 0.22, ky = eux ? 0.18 : att ? 0.08 : 0.2; viser(o, o.ancre.x + (B.x - o.ancre.x) * kx, o.ancre.y + (B.y - o.ancre.y) * ky); });
@@ -401,12 +401,12 @@ function creerScene(r) {
     // pressing : le plus proche du ballon (dans l'équipe qui défend) vient au contact, sans jamais le toucher
     const def = att ? [...sc.eux.def, ...sc.eux.mil] : Object.values(sc.joueurs).filter(o => o !== sc.gardien);
     const pr = def.filter(o => !(o.occ > 0) && !o.plonge).sort((a, b) => Math.hypot(a.x - B.x, a.y - B.y) - Math.hypot(b.x - B.x, b.y - B.y))[0];
-    if (pr) { const dx = B.x - pr.x, dy = B.y - pr.y, dd = Math.hypot(dx, dy); if (dd > 11 && dd < 60) { const k = Math.min(1, 0.016 * dt / dd); poser(pr, pr.x + dx * k * (dd - 11) / dd * 3, pr.y + dy * k * (dd - 11) / dd * 3); pr.ancre.x = pr.x; pr.ancre.y = pr.y; } }
+    if (pr) { const dx = B.x - pr.x, dy = B.y - pr.y, dd = Math.hypot(dx, dy); if (dd > 11 && dd < 60) { const k = Math.min(1, 0.009 * dt / dd); poser(pr, pr.x + dx * k * (dd - 11) / dd * 2, pr.y + dy * k * (dd - 11) / dd * 2); pr.ancre.x = pr.x; pr.ancre.y = pr.y; } }
     // personne ne se marche dessus : deux joueurs trop proches s'écartent doucement
     for (let i = 0; i < tous.length; i++) for (let j = i + 1; j < tous.length; j++) {
-      const a = tous[i], b = tous[j], dx = b.x - a.x, dy = (b.y - a.y) * 1.9, d = Math.hypot(dx, dy), R = 20;
+      const a = tous[i], b = tous[j], dx = b.x - a.x, dy = (b.y - a.y) * 1.9, d = Math.hypot(dx, dy), R = 16;
       if (d >= R || d < 0.01) continue;
-      const f = (R - d) * 0.11 * Math.min(1, dt / 16), ux = dx / d, uy = dy / d / 1.9, la = !(a.occ > 0) && !a.plonge, lb = !(b.occ > 0) && !b.plonge;
+      const f = (R - d) * 0.06 * Math.min(1, dt / 16), ux = dx / d, uy = dy / d / 1.9, la = !(a.occ > 0) && !a.plonge, lb = !(b.occ > 0) && !b.plonge;
       if (la) { poser(a, a.x - ux * f, a.y - uy * f); a.ancre.x = a.x; a.ancre.y = a.y; }
       if (lb) { poser(b, b.x + ux * f, b.y + uy * f); b.ancre.x = b.x; b.ancre.y = b.y; }
     }
@@ -440,16 +440,17 @@ function appels(sc, moi, lui) {
   if (!sc || REDUIT) return;
   const libres = [...new Set([...Object.values(sc.joueurs), ...(sc.partenaires || [])])].filter(o => o && o !== moi && o !== lui && o !== sc.gardien && !(o.occ > 0) && !o.plonge);
   if (!libres.length) return;
-  const n = Math.min(libres.length, Math.random() < 0.5 ? 2 : 1), B = sc.ballon;
+  if (Math.random() < 0.45) return; // un appel de temps en temps, pas à chaque geste
+  const n = 1, B = sc.ballon;
   libres.sort(() => Math.random() - 0.5).slice(0, n).forEach(o => {
     if (sc.att) {
       // appel : en profondeur (vers le but) ou en soutien sur le côté, en courbe
-      const prof = Math.random() < 0.6, nx = avant(o.x, prof ? 22 + Math.random() * 16 : 8, 262), ny = borne(prof ? o.y + (o.y < 50 ? 8 : -8) : o.y + (o.y < B.y ? -10 : 10), 10, 90);
-      courbe(o, nx, ny, tempsCourse(o, nx, ny, 0.08, 480, 900), unDe([-6, 6]));
+      const prof = Math.random() < 0.6, nx = avant(o.x, prof ? 18 + Math.random() * 10 : 6, 262), ny = borne(prof ? o.y + (o.y < 50 ? 5 : -5) : o.y + (o.y < B.y ? -6 : 6), 10, 90);
+      courbe(o, nx, ny, tempsCourse(o, nx, ny, 0.07, 600, 1000), o.y < 50 ? -3 : 3);
     } else {
       // repli : chacun revient entre son adversaire et le but
       const adv = plusProche([...(sc.eux.appui || []), ...(sc.eux.fond || [])], o);
-      if (adv) courbe(o, Math.max(30, adv.x - 9), adv.y + (50 - adv.y) * 0.15, tempsCourse(o, adv.x - 9, adv.y, 0.08, 420, 820), unDe([-4, 4]));
+      if (adv) courbe(o, Math.max(30, adv.x - 9), adv.y + (50 - adv.y) * 0.15, tempsCourse(o, adv.x - 9, adv.y, 0.07, 520, 900), 0);
     }
   });
 }

@@ -1146,3 +1146,23 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 #action .detail::-webkit-scrollbar{display:none}
 #action .dc-ligne{display:contents}
 #action .dc{font-size:10.5px;padding:1px 6px;line-height:1.35}
+.filtres{flex-wrap:wrap;row-gap:6px}
+/* noms et titres des cartes : jamais de « … », la taille s'ajuste (voir ajusterTextes) */
+.carte .haut,.carte .nom,.carte .sp{text-overflow:clip}
+.joueur .j-id b{white-space:normal;line-height:1.15}
+.carte .sp.effet{max-height:26px}
+/* ===== mise en page des cartes en colonne : plus aucun élément ne se superpose, même avec une grande police ===== */
+.carte{padding-bottom:19px;overflow:hidden}
+.carte .art{flex:0 0 auto;width:auto;height:40%;max-width:60%;aspect-ratio:1;margin-top:6%}
+.carte .haut{margin-top:2px;line-height:1.05;flex-shrink:0}
+.carte .sp{flex-shrink:0;line-height:1.1;margin-top:0}
+.carte .pips{position:static;margin-top:auto;margin-bottom:3px;flex-shrink:0;bottom:auto}
+.carte .port{top:5px;right:5px;bottom:auto}
+.carte.mini .port{top:3px;right:3px;bottom:auto}
+.carte.grande .port{top:7px;right:7px;bottom:auto}
+.carte.mini{padding-bottom:15px}
+.carte{overflow:visible}
+.carte .art{flex:1 1 0;min-height:0;height:auto;max-height:44%;width:auto;aspect-ratio:1;display:flex;justify-content:center}
+.carte .art img{height:100%;width:auto;max-width:100%;object-fit:contain}
+/* les coéquipiers sans carte restent en retrait visuel : l'œil suit ceux qui jouent */
+.tk.part{opacity:.62}

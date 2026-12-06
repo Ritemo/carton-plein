@@ -74,3 +74,26 @@ function ouvrirBooster(carte, apres) {
 function themeCompetition(comp) {
   return comp === 'eur' ? 'theme-europe' : comp === 'nat' ? 'theme-coupe' : comp === 'ligue' || !comp ? 'theme-ligue' : 'theme-ligue';
 }
+
+// ---------- textes qui tiennent toujours : réduction automatique au lieu de « … » ----------
+// Le téléphone peut agrandir la police (réglage d'accessibilité) : on mesure et on réduit pas à pas, jusqu'à 70 %.
+const SEL_AJUSTE = '.carte .haut,.carte .nom,.carte .sp,.j-id b,.rv b,.pm-club b,.ruban,.dc,.tv-l3 b,.tv-l3 span,.apc-face small,.af-tuiles small,.af-tuiles b,.chip,.pz-i,.pz-carton,.une-t,.of-txt b,.obj span,.cf-t b,.palm,.stats-car small,.seg,.onglet span,.tk-nom';
+function ajusterTextes(racine) {
+  (racine || document).querySelectorAll(SEL_AJUSTE).forEach(e => {
+    if (!e.offsetParent) return;
+    const base = e.dataset.fsBase ? parseFloat(e.dataset.fsBase) : parseFloat(getComputedStyle(e).fontSize);
+    if (!e.dataset.fsBase) e.dataset.fsBase = base;
+    e.style.fontSize = ''; // on repart de la taille prévue (le texte a pu changer)
+    let f = parseFloat(getComputedStyle(e).fontSize) * (window.ZOOM_TEXTE || 1), n = 0; // ZOOM_TEXTE : seulement pour l'audit automatique
+    if (window.ZOOM_TEXTE) e.style.fontSize = f.toFixed(2) + 'px';
+    const deborde = () => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2 && getComputedStyle(e).overflowY !== 'visible';
+    while (deborde() && n < 7) { f *= 0.94; e.style.fontSize = f.toFixed(2) + 'px'; n++; }
+  });
+}
+let AJ_RAF = 0;
+function surveillerTextes() {
+  if (typeof MutationObserver === 'undefined') return;
+  new MutationObserver(() => { if (AJ_RAF) return; AJ_RAF = requestAnimationFrame(() => { AJ_RAF = 0; try { ajusterTextes(); } catch (e) { } }); })
+    .observe(document.body, { childList: true, subtree: true });
+}
+if (document.readyState !== 'loading') surveillerTextes(); else document.addEventListener('DOMContentLoaded', surveillerTextes);
