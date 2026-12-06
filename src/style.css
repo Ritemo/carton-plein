@@ -931,3 +931,89 @@ button.pz-i:active{transform:scale(.97)}
 .ap-ban small{font-size:clamp(12px,4vw,17px)}
 .tv-fige{white-space:normal;width:88%;font-size:clamp(22px,7.5vw,30px);line-height:1.05}
 .tv-l3{max-width:78%}.tv-l3 b,.tv-l3 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ---------- saga : confiance, rivalités, finale, légendes ---------- */
+.confiance{display:flex;gap:10px;align-items:center;margin:10px 0;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.08)}
+.confiance .mini-ic{width:34px;height:34px;flex-shrink:0}
+.cf-t{flex:1;min-width:0}.cf-t b{font-size:14px}.cf-t small{display:block;opacity:.8;font-size:11.5px;margin-top:3px}
+.cf-t em{font-style:normal;font-size:12px;padding:0 6px;border-radius:8px;margin-left:4px;font-variant-numeric:tabular-nums}
+.cf-t em.plus{background:rgba(70,210,120,.25);color:#9ff0b9}.cf-t em.moins{background:rgba(255,80,80,.22);color:#ffb3b3}
+.cf-barre{position:relative;height:8px;border-radius:5px;background:rgba(0,0,0,.35);margin-top:6px;overflow:hidden}
+.cf-barre i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;transition:width 600ms var(--ease-out,ease-out)}
+.cf-barre span{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.35)}
+.confiance.haut .cf-barre i{background:linear-gradient(90deg,#46d278,#9ff07a)}.confiance.moyen .cf-barre i{background:linear-gradient(90deg,#ffb300,#ffd23f)}.confiance.bas .cf-barre i{background:linear-gradient(90deg,#e8413c,#ff7a5a)}
+.rivalites{margin:10px 0;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,rgba(255,90,40,.12),rgba(255,255,255,.04));border:2px solid rgba(255,120,60,.25)}
+.rv{display:flex;align-items:center;gap:9px;margin-top:8px}.rv>div:nth-child(2){flex:1;min-width:0}.rv b{display:block;font-size:13.5px}.rv small{display:block;font-size:11px;opacity:.8}
+.rv-feu{width:10px;height:28px;border-radius:5px;background:linear-gradient(to top,#ff5a28 calc(var(--a)*100%),rgba(255,255,255,.1) 0)}
+.prochain.rivalite{box-shadow:0 0 0 2px rgba(255,110,50,.55),0 8px 0 #000}
+.pm-rv{margin:6px 10px 2px;padding:6px 10px;border-radius:10px;background:rgba(255,100,40,.16);color:#ffcfb0;font-size:12px;text-align:center}
+.prochain.finale{background:radial-gradient(120% 80% at 50% 0%,rgba(255,210,63,.35),transparent 60%),var(--violet-f,#2a1d5c);box-shadow:0 0 0 3px #ffd23f,0 0 26px rgba(255,210,63,.45),0 8px 0 #000;position:relative;overflow:hidden}
+.prochain.finale::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.18) 50%,transparent 60%);background-size:250% 100%;animation:brille 5s linear infinite;pointer-events:none}
+.pm-ruban{display:flex;align-items:center;justify-content:center;gap:6px;margin:-2px auto 4px;width:max-content;padding:3px 16px;border-radius:0 0 12px 12px;background:linear-gradient(#ffe066,#f4b400);color:#2a1a00;font-size:15px;letter-spacing:.08em;text-transform:uppercase}
+.pm-ruban img{width:18px;height:18px}
+.verdict{display:flex;gap:10px;align-items:center;margin:10px 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07);text-align:left}
+.verdict .mini-ic{width:34px;height:34px}.verdict b{display:block}.verdict small{opacity:.85}
+.verdict.bon{background:rgba(70,210,120,.16)}.verdict.mauvais{background:rgba(255,80,80,.16)}
+.legende-n{background:linear-gradient(90deg,rgba(255,210,63,.18),transparent)}
+@media (prefers-reduced-motion: reduce){.prochain.finale::after{animation:none}}
+/* vitrine dessinée, records, légendes */
+.vitrine2{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;padding:16px 10px 18px;margin:8px 0 12px;border-radius:18px;background:radial-gradient(90% 70% at 50% 20%,rgba(255,230,150,.18),transparent 70%),linear-gradient(#1a1238,#120c2a);box-shadow:inset 0 0 0 2px rgba(255,255,255,.07)}
+.tv-item{display:flex;flex-direction:column;align-items:center;width:86px;text-align:center;animation:gcFade 400ms var(--ease-out,ease-out) both;animation-delay:calc(var(--i)*60ms)}
+.tv-item small{font-size:10.5px;line-height:1.2;margin-top:4px}.tv-item small span{opacity:.65}
+.trophee-svg{filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+.etagere{position:absolute;left:12px;right:12px;bottom:10px;height:6px;border-radius:3px;background:linear-gradient(#6b4a2a,#3a2614);opacity:.0}
+.records{display:grid;gap:6px;margin:10px 0}
+.rec{display:flex;gap:9px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06)}.rec b{display:block;font-size:13.5px}.rec small{opacity:.75;font-size:11px}
+.legendes{display:grid;gap:6px}
+.legende{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:linear-gradient(90deg,rgba(255,210,63,.18),rgba(255,255,255,.04));border:1px solid rgba(255,210,63,.3)}
+.lg-etoile img{width:30px;height:30px}.legende small{display:block;opacity:.8;font-size:11px}
+/* journal : liste cliquable et page façon quotidien */
+button.une{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;position:relative}
+.une-lire{position:absolute;right:10px;top:8px;font-size:10px;font-weight:800;opacity:.55;letter-spacing:.06em;text-transform:uppercase}
+.une.une-rev{box-shadow:inset 3px 0 0 #ff6a3a}
+.journal-page{background:#f4efe3;color:#1d1a14;border-radius:6px;padding:14px 14px 12px;text-align:left;font-family:Georgia,'Times New Roman',serif;box-shadow:0 0 0 1px #c9bfa8;max-height:78vh;overflow:auto}
+.jp-tete{border-bottom:3px double #1d1a14;padding-bottom:6px;margin-bottom:8px;text-align:center}
+.jp-nom{font-size:24px;font-weight:900;letter-spacing:-.02em;font-family:Georgia,serif}
+.jp-date{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.7;font-family:system-ui,sans-serif}
+.jp-titre{font-size:21px;line-height:1.12;margin:6px 0 10px;font-family:Georgia,serif;color:#1d1a14;letter-spacing:-.01em}
+.jp-score{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 10px}
+.jp-score span{font-size:34px;color:#1d1a14;font-variant-numeric:tabular-nums}
+.jp-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid #b9ae95;border-bottom:1px solid #b9ae95;padding:8px 0}
+.jp-cols>div+div{border-left:1px solid #b9ae95;padding-left:10px}
+.journal-page h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin:0 0 3px;font-family:system-ui,sans-serif;color:#7a2a12}
+.journal-page p{margin:0;font-size:14px;line-height:1.35}
+.jp-citation{margin:10px 0;padding-left:10px;border-left:3px solid #7a2a12}.jp-citation p{font-style:italic}
+.jp-encart{margin:8px 0;padding:6px 9px;background:#e7dfcb;font-size:13px;font-family:system-ui,sans-serif}.jp-encart.rouge{background:#7a2a12;color:#fff}
+.jp-bas{font-size:12px;opacity:.75;margin:6px 0 10px;font-family:system-ui,sans-serif}
+.journal-page .btn{width:100%}
+/* finale : présentation dorée avant le coup d'envoi */
+.boite.modal-finale{background:radial-gradient(110% 60% at 50% 0%,rgba(255,210,63,.35),transparent 65%),var(--fond-boite,#241a4d);box-shadow:0 0 0 3px #ffd23f,0 0 40px rgba(255,210,63,.4)}
+.finale-intro{display:flex;flex-direction:column;align-items:center;margin:-4px 0 6px;animation:gcFade 500ms var(--ease-out,ease-out) both}
+.finale-intro .fi-t{font-size:30px;color:#ffd84d;text-transform:uppercase;letter-spacing:.1em;text-shadow:0 3px 0 #000;margin-top:-4px}
+.finale-intro small{opacity:.85;font-size:12px}
+.finale-intro .trophee-svg{animation:trFlotte 3s ease-in-out infinite}
+@keyframes trFlotte{50%{transform:translateY(-4px)}}
+.rv-pique{background:rgba(255,100,40,.16)}
+@media (prefers-reduced-motion: reduce){.finale-intro .trophee-svg{animation:none}}
+.journal-page h1.jp-titre{color:#1d1a14;text-shadow:none;-webkit-text-stroke:0;font-family:Georgia,"Times New Roman",serif;font-weight:800}
+.accueil .logo{justify-content:center}
+.logo-svg{max-width:86vw;height:auto;filter:drop-shadow(0 8px 0 rgba(0,0,0,.35));animation:logoArrive 600ms var(--ease-out,ease-out) both}
+@keyframes logoArrive{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.logo-svg{animation:none}}
+/* ===== cartes : finition (texture, reflet, cadre selon la rareté) ===== */
+.carte.k-rouge,.carte.k-bleu,.carte.k-vert,.carte.k-jaune,.carte.consigne{background:
+  radial-gradient(75% 50% at 50% 28%,rgba(255,255,255,.34),transparent 70%),
+  linear-gradient(180deg,transparent 62%,rgba(0,0,0,.14)),
+  repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 5px,transparent 5px 11px),
+  var(--c)}
+.carte::before{content:"";position:absolute;left:4px;right:4px;top:4px;height:30%;border-radius:10px 10px 50% 50%/10px 10px 18px 18px;background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0));pointer-events:none;z-index:1}
+.carte .art{position:relative;z-index:2}
+.carte .art::before{content:"";position:absolute;inset:-6%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.4),rgba(255,255,255,0) 68%);z-index:-1}
+/* cadres : rare = liseré bleu ; épique = reflet irisé lent ; légendaire = or qui brille (déjà) */
+.carte.r-rare::after{border-color:#5cc0ff;box-shadow:inset 0 0 8px rgba(92,192,255,.6);background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.22) 50%,transparent 60%) no-repeat;background-size:260% 100%;background-position:120% 0}
+.carte.r-epique::after{border-color:#b06cff;box-shadow:inset 0 0 12px rgba(176,108,255,.75);background:linear-gradient(115deg,transparent 28%,rgba(255,120,220,.2) 40%,rgba(120,220,255,.22) 50%,rgba(255,240,120,.2) 60%,transparent 72%);background-size:320% 100%;animation:brille 7s linear infinite;mix-blend-mode:screen}
+.carte.r-legendaire{box-shadow:0 4px 0 #000,0 0 14px rgba(255,210,63,.45),inset 0 2px 0 rgba(255,255,255,.55)}
+/* au toucher : la carte se soulève un peu (seulement sur les écrans à survol, et au doigt via :active) */
+.carte:active:not(.off){transform:translateY(-3px) scale(.98)}
+@media (hover:hover) and (pointer:fine){.carte:not(.off):not(.sel):hover{transform:translateY(-4px)}}
+.carte .piece{z-index:3}.carte .nom{z-index:2}.carte .pips{z-index:2}
+@media (prefers-reduced-motion: reduce){.carte.r-epique::after{animation:none}}

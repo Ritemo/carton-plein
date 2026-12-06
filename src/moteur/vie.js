@@ -39,9 +39,9 @@ function vieillir() {
     initJoueur(j, i); j.age++;
     const part = j.age >= 35 || (j.age >= 33 && hasard() < 0.5);
     if (!part) return;
-    const nv = nomJoueur(), ancien = j.nom;
+    const nv = nomJoueur(), ancien = j.nom; j.buts0 = j.buts; j.matchs0 = j.matchs;
     Object.assign(j, { nom: nv, note: Math.max(1, j.note - 2), age: 18 + rnd(3), xp: 0, jm: 0, buts: 0, matchs: 0, formé: true, recrue: false });
-    retraites.push({ ancien, nouveau: nv, p: j.p });
+    retraites.push({ ancien, nouveau: nv, p: j.p, buts: j.buts0 || 0, matchs: j.matchs0 || 0 });
   });
   return retraites;
 }

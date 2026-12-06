@@ -2,13 +2,15 @@
 // MATCH
 // =====================================================================
 function lancerMatch() {
+  Musique.stop(true);
   document.body.className = 'match';
   $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = '';
   nouveauMatch(prochainMatch());
   const met = METEOS[S.meteo], opp = S.eq.ia, inf = S.info, cr = S.opp === C.rival ? coachRival() : null;
-  modal(`${cr ? `<div class="pique">${img('journal', 'mini-ic')}<span><b>${cr.nom}</b>, coach de ${opp.nom} : « ${pick(PIQUES)} »</span></div>` : ''}<div class="comp-tag lil ${S.comp === 'eur' ? 'europe' : S.comp === 'nat' ? 'coupe' : ''}">${inf.comp === 'ligue' ? inf.nom : inf.nom + ' · ' + inf.tour}</div><div class="coup-envoi">${blason(S.eq.p, 56)}<span class="lil">VS</span>${blason(opp, 56)}</div><h1 class="lil centre">${S.eq.p.nom} - ${opp.nom}</h1>
+  const finale = inf.tour === 'Finale', rv = !cr && typeof rivaliteAvec === 'function' ? rivaliteAvec(S.opp) : null;
+  modal(`${finale ? `<div class="finale-intro">${tropheeSVG(S.comp === 'eur' ? 'eur' : 'nat', 74)}<div class="fi-t lil">Finale</div><small>Un seul match pour entrer dans l’histoire du club</small></div>` : ''}${rv ? `<div class="pique rv-pique">${img('feu', 'mini-ic')}<span><b>Rivalité</b> : ${rv.raison}.</span></div>` : ''}${cr ? `<div class="pique">${img('journal', 'mini-ic')}<span><b>${cr.nom}</b>, coach de ${opp.nom} : « ${pick(PIQUES)} »</span></div>` : ''}<div class="comp-tag lil ${S.comp === 'eur' ? 'europe' : S.comp === 'nat' ? 'coupe' : ''}">${inf.comp === 'ligue' ? inf.nom : inf.nom + ' · ' + inf.tour}</div><div class="coup-envoi">${blason(S.eq.p, 56)}<span class="lil">VS</span>${blason(opp, 56)}</div><h1 class="lil centre">${S.eq.p.nom} - ${opp.nom}</h1>
     <div class="regles"><div>${img('tactique')}<span><b>${STYLES[opp.style].nom}</b> : ${STYLES[opp.style].txt}.</span></div><div>${img(met.ic)}<span><b>${met.nom}</b> : ${met.txt}.</span></div><div class="defi">${img('medaille')}<span><b>Défi du match</b> : ${DEFIS.find(x => x.id === S.defi).txt} (+${PRIME_DEFI} pièces)</span></div></div>
-    <div class="btns"><button class="btn gros" id="mGo">Coup d'envoi</button></div>`, () => ($('#mGo').onclick = () => { Son.sifflet(false); fermerModal(); afficherMatch(); }));
+    <div class="btns"><button class="btn gros" id="mGo">Coup d'envoi</button></div>`, () => { if (finale) { const m = $('#ecran .boite'); if (m) m.classList.add('modal-finale'); Son.jingle(); } $('#mGo').onclick = () => { Son.sifflet(false); fermerModal(); afficherMatch(); if (finale || S.opp === C.rival || rv) setTimeout(() => chantSupporters(0.9), 900); }; });
 }
 function afficherMatch() {
   if (!S || S.auto) return;
@@ -238,7 +240,7 @@ async function jouer(force) {
   S.marque = finTempsFort(t, r);
   S.phase = t;
   // l'action en images a déjà fêté le but (ou l'arrêt) : pas de deuxième célébration par-dessus
-  if (t === 'but') { if (!sonFait) { Son.but(); celebrer('but', nomButeur()); } confettis(); }
+  if (t === 'but') { if (!sonFait) { Son.but(); celebrer('but', nomButeur()); } confettis(); if (Math.random() < 0.5) setTimeout(() => chantSupporters(0.8), 1500); } // un chant de temps en temps, pas à chaque but
   if (t === 'butAdverse') { if (!sonFait) Son.perdu(); flash('But adverse'); }
   if (t === 'stoppe') { if (!sonFait) { Son.arret(); const g = r.valides.find(c => c.t === 'gardien'); celebrer(g ? 'arret' : 'stop', g ? C.effectif[g.ji].nom : null); } }
   if (t === 'rate' && !sonFait) Son.perdu();
@@ -538,6 +540,8 @@ function ecranFin(tab) {
     ${hdm ? `<div class="hdm">${img('etoile', 'mini-ic')}<div><small class="lil">Homme du match</small><b class="lil">${C.effectif[hdm.ji].nom}</b><span>${hdm.txt} · +2 expérience</span></div></div>` : ''}
     ${cpTxt}
     <div class="journal-une"><div class="une-logo lil">${img('journal', 'mini-ic')} La Une</div><div class="une-t">${bilan.une}</div><div class="une-s">Meilleure action : ${S.stats.meilleurCombo || 'aucune'} à ${S.stats.meilleur}</div>${C.journal[0] && C.journal[0].rival ? `<div class="une-s">${C.journal[0].rival}</div>` : ''}</div>
+    ${bilan.revanche ? `<div class="cp-res or">${img('feu', 'mini-ic')} Revanche prise sur ${bilan.revanche} : +12 pièces</div>` : ''}
+    ${bilan.confiance ? confianceHTML(bilan.confiance.c, bilan.confiance.d) : ''}
     ${bilan.defi ? `<div class="cp-res ${bilan.defiOk ? 'or' : ''}">${img('medaille', 'mini-ic')} Défi « ${bilan.defi.txt} » ${bilan.defiOk ? `réussi : +${PRIME_DEFI}` : 'manqué'}</div>` : ''}
     ${(bilan.objFaits || []).map(o => `<div class="cp-res or">${img('trophee', 'mini-ic')} Objectif du président atteint : ${OBJ_SAISON[o.id].txt(o)} (+${OBJ_SAISON[o.id].prime})</div>`).join('')}
     ${cr ? `<div class="cp-res">${img('journal', 'mini-ic')} ${cr.nom} ${pick(REACTIONS[gp > gc ? 'gagne' : gp < gc ? 'perd' : 'nul'])}</div>` : ''}
@@ -580,6 +584,8 @@ function finDeSaison() {
   const retr = (res.retraites || []).map(r => `<div class="palm">${img('poignee', 'mini-ic')} ${r.ancien} prend sa retraite. ${r.nouveau}, formé au club, reprend ses cartes.</div>`).join('');
   const jeunes = res.nouveaux && res.nouveaux.length ? `<div class="palm">${img('poussin', 'mini-ic')} ${res.nouveaux.length} jeune${res.nouveaux.length > 1 ? 's' : ''} au centre de formation : ${res.nouveaux.map(j => `${j.nom} (${'★'.repeat(j.pot)})`).join(', ')}</div>` : '';
   vue(`<div class="scene">${img(txt[1], 'scene-ic grosse')}<div class="fm-titre lil v">${txt[2]}</div>${bulle(res.issue === 'champion' ? 'president' : 'dede', txt[0])}
+    ${res.verdict ? `<div class="verdict ${res.verdict.prime > 0 ? 'bon' : res.verdict.prime < 0 ? 'mauvais' : ''}">${img('president', 'mini-ic')}<div><b class="lil">Le président : ${res.verdict.humeur.toLowerCase()}</b><small>Confiance ${res.verdict.c}/100. ${res.verdict.txt}</small></div></div>` : ''}
+    ${(res.legendes || []).map(l => `<div class="palm legende-n">${img('etoile', 'mini-ic')} <b>${l.nom}</b> entre dans les légendes du club (${l.buts} buts, ${l.matchs} matchs)</div>`).join('')}
     <div class="bilan-saison">${(res.objectifsSaison || []).map(o => `<div class="palm ${o.fait ? 'ok' : ''}">${o.fait ? '✓' : '✕'} ${o.txt}${o.fait ? ` (+${o.prime})` : ''}</div>`).join('')}${cps}${jeunes}${retr}</div>
     <div class="gain lil">${img('piece')} +${{ montee: 80, champion: 150, europe: 100, maintien: 40, descente: 30 }[res.issue]} pièces de prime</div>
     <button class="btn gros" id="bSaison">${res.offres && res.offres.length ? `Voir les offres (${res.offres.length})` : `Saison ${C.saison} en ${nomDiv(C.div)}`}</button></div>`, 'plein scene-fond');

@@ -9,6 +9,7 @@
     "monde/competitions.js",
     "moteur/objectifs.js",
     "moteur/discipline.js",
+    "moteur/saga.js",
     "moteur/tirs.js",
     "moteur/installations.js",
     "moteur/vie.js",
@@ -19,6 +20,7 @@
     "sync.js"
   ],
   "ecrans": [
+    "ecrans/ambiance.js",
     "ecrans/club.js",
     "ecrans/match.js",
     "ecrans/action.js",

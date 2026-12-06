@@ -192,7 +192,8 @@ function facteurBrut(id) {
 // ---------- Fin de match côté carrière ----------
 function bilanMatch(tab) {
   const opp = S.opp, gp = S.score.p, gc = S.score.ia, comp = S.comp || 'ligue';
-  verserCarnet(gp, gc);
+  verserCarnet(gp, gc); initSaga();
+  const rivalite = rivaliteAvec(opp), revanche = !!(rivalite && gp > gc);
   let gain, coupe = null;
   let rivalTxt = null;
   if (comp === 'ligue') {
@@ -222,6 +223,9 @@ function bilanMatch(tab) {
   C.serie = gp >= gc ? (C.serie || 0) + 1 : 0; ajoute(avancerObjectif('serie', C.serie, true));
   if (comp === 'nat' && C.coupes.nat && (C.coupes.nat.tour >= 2 || C.coupes.nat.gagne)) ajoute(avancerObjectif('coupe', 1));
   const recettes = recettesMatch(S.dom); gain += recettes;
+  if (revanche) gain += 12; // battre un rival de ton histoire rapporte un peu plus
+  noterConfrontation(opp, gp, gc, comp !== 'ligue', !!tab, C.saison, coupe && coupe.nom);
+  const confiance = { d: confianceApresMatch(comp, gp, gc, coupe, objFaits, revanche), c: C.confiance };
   if (C.pari) { if (gp < gc) gain -= 15; C.pari = false; }
   if (opp === C.rival && coachRival()) { const cr = C.coachRival; if (gp > gc) cr.defaites++; else if (gp < gc) cr.victoires++; }
   C.pieces += gain;
@@ -230,7 +234,10 @@ function bilanMatch(tab) {
   const progres = progresserJoueurs(), discipline = bilanDiscipline();
   const une = titreJournal(gp, gc, coupe, tab);
   const sc = `${clubPar(C.club).court} ${gp} - ${gc} ${clubPar(opp).court}` + (tab ? ` (t.a.b. ${tab.p}-${tab.ia})` : '');
-  C.journal.unshift({ rival: rivalTxt, s: C.saison, j: C.journee + 1, div: C.div, pays: C.pays, comp: coupe ? `${coupe.nom} · ${coupe.tourJoue}` : null, txt: une, score: sc, opp });
+  const hd = typeof hommeDuMatch === 'function' ? hommeDuMatch() : null;
+  const entree = { rival: rivalTxt, s: C.saison, j: C.journee + 1, div: C.div, pays: C.pays, comp: coupe ? `${coupe.nom} · ${coupe.tourJoue}` : null, txt: une, score: sc, opp };
+  enrichirJournal(entree, gp, gc, hd && C.effectif[hd.ji] ? C.effectif[hd.ji].nom : null); if (revanche) entree.revanche = true;
+  C.journal.unshift(entree);
   if (C.journal.length > 60) C.journal.length = 60;
   if (comp === 'ligue') { C.journee++; majMercato(); C.offres = null; C.courbe = (C.courbe || []).concat(classementTrie().findIndex(l => l.id === C.club) + 1); } // courbe : ta place après chaque journée // les offres de l'été expirent au 1er match
   progresserJeunes(comp === 'ligue' ? 1 : 0.6);
@@ -239,7 +246,7 @@ function bilanMatch(tab) {
   C.meteoProchaine = pick(Object.keys(METEOS));
   nouvelleBoutique();
   sauver();
-  return { gain, une, recompenses, coupe, defi: D, defiOk, objFaits, progres, recettes, discipline };
+  return { gain, une, recompenses, coupe, defi: D, defiOk, objFaits, progres, recettes, discipline, confiance, revanche: revanche ? clubPar(opp).nom : null };
 }
 function titreJournal(gp, gc, coupe, tab) {
   const moi = clubPar(C.club).nom, eux = clubPar(S.opp).nom;
@@ -268,7 +275,9 @@ function finSaison() {
   const objRang = avancerObjectif('rang', rang <= ((C.objectifs || []).find(o => o.id === 'rang') || { cible: 0 }).cible ? 99 : 0, true);
   const objectifsSaison = (C.objectifs || []).map(o => ({ txt: OBJ_SAISON[o.id].txt(o), fait: o.fait, prime: OBJ_SAISON[o.id].prime }));
   C.palmares.push({ s: C.saison, div: C.div, pays: C.pays, club: C.club, rang, nb, issue: issueS, coupes: coupesSaison });
-  const retraites = vieillir();
+  const retraites = vieillir(); initSaga();
+  const legendes = ajouterLegendes(retraites), verdict = verdictPresident();
+  Object.values(C.rivalites || {}).forEach(R => (R.a = Math.round(R.a * 0.7 * 10) / 10)); // les rancœurs s'apaisent un peu chaque été
   if (rang === 1) C.trophees.push({ s: C.saison, k: 'titre', nom: `Champion de ${nomDiv(C.div)}` });
   // montées et descentes dans tout le pays
   const bruit = {}; CLUBS.forEach(cl => { if (cl.pays === C.pays) bruit[cl.id] = cl.force + hasard() * 0.25; });
@@ -299,7 +308,7 @@ function finSaison() {
   nouvelleSaison();
   const nouveaux = arriveeJeunes();
   sauver();
-  return { retraites, objectifsSaison, rang, nb, issue: issueS, avant, apres: C.div, qualif: C.qualifEurope || (C.coupes.eur && C.coupes.eur.k), nouveaux, offres: C.offres, coupes: coupesSaison };
+  return { retraites, legendes, verdict, objectifsSaison, rang, nb, issue: issueS, avant, apres: C.div, qualif: C.qualifEurope || (C.coupes.eur && C.coupes.eur.k), nouveaux, offres: C.offres, coupes: coupesSaison };
 }
 function accepterOffre(id) {
   const o = (C.offres || []).find(x => x.id === id); if (!o) return;

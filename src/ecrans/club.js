@@ -153,12 +153,12 @@ function ecranSauvegarde() {
 }
 function accueil() {
   if (COOP) quitterCoop();
-  Son.tension(0); document.body.className = 'menu';
+  Son.tension(0); document.body.className = 'menu'; Musique.entrer();
   syncVerifier(j => modal(`${img('bouclier', 'grande-ic')}<h1 class="lil">Sauvegarde plus récente</h1><p>Le cloud a une carrière plus récente (${new Date(j.maj).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}). La reprendre sur ce téléphone ?</p><div class="btns"><button class="btn" id="mOui">Reprendre</button><button class="btn sec" id="mNon">Garder celle-ci</button></div>`, () => { $('#mOui').onclick = () => { C = migrer(j.data); sauver(); fermerModal(); accueil(); }; $('#mNon').onclick = fermerModal; }));
   const sv = charger();
   const cl = sv ? clubPar(sv.club) : null;
   vue(`<div class="accueil">
-    <div class="logo">${img('ballon', 'logo-ballon')}<div class="logo-t lil">CARTON<br>PLEIN</div></div>
+    <div class="logo lil">${logoSVG(280)}</div>
     <div class="logo-s">Le foot en combos</div>
     ${sv ? `<button class="bloc-continuer" id="bCont">${blason(cl, 44)}<span><b class="lil">Continuer</b><small>${cl.nom} · Saison ${sv.saison} · ${nomDiv(sv.div, sv.pays)} · journée ${Math.min(sv.journee + 1, (sv.calendrier || []).length || 9)}</small></span><span class="fleche lil">›</span></button>` : ''}
     <button class="btn gros" id="bNew">${sv ? 'Nouvelle carrière' : 'Commencer ma carrière'}</button>
@@ -266,10 +266,10 @@ function regles() {
 // =====================================================================
 let NAV_PREC = null;
 function hub(onglet) {
-  ONGLET = onglet || ONGLET; document.body.className = 'hub'; Son.tension(0);
+  ONGLET = onglet || ONGLET; document.body.className = 'hub'; Son.tension(0); Musique.entrer();
   barreHaut();
   const cl = clubPar(C.club);
-  $('#bMenu').onclick = () => { Son.clic(); modal(`<h1 class="lil">Menu</h1><div class="btns col"><button class="btn sec" id="mReg">Comment jouer</button><button class="btn sec" id="mSon">${Son.on ? 'Couper le son' : 'Activer le son'}</button><button class="btn sec" id="mRgl">Réglages</button><button class="btn sec" id="mSauv">Sauvegarde</button><button class="btn sec" id="mTut">Refaire l'entraînement</button><button class="btn sec" id="mAcc">Écran d'accueil</button>${COOP ? '<button class="btn sec" id="mSolo">Revenir à ma carrière solo</button>' : '<button class="btn sec" id="mCoop">Carrière coop</button><button class="btn sec" id="mNew">Recommencer ma carrière</button>'}<button class="btn" id="mFer">Fermer</button></div>`, () => { $('#mReg').onclick = regles; $('#mSon').onclick = () => { Son.on = !Son.on; fermerModal(); }; $('#mAcc').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; accueil(); }; $('#mFer').onclick = fermerModal; $('#mTut').onclick = () => { fermerModal(); lancerTuto(1); }; $('#mSauv').onclick = ecranSauvegarde; $('#mRgl').onclick = ecranReglages; on('mSolo', () => { fermerModal(); quitterCoop(); C ? hub('vestiaire') : accueil(); }); on('mCoop', () => { fermerModal(); ecranCoop(); }); if ($('#mNew')) $('#mNew').onclick = () => modal(`<h1 class="lil">Recommencer ?</h1><p>Ta carrière avec ${clubPar(C.club).nom} sera effacée, sur ce téléphone et dans la sauvegarde automatique. Tes amis et ton code restent.</p><div class="btns"><button class="btn" id="mOui">Recommencer</button><button class="btn sec" id="mNon">Annuler</button></div>`, () => { $('#mOui').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; demarrerNouvelle(); }; $('#mNon').onclick = fermerModal; }); }); };
+  $('#bMenu').onclick = () => { Son.clic(); modal(`<h1 class="lil">Menu</h1><div class="btns col"><button class="btn sec" id="mReg">Comment jouer</button><button class="btn sec" id="mSon">${Son.on ? 'Couper le son' : 'Activer le son'}</button><button class="btn sec" id="mMus">${Musique.active() ? 'Couper la musique des menus' : 'Activer la musique des menus'}</button><button class="btn sec" id="mRgl">Réglages</button><button class="btn sec" id="mSauv">Sauvegarde</button><button class="btn sec" id="mTut">Refaire l'entraînement</button><button class="btn sec" id="mAcc">Écran d'accueil</button>${COOP ? '<button class="btn sec" id="mSolo">Revenir à ma carrière solo</button>' : '<button class="btn sec" id="mCoop">Carrière coop</button><button class="btn sec" id="mNew">Recommencer ma carrière</button>'}<button class="btn" id="mFer">Fermer</button></div>`, () => { $('#mReg').onclick = regles; $('#mSon').onclick = () => { Son.on = !Son.on; if (!Son.on) Musique.stop(true); fermerModal(); }; $('#mMus').onclick = () => { const oui = !Musique.active(); Musique.regler(oui); fermerModal(); if (oui) { Son.init(); Musique.finA = 0; Musique.entrer(); } }; $('#mAcc').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; accueil(); }; $('#mFer').onclick = fermerModal; $('#mTut').onclick = () => { fermerModal(); lancerTuto(1); }; $('#mSauv').onclick = ecranSauvegarde; $('#mRgl').onclick = ecranReglages; on('mSolo', () => { fermerModal(); quitterCoop(); C ? hub('vestiaire') : accueil(); }); on('mCoop', () => { fermerModal(); ecranCoop(); }); if ($('#mNew')) $('#mNew').onclick = () => modal(`<h1 class="lil">Recommencer ?</h1><p>Ta carrière avec ${clubPar(C.club).nom} sera effacée, sur ce téléphone et dans la sauvegarde automatique. Tes amis et ton code restent.</p><div class="btns"><button class="btn" id="mOui">Recommencer</button><button class="btn sec" id="mNon">Annuler</button></div>`, () => { $('#mOui').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; demarrerNouvelle(); }; $('#mNon').onclick = fermerModal; }); }); };
   if (ONGLET === 'classement' || ONGLET === 'journal') ONGLET = 'competitions';
   const pret = C.formation.jeunes.some(j => j.prog >= 100);
   const tabs = [['vestiaire', 'stade', 'Vestiaire'], ['effectif', 'maillot', 'Effectif'], ['formation', 'chantier', 'Club'], ['boutique', 'boutique', 'Boutique'], ['competitions', 'classement', 'Compét.'], ['amis', 'poignee', 'Amis']];
@@ -295,6 +295,7 @@ function barreHaut() {
 
 // ---------- Vestiaire ----------
 function vestiaire() {
+  initSaga();
   const m = prochainMatch();
   if (!m) return finDeSaison();
   const dl = dilemmeDuJour();
@@ -302,6 +303,7 @@ function vestiaire() {
   const opp = clubPar(m.opp), moi = clubPar(C.club), dom = m.dom, ligue = m.comp === 'ligue', derby = ligue && opp.id === C.rival, met = METEOS[C.meteoProchaine];
   const rang = rangDe(C.club), l = C.classement[C.club];
   const cp = !ligue ? C.coupes[m.comp] : null;
+  const rv = rivaliteAvec(opp.id), finale = !!(cp && cp.tour === 2), h2 = (C.h2h || {})[opp.id];
   const conseil = !ligue ? (m.comp === 'eur' ? `${m.nom}, ${m.tour.toLowerCase()} contre ${opp.nom}. Les grands clubs d'Europe ne font pas de cadeau. En cas d'égalité : tirs au but.` : `${m.nom}, ${m.tour.toLowerCase()}. ${C.divisions[opp.id] < C.div ? `${opp.nom} joue au-dessus de nous : un exploit, ça se prépare.` : `Sur le papier on est favoris. Méfiance quand même.`} En cas d'égalité : tirs au but.`)
     : derby ? `Le derby contre ${opp.nom}. Toute la ville ne parle que de ça. Ne me fais pas honte.`
     : C.journee === 0 ? (C.saison > 1 && C.formation.jeunes.length ? `Nouvelle saison. Passe voir le centre de formation, des gamins viennent d'arriver.` : `Premier match de la saison. Lis bien le style de l'adversaire avant de jouer.`)
@@ -323,11 +325,13 @@ function vestiaire() {
   // à faire aujourd'hui : petites tuiles côte à côte sous le match
   const aFaire = [pressePrete() && !COOP ? `<button class="coupe-ligne presse" id="bPresse" data-merc="1">${img('journal')}<b class="lil">Presse</b><small>Les journalistes t’attendent</small></button>` : '', carteEntrainement(), carteTourneeHTML()].filter(Boolean);
   vue(`<div class="page">${bandeauCoop()}
-    <div class="prochain ${derby ? 'derby' : ''} ${!ligue ? 'coupe ' + (m.comp === 'eur' ? 'europe' : '') : ''}">
-      <div class="pm-haut lil">${entete}</div>
+    <div class="prochain ${derby ? 'derby' : ''} ${rv ? 'rivalite' : ''} ${finale ? 'finale' : ''} ${!ligue ? 'coupe ' + (m.comp === 'eur' ? 'europe' : '') : ''}">
+      ${finale ? `<div class="pm-ruban lil">${img('trophee')} Finale</div>` : ''}
+      <div class="pm-haut lil">${rv && !derby ? `${img('feu')} RIVALITÉ · ` : ''}${entete}</div>
       <div class="pm-affiche"><div class="pm-club">${blason(moi, 64)}<b class="lil">${moi.nom}</b><small>${ligue ? `${rang}e · ${l.pts} pts` : nomDiv(C.div)}</small></div><div class="pm-vs lil">VS</div><div class="pm-club">${blason(opp, 64)}<b class="lil">${opp.nom}</b><small>${sousOpp}</small></div></div>
-      <div class="pm-infos"><span class="chip">${img('tactique')}${STYLES[opp.style].nom}</span><span class="chip">${img(met.ic)}${met.nom}</span>${rep}</div>
-      <div class="pm-detail">${STYLES[opp.style].txt}. Météo : ${met.txt.toLowerCase()}.${C.ansD1 ? ` Réputation ${C.ansD1} : tout le monde te prend au sérieux, adversaires +${Math.round(DIFF.r * C.ansD1 * 100)} %.` : ''}</div>
+      ${rv ? `<div class="pm-rv">${rv.raison}. Une victoire : +12 pièces et la confiance du président.</div>` : ''}
+      <div class="pm-infos">${h2 ? `<span class="chip">${img('poignee')}Face à face ${bilanFace(opp.id)}</span>` : ''}<span class="chip">${img('tactique')}${STYLES[opp.style].nom}</span><span class="chip">${img(met.ic)}${met.nom}</span>${rep}</div>
+      <div class="pm-detail">${STYLES[opp.style].txt}. Météo : ${met.txt.toLowerCase()}.${C.ansD1 ? ` Réputation ${C.ansD1} : tout le monde te prend au sérieux, adversaires +${Math.round((bonusReputation(C.ansD1) - 1) * 100)} %.` : ''}</div>
       ${infirmerieHTML()}
       <button class="btn gros large" id="bJouer">${COOP && C.coop.relais ? 'Jouer la 2e mi-temps' : COOP ? 'Jouer la 1re mi-temps' : ligue ? 'Jouer le match' : 'Jouer le ' + m.tour.toLowerCase()}</button>
     </div>
@@ -336,8 +340,10 @@ function vestiaire() {
     ${C.offres && C.offres.length && C.journee === 0 && !COOP ? `<button class="coupe-ligne mercato" id="bOffres" data-merc="1">${img('poignee')}<b class="lil">${C.offres.length} club${C.offres.length > 1 ? 's' : ''} te ${C.offres.length > 1 ? 'veulent' : 'veut'}</b><small>Voir les offres avant le 1er match</small></button>` : ''}
     ${fenetreMercato() ? `<button class="coupe-ligne mercato" id="bMerc" data-merc="1">${img('poignee')}<b class="lil">Mercato ${fenetreMercato() === 'ete' ? 'd’été' : 'd’hiver'} ouvert</b><small>${C.mercato ? C.mercato.liste.length : 0} joueurs à recruter</small></button>` : ''}
     ${coupesResume()}
+    ${confianceHTML(C.confiance)}
     ${objectifsHTML()}
     ${rivalHTML()}
+    ${rivalitesHTML()}
     <h2 class="lil">Tes stars <small>${C.stars.length}/${MAX_STARS}</small></h2>
     <div class="stars-ligne">${Array.from({ length: MAX_STARS }, (_, i) => { const id = C.stars[i]; if (!id) return `<div class="star-slot vide">${img('etoile')}<small>libre</small></div>`; const s = STARS.find(x => x.id === id); return `<button class="star-slot r-${s.r}" data-s="${id}">${img(IC_STAR[id])}<small>${s.nom.replace(/^(Le |La |Les |L’)/, '')}</small></button>`; }).join('')}</div>
   </div>`);
@@ -361,6 +367,16 @@ function vestiaire() {
 function objectifsHTML() {
   if (!C.objectifs || !C.objectifs.length) return '';
   return `<div class="objectifs"><div class="obj-titre">${img('president', 'mini-ic')} <b class="lil">Objectifs du président</b></div>${C.objectifs.map(o => `<div class="obj ${o.fait ? 'fait' : ''}"><span>${o.fait ? '✓' : '○'} ${OBJ_SAISON[o.id].txt(o)}</span><small>${o.fait ? 'fait' : o.id === 'rang' ? `actuellement ${rangDe(C.club)}e` : o.cible > 1 ? `${Math.min(o.prog, o.cible)}/${o.cible}` : ''} · +${OBJ_SAISON[o.id].prime}</small></div>`).join('')}</div>`;
+}
+// jauge de confiance du président (vestiaire et fin de match)
+function confianceHTML(c, d) {
+  const h = humeur(c), cl = c >= 60 ? 'haut' : c >= 45 ? 'moyen' : 'bas';
+  return `<div class="confiance ${cl}">${img('president', 'mini-ic')}<div class="cf-t"><b class="lil">Président : ${h.nom.toLowerCase()}${d ? ` <em class="${d > 0 ? 'plus' : 'moins'}">${d > 0 ? '+' : ''}${d}</em>` : ''}</b><div class="cf-barre"><i style="width:${c}%"></i><span style="left:45%"></span><span style="left:75%"></span></div><small>${h.txt}</small></div></div>`;
+}
+// rivalités nées de ton histoire
+function rivalitesHTML() {
+  const L = rivalites(); if (!L.length) return '';
+  return `<div class="rivalites"><div class="obj-titre">${img('feu', 'mini-ic')} <b class="lil">Rivalités</b></div>${L.map(r => { const cl = clubPar(r.id); return `<div class="rv">${blason(cl, 26)}<div><b>${cl.nom}</b><small>${r.raison} · ${bilanFace(r.id)}</small></div><div class="rv-feu" style="--a:${Math.min(1, r.a / 10)}"></div></div>`; }).join('')}</div>`;
 }
 function rivalHTML() {
   const r = C.rival && clubPar(C.rival); if (!r || !C.classement[C.rival]) return '';
@@ -536,6 +552,7 @@ function competitions() {
   const corps = { ligue: segClassement, coupes: segCoupes, palmares: segPalmares, une: segUne }[SEG]();
   vue(`<div class="page"><div class="segments">${segs.map(([k, n]) => `<button class="seg ${SEG === k ? 'on' : ''}" data-g="${k}">${n}</button>`).join('')}</div>${corps}</div>`);
   document.querySelectorAll('[data-g]').forEach(b => (b.onclick = () => { Son.clic(); SEG = b.dataset.g; competitions(); }));
+  document.querySelectorAll('[data-une]').forEach(b => (b.onclick = () => { Son.clic(); pageJournal(+b.dataset.une); }));
 }
 // ta place au fil de la saison (1er en haut)
 function courbeHTML(n) {
@@ -562,17 +579,66 @@ function segCoupes() {
   const europe = C.coupes.eur ? '' : `<p class="astuce">${img('globe', 'mini-ic')} Termine dans le top 4 de ${nomDiv(1)} pour jouer une coupe d'Europe la saison suivante.</p>`;
   return `${cps.map(bloc).join('')}${europe}`;
 }
+// trophées dessinés : coupe nationale, titre de champion (plateau), coupe d'Europe (grandes oreilles)
+function tropheeSVG(k, w = 64) {
+  const or = 'url(#trOr)', ar = 'url(#trAr)';
+  const defs = `<defs><linearGradient id="trOr" x1="0" x2="1"><stop offset="0" stop-color="#b8860b"/><stop offset=".35" stop-color="#ffe680"/><stop offset=".6" stop-color="#ffd23f"/><stop offset="1" stop-color="#a87400"/></linearGradient>
+    <linearGradient id="trAr" x1="0" x2="1"><stop offset="0" stop-color="#8d96a8"/><stop offset=".4" stop-color="#f4f7ff"/><stop offset=".7" stop-color="#c9d1e3"/><stop offset="1" stop-color="#7d8698"/></linearGradient></defs>`;
+  const socle = `<rect x="22" y="70" width="36" height="9" rx="2" fill="#3a2a1a"/><rect x="18" y="78" width="44" height="8" rx="2" fill="#2a1d12"/>`;
+  const corps = k === 'titre'
+    ? `<ellipse cx="40" cy="38" rx="27" ry="27" fill="${ar}" stroke="#5d6577" stroke-width="1.5"/><ellipse cx="40" cy="38" rx="19" ry="19" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><path d="M40 26 l3.5 7.5 8 1 -6 5.5 1.6 8 -7.1-4 -7.1 4 1.6-8 -6-5.5 8-1z" fill="${or}"/><rect x="36" y="64" width="8" height="7" fill="${ar}"/>`
+    : k === 'eur'
+      ? `<path d="M24 14 h32 v8 c0 16 -6 26 -16 30 c-10 -4 -16 -14 -16 -30z" fill="${ar}" stroke="#5d6577" stroke-width="1.2"/><path d="M24 18 c-14 -4 -18 16 -4 22 M56 18 c14 -4 18 16 4 22" fill="none" stroke="${ar}" stroke-width="5" stroke-linecap="round"/><path d="M37 52 h6 v8 l6 6 h-18 l6 -6z" fill="${ar}"/><path d="M30 20 q4 14 10 26" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none"/>`
+      : `<path d="M26 12 h28 l-2 22 c-1 9 -6 14 -12 16 c-6 -2 -11 -7 -12 -16z" fill="${or}" stroke="#7a5600" stroke-width="1.2"/><path d="M26 16 c-10 0 -10 14 2 16 M54 16 c10 0 10 14 -2 16" fill="none" stroke="${or}" stroke-width="3.5"/><path d="M37 50 h6 v10 l7 6 h-20 l7 -6z" fill="${or}"/><path d="M31 15 q2 14 8 24" stroke="#fff" stroke-opacity=".7" stroke-width="2" fill="none"/>`;
+  return `<svg viewBox="0 0 80 88" width="${w}" height="${Math.round(w * 1.1)}" class="trophee-svg">${defs}${corps}${socle}</svg>`;
+}
 function segPalmares() {
-  const tr = C.trophees || [];
-  const vitrine = tr.length ? `<div class="vitrine">${tr.map(t => `<div class="trophee-v">${img(t.k === 'nat' ? 'trophee' : t.k === 'titre' ? 'medaille' : 'globe')}<small>${t.nom}<br>saison ${t.s}</small></div>`).join('')}</div>` : bulle('dede', 'La vitrine du club est vide. J’ai pourtant fait de la place à côté de la photo de 1987.');
+  initSaga();
+  const tr = C.trophees || [], leg = C.legendes || [];
+  const vitrine = tr.length ? `<div class="vitrine2">${tr.map((t, i) => `<div class="tv-item" style="--i:${i}">${tropheeSVG(t.k === 'nat' ? 'nat' : t.k === 'titre' ? 'titre' : 'eur')}<small>${t.nom}<br><span>saison ${t.s}</span></small></div>`).join('')}<div class="etagere"></div></div>`
+    : bulle('dede', 'La vitrine du club est vide. J’ai pourtant fait de la place à côté de la machine à café.');
   const champ = tr.filter(t => t.k === 'titre').length, nbCoupes = tr.length - champ;
+  // records du club, tirés du journal et des confrontations
+  const h = Object.values(C.h2h || {}), tot = h.reduce((a, x) => ({ g: a.g + x.g, n: a.n + x.n, p: a.p + x.p, bp: a.bp + x.bp }), { g: 0, n: 0, p: 0, bp: 0 });
+  const large = (C.journal || []).map(e => { const m = /(\d+) - (\d+)/.exec(e.score || ''); return m ? { e, d: +m[1] - +m[2] } : null; }).filter(Boolean).sort((a, b) => b.d - a.d)[0];
+  const actifs = C.effectif.filter(j => !j.vendu && !j.parti).slice().sort((a, b) => b.buts - a.buts)[0];
+  const records = `<div class="records">
+    ${actifs ? `<div class="rec">${img('ballon', 'mini-ic')}<div><b>${actifs.nom}</b><small>meilleur buteur de l’effectif : ${actifs.buts} buts</small></div></div>` : ''}
+    ${large && large.d > 0 ? `<div class="rec">${img('fusee', 'mini-ic')}<div><b>${large.e.score}</b><small>plus large victoire récente (saison ${large.e.s})</small></div></div>` : ''}
+    ${tot.g + tot.n + tot.p ? `<div class="rec">${img('poignee', 'mini-ic')}<div><b>${tot.g}V ${tot.n}N ${tot.p}D</b><small>${tot.bp} buts marqués depuis le début du carnet</small></div></div>` : ''}
+  </div>`;
+  const legendes = leg.length ? `<h2 class="lil">Légendes du club</h2><div class="legendes">${leg.slice().reverse().map(l => `<div class="legende"><div class="lg-etoile">${img('etoile')}</div><div><b class="lil">${l.nom}</b><small>${l.p || ''} · ${l.buts} buts · ${l.matchs} matchs · retraite saison ${l.s}</small></div></div>`).join('')}</div>`
+    : `<p class="astuce">${img('etoile', 'mini-ic')} Un joueur qui part à la retraite avec 25 buts ou 70 matchs entre dans les légendes du club.</p>`;
   return `<h1 class="lil titre-page">${img('trophee', 'titre-ic')}Vitrine</h1>${vitrine}
-    <div class="stats-car"><div><b class="lil">${C.saison}</b><small>saison${C.saison > 1 ? 's' : ''}</small></div><div><b class="lil">${champ}</b><small>titre${champ > 1 ? 's' : ''}</small></div><div><b class="lil">${nbCoupes}</b><small>coupe${nbCoupes > 1 ? 's' : ''}</small></div><div><b class="lil">${C.formation.recrues || 0}</b><small>formé${(C.formation.recrues || 0) > 1 ? 's' : ''}</small></div></div>
-    ${C.palmares.length ? `<h2 class="lil">Saison par saison</h2>${C.palmares.slice().reverse().map(p => `<div class="palm">${drapeau(p.pays || 'fr', 16)} Saison ${p.s}${p.club && clubPar(p.club) ? ' · ' + clubPar(p.club).nom : ''} · ${nomDiv(p.div, p.pays)} · ${p.rang}e ${{ montee: '· montée', champion: '· champion !', europe: '· qualifié en Europe', descente: '· relégué', maintien: '' }[p.issue]}${(p.coupes || []).map(c => `<small>${c.nom} : ${c.gagne ? 'vainqueur' : c.tour.toLowerCase()}</small>`).join('')}</div>`).join('')}` : ''}`;
+    <div class="stats-car"><div><b class="lil">${C.saison}</b><small>saison${C.saison > 1 ? 's' : ''}</small></div><div><b class="lil">${champ}</b><small>titre${champ > 1 ? 's' : ''}</small></div><div><b class="lil">${nbCoupes}</b><small>coupe${nbCoupes > 1 ? 's' : ''}</small></div><div><b class="lil">${leg.length}</b><small>légende${leg.length > 1 ? 's' : ''}</small></div></div>
+    ${records}${legendes}
+    ${C.palmares.length ? `<h2 class="lil">Saison par saison</h2>${C.palmares.slice().reverse().map(p => `<div class="palm">${drapeau(p.pays || 'fr', 16)} Saison ${p.s}${p.club && clubPar(p.club) ? ' · ' + clubPar(p.club).nom : ''} · ${nomDiv(p.div, p.pays)} · ${p.rang}e ${{ montee: '· montée', champion: '· champion !', europe: '· Europe', descente: '· descente', maintien: '' }[p.issue] || ''}</div>`).join('')}` : ''}`;
 }
 function segUne() {
   return `<h1 class="lil titre-page">${img('journal', 'titre-ic')}La Une</h1>
-    ${C.journal.length ? C.journal.slice(0, 30).map(a => `<div class="une ${a.comp ? 'une-coupe' : ''}"><div class="une-h">Saison ${a.s} · ${a.comp || nomDiv(a.div, a.pays) + ' · J' + a.j}</div><div class="une-t">${a.txt}</div><div class="une-s lil">${a.score}</div>${a.rival ? `<div class="une-r">${img('derby', 'mini-ic')} ${a.rival}</div>` : ''}</div>`).join('') : bulle('dede', 'Rien encore dans le journal. Joue ton premier match et on verra ce que la presse raconte.')}`;
+    ${C.journal.length ? C.journal.slice(0, 30).map((a, i) => `<button class="une ${a.comp ? 'une-coupe' : ''} ${a.revanche ? 'une-rev' : ''}" data-une="${i}"><div class="une-h">Saison ${a.s} · ${a.comp || nomDiv(a.div, a.pays) + ' · J' + a.j}</div><div class="une-t">${a.txt}</div><div class="une-s lil">${a.score}</div>${a.rival ? `<div class="une-r">${img('derby', 'mini-ic')} ${a.rival}</div>` : ''}<span class="une-lire">Lire</span></button>`).join('') : bulle('dede', 'Rien encore dans le journal. Joue ton premier match et on verra ce que la presse raconte.')}`;
+}
+// la page du journal pour un match : façon quotidien sportif
+function pageJournal(i) {
+  const a = C.journal[i]; if (!a) return;
+  const cl = clubPar(C.club), opp = a.opp && clubPar(a.opp);
+  const m = /(\d+) - (\d+)/.exec(a.score || ''), gp = m ? +m[1] : 0, gc = m ? +m[2] : 0;
+  const nomJ = `L’Écho ${/^[AEIOUÉÈ]/i.test(cl.nom) ? 'd’' : 'de '}${cl.nom}`;
+  const buteurs = (a.b || []).length ? Object.entries(a.b.reduce((o, n) => ((o[n] = (o[n] || 0) + 1), o), {})).map(([n, k]) => `${n}${k > 1 ? ` (${k})` : ''}`).join(', ') : gp ? '' : 'Aucun buteur';
+  modal(`<div class="journal-page">
+    <div class="jp-tete"><div class="jp-nom">${nomJ}</div><div class="jp-date">Saison ${a.s} · ${a.comp || nomDiv(a.div, a.pays) + ', journée ' + a.j}</div></div>
+    <h1 class="jp-titre">${a.txt}</h1>
+    <div class="jp-score">${blason(cl, 40)}<span class="lil">${gp} - ${gc}</span>${opp ? blason(opp, 40) : ''}</div>
+    ${a.revanche ? `<div class="jp-encart rouge">Revanche ! ${opp ? opp.nom : ''} avait des comptes à rendre.</div>` : ''}
+    <div class="jp-cols">
+      <div><h3>Les buteurs</h3><p>${buteurs || '…'}</p></div>
+      <div><h3>Homme du match</h3><p>${a.hdm || 'non désigné'}</p></div>
+    </div>
+    ${a.q ? `<div class="jp-citation"><h3>L’entraîneur adverse</h3><p>${a.q}</p></div>` : ''}
+    ${a.rival ? `<div class="jp-encart">${img('derby', 'mini-ic')} ${a.rival}</div>` : ''}
+    ${opp && C.h2h && C.h2h[a.opp] ? `<div class="jp-bas">Face à face avec ${opp.nom} : ${bilanFace(a.opp)}</div>` : ''}
+    <button class="btn" id="jpOk">Refermer le journal</button>
+  </div>`, () => { $('#jpOk').onclick = () => { Son.clic(); fermerModal(); }; });
 }
 
 // ---------- Centre de formation ----------
