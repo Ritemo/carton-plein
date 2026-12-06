@@ -289,7 +289,7 @@ async function cameraTV(sc, issue) {
     normal();
     let t, cl = att ? 'rate' : 'arret', sous = '';
     if (att) t = v === 'capte' ? 'Arrêté !' : 'Repoussé !';
-    else if (v === 'parade') { t = 'Parade et dégagement !'; sous = nomGk; }
+    else if (v === 'parade') { t = 'Parade !'; sous = 'et dégagé derrière'; }
     else { t = 'Arrêt !'; sous = nomGk; }
     banniere(sc, t, cl, sous);
     sc.dire(0, 0, att ? (v === 'capte' ? 'Le gardien capte le ballon' : 'Parade du gardien !') : v === 'parade' ? 'Parade, et la défense dégage derrière !' : 'Quel arrêt !');

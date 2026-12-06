@@ -925,3 +925,9 @@ button.pz-i:active{transform:scale(.97)}
 .grand-carton.souffle{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffb266,#ff8a1f);transform:none;animation-name:gcFade}
 .tag.jn{background:rgba(255,255,255,.12);color:#fff}
 .pz-carton{display:flex;align-items:center;gap:4px;justify-content:center;margin:0 auto 4px;padding:4px 10px;border-radius:9px;background:rgba(255,210,63,.14);color:#ffe27a;font-size:12px;font-weight:700;width:max-content;max-width:100%;animation:gcFade 200ms var(--ease-out,ease-out)}
+/* textes de la scène : jamais plus larges que l'écran */
+.ap-ban{white-space:normal;width:max-content;max-width:92%;text-align:center;line-height:1.02;font-size:clamp(28px,11vw,54px)}
+.ap-ban.rate,.ap-ban.arret{font-size:clamp(24px,8.5vw,40px)}
+.ap-ban small{font-size:clamp(12px,4vw,17px)}
+.tv-fige{white-space:normal;width:88%;font-size:clamp(22px,7.5vw,30px);line-height:1.05}
+.tv-l3{max-width:78%}.tv-l3 b,.tv-l3 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

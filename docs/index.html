@@ -936,6 +936,12 @@ button.pz-i:active{transform:scale(.97)}
 .grand-carton.souffle{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffb266,#ff8a1f);transform:none;animation-name:gcFade}
 .tag.jn{background:rgba(255,255,255,.12);color:#fff}
 .pz-carton{display:flex;align-items:center;gap:4px;justify-content:center;margin:0 auto 4px;padding:4px 10px;border-radius:9px;background:rgba(255,210,63,.14);color:#ffe27a;font-size:12px;font-weight:700;width:max-content;max-width:100%;animation:gcFade 200ms var(--ease-out,ease-out)}
+/* textes de la scène : jamais plus larges que l'écran */
+.ap-ban{white-space:normal;width:max-content;max-width:92%;text-align:center;line-height:1.02;font-size:clamp(28px,11vw,54px)}
+.ap-ban.rate,.ap-ban.arret{font-size:clamp(24px,8.5vw,40px)}
+.ap-ban small{font-size:clamp(12px,4vw,17px)}
+.tv-fige{white-space:normal;width:88%;font-size:clamp(22px,7.5vw,30px);line-height:1.05}
+.tv-l3{max-width:78%}.tv-l3 b,.tv-l3 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 </style>
 </head>
@@ -4497,6 +4503,10 @@ function courbe(o, x, y, d, bend, e) {
 // durée d'un déplacement à vitesse de course constante (les joueurs ne se téléportent plus sur les longues distances)
 const tempsCourse = (o, x, y, v = 0.085, min = 260, max = 900) => borne(Math.hypot(x - o.x, (y - o.y) * 1.9) / v, min, max);
 const unDe = L => L[Math.floor(Math.random() * L.length)];
+// en attaque on avance toujours : x plus grand (vers le but adverse), jamais vers l'arrière
+const avant = (x, d, max = 266) => Math.max(x, Math.min(x + d, max));
+// le défenseur adverse le plus proche devant le porteur (sinon le plus proche tout court)
+const defDevant = (sc, o) => { const L = sc.eux.def.filter(d => d.x > o.x + 4); return plusProche(L.length ? L : sc.eux.def, o); };
 function hauteur(b, h) { b.h = h; b.corps.setAttribute('transform', `translate(0,${(-h).toFixed(2)}) scale(${(1 + h * 0.05).toFixed(3)})`); b.ombre.setAttribute('opacity', Math.max(0.12, 0.42 - h * 0.025).toFixed(2)); }
 function lober(b, x, y, d, h) { const x0 = b.x, y0 = b.y; return tween(d, u => { const k = doux(u); poser(b, x0 + (x - x0) * k, y0 + (y - y0) * k); hauteur(b, 4 * u * (1 - u) * h); }); }
 function sauter(o, d) { return tween(d || 260, u => o.saut.setAttribute('transform', `scale(${(1 + 0.35 * Math.sin(Math.PI * u)).toFixed(3)})`)); }
@@ -4792,13 +4802,13 @@ function creerScene(r) {
     const vmax = 0.011 * dt, now = performance.now();
     const viser = (o, tx, ty) => { const dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d < 0.3) return; const k = Math.min(1, vmax / d); poser(o, o.x + dx * k, o.y + dy * k); };
     // bloc zonal : chacun garde son couloir et ne fait que coulisser vers le ballon
-    new Set(amb).forEach(o => { if (o.occ > 0 || o.plonge) return; const eux = !mesJ.has(o); viser(o, o.ancre.x + (B.x - o.ancre.x) * (eux ? 0.1 : 0.05), o.ancre.y + (B.y - o.ancre.y) * (eux ? 0.18 : 0.08)); });
+    new Set(amb).forEach(o => { if (o.occ > 0 || o.plonge) return; const eux = !mesJ.has(o), kx = eux ? 0.1 : att ? 0.05 : 0.22, ky = eux ? 0.18 : att ? 0.08 : 0.2; viser(o, o.ancre.x + (B.x - o.ancre.x) * kx, o.ancre.y + (B.y - o.ancre.y) * ky); });
     gks.forEach(o => { if (o && !(o.occ > 0) && !o.plonge) viser(o, o.ancre.x, 50 + (B.y - 50) * 0.35); });
     // personne ne se marche dessus : deux joueurs trop proches s'écartent doucement
     for (let i = 0; i < tous.length; i++) for (let j = i + 1; j < tous.length; j++) {
-      const a = tous[i], b = tous[j], dx = b.x - a.x, dy = (b.y - a.y) * 1.9, d = Math.hypot(dx, dy), R = 16;
+      const a = tous[i], b = tous[j], dx = b.x - a.x, dy = (b.y - a.y) * 1.9, d = Math.hypot(dx, dy), R = 20;
       if (d >= R || d < 0.01) continue;
-      const f = (R - d) * 0.09 * Math.min(1, dt / 16), ux = dx / d, uy = dy / d / 1.9, la = !(a.occ > 0) && !a.plonge, lb = !(b.occ > 0) && !b.plonge;
+      const f = (R - d) * 0.11 * Math.min(1, dt / 16), ux = dx / d, uy = dy / d / 1.9, la = !(a.occ > 0) && !a.plonge, lb = !(b.occ > 0) && !b.plonge;
       if (la) { poser(a, a.x - ux * f, a.y - uy * f); a.ancre.x = a.x; a.ancre.y = a.y; }
       if (lb) { poser(b, b.x + ux * f, b.y + uy * f); b.ancre.x = b.x; b.ancre.y = b.y; }
     }
@@ -4854,12 +4864,12 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
         sc.dire(0, 0, phrase(v === 'longue' ? 'passeLongue' : v === 'profondeur' ? 'passeProf' : 'passe', nom, nomCourt(suivant.ji)));
         if (v === 'profondeur') {
           // le ballon part dans l'espace, le receveur s'élance dessus en courbe
-          const rx = borne(lui.x + 26, 70, 250), ry = borne(lui.y + (lui.y < 50 ? -6 : 6), 10, 90), dCourse = tempsCourse(lui, rx - 4.5, ry, 0.1, 420, 760);
+          const rx = Math.max(borne(lui.x + 26, 70, 256), avant(moi.x, 30)), ry = borne(lui.y + (lui.y < 50 ? -6 : 6), 10, 90), dCourse = tempsCourse(lui, rx - 4.5, ry, 0.1, 420, 760);
           courbe(lui, rx - 4.5, ry, dCourse, unDe([-8, 8]));
           await attendre(80); await contact(touche); fxTrace(sc, ecran(B), proj(rx, ry));
           await aller(B, rx, ry, dCourse * 0.92, frappe);
         } else {
-          const rx = borne(lui.x + (v === 'sol' ? 6 : 10), 60, 250), ry = lui.y;
+          const rx = Math.max(borne(lui.x + (v === 'sol' ? 6 : 10), 60, 256), avant(moi.x, 16)), ry = lui.y;
           aller(lui, rx, ry, tempsCourse(lui, rx, ry, 0.08, 300, 520));
           await attendre(90); await contact(touche);
           if (v === 'longue') { fxTrace(sc, ecran(B), proj(rx + 4.5, ry)); await lober(B, rx + 4.5, ry, 620, 10); } else await passerA(sc, { x: rx, y: ry }, 360);
@@ -4868,10 +4878,10 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
       } else {
         sc.dire(0, 0, phrase(meme ? 'uneDeux' : 'passeVa', nom));
         const p = sc.partenaires.reduce((a, b) => (Math.abs(b.y - moi.y) > Math.abs(a.y - moi.y) ? b : a));
-        const px = borne(moi.x + 28, 60, 245), py = p.y < 50 ? 26 : 74;
+        const px = avant(moi.x, 28, 256), py = p.y < 50 ? 26 : 74;
         aller(p, px, py, 320);
         await contact(touche); await passerA(sc, { x: px, y: py }, 320);
-        const nx = borne(moi.x + 40, 60, 250), course = courbe(moi, nx, moi.y, 540, py < 50 ? 6 : -6);
+        const nx = avant(moi.x, 40, 262), course = courbe(moi, nx, moi.y, 540, py < 50 ? 6 : -6);
         await attendre(150); await contact(() => Son.touche()); await passerA(sc, { x: nx, y: moi.y }, 360); await course;
       }
       break;
@@ -4879,9 +4889,9 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
     case 'course': {
       const v = meme ? 'longue' : unDe(['droite', 'diagonale', 'diagonale']);
       sc.dire(0, 0, phrase(v === 'diagonale' ? 'diagonale' : meme ? 'longue' : 'course', nom));
-      const nx = borne(moi.x + (meme ? 44 : 34), 60, 250), ny = v === 'diagonale' ? borne(moi.y + (50 - moi.y) * 0.45, 14, 86) : moi.y;
+      const nx = avant(moi.x, meme ? 44 : 34, 262), ny = v === 'diagonale' ? borne(moi.y + (50 - moi.y) * 0.45, 14, 86) : moi.y;
       await contact(touche);
-      const d = plusProche(sc.eux.def, { x: nx, y: ny }); aller(d, d.x - 6, d.y + (ny - d.y) * 0.35, 640);
+      const d = defDevant(sc, { x: nx, y: ny }); aller(d, Math.max(nx + 10, d.x - 6), d.y + (ny - d.y) * 0.35, 640);
       const dur = tempsCourse(moi, nx, ny, 0.075, 520, 760), bend = v === 'diagonale' ? (moi.y < 50 ? 7 : -7) : 0;
       // le ballon est poussé devant, par petites touches
       await Promise.all([courbe(moi, nx, ny, dur, bend), courbe(B, nx + 7, ny, dur * 0.97, bend, doux), attendre(dur * 0.45).then(() => Son.touche())]);
@@ -4891,10 +4901,10 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
     case 'dribble': {
       const v = meme ? 'crochet' : unDe(['crochet', 'petitPont', 'roulette']);
       sc.dire(0, 0, phrase(meme ? 'double' : v === 'crochet' ? 'dribble' : v, nom));
-      const d = plusProche(sc.eux.def, moi);
-      const fx = borne(d.x - 14, 60, 240), fy = d.y, my = moi.y + (fy - moi.y) * 0.6;
+      const d = defDevant(sc, moi);
+      const fx = Math.max(moi.x + 14, Math.min(d.x - 14, 246)), fy = d.y, my = moi.y + (fy - moi.y) * 0.6;
       await Promise.all([aller(d, fx + 8, fy, 380), aller(moi, fx - 8, my, 380), aller(B, fx - 3.5, my, 380)]);
-      const cote = fy > 50 ? -1 : 1, px = borne(fx + 20, 60, 250), py = borne(fy + cote * 16, 12, 88);
+      const cote = fy > 50 ? -1 : 1, px = avant(fx, 20, 262), py = borne(fy + cote * 16, 12, 88);
       await contact(touche);
       if (v === 'petitPont') {
         // le ballon passe entre ses jambes, le dribbleur fait le tour
@@ -4910,7 +4920,7 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
       break;
     }
     case 'centre': {
-      const v = unDe(['haut', 'haut', 'tendu', 'retrait']), aile = moi.y < 50 ? 12 : 88, wx = v === 'retrait' ? 282 : borne(moi.x + 24, 200, 254);
+      const v = unDe(['haut', 'haut', 'tendu', 'retrait']), aile = moi.y < 50 ? 12 : 88, wx = v === 'retrait' ? Math.max(282, moi.x) : Math.max(moi.x + 6, borne(moi.x + 24, 200, 254));
       sc.dire(0, 0, phrase(v === 'haut' ? 'centre' : v === 'tendu' ? 'centreTendu' : 'retrait', nom));
       await Promise.all([courbe(moi, wx, aile, tempsCourse(moi, wx, aile, 0.09, 420, 700), aile < 50 ? 6 : -6), aller(B, wx + (v === 'retrait' ? 3 : 4.5), aile, tempsCourse(moi, wx, aile, 0.09, 420, 700))]);
       const recv = lui && lui !== moi ? lui : sc.partenaires[aile < 50 ? 1 : 0];
@@ -4927,7 +4937,7 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
     case 'frappe': {
       const final = !suivant || (sc.buteur === c.ji && !sc.pts.slice(sc.i).some(p => p.c.t === 'frappe' || p.c.t === 'tete'));
       if (final) {
-        const tx = c.t === 'tete' ? 263 : borne(Math.max(moi.x, 238), 230, 248), ty = c.t === 'tete' ? borne(moi.y, 44, 56) : borne(moi.y, 34, 66);
+        const tx = c.t === 'tete' ? Math.max(263, moi.x) : Math.max(Math.min(moi.x, 262), borne(Math.max(moi.x, 238), 230, 248)), ty = c.t === 'tete' ? borne(moi.y, 44, 56) : borne(moi.y, 34, 66);
         sc.dire(0, 0, phrase(c.t === 'tete' ? 'tete' : 'frappe', nom));
         sc.cam.tz = 1.55;
         const d = plusProche(sc.eux.def, { x: tx, y: ty }); aller(d, tx + 9, ty + (ty > 50 ? -6 : 6), 420);
@@ -5055,7 +5065,13 @@ async function finAction(sc, issue) {
   }
   // défense
   const P = sc.eux.porteur, G = sc.gardien;
-  const approche = async () => { if (P.x > 74) await Promise.all([aller(P, 74, borne(P.y, 38, 62), 440), aller(B, 69.5, borne(P.y, 38, 62), 440)]); };
+  const approche = async () => {
+    const py = borne(P.y, 38, 62), px = Math.min(P.x, 74);
+    // deux des miens viennent cadrer le tireur : un entre lui et le but, un sur le côté
+    const miens = [...new Set(Object.values(sc.joueurs))].filter(o => o !== G).sort((a, b) => Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py)).slice(0, 2);
+    const cadre = miens.map((o, i) => (i === 0 ? courbe(o, px - 13, py + (50 - py) * 0.3, 460, 4) : courbe(o, px - 3, py + (py < 50 ? 13 : -13), 520, -4)));
+    if (P.x > 74) await Promise.all([aller(P, px, py, 440), aller(B, px - 4.5, py, 440), ...cadre]); else await Promise.all(cadre);
+  };
   if (issue === 'stoppe' || issue === 'tirAdverse' || issue === 'butAdverse') {
     await approche(); sc.cam.focus = proj(40, 50); sc.cam.tz = 1.6;
     const fait = await cameraTV(sc, issue);
@@ -5380,7 +5396,7 @@ async function cameraTV(sc, issue) {
     normal();
     let t, cl = att ? 'rate' : 'arret', sous = '';
     if (att) t = v === 'capte' ? 'Arrêté !' : 'Repoussé !';
-    else if (v === 'parade') { t = 'Parade et dégagement !'; sous = nomGk; }
+    else if (v === 'parade') { t = 'Parade !'; sous = 'et dégagé derrière'; }
     else { t = 'Arrêt !'; sous = nomGk; }
     banniere(sc, t, cl, sous);
     sc.dire(0, 0, att ? (v === 'capte' ? 'Le gardien capte le ballon' : 'Parade du gardien !') : v === 'parade' ? 'Parade, et la défense dégage derrière !' : 'Quel arrêt !');
