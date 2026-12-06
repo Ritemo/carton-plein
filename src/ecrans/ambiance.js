@@ -10,7 +10,7 @@ const Musique = {
   regler(oui) { try { localStorage.setItem(MUSIQUE_CLE, oui ? 'oui' : 'non'); } catch (e) { } if (!oui) this.stop(true); },
   // entrée sur un écran de menu : on lance si rien ne joue et si on n'a pas joué il y a moins de 3 minutes
   entrer() {
-    if (!this.active() || !Son.ctx || !Son.on || this.joue || document.body.className === 'match') return;
+    if (!this.active() || !Son.ctx || !Son.on || this.joue || document.body.classList.contains('match')) return;
     if (Date.now() - this.finA < 180000 && this.finA) return;
     this.lancer();
   },

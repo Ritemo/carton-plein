@@ -78,7 +78,7 @@ function carteHTML(c, opts) {
   const st = `--k:${k};` + (opts.style || '');
   const et = opts.disc && !cons && typeof etatJoueur === 'function' ? etatJoueur(c.ji) : '';
   const badge = et ? `<span class="etat-j ${et}" title="${{ jaune: 'Déjà averti : un tacle raté = rouge', averti: 'À l’œil de l’arbitre', souffle: 'Essoufflé : risque de blessure s’il rejoue' }[et]}"></span>` : '';
-  return `<${tag} class="carte t-${c.t} r-${c.r} ${cons ? 'consigne' : `k-${(j && j.k) || 'bleu'}`} ${opts.cls || ''}" data-id="${c.id}" style="${st}">${badge}${opts.dos ? DOS_CARTE : ''}<span class="art">${img(ICT[c.t])}</span><span class="haut lil ${T.nom.length > 10 ? 'long' : ''}">${T.nom}</span>${sp}${cons ? '' : `<span class="piece lil">${v}</span>`}${opts.plus ? `<span class="plus lil">${opts.plus}</span>` : ''}<span class="nom">${j && !cons ? `<i class="lg lg-${j.l}" title="${NOM_LIGNE[j.l]}">${j.l[0]}</i>` : ''}${j ? j.nom : ''}</span>${pips}</${tag}>`;
+  return `<${tag} class="carte t-${c.t} r-${c.r} ${cons ? 'consigne' : `k-${(j && j.k) || 'bleu'}`} ${opts.cls || ''}" data-id="${c.id}" style="${st}">${badge}${opts.dos ? DOS_CARTE : ''}${!cons && j && (opts.portrait || /grande/.test(opts.cls || '')) ? `<span class="port">${portraitSVG(j, 24)}</span>` : ''}<span class="art">${img(ICT[c.t])}</span><span class="haut lil ${T.nom.length > 10 ? 'long' : ''}">${T.nom}</span>${sp}${cons ? '' : `<span class="piece lil">${v}</span>`}${opts.plus ? `<span class="plus lil">${opts.plus}</span>` : ''}<span class="nom">${j && !cons ? `<i class="lg lg-${j.l}" title="${NOM_LIGNE[j.l]}">${j.l[0]}</i>` : ''}${j ? j.nom : ''}</span>${pips}</${tag}>`;
 }
 function bulle(qui, txt) { return `<div class="bulle">${img(qui === 'president' ? 'president' : 'dede', 'portrait')}<div><b class="lil">${qui === 'president' ? 'Le président' : 'Dédé, l’intendant'}</b><p>${txt}</p></div></div>`; }
 // Célébrations : but (le buteur fait la roue) et arrêt (gants + ballon dévié)
@@ -420,7 +420,7 @@ function effectif() {
   const combos = tousCombos().filter(ficheAmeliorable);
   vue(`<div class="page">${segs}
     <div class="filtres">${[['tout', 'Tout'], ['att', 'Attaque'], ['def', 'Défense'], ['cons', 'Consignes']].map(([k, n]) => `<button class="chip ${FILTRE === k ? 'on' : ''}" data-f="${k}">${n}</button>`).join('')}<span class="compte">${C.cartes.length} cartes</span></div>
-    <div class="grille-cartes">${cartes.map(c => carteHTML(c)).join('')}</div>
+    <div class="grille-cartes">${cartes.map(c => carteHTML(c, { portrait: true })).join('')}</div>
     <h2 class="lil">Tactiques <small>niveau des combinaisons</small></h2>
     <div class="liste-combos">${combos.map(k => { const n = C.niveaux[k.id] || 1; return `<div class="lcombo"><div class="ics">${k.ics.map(x => img(x)).join('')}</div><div class="lt"><b>${k.nom}</b><small>${k.txt}</small></div><div class="lm"><span class="lil">×${fmt(k.mult + 0.5 * (n - 1))}</span><small>niv. ${n}${n > 1 ? ' · +' + 5 * (n - 1) + ' pts' : ''}</small></div></div>`; }).join('')}</div>
     <p class="astuce">Jeu collectif : une action avec des joueurs des trois lignes (défense, milieu, attaque) gagne +1 au multiplicateur. La lettre D, M ou A en bas de chaque carte indique la ligne du joueur.</p>
@@ -436,7 +436,7 @@ function joueurs(segs) {
   liste.sort((a, b) => (ordre[a.j.l] ?? 2) - (ordre[b.j.l] ?? 2));
   vue(`<div class="page">${segs}
     <p class="astuce">${liste.length} joueurs. Chaque joueur apporte ses cartes ; sa note s’ajoute à leur valeur. Ils progressent en jouant (barre d’expérience) ; après ${CADRE_MATCHS} matchs joués, un joueur devient cadre (+1).${ouvert ? '' : ' Les ventes se font pendant le mercato.'}</p>
-    ${liste.map(({ j, i }) => { const cs = C.cartes.filter(c => c.ji === i); return `<div class="joueur"><div class="j-id"><b class="lil">${pastilleK(j.k)} ${j.nom}${estCadre(j) ? ' <em class="tag or">cadre</em>' : ''}${j.recrue ? ' <em class="tag">recrue</em>' : j.formé ? ' <em class="tag">formé</em>' : ''}</b><small>${j.p}${j.age ? ` · ${j.age} ans` : ''}${j.note ? ` · note +${j.note}` : ''}${j.buts ? ` · ${j.buts} but${j.buts > 1 ? 's' : ''}` : ''}</small>${etatSaison(j, i)}${j.note < NOTE_MAX ? `<div class="xp" title="Expérience"><i style="transform:scaleX(${Math.min(1, (j.xp || 0) / seuilXP(j.note))})"></i></div>` : ''}</div><div class="j-cartes">${cs.map(c => `<span class="mini-t r-${c.r}">${img(ICT[c.t])}</span>`).join('')}</div>${ouvert ? `<button class="btn sec petit" data-vj="${i}">Vendre ${valeurJoueur(i)} ${img('piece', 'mini-piece')}</button>` : ''}</div>`; }).join('')}
+    ${liste.map(({ j, i }) => { const cs = C.cartes.filter(c => c.ji === i); return `<div class="joueur">${portraitSVG(j, 42)}<div class="j-id"><b class="lil">${pastilleK(j.k)} ${j.nom}${estCadre(j) ? ' <em class="tag or">cadre</em>' : ''}${j.recrue ? ' <em class="tag">recrue</em>' : j.formé ? ' <em class="tag">formé</em>' : ''}</b><small>${j.p}${j.age ? ` · ${j.age} ans` : ''}${j.note ? ` · note +${j.note}` : ''}${j.buts ? ` · ${j.buts} but${j.buts > 1 ? 's' : ''}` : ''}</small>${etatSaison(j, i)}${j.note < NOTE_MAX ? `<div class="xp" title="Expérience"><i style="transform:scaleX(${Math.min(1, (j.xp || 0) / seuilXP(j.note))})"></i></div>` : ''}</div><div class="j-cartes">${cs.map(c => `<span class="mini-t r-${c.r}">${img(ICT[c.t])}</span>`).join('')}</div>${ouvert ? `<button class="btn sec petit" data-vj="${i}">Vendre ${valeurJoueur(i)} ${img('piece', 'mini-piece')}</button>` : ''}</div>`; }).join('')}
   </div>`);
   document.querySelectorAll('[data-vj]').forEach(b => (b.onclick = () => {
     const i = +b.dataset.vj, j = C.effectif[i], err = peutVendre(i);
@@ -531,7 +531,7 @@ function boutique() {
     <div class="offres">
       ${st ? offre('star', IC_STAR[st.id], st.nom, `<span class="rar r-${st.r}">${RARETES[st.r].nom}</span> ${st.txt}`, PRIX_STAR[st.r], b.achete.star, false) : ''}
       ${offre('fiche', 'tactique', 'Fiche tactique au choix', 'La combinaison de ton choix gagne +0,5 au multiplicateur et +5 points. Dès 60 pièces', 60, b.achete.fiche)}
-      ${offre('carte', ICT[b.carte.t], `${TYPES[b.carte.t].nom} ${RARETES[b.carte.r].nom.toLowerCase()}`, `Une nouvelle carte pour ton paquet`, b.carte.prix, b.achete.carte)}
+      ${offre('carte', ICT[b.carte.t], `Booster ${RARETES[b.carte.r].nom.toLowerCase()}`, `Une carte ${TYPES[b.carte.t].nom} ${RARETES[b.carte.r].nom.toLowerCase()} pour ton paquet, à ouvrir`, b.carte.prix, b.achete.carte).replace(`${img(ICT[b.carte.t], 'of-ic')}`, `<span class="of-booster">${boosterSVG(b.carte.r, 44)}</span>`)}
     </div>
     ${C.stars.length >= MAX_STARS ? '<p class="astuce">Tes 5 places de stars sont prises : en achetant une nouvelle star, tu choisis laquelle elle remplace (l’ancienne est revendue à moitié prix).</p>' : ''}
     <p class="astuce">Pour entraîner ou retirer une carte, touche-la dans l'onglet Effectif.</p>
@@ -540,7 +540,7 @@ function boutique() {
     const k = bt.dataset.k;
     if (k === 'star') { const p = PRIX_STAR[st.r]; if (C.pieces < p) return; if (C.stars.length >= MAX_STARS) return remplacerStar(st); C.pieces -= p; C.stars.push(st.id); toast(`${st.nom} rejoint le club !`); }
     if (k === 'fiche') return choisirFiche();
-    if (k === 'carte') { if (C.pieces < b.carte.prix) return; C.pieces -= b.carte.prix; C.cartes.push(nouvelleCarte(b.carte.t, jiPourType(b.carte.t), b.carte.r)); toast('Nouvelle carte !'); }
+    if (k === 'carte') { if (C.pieces < b.carte.prix) return; C.pieces -= b.carte.prix; const nc = nouvelleCarte(b.carte.t, jiPourType(b.carte.t), b.carte.r); C.cartes.push(nc); b.achete.carte = true; Son.piece(); sauver(); return ouvrirBooster(nc, () => maj()); }
     b.achete[k] = true; Son.piece(); maj();
   }));
 }

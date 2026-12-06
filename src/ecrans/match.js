@@ -6,6 +6,7 @@ function lancerMatch() {
   document.body.className = 'match';
   $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = '';
   nouveauMatch(prochainMatch());
+  document.body.classList.add(themeCompetition(S.comp));
   const met = METEOS[S.meteo], opp = S.eq.ia, inf = S.info, cr = S.opp === C.rival ? coachRival() : null;
   const finale = inf.tour === 'Finale', rv = !cr && typeof rivaliteAvec === 'function' ? rivaliteAvec(S.opp) : null;
   modal(`${finale ? `<div class="finale-intro">${tropheeSVG(S.comp === 'eur' ? 'eur' : 'nat', 74)}<div class="fi-t lil">Finale</div><small>Un seul match pour entrer dans l’histoire du club</small></div>` : ''}${rv ? `<div class="pique rv-pique">${img('feu', 'mini-ic')}<span><b>Rivalité</b> : ${rv.raison}.</span></div>` : ''}${cr ? `<div class="pique">${img('journal', 'mini-ic')}<span><b>${cr.nom}</b>, coach de ${opp.nom} : « ${pick(PIQUES)} »</span></div>` : ''}<div class="comp-tag lil ${S.comp === 'eur' ? 'europe' : S.comp === 'nat' ? 'coupe' : ''}">${inf.comp === 'ligue' ? inf.nom : inf.nom + ' · ' + inf.tour}</div><div class="coup-envoi">${blason(S.eq.p, 56)}<span class="lil">VS</span>${blason(opp, 56)}</div><h1 class="lil centre">${S.eq.p.nom} - ${opp.nom}</h1>
@@ -16,7 +17,7 @@ function afficherMatch() {
   if (!S || S.auto) return;
   if (S.type === 'penalty' && S.phase === 'choix') S.phase = 'penalty';
   const att = enAttaque(), sp = TF_SPECIAUX[S.type];
-  document.body.className = 'match' + (!att ? ' defense' : '') + (S.comp === 'direct' ? ' direct' : '');
+  document.body.className = 'match' + (!att ? ' defense' : '') + (S.comp === 'direct' ? ' direct' : '') + ' ' + themeCompetition(S.comp);
   vue(`<div class="match-vue">
     <div id="tableau"><div class="club">${blason(S.eq.p, 36)}<span class="lil">${S.eq.p.court}</span></div><div class="centre-sc"><div class="sc lil">${S.score.p}<span>-</span>${S.score.ia}</div><div class="mn lil ${S.comp !== 'ligue' ? 'cp' : ''}">${S.phase === 'fin' ? 'TERMINÉ' : S.minute + "'"}</div></div><div class="club d">${blason(S.eq.ia, 36)}<span class="lil">${S.eq.ia.court}</span></div></div>
     <div class="ligne-frise"><div class="frise">${Array.from({ length: NB_TF }, (_, i) => { const h = S.histo[i]; return `<span class="${i % 2 === 0 ? 'a' : 'd'} ${i === S.tf ? 'now' : ''} ${i < S.tf ? 'fait' : ''}">${h === 'p' ? img('ballon') : h === 'ia' ? '<b>✕</b>' : h === 'var' ? '<b>VAR</b>' : ''}</span>`; }).join('')}</div>
@@ -137,7 +138,8 @@ function zoneAction() {
   };
   mn.innerHTML = S.main.map((c, i) => {
     const sel = S.sel.some(x => x.id === c.id), utile = TYPES[c.t].att === att || !!TYPES[c.t].consigne;
-    const cls = (sel ? 'sel ' : '') + (!visible || (!utile && !S.modeChange) ? 'off ' : '') + (S.modeChange && sel ? 'change ' : '') + (ph === 'choix' && !S.dejaVu ? 'distrib' : '');
+    const jouee = sel && S.phase !== 'choix'; // validée : elle a quitté la main (posée sur le tapis), elle ne revient pas pendant l'animation
+    const cls = (jouee ? 'jouee ' : '') + (sel ? 'sel ' : '') + (!visible || (!utile && !S.modeChange) ? 'off ' : '') + (S.modeChange && sel ? 'change ' : '') + (ph === 'choix' && !S.dejaVu ? 'distrib' : '');
     return carteHTML(c, { cls, plus: visible && utile ? plusDe(c) : '', style: `--i:${i}`, disc: true, dos: cls.includes('distrib') });
   }).join('');
   S.dejaVu = true;
@@ -621,7 +623,7 @@ function ecranFin(tab) {
     ${tab ? `<div class="buteurs">Tirs au but : ${tab.p} - ${tab.ia}</div>` : ''}
     ${S.buteurs.length ? `<div class="buteurs">${img('ballon', 'mini-ic')} ${S.buteurs.map(ji => C.effectif[ji].nom).join(', ')}</div>` : ''}
     ${friseHTML()}
-    ${hdm ? `<div class="hdm">${img('etoile', 'mini-ic')}<div><small class="lil">Homme du match</small><b class="lil">${C.effectif[hdm.ji].nom}</b><span>${hdm.txt} · +2 expérience</span></div></div>` : ''}
+    ${hdm ? `<div class="hdm">${portraitSVG(C.effectif[hdm.ji], 46)}<div><small class="lil">Homme du match</small><b class="lil">${C.effectif[hdm.ji].nom}</b><span>${hdm.txt} · +2 expérience</span></div></div>` : ''}
     ${cpTxt}
     <div class="journal-une"><div class="une-logo lil">${img('journal', 'mini-ic')} La Une</div><div class="une-t">${bilan.une}</div><div class="une-s">Meilleure action : ${S.stats.meilleurCombo || 'aucune'} à ${S.stats.meilleur}</div>${C.journal[0] && C.journal[0].rival ? `<div class="une-s">${C.journal[0].rival}</div>` : ''}</div>
     ${bilan.revanche ? `<div class="cp-res or">${img('feu', 'mini-ic')} Revanche prise sur ${bilan.revanche} : +12 pièces</div>` : ''}

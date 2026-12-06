@@ -22,6 +22,7 @@
   "ecrans": [
     "ecrans/ambiance.js",
     "ecrans/cartes_jeu.js",
+    "ecrans/portraits.js",
     "ecrans/club.js",
     "ecrans/match.js",
     "ecrans/action.js",

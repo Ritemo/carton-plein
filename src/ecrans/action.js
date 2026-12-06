@@ -48,7 +48,9 @@ function poser(o, x, y) {
   if (o.joueur && d > 0.05) {
     // il se tourne en douceur vers sa course, et ses jambes et ses bras battent la mesure
     const cible = Math.atan2(-dx, dy * 1.9) * 180 / Math.PI; let dA = ((cible - o.ang + 540) % 360) - 180;
-    o.ang += dA * Math.min(1, 0.35 + d * 0.08); if (!o.plonge && !o.spin) o.corps.setAttribute('transform', `rotate(${o.ang.toFixed(0)})`);
+    o.ang += dA * Math.min(1, 0.35 + d * 0.08); o.vit = (o.vit || 0) * 0.7 + d * 0.3;
+    const et = Math.min(0.14, o.vit * 0.05); // étirement de course
+    if (!o.plonge && !o.spin) o.corps.setAttribute('transform', `rotate(${o.ang.toFixed(0)}) scale(${(1 - et * 0.5).toFixed(3)},${(1 + et).toFixed(3)})`);
     o.phase = (o.phase || 0) + d * 0.55; o.tPose = performance.now(); o.repos = false; membres(o, Math.sin(o.phase));
   }
   if (o.motif && d > 0.02) { o.rot = (o.rot || 0) + d * 22; o.motif.setAttribute('transform', `rotate(${(o.rot % 360).toFixed(0)})`); }
@@ -223,6 +225,12 @@ const COMM = {
   tete: ['{n} s’élève…', '{n} attaque le ballon de la tête'],
   frappe: ['{n} arme sa frappe…', '{n} se met en position de tir', '{n} ajuste…'],
   contre: ['Frappe de {n}, contrée !', '{n} tente, ça rebondit'],
+  talon: ['Talonnade de {n} pour {m} !', '{n} décale du talon', 'Une touche de balle, et {m} file'],
+  volee: ['Reprise de volée de {n} !', '{n} la reprend du plat du pied', 'Volée de {n} !'],
+  plongeante: ['Tête plongeante de {n} !', '{n} se jette !'],
+  feinteTir: ['{n} feinte la frappe…', 'Crochet de {n} avant de tirer'],
+  epaule: ['Duel épaule contre épaule pour {n}', '{n} met le corps'],
+  relance: ['{n} récupère et relance', 'Récupération de {n}, relance immédiate'],
   passeProf: ['{n} glisse en profondeur pour {m}', 'Ballon dans la course de {m}', 'Ouverture de {n} !'],
   passeLongue: ['Transversale de {n} vers {m}', 'Longue passe de {n}', 'Changement d’aile de {n}'],
   diagonale: ['{n} repique dans l’axe', '{n} rentre intérieur'],
@@ -365,7 +373,8 @@ function creerScene(r) {
   const hist = [];
   ANIM.continu.add((dt, brut) => {
     const K = sc.cam, [sx, sy] = ecran(B);
-    const [tx, ty] = typeof K.focus === 'function' ? K.focus() : K.focus || [sx * 0.85 + 95 * 0.15, sy + (att ? -32 : 32)];
+    const va = hist.length > 3 ? [(hist[hist.length - 1][0] - hist[0][0]) / hist.length, (hist[hist.length - 1][1] - hist[0][1]) / hist.length] : [0, 0];
+    const [tx, ty] = typeof K.focus === 'function' ? K.focus() : K.focus || [sx * 0.85 + 95 * 0.15 + va[0] * 6, sy + (att ? -32 : 32) + va[1] * 6];
     const k = 1 - Math.exp(-dt / 230);
     K.x += (tx - K.x) * k; K.y += (ty - K.y) * k; K.z += (K.tz - K.z) * (1 - Math.exp(-dt / 320));
     const hw = 95 / K.z, hh = 150 / K.z;
@@ -389,6 +398,10 @@ function creerScene(r) {
     // bloc zonal : chacun garde son couloir et ne fait que coulisser vers le ballon
     new Set(amb).forEach(o => { if (o.occ > 0 || o.plonge) return; const eux = !mesJ.has(o), kx = eux ? 0.1 : att ? 0.05 : 0.22, ky = eux ? 0.18 : att ? 0.08 : 0.2; viser(o, o.ancre.x + (B.x - o.ancre.x) * kx, o.ancre.y + (B.y - o.ancre.y) * ky); });
     gks.forEach(o => { if (o && !(o.occ > 0) && !o.plonge) viser(o, o.ancre.x, 50 + (B.y - 50) * 0.35); });
+    // pressing : le plus proche du ballon (dans l'équipe qui défend) vient au contact, sans jamais le toucher
+    const def = att ? [...sc.eux.def, ...sc.eux.mil] : Object.values(sc.joueurs).filter(o => o !== sc.gardien);
+    const pr = def.filter(o => !(o.occ > 0) && !o.plonge).sort((a, b) => Math.hypot(a.x - B.x, a.y - B.y) - Math.hypot(b.x - B.x, b.y - B.y))[0];
+    if (pr) { const dx = B.x - pr.x, dy = B.y - pr.y, dd = Math.hypot(dx, dy); if (dd > 11 && dd < 60) { const k = Math.min(1, 0.016 * dt / dd); poser(pr, pr.x + dx * k * (dd - 11) / dd * 3, pr.y + dy * k * (dd - 11) / dd * 3); pr.ancre.x = pr.x; pr.ancre.y = pr.y; } }
     // personne ne se marche dessus : deux joueurs trop proches s'écartent doucement
     for (let i = 0; i < tous.length; i++) for (let j = i + 1; j < tous.length; j++) {
       const a = tous[i], b = tous[j], dx = b.x - a.x, dy = (b.y - a.y) * 1.9, d = Math.hypot(dx, dy), R = 20;
@@ -413,9 +426,33 @@ async function passerA(sc, vers, d, lob) {
   fxTrace(sc, ecran(sc.ballon), proj(cible.x, cible.y));
   const loin = Math.hypot(cible.x - sc.ballon.x, (cible.y - sc.ballon.y) * 1.9) > 55;
   if (lob) await lober(sc.ballon, cible.x, cible.y, d, 9); else if (loin) await lober(sc.ballon, cible.x, cible.y, d, 3); else await aller(sc.ballon, cible.x, cible.y, d, frappe);
+  // contrôle orienté : le receveur amortit et pousse le ballon d'un petit pas vers l'avant
+  if (vers && vers.joueur && !vers.plonge) {
+    const s = sc.att ? 1 : -1, cx = vers.x + s * 5, cy = vers.y + (vers.y < 50 ? 1.5 : -1.5);
+    Son.touche();
+    await Promise.all([aller(sc.ballon, cx + s * 4.5, cy, 150, frappe), aller(vers, cx, cy, 170)]);
+  }
 }
 const plusProche = (L, o) => L.reduce((a, b) => (Math.hypot(b.x - o.x, b.y - o.y) < Math.hypot(a.x - o.x, a.y - o.y) ? b : a));
 
+// vie sans ballon : appels en profondeur ou dans l'intervalle en attaque, marquage des appuis en défense
+function appels(sc, moi, lui) {
+  if (!sc || REDUIT) return;
+  const libres = [...new Set([...Object.values(sc.joueurs), ...(sc.partenaires || [])])].filter(o => o && o !== moi && o !== lui && o !== sc.gardien && !(o.occ > 0) && !o.plonge);
+  if (!libres.length) return;
+  const n = Math.min(libres.length, Math.random() < 0.5 ? 2 : 1), B = sc.ballon;
+  libres.sort(() => Math.random() - 0.5).slice(0, n).forEach(o => {
+    if (sc.att) {
+      // appel : en profondeur (vers le but) ou en soutien sur le côté, en courbe
+      const prof = Math.random() < 0.6, nx = avant(o.x, prof ? 22 + Math.random() * 16 : 8, 262), ny = borne(prof ? o.y + (o.y < 50 ? 8 : -8) : o.y + (o.y < B.y ? -10 : 10), 10, 90);
+      courbe(o, nx, ny, tempsCourse(o, nx, ny, 0.08, 480, 900), unDe([-6, 6]));
+    } else {
+      // repli : chacun revient entre son adversaire et le but
+      const adv = plusProche([...(sc.eux.appui || []), ...(sc.eux.fond || [])], o);
+      if (adv) courbe(o, Math.max(30, adv.x - 9), adv.y + (50 - adv.y) * 0.15, tempsCourse(o, adv.x - 9, adv.y, 0.08, 420, 820), unDe([-4, 4]));
+    }
+  });
+}
 // un geste par carte ; impact() tombe au contact du ballon (points + son + effet)
 async function gesteSuivant(sc, impact) {
   if (!sc || sc.i >= sc.pts.length) { if (impact) impact(); return; }
@@ -429,6 +466,7 @@ async function gesteSuivant(sc, impact) {
     if (puce) { puce.classList.remove('en-cours'); puce.classList.add('fait'); }
   };
   sc.dernier = c.ji; sc.actif(moi); if (moi.etiquette) moi.etiquette(nom);
+  appels(sc, moi, lui);
   try {
     if (sc.att) await gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche);
     else await gesteDefense(sc, c, moi, nom, meme, touche);
@@ -445,7 +483,18 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
   switch (c.t) {
     case 'passe': {
       if (lui && lui !== moi) {
-        const loin = Math.hypot(lui.x - moi.x, (lui.y - moi.y) * 1.9) > 75, v = loin && Math.random() < 0.6 ? 'longue' : unDe(['sol', 'profondeur']);
+        const dist = Math.hypot(lui.x - moi.x, (lui.y - moi.y) * 1.9), loin = dist > 75;
+        const v = loin && Math.random() < 0.6 ? 'longue' : dist < 34 && Math.random() < 0.35 ? 'talon' : unDe(['sol', 'profondeur', 'sol']);
+        if (v === 'talon') {
+          // talonnade : il laisse filer et dévie du talon, le receveur part dans l'intervalle
+          sc.dire(0, 0, phrase('talon', nom, nomCourt(suivant.ji)));
+          const rx = avant(Math.max(lui.x, moi.x), 14, 262), ry = borne(lui.y, 12, 88);
+          aller(lui, rx - 4.5, ry, 420);
+          await Promise.all([aller(moi, moi.x + 3, moi.y, 160), tween(160, u => moi.corps.setAttribute('transform', `rotate(${(moi.ang + 25 * Math.sin(u * Math.PI)).toFixed(0)})`))]);
+          await contact(touche); fxTrace(sc, ecran(B), proj(rx, ry));
+          await aller(B, rx, ry, 360, frappe);
+          sc.porteur = suivant.ji; break;
+        }
         sc.dire(0, 0, phrase(v === 'longue' ? 'passeLongue' : v === 'profondeur' ? 'passeProf' : 'passe', nom, nomCourt(suivant.ji)));
         if (v === 'profondeur') {
           // le ballon part dans l'espace, le receveur s'élance dessus en courbe
@@ -526,8 +575,29 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
         sc.dire(0, 0, phrase(c.t === 'tete' ? 'tete' : 'frappe', nom));
         sc.cam.tz = 1.55;
         const d = plusProche(sc.eux.def, { x: tx, y: ty }); aller(d, tx + 9, ty + (ty > 50 ? -6 : 6), 420);
-        await Promise.all([courbe(moi, tx - 4.5, ty, tempsCourse(moi, tx - 4.5, ty, 0.09, 320, 560), unDe([-4, 4])), aller(B, tx, ty, tempsCourse(moi, tx - 4.5, ty, 0.09, 320, 560))]);
-        if (c.t === 'tete') sauter(moi, 280);
+        const apresCentre = (B.h || 0) > 0.5 || (sc.pts[sc.i - 2] && sc.pts[sc.i - 2].c.t === 'centre');
+        const v = c.t === 'tete' ? (Math.random() < 0.35 ? 'plongeante' : 'tete') : apresCentre && Math.random() < 0.5 ? 'volee' : Math.random() < 0.3 ? 'feinteTir' : 'frappe';
+        if (v !== 'tete' && v !== 'frappe') sc.dire(0, 0, phrase(v, nom));
+        if (v === 'feinteTir') {
+          // il arme, le défenseur se jette, il crochète et se remet en position
+          await Promise.all([courbe(moi, tx - 10, ty, tempsCourse(moi, tx - 10, ty, 0.09, 300, 520), 3), aller(B, tx - 5.5, ty, tempsCourse(moi, tx - 10, ty, 0.09, 300, 520))]);
+          const dj = plusProche(sc.eux.def, moi); await Promise.all([aller(dj, moi.x + 7, moi.y + 2, 220), tween(200, u => moi.corps.setAttribute('transform', `rotate(${(moi.ang - 30 * Math.sin(u * Math.PI)).toFixed(0)})`))]);
+          const ny = borne(ty + (ty > 50 ? -9 : 9), 30, 70); vaciller(dj, 380);
+          await Promise.all([courbe(moi, tx - 4.5, ny, 300, ty > 50 ? -4 : 4), aller(B, tx, ny, 300)]);
+        } else if (v === 'plongeante') {
+          // il se jette à l'horizontale, le ballon arrive à hauteur de tête
+          await Promise.all([courbe(moi, tx - 12, ty, tempsCourse(moi, tx - 12, ty, 0.09, 300, 520), unDe([-4, 4])), aller(B, tx - 3, ty, 300)]);
+          moi.plonge = true; const a0 = moi.ang;
+          await Promise.all([aller(moi, tx - 4, ty, 220, frappe), tween(220, u => moi.corps.setAttribute('transform', `rotate(${a0.toFixed(0)}) scale(${(1 + 0.25 * u).toFixed(2)},${(1 - 0.2 * u).toFixed(2)})`))]);
+          setTimeout(() => { moi.plonge = false; }, 500 * LENT);
+        } else if (v === 'volee') {
+          // le ballon arrive en l'air : il pivote et frappe avant qu'il ne touche le sol
+          await Promise.all([courbe(moi, tx - 4.5, ty, tempsCourse(moi, tx - 4.5, ty, 0.09, 280, 480), unDe([-5, 5])), lober(B, tx, ty, 380, 7)]);
+          const a0 = moi.ang; tween(220, u => moi.corps.setAttribute('transform', `rotate(${(a0 + 50 * Math.sin(u * Math.PI)).toFixed(0)})`));
+        } else {
+          await Promise.all([courbe(moi, tx - 4.5, ty, tempsCourse(moi, tx - 4.5, ty, 0.09, 320, 560), unDe([-4, 4])), aller(B, tx, ty, tempsCourse(moi, tx - 4.5, ty, 0.09, 320, 560))]);
+          if (c.t === 'tete') sauter(moi, 280);
+        }
         await contact(touche);
         sc.tireur = { o: moi, t: c.t, ji: c.ji }; sc.porteur = c.ji;
       } else {
@@ -564,6 +634,15 @@ async function gesteDefense(sc, c, moi, nom, meme, touche) {
   sc.eux.appui.forEach(a => aller(a, Math.max(70, a.x - 18), a.y, 580));
   switch (c.t) {
     case 'marquage': {
+      if (Math.random() < 0.4) {
+        // duel épaule contre épaule avec le porteur : les deux courent collés, le porteur est déséquilibré
+        sc.dire(0, 0, phrase('epaule', nom));
+        await Promise.all([avance, courbe(moi, nx + 2, ny + (ny < 50 ? 7 : -7), 560, 3)]);
+        await contact(touche);
+        await Promise.all([vaciller(P, 360), vaciller(moi, 300), aller(B, B.x - 3, B.y + (ny < 50 ? -4 : 4), 260, frappe)]);
+        await aller(B, pied(sc, P).x, P.y, 220);
+        break;
+      }
       sc.dire(0, 0, phrase('marquage', nom));
       const cible = sc.eux.appui.reduce((a, b) => (Math.abs(b.x - nx) < Math.abs(a.x - nx) ? b : a));
       await attendre(170); await contact(touche);

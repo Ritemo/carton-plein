@@ -1098,3 +1098,51 @@ body.match .toast{bottom:auto;top:calc(110px + env(safe-area-inset-top))}
 .ap-ch.en-cours .apc-face{box-shadow:0 0 0 2px #ffd23f,0 0 14px rgba(255,210,63,.7),0 3px 0 #000}
 .apc-dos{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,rgba(255,210,63,.3) 0 1.5px,transparent 1.5px 6px),linear-gradient(160deg,#3b2390,#1c1240);box-shadow:inset 0 0 0 2px #ffd23f,0 3px 0 #000}
 @media (prefers-reduced-motion: reduce){.ap-ch{transition:none}}
+/* ===== portraits ===== */
+.portrait-j{flex-shrink:0;border-radius:50%;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.joueur .portrait-j{margin-right:2px}
+.hdm .portrait-j{margin-right:4px}
+/* ===== boosters ===== */
+.of-booster{display:flex;width:44px;justify-content:center;flex-shrink:0}
+.of-booster .booster-svg{filter:drop-shadow(0 3px 0 rgba(0,0,0,.4));transform:rotate(-6deg)}
+.booster-ouv{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 45%,rgba(60,40,140,.85),rgba(8,4,24,.96));animation:gcFade 250ms ease both}
+.booster-ouv.sort{opacity:0;transition:opacity 220ms ease}
+.bo-halo{position:absolute;left:50%;top:44%;width:340px;height:340px;transform:translate(-50%,-50%);border-radius:50%;opacity:0;transition:opacity 400ms ease}
+.booster-ouv.r-rare .bo-halo{background:radial-gradient(circle,rgba(92,192,255,.55),transparent 65%)}
+.booster-ouv.r-epique .bo-halo{background:conic-gradient(from 0deg,rgba(255,120,220,.4),rgba(120,220,255,.4),rgba(255,240,120,.4),rgba(255,120,220,.4));-webkit-mask:radial-gradient(circle,#000 30%,transparent 68%);mask:radial-gradient(circle,#000 30%,transparent 68%)}
+.booster-ouv.r-legendaire .bo-halo{background:repeating-conic-gradient(rgba(255,210,63,.55) 0 10deg,transparent 10deg 20deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%)}
+.booster-ouv.r-commune .bo-halo{background:radial-gradient(circle,rgba(255,255,255,.25),transparent 65%)}
+.booster-ouv.revele .bo-halo{opacity:1;animation:boHalo 8s linear infinite}
+@keyframes boHalo{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.bo-paquet{position:relative;animation:boTremble 900ms ease-in-out both}
+@keyframes boTremble{0%{transform:scale(.85);opacity:0}25%{transform:scale(1);opacity:1}40%,60%,80%{transform:rotate(-3deg)}50%,70%,90%{transform:rotate(3deg)}100%{transform:none}}
+.booster-ouv.ouvert .bo-paquet{animation:boDechire 600ms var(--ease-out,ease-out) forwards}
+@keyframes boDechire{0%{transform:none;opacity:1}40%{transform:translateY(-6px) scale(1.04)}100%{transform:translateY(120px) scale(.9) rotate(8deg);opacity:0}}
+.bo-carte{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.6);opacity:0;perspective:800px}
+.bo-carte .carte{transform:rotateY(180deg);transform-style:preserve-3d;transition:transform 600ms cubic-bezier(.23,1,.32,1)}
+.bo-carte .carte>*:not(.dos){backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.booster-ouv.ouvert .bo-carte{opacity:1;transform:translate(-50%,-50%) scale(1.25);transition:transform 500ms cubic-bezier(.23,1,.32,1),opacity 200ms ease}
+.booster-ouv.revele .bo-carte .carte{transform:none}
+.bo-txt{position:absolute;top:calc(44% + 120px);font-size:26px;color:#ffd84d;text-shadow:0 3px 0 #000;opacity:0;transition:opacity 300ms ease 200ms}
+.booster-ouv.revele .bo-txt{opacity:1}
+.bo-ok{position:absolute;bottom:calc(60px + env(safe-area-inset-bottom));opacity:0;pointer-events:none;transition:opacity 300ms ease 400ms}
+.booster-ouv.revele .bo-ok{opacity:1;pointer-events:auto}
+/* ===== thèmes de compétition : accents du match ===== */
+body.theme-coupe #tableau{background:linear-gradient(#1d3f8f,#0f1f52);box-shadow:0 4px 0 #000,inset 0 2px 0 rgba(255,255,255,.15),0 0 0 2px rgba(255,210,63,.5)}
+body.theme-coupe #action{background:radial-gradient(120% 90% at 50% 0%,rgba(60,110,220,.5),transparent 70%),repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 1px,transparent 1px 3px),linear-gradient(#152b6b,#0b1640)}
+body.theme-coupe #action::after{border-color:rgba(255,210,63,.4)}
+body.theme-europe #tableau{background:linear-gradient(#2a3248,#11162a);box-shadow:0 4px 0 #000,inset 0 2px 0 rgba(255,255,255,.2),0 0 0 2px rgba(220,230,255,.45)}
+body.theme-europe #action{background:radial-gradient(circle at 15% 20%,rgba(255,255,255,.12) 0 1px,transparent 2px),radial-gradient(circle at 70% 35%,rgba(255,255,255,.12) 0 1px,transparent 2px),radial-gradient(circle at 40% 75%,rgba(255,255,255,.1) 0 1px,transparent 2px),radial-gradient(120% 90% at 50% 0%,rgba(120,140,200,.45),transparent 70%),linear-gradient(#1a2038,#0c0f20)}
+body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
+.carte .port{position:absolute;right:4px;bottom:20px;z-index:3;line-height:0;pointer-events:none}
+.carte .port .portrait-j{width:24px;height:24px;box-shadow:0 1px 0 rgba(0,0,0,.5)}
+.carte.mini .port .portrait-j{width:18px;height:18px}.carte.mini .port{bottom:16px;right:2px}
+.carte.grande .port .portrait-j{width:34px;height:34px}.carte.grande .port{bottom:24px;right:6px}
+.carte.off .port{opacity:.6}
+/* cartes validées : la place reste, la carte n'est plus dans la main */
+#main .carte.jouee{visibility:hidden;animation:none}
+/* détail du calcul : les pastilles s'enchaînent sur une même ligne et passent à la ligne, sans jamais déborder du tapis */
+#action .detail{flex-direction:row;flex-wrap:wrap;align-content:center;justify-content:center;gap:3px;overflow-y:auto;scrollbar-width:none}
+#action .detail::-webkit-scrollbar{display:none}
+#action .dc-ligne{display:contents}
+#action .dc{font-size:10.5px;padding:1px 6px;line-height:1.35}

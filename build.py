@@ -12,6 +12,10 @@ assert '—' not in html, 'tiret cadratin interdit'
 assert not re.search(r'__(CSS|JEU|ECRANS|IMG)__', html), 'marqueur non remplacé'
 # deux fonctions globales du même nom : la seconde écrase la première sans prévenir (bug déjà vécu avec plongeon)
 _noms = re.findall(r'^(?:async )?function ([A-Za-z_$][\w$]*)\s*\(', html, re.M)
+# une constante ou variable déclarée deux fois au niveau du script casse TOUT le jeu au chargement
+_decl = re.findall(r'^(?:const|let) ([A-Za-z_$][\w$]*)\s*=', html, re.M)
+_ddup = sorted({n for n in _decl if _decl.count(n) > 1})
+assert not _ddup, f'Déclarations const/let en double : {_ddup}'
 _doubles = sorted({n for n in _noms if _noms.count(n) > 1})
 assert not _doubles, 'fonctions définies deux fois : ' + ', '.join(_doubles)
 docs = os.path.join(ICI, 'docs'); os.makedirs(docs, exist_ok=True)
