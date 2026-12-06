@@ -585,6 +585,18 @@ function seanceTab() {
 const ISSUES = {
   but: ['BUT', 'but'], occasion: ['Occasion', 'occ'], rate: ['Mur', 'rate'], stoppe: ['Stoppé', 'ok'], butAdverse: ['But encaissé', 'ko'], tirAdverse: ['Tir adverse', 'occ'], rien: ['Rien', 'rate']
 };
+// version compacte de l'écran de fin : une pastille par temps fort, sur une ou deux lignes
+const COURT_ISSUE = { but: 'But', rate: 'Raté', ko: 'Encaissé', ok: 'Arrêt' };
+function friseMiniHTML() {
+  const F = S.frise || []; if (!F.length) return '';
+  return `<div class="frise-mini">${F.map(f => {
+    let [lib, cls] = ISSUES[f.issue] || [f.issue, 'rate'];
+    if (f.issue === 'occasion') [lib, cls] = f.tir ? ['But', 'but'] : ['Occasion ratée', 'rate'];
+    if (f.issue === 'tirAdverse') [lib, cls] = f.tir ? ['But encaissé', 'ko'] : ['Arrêt', 'ok'];
+    if (f.sp === 'penalty') lib = (f.tir ? 'Penalty encaissé' : 'Penalty arrêté');
+    return `<span class="fmi ${f.att ? 'a' : 'd'} ${cls}" title="${lib}">${f.min ? `<i>${f.min}’</i>` : ''}${img(f.att ? 'ballon' : 'bouclier', 'mini-ic')}</span>`;
+  }).join('')}</div>`;
+}
 function friseHTML() {
   const F = S.frise || []; if (!F.length) return '';
   return `<div class="frise-fin">${F.map((f, i) => {
@@ -623,9 +635,13 @@ function ecranFin(tab) {
     <div class="score-fin lil">${blason(S.eq.p, 50)}<span>${gp} - ${gc}</span>${blason(opp, 50)}</div>
     ${tab ? `<div class="buteurs">Tirs au but : ${tab.p} - ${tab.ia}</div>` : ''}
     ${S.buteurs.length ? `<div class="buteurs">${img('ballon', 'mini-ic')} ${S.buteurs.map(ji => C.effectif[ji].nom).join(', ')}</div>` : ''}
-    ${friseHTML()}
-    ${hdm ? `<div class="hdm">${portraitSVG(C.effectif[hdm.ji], 46)}<div><small class="lil">Homme du match</small><b class="lil">${C.effectif[hdm.ji].nom}</b><span>${hdm.txt} · +2 expérience</span></div></div>` : ''}
     ${cpTxt}
+    ${friseMiniHTML()}
+    <div class="gain lil">${img('piece')}<span>+${bilan.gain} pièces${bilan.recettes ? ` <small>dont ${bilan.recettes} de recettes</small>` : ''}</span></div>
+    ${bilan.recompenses.length ? `<h2 class="lil centre">Choisis ta récompense</h2>
+    <div class="recompenses">${bilan.recompenses.map((o, i) => `<button class="recomp" data-i="${i}">${recompHTML(o)}</button>`).join('')}</div>` : `<p class="petit centre">Pas de récompense sans victoire. On se rattrape au prochain match.</p><button class="btn gros" id="bFinOk">Retour au vestiaire</button>`}
+    <div class="fm-recap"><h3 class="lil">Le récap du match</h3>
+    ${hdm ? `<div class="hdm">${portraitSVG(C.effectif[hdm.ji], 46)}<div><small class="lil">Homme du match</small><b class="lil">${C.effectif[hdm.ji].nom}</b><span>${hdm.txt} · +2 expérience</span></div></div>` : ''}
     <div class="journal-une"><div class="une-logo lil">${img('journal', 'mini-ic')} La Une</div><div class="une-t">${bilan.une}</div><div class="une-s">Meilleure action : ${S.stats.meilleurCombo || 'aucune'} à ${S.stats.meilleur}</div>${C.journal[0] && C.journal[0].rival ? `<div class="une-s">${C.journal[0].rival}</div>` : ''}</div>
     ${bilan.revanche ? `<div class="cp-res or">${img('feu', 'mini-ic')} Revanche prise sur ${bilan.revanche} : +12 pièces</div>` : ''}
     ${bilan.confiance ? confianceHTML(bilan.confiance.c, bilan.confiance.d) : ''}
@@ -634,9 +650,7 @@ function ecranFin(tab) {
     ${cr ? `<div class="cp-res">${img('journal', 'mini-ic')} ${cr.nom} ${pick(REACTIONS[gp > gc ? 'gagne' : gp < gc ? 'perd' : 'nul'])}</div>` : ''}
     ${(bilan.discipline || []).map(x => `<div class="cp-res"><span class="mc ${x.ic}"></span> ${x.txt}</div>`).join('')}
     ${(bilan.progres || []).map(x => `<div class="cp-res">${img('fusee', 'mini-ic')} <b>${x.nom}</b> ${x.txt}</div>`).join('')}
-    <div class="gain lil">${img('piece')} +${bilan.gain} pièces${bilan.recettes ? ` <small>(dont ${bilan.recettes} de recettes)</small>` : ''}</div>
-    ${bilan.recompenses.length ? `<h2 class="lil centre">Choisis ta récompense</h2>
-    <div class="recompenses">${bilan.recompenses.map((o, i) => `<button class="recomp" data-i="${i}">${recompHTML(o)}</button>`).join('')}</div>` : `<p class="petit centre">Pas de récompense sans victoire. On se rattrape au prochain match.</p><button class="btn gros" id="bFinOk">Retour au vestiaire</button>`}
+    </div>
   </div>`, 'plein');
   const sortie = () => { S = null; chap ? scenes([{ qui: chap.qui, ic: 'journal', txt: chap.txt, bouton: 'Au vestiaire' }], () => hub('vestiaire')) : hub('vestiaire'); };
   const fo = $('#bFinOk'); if (fo) fo.onclick = () => { Son.clic(); sortie(); };

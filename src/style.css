@@ -1224,3 +1224,23 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .prochain .pm-infos{flex-wrap:wrap;overflow:visible;justify-content:center;gap:4px}
 .prochain .pm-infos .chip{font-size:11.5px;padding:3px 8px}
 .recomp .carte.mini .sp.effet{display:none}
+/* v59 : chaque carte est sa propre pile d'affichage (ses calques internes ne débordent plus sur la voisine),
+   la carte choisie passe toujours devant, et l'icône a une taille fixe identique sur toutes les cartes */
+#main .carte{isolation:isolate;z-index:0}
+#main .carte.sel{z-index:6}
+.carte .art{flex:0 0 auto;height:42%;max-height:none;width:auto;aspect-ratio:1;min-height:0}
+#main .carte .art{height:40%;margin-top:max(5%,14px)}
+.carte .art img{width:100%;height:100%;object-fit:contain}
+/* v59 : écran de fin compact, les récompenses d'abord, le récap ensuite */
+.frise-mini{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:4px 0 2px}
+.fmi{display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 7px 0 6px;border-radius:13px;border:2px solid #000;background:#2a1f5c;font-size:11.5px;font-variant-numeric:tabular-nums;opacity:0;animation:ffIn 260ms cubic-bezier(.23,1,.32,1) forwards}
+.fmi i{font-style:normal;opacity:.85}
+.fmi .mini-ic{width:15px;height:15px}
+.fmi.but{background:#1f7a43;box-shadow:inset 0 0 0 2px #ffd84d}.fmi.ok{background:#1f5a7a}.fmi.ko{background:#8a2b2b}.fmi.occ{background:#6b4f12}.fmi.rate{background:#3a3456;color:#d6d0ee}
+.fin-match .gain{margin:2px 0}
+.fm-recap{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:10px;border-top:2px dashed rgba(255,255,255,.18)}
+.fm-recap h3{margin:0;font-size:16px;color:var(--jaune);text-align:center}
+@media (prefers-reduced-motion: reduce){.fmi{animation:none;opacity:1}}
+.fin-match .gain{flex-wrap:nowrap;font-size:20px}
+.fin-match .gain span{display:inline;text-align:left}
+.fin-match .gain small{font-size:13px;opacity:.8;white-space:nowrap}

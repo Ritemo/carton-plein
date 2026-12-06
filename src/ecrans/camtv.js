@@ -159,6 +159,7 @@ async function cameraTV(sc, issue) {
       else if (sc.tireur && sc.tireur.o && sc.tireur.o.x < 242) geste = 'loin';
     } else geste = unDe(['frappe', 'frappe', 'tete', 'loin', 'volee']);
   }
+  if (window.GESTE_TEST) geste = window.GESTE_TEST; // réservé aux robots de capture
   if (v === 'pique' && geste !== 'frappe') v = 'placee'; // le piqué se joue au sol, du pied
   const NOM_GESTE = { frappe: 'Frappe', loin: 'Frappe de loin', tete: 'Tête', plongeante: 'Tête plongeante', volee: 'Reprise de volée' };
   const haut = v === 'barre' ? true : Math.random() < 0.5, gauche = Math.random() < 0.5, cx = gauche ? 72 : 128, cy = haut ? 117 : 140;
@@ -198,15 +199,26 @@ async function cameraTV(sc, issue) {
     tir.place(134, 336, 2.45); ball.place(110, 300, 1.2); ball.sansTrace();
     await tvCourir(tir, 134, 336, 122, 312, 2.45, 2.3, 700, 3);
   } else {
-    // le ballon arrive du côté (centre), le tireur attaque le ballon
-    const tx = geste === 'volee' ? 114 : 110, ty = geste === 'volee' ? 284 : geste === 'plongeante' ? 262 : 250, sy = geste === 'volee' ? 2.0 : 1.85;
-    tir.place(122, 300, sy); ball.place(cote < 0 ? -24 : 224, 236, 0.8, 34); ball.sansTrace();
-    const course = tvCourir(tir, 122, 300, tx + (geste === 'volee' ? 6 : 2), geste === 'volee' ? 292 : 276, sy, sy, 560, 2);
+    // le ballon arrive du côté (centre) et rencontre exactement la partie du corps qui le frappe :
+    // la tête au sommet du saut, la tête du plongeur couché, ou le pied pour la volée.
+    const sy = geste === 'volee' ? 2.0 : 1.85, px = 112, py = geste === 'volee' ? 292 : 276;
+    const DUREE_CENTRE = 720, DUREE_GESTE = geste === 'tete' ? 240 : geste === 'plongeante' ? 220 : 160;
+    tir.place(124, 302, sy); ball.place(cote < 0 ? -24 : 224, 200, 0.8, 0, 236); ball.sansTrace();
+    // point de contact, calculé sur la pose finale du joueur (pieds en (x, y), échelle s, rotation r)
+    const teteDe = (x, y, s, r) => { const a = r * Math.PI / 180; return [x + 37 * s * Math.sin(a), y - 37 * s * Math.cos(a)]; };
+    const sTete = sy * 1.08, ySaut = py - 26, xPlonge = px - cote * 12, rPlonge = cote * 72;
+    const [cx0, cy0] = geste === 'tete' ? teteDe(px, ySaut, sTete, 0) : geste === 'plongeante' ? teteDe(xPlonge, py - 6, sy, rPlonge) : [px + 7, py - 4];
     Son.vent && Son.vent();
-    await tvTir(ball, tx, ty, 640, { lob: geste === 'volee' ? 26 : 18, s1: 1.0, prof: 278 });
-    await course;
-    if (geste === 'tete') await tween(200, u => { tir.place(tir.x, 276 - 24 * Math.sin(u * Math.PI / 2), sy * (1 + 0.08 * u)); tir.bras(-70 * u, 70 * u); tir.jambes(25 * u, -10 * u); });
-    if (geste === 'plongeante') await tween(180, u => { tir.place(tir.x - cote * 10 * u, 276 - 4 * u, sy, cote * 70 * doux(u)); tir.bras(-120 * u, 120 * u); });
+    const centre = tvTir(ball, cx0, cy0, DUREE_CENTRE, { lob: geste === 'volee' ? 30 : 26, s1: geste === 'volee' ? 1.05 : 0.95, prof: py });
+    // le joueur arrive au point d'appui, puis déclenche son geste pour qu'il culmine à l'arrivée du ballon
+    const corps = (async () => {
+      await tvCourir(tir, 124, 302, px, py, sy, sy, DUREE_CENTRE - DUREE_GESTE - 60, 2);
+      await attendre(60);
+      if (geste === 'tete') await tween(DUREE_GESTE, u => { const k = Math.sin(u * Math.PI / 2); tir.place(px, py - 26 * k, sy * (1 + 0.08 * k)); tir.bras(-75 * k, 75 * k); tir.jambes(30 * k, -12 * k); });
+      else if (geste === 'plongeante') await tween(DUREE_GESTE, u => { const k = doux(u); tir.place(px - cote * 12 * k, py - 6 * k, sy, rPlonge * k); tir.bras(-120 * k, 120 * k); tir.jambes(10 * k, -10 * k); });
+      else await tween(DUREE_GESTE, u => { tir.jambes(-50 * u, 20 * u); tir.place(px, py, sy, -18 * u); });
+    })();
+    await Promise.all([centre, corps]);
   }
   await appuis;
   const fin = async () => { ANIM.continu.delete(trier); };
@@ -225,9 +237,9 @@ async function cameraTV(sc, issue) {
   const nomBut = att ? nomTir : S.eq.ia.court;
   const armer = () => tween(170, u => { tir.jambes(-42 * u, 15 * u); tir.bras(-25 * u, 45 * u); });
   const frapper = async () => {
-    if (geste === 'tete') { await contact(() => Son.touche()); tween(200, u => { tir.place(tir.x, tir.y + 4 * Math.sin(u * Math.PI), tir.s); }); }
-    else if (geste === 'plongeante') { await contact(() => Son.touche()); tween(300, u => tir.place(tir.x - 2 * u, tir.y + 10 * u, tir.s, tir.rot)); }
-    else if (geste === 'volee') { await tween(140, u => { tir.jambes(-50 * u, 20 * u); tir.place(tir.x, tir.y, tir.s, -18 * u); }); await contact(() => Son.frappe()); tween(220, u => { tir.jambes(-50 + 140 * doux(u), 20); tir.place(tir.x, tir.y, tir.s, -18 + 10 * u); }); }
+    if (geste === 'tete') { await contact(() => Son.touche()); const x0 = tir.x, y0 = tir.y, s0 = tir.s; tween(340, u => { const k = doux(u); tir.place(x0, y0 + 26 * k, s0 / (1 + 0.08 * k)); tir.bras(-75 * (1 - u), 75 * (1 - u)); tir.jambes(30 * (1 - k), -12 * (1 - k)); }); }
+    else if (geste === 'plongeante') { await contact(() => Son.touche()); const x0 = tir.x, y0 = tir.y, r0 = tir.rot; tween(300, u => tir.place(x0 - cote * 6 * u, y0 + 10 * doux(u), tir.s, r0 + cote * 14 * doux(u))); }
+    else if (geste === 'volee') { await contact(() => Son.frappe()); const x0 = tir.x, y0 = tir.y; tween(220, u => { tir.jambes(-50 + 140 * doux(u), 20); tir.place(x0, y0, tir.s, -18 + 10 * u); }); }
     else { await armer(); await contact(() => Son.frappe()); tween(220, u => { tir.jambes(-42 + 120 * doux(u), 15 - 10 * u); tir.place(tir.x - 3 * u, tir.y - 3 * u, tir.s); }); }
     LENT = LENT * (geste === 'loin' ? 1.5 : 1.25);
   };

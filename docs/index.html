@@ -1235,6 +1235,26 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .prochain .pm-infos{flex-wrap:wrap;overflow:visible;justify-content:center;gap:4px}
 .prochain .pm-infos .chip{font-size:11.5px;padding:3px 8px}
 .recomp .carte.mini .sp.effet{display:none}
+/* v59 : chaque carte est sa propre pile d'affichage (ses calques internes ne débordent plus sur la voisine),
+   la carte choisie passe toujours devant, et l'icône a une taille fixe identique sur toutes les cartes */
+#main .carte{isolation:isolate;z-index:0}
+#main .carte.sel{z-index:6}
+.carte .art{flex:0 0 auto;height:42%;max-height:none;width:auto;aspect-ratio:1;min-height:0}
+#main .carte .art{height:40%;margin-top:max(5%,14px)}
+.carte .art img{width:100%;height:100%;object-fit:contain}
+/* v59 : écran de fin compact, les récompenses d'abord, le récap ensuite */
+.frise-mini{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:4px 0 2px}
+.fmi{display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 7px 0 6px;border-radius:13px;border:2px solid #000;background:#2a1f5c;font-size:11.5px;font-variant-numeric:tabular-nums;opacity:0;animation:ffIn 260ms cubic-bezier(.23,1,.32,1) forwards}
+.fmi i{font-style:normal;opacity:.85}
+.fmi .mini-ic{width:15px;height:15px}
+.fmi.but{background:#1f7a43;box-shadow:inset 0 0 0 2px #ffd84d}.fmi.ok{background:#1f5a7a}.fmi.ko{background:#8a2b2b}.fmi.occ{background:#6b4f12}.fmi.rate{background:#3a3456;color:#d6d0ee}
+.fin-match .gain{margin:2px 0}
+.fm-recap{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:10px;border-top:2px dashed rgba(255,255,255,.18)}
+.fm-recap h3{margin:0;font-size:16px;color:var(--jaune);text-align:center}
+@media (prefers-reduced-motion: reduce){.fmi{animation:none;opacity:1}}
+.fin-match .gain{flex-wrap:nowrap;font-size:20px}
+.fin-match .gain span{display:inline;text-align:left}
+.fin-match .gain small{font-size:13px;opacity:.8;white-space:nowrap}
 
 </style>
 </head>
@@ -5206,6 +5226,18 @@ function seanceTab() {
 const ISSUES = {
   but: ['BUT', 'but'], occasion: ['Occasion', 'occ'], rate: ['Mur', 'rate'], stoppe: ['Stoppé', 'ok'], butAdverse: ['But encaissé', 'ko'], tirAdverse: ['Tir adverse', 'occ'], rien: ['Rien', 'rate']
 };
+// version compacte de l'écran de fin : une pastille par temps fort, sur une ou deux lignes
+const COURT_ISSUE = { but: 'But', rate: 'Raté', ko: 'Encaissé', ok: 'Arrêt' };
+function friseMiniHTML() {
+  const F = S.frise || []; if (!F.length) return '';
+  return `<div class="frise-mini">${F.map(f => {
+    let [lib, cls] = ISSUES[f.issue] || [f.issue, 'rate'];
+    if (f.issue === 'occasion') [lib, cls] = f.tir ? ['But', 'but'] : ['Occasion ratée', 'rate'];
+    if (f.issue === 'tirAdverse') [lib, cls] = f.tir ? ['But encaissé', 'ko'] : ['Arrêt', 'ok'];
+    if (f.sp === 'penalty') lib = (f.tir ? 'Penalty encaissé' : 'Penalty arrêté');
+    return `<span class="fmi ${f.att ? 'a' : 'd'} ${cls}" title="${lib}">${f.min ? `<i>${f.min}’</i>` : ''}${img(f.att ? 'ballon' : 'bouclier', 'mini-ic')}</span>`;
+  }).join('')}</div>`;
+}
 function friseHTML() {
   const F = S.frise || []; if (!F.length) return '';
   return `<div class="frise-fin">${F.map((f, i) => {
@@ -5244,9 +5276,13 @@ function ecranFin(tab) {
     <div class="score-fin lil">${blason(S.eq.p, 50)}<span>${gp} - ${gc}</span>${blason(opp, 50)}</div>
     ${tab ? `<div class="buteurs">Tirs au but : ${tab.p} - ${tab.ia}</div>` : ''}
     ${S.buteurs.length ? `<div class="buteurs">${img('ballon', 'mini-ic')} ${S.buteurs.map(ji => C.effectif[ji].nom).join(', ')}</div>` : ''}
-    ${friseHTML()}
-    ${hdm ? `<div class="hdm">${portraitSVG(C.effectif[hdm.ji], 46)}<div><small class="lil">Homme du match</small><b class="lil">${C.effectif[hdm.ji].nom}</b><span>${hdm.txt} · +2 expérience</span></div></div>` : ''}
     ${cpTxt}
+    ${friseMiniHTML()}
+    <div class="gain lil">${img('piece')}<span>+${bilan.gain} pièces${bilan.recettes ? ` <small>dont ${bilan.recettes} de recettes</small>` : ''}</span></div>
+    ${bilan.recompenses.length ? `<h2 class="lil centre">Choisis ta récompense</h2>
+    <div class="recompenses">${bilan.recompenses.map((o, i) => `<button class="recomp" data-i="${i}">${recompHTML(o)}</button>`).join('')}</div>` : `<p class="petit centre">Pas de récompense sans victoire. On se rattrape au prochain match.</p><button class="btn gros" id="bFinOk">Retour au vestiaire</button>`}
+    <div class="fm-recap"><h3 class="lil">Le récap du match</h3>
+    ${hdm ? `<div class="hdm">${portraitSVG(C.effectif[hdm.ji], 46)}<div><small class="lil">Homme du match</small><b class="lil">${C.effectif[hdm.ji].nom}</b><span>${hdm.txt} · +2 expérience</span></div></div>` : ''}
     <div class="journal-une"><div class="une-logo lil">${img('journal', 'mini-ic')} La Une</div><div class="une-t">${bilan.une}</div><div class="une-s">Meilleure action : ${S.stats.meilleurCombo || 'aucune'} à ${S.stats.meilleur}</div>${C.journal[0] && C.journal[0].rival ? `<div class="une-s">${C.journal[0].rival}</div>` : ''}</div>
     ${bilan.revanche ? `<div class="cp-res or">${img('feu', 'mini-ic')} Revanche prise sur ${bilan.revanche} : +12 pièces</div>` : ''}
     ${bilan.confiance ? confianceHTML(bilan.confiance.c, bilan.confiance.d) : ''}
@@ -5255,9 +5291,7 @@ function ecranFin(tab) {
     ${cr ? `<div class="cp-res">${img('journal', 'mini-ic')} ${cr.nom} ${pick(REACTIONS[gp > gc ? 'gagne' : gp < gc ? 'perd' : 'nul'])}</div>` : ''}
     ${(bilan.discipline || []).map(x => `<div class="cp-res"><span class="mc ${x.ic}"></span> ${x.txt}</div>`).join('')}
     ${(bilan.progres || []).map(x => `<div class="cp-res">${img('fusee', 'mini-ic')} <b>${x.nom}</b> ${x.txt}</div>`).join('')}
-    <div class="gain lil">${img('piece')} +${bilan.gain} pièces${bilan.recettes ? ` <small>(dont ${bilan.recettes} de recettes)</small>` : ''}</div>
-    ${bilan.recompenses.length ? `<h2 class="lil centre">Choisis ta récompense</h2>
-    <div class="recompenses">${bilan.recompenses.map((o, i) => `<button class="recomp" data-i="${i}">${recompHTML(o)}</button>`).join('')}</div>` : `<p class="petit centre">Pas de récompense sans victoire. On se rattrape au prochain match.</p><button class="btn gros" id="bFinOk">Retour au vestiaire</button>`}
+    </div>
   </div>`, 'plein');
   const sortie = () => { S = null; chap ? scenes([{ qui: chap.qui, ic: 'journal', txt: chap.txt, bouton: 'Au vestiaire' }], () => hub('vestiaire')) : hub('vestiaire'); };
   const fo = $('#bFinOk'); if (fo) fo.onclick = () => { Son.clic(); sortie(); };
@@ -6279,6 +6313,7 @@ async function cameraTV(sc, issue) {
       else if (sc.tireur && sc.tireur.o && sc.tireur.o.x < 242) geste = 'loin';
     } else geste = unDe(['frappe', 'frappe', 'tete', 'loin', 'volee']);
   }
+  if (window.GESTE_TEST) geste = window.GESTE_TEST; // réservé aux robots de capture
   if (v === 'pique' && geste !== 'frappe') v = 'placee'; // le piqué se joue au sol, du pied
   const NOM_GESTE = { frappe: 'Frappe', loin: 'Frappe de loin', tete: 'Tête', plongeante: 'Tête plongeante', volee: 'Reprise de volée' };
   const haut = v === 'barre' ? true : Math.random() < 0.5, gauche = Math.random() < 0.5, cx = gauche ? 72 : 128, cy = haut ? 117 : 140;
@@ -6318,15 +6353,26 @@ async function cameraTV(sc, issue) {
     tir.place(134, 336, 2.45); ball.place(110, 300, 1.2); ball.sansTrace();
     await tvCourir(tir, 134, 336, 122, 312, 2.45, 2.3, 700, 3);
   } else {
-    // le ballon arrive du côté (centre), le tireur attaque le ballon
-    const tx = geste === 'volee' ? 114 : 110, ty = geste === 'volee' ? 284 : geste === 'plongeante' ? 262 : 250, sy = geste === 'volee' ? 2.0 : 1.85;
-    tir.place(122, 300, sy); ball.place(cote < 0 ? -24 : 224, 236, 0.8, 34); ball.sansTrace();
-    const course = tvCourir(tir, 122, 300, tx + (geste === 'volee' ? 6 : 2), geste === 'volee' ? 292 : 276, sy, sy, 560, 2);
+    // le ballon arrive du côté (centre) et rencontre exactement la partie du corps qui le frappe :
+    // la tête au sommet du saut, la tête du plongeur couché, ou le pied pour la volée.
+    const sy = geste === 'volee' ? 2.0 : 1.85, px = 112, py = geste === 'volee' ? 292 : 276;
+    const DUREE_CENTRE = 720, DUREE_GESTE = geste === 'tete' ? 240 : geste === 'plongeante' ? 220 : 160;
+    tir.place(124, 302, sy); ball.place(cote < 0 ? -24 : 224, 200, 0.8, 0, 236); ball.sansTrace();
+    // point de contact, calculé sur la pose finale du joueur (pieds en (x, y), échelle s, rotation r)
+    const teteDe = (x, y, s, r) => { const a = r * Math.PI / 180; return [x + 37 * s * Math.sin(a), y - 37 * s * Math.cos(a)]; };
+    const sTete = sy * 1.08, ySaut = py - 26, xPlonge = px - cote * 12, rPlonge = cote * 72;
+    const [cx0, cy0] = geste === 'tete' ? teteDe(px, ySaut, sTete, 0) : geste === 'plongeante' ? teteDe(xPlonge, py - 6, sy, rPlonge) : [px + 7, py - 4];
     Son.vent && Son.vent();
-    await tvTir(ball, tx, ty, 640, { lob: geste === 'volee' ? 26 : 18, s1: 1.0, prof: 278 });
-    await course;
-    if (geste === 'tete') await tween(200, u => { tir.place(tir.x, 276 - 24 * Math.sin(u * Math.PI / 2), sy * (1 + 0.08 * u)); tir.bras(-70 * u, 70 * u); tir.jambes(25 * u, -10 * u); });
-    if (geste === 'plongeante') await tween(180, u => { tir.place(tir.x - cote * 10 * u, 276 - 4 * u, sy, cote * 70 * doux(u)); tir.bras(-120 * u, 120 * u); });
+    const centre = tvTir(ball, cx0, cy0, DUREE_CENTRE, { lob: geste === 'volee' ? 30 : 26, s1: geste === 'volee' ? 1.05 : 0.95, prof: py });
+    // le joueur arrive au point d'appui, puis déclenche son geste pour qu'il culmine à l'arrivée du ballon
+    const corps = (async () => {
+      await tvCourir(tir, 124, 302, px, py, sy, sy, DUREE_CENTRE - DUREE_GESTE - 60, 2);
+      await attendre(60);
+      if (geste === 'tete') await tween(DUREE_GESTE, u => { const k = Math.sin(u * Math.PI / 2); tir.place(px, py - 26 * k, sy * (1 + 0.08 * k)); tir.bras(-75 * k, 75 * k); tir.jambes(30 * k, -12 * k); });
+      else if (geste === 'plongeante') await tween(DUREE_GESTE, u => { const k = doux(u); tir.place(px - cote * 12 * k, py - 6 * k, sy, rPlonge * k); tir.bras(-120 * k, 120 * k); tir.jambes(10 * k, -10 * k); });
+      else await tween(DUREE_GESTE, u => { tir.jambes(-50 * u, 20 * u); tir.place(px, py, sy, -18 * u); });
+    })();
+    await Promise.all([centre, corps]);
   }
   await appuis;
   const fin = async () => { ANIM.continu.delete(trier); };
@@ -6345,9 +6391,9 @@ async function cameraTV(sc, issue) {
   const nomBut = att ? nomTir : S.eq.ia.court;
   const armer = () => tween(170, u => { tir.jambes(-42 * u, 15 * u); tir.bras(-25 * u, 45 * u); });
   const frapper = async () => {
-    if (geste === 'tete') { await contact(() => Son.touche()); tween(200, u => { tir.place(tir.x, tir.y + 4 * Math.sin(u * Math.PI), tir.s); }); }
-    else if (geste === 'plongeante') { await contact(() => Son.touche()); tween(300, u => tir.place(tir.x - 2 * u, tir.y + 10 * u, tir.s, tir.rot)); }
-    else if (geste === 'volee') { await tween(140, u => { tir.jambes(-50 * u, 20 * u); tir.place(tir.x, tir.y, tir.s, -18 * u); }); await contact(() => Son.frappe()); tween(220, u => { tir.jambes(-50 + 140 * doux(u), 20); tir.place(tir.x, tir.y, tir.s, -18 + 10 * u); }); }
+    if (geste === 'tete') { await contact(() => Son.touche()); const x0 = tir.x, y0 = tir.y, s0 = tir.s; tween(340, u => { const k = doux(u); tir.place(x0, y0 + 26 * k, s0 / (1 + 0.08 * k)); tir.bras(-75 * (1 - u), 75 * (1 - u)); tir.jambes(30 * (1 - k), -12 * (1 - k)); }); }
+    else if (geste === 'plongeante') { await contact(() => Son.touche()); const x0 = tir.x, y0 = tir.y, r0 = tir.rot; tween(300, u => tir.place(x0 - cote * 6 * u, y0 + 10 * doux(u), tir.s, r0 + cote * 14 * doux(u))); }
+    else if (geste === 'volee') { await contact(() => Son.frappe()); const x0 = tir.x, y0 = tir.y; tween(220, u => { tir.jambes(-50 + 140 * doux(u), 20); tir.place(x0, y0, tir.s, -18 + 10 * u); }); }
     else { await armer(); await contact(() => Son.frappe()); tween(220, u => { tir.jambes(-42 + 120 * doux(u), 15 - 10 * u); tir.place(tir.x - 3 * u, tir.y - 3 * u, tir.s); }); }
     LENT = LENT * (geste === 'loin' ? 1.5 : 1.25);
   };
