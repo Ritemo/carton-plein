@@ -93,7 +93,9 @@ function ajusterTextes(racine) {
 let AJ_RAF = 0;
 function surveillerTextes() {
   if (typeof MutationObserver === 'undefined') return;
-  new MutationObserver(() => { if (AJ_RAF) return; AJ_RAF = requestAnimationFrame(() => { AJ_RAF = 0; try { ajusterTextes(); } catch (e) { } }); })
+  // on ignore ce qui bouge dans les dessins (terrain, vue TV, effets) : ça change à chaque image et n'a pas de texte à ajuster
+  const utile = L => L.some(m => { const t = m.target; return t && t.nodeType === 1 && !(t.closest && t.closest('svg,.ap-terrain,.ap-tv,.booster-ouv')) && !(t.namespaceURI || '').includes('svg'); });
+  new MutationObserver(L => { if (AJ_RAF || !utile(L)) return; AJ_RAF = requestAnimationFrame(() => { AJ_RAF = 0; try { ajusterTextes(); } catch (e) { } }); })
     .observe(document.body, { childList: true, subtree: true });
 }
 if (document.readyState !== 'loading') surveillerTextes(); else document.addEventListener('DOMContentLoaded', surveillerTextes);

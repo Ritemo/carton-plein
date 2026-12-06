@@ -2,7 +2,7 @@
 import pathlib, sys, json
 from playwright.sync_api import sync_playwright
 F = pathlib.Path(__file__).resolve().parents[2].joinpath('docs', 'index.html').as_uri()
-data = json.load(open(sys.argv[1]))['data'] if len(sys.argv) > 1 else None
+data = json.load(open(sys.argv[1]))['data'] if len(sys.argv) > 1 and sys.argv[1] != '-' else None
 LARG = int(sys.argv[2]) if len(sys.argv) > 2 else 390
 ZOOM = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0
 JS = ("""()=>{
@@ -39,7 +39,9 @@ with sync_playwright() as p:
     pg.route('**/script.google.com/**', lambda r: r.abort())
     pg.goto(F); pg.evaluate("()=>{localStorage.clear();localStorage.setItem('carton-plein-tuto','1');localStorage.setItem('carton-plein-profil',JSON.stringify({code:'ROBOAUD',pseudo:'',niveauChoisi:true}))}")
     pg.reload(); pg.wait_for_timeout(500); res['accueil'] = pg.evaluate(JS)
-    pg.evaluate("d=>{C=migrer(d); C.pieces=400; hub('vestiaire')}", data); pg.wait_for_timeout(500)
+    if data: pg.evaluate("d=>{C=migrer(d); C.pieces=400; hub('vestiaire')}", data)
+    else: pg.evaluate("()=>{nouvelleCarriere('amiens'); C.pieces=400; C.journal.push({s:1,j:1,div:3,pays:'fr',txt:'Amiens s’impose dans un match fou',score:'AMI 3 - 2 RCL',opp:C.calendrier[0],b:['X'],q:'« Bravo à eux. »'}); sauver(); hub('vestiaire')}")
+    pg.wait_for_timeout(500)
     def ecran(nom, js, attente=450):
         try:
             pg.evaluate(js); pg.wait_for_timeout(attente); res[nom] = pg.evaluate(JS); pg.screenshot(path=f'/tmp/audit/{LARG}_{nom}.png', full_page=True)
@@ -68,3 +70,4 @@ for k, L in res.items():
         print(f'== {k} ({len(L)})'); tot += len(L)
         for o in L[:14]: print('  ', o)
 print('TOTAL', tot, 'erreurs JS', errs[:3])
+sys.exit(1 if tot or errs else 0)

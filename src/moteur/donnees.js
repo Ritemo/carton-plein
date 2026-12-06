@@ -35,7 +35,7 @@ const TYPES = {
   relance: { nom: 'Relance rapide', base: 0, att: null, consigne: true, txt: 'Pioche 2 cartes tout de suite' },
   genie: { nom: 'Coup de génie', base: 0, att: null, consigne: true, txt: 'Ta meilleure carte compte double' },
   grinta: { nom: 'Grinta', base: 0, att: null, consigne: true, txt: '+1 combo si tu n’es pas devant' },
-  feinte: { nom: 'Feinte', base: 0, att: null, consigne: true, txt: 'Annule les cartes adverses de ce temps fort' }
+  feinte: { nom: 'Feinte', base: 0, att: null, consigne: true, txt: 'Annule leurs cartes de l’action' }
 };
 const estConsigne = t => !!(TYPES[t] && TYPES[t].consigne);
 const CONSIGNES = Object.keys(TYPES).filter(estConsigne);

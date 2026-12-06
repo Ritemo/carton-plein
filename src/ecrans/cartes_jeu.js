@@ -25,7 +25,7 @@ async function poserCartes(sel) {
     const ang = (i - (n - 1) / 2) * 9, dx = rt.left + rt.width / 2 - r.left - r.width / 2 + (i - (n - 1) / 2) * r.width * 0.42, dy = rt.top + rt.height * 0.52 - r.top - r.height / 2 + Math.abs(i - (n - 1) / 2) * 6;
     cl.animate([{ transform: 'none' }, { transform: `translate(${dx * 0.6}px, ${dy * 0.6 - 30}px) rotate(${ang * 0.5}deg) scale(1.05)`, offset: 0.6 }, { transform: `translate(${dx}px, ${dy}px) rotate(${ang}deg) scale(.92)` }],
       { duration: 360, delay: i * 70, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'forwards' });
-    setTimeout(() => Son.souffle(0.06, 2600, 0.16, 'highpass'), 300 + i * 70);
+    setTimeout(() => Son.carte(true), 280 + i * 70);
   });
   await sleep(360 + n * 70 + 120);
   // les cartes restent un instant sur le tapis, puis s'effacent quand l'action démarre

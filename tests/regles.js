@@ -44,6 +44,12 @@ verif('aide combos renvoie une liste', Array.isArray(p));
   nouveauMatch(prochainMatch(), false); verif('suspendu absent du paquet', S.absents.includes(ji) && !S.pioche.some(c => c.ji === ji));
   bilanDiscipline(); verif('suspension purgée', !C.effectif[ji].susp);
 }
+// Charte des textes : des noms courts, lisibles sur une carte de téléphone (voir CHARTE.md)
+{ const trop = [];
+  Object.values(TYPES).forEach(t => (t.nom.length > 14 || (t.consigne && t.txt.length > 40)) && trop.push(t.nom));
+  Object.values(SPECIAUX).forEach(x => x.nom.length > 17 && trop.push(x.nom));
+  [...COMBOS_ATT, ...(typeof COMBOS_DEF !== 'undefined' ? COMBOS_DEF : [])].forEach(c => c.nom.length > 17 && trop.push(c.nom));
+  verif('noms de cartes et de combinaisons assez courts (' + trop.join(', ') + ')', !trop.length); }
 // Carnet : chaque temps fort note la portée (meilleur total possible / mur) et l'agrège par division
 { nouveauMatch(prochainMatch(), true); S.tf = 0; S.carnet = null;
   const m = meilleurCoup(true); S.sel = m.sel.length ? m.sel : S.main.slice(0, 1); const rr = calcul(S.sel); noterChoix(rr);

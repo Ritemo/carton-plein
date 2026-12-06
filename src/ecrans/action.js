@@ -57,9 +57,12 @@ function poser(o, x, y) {
 }
 function membres(o, k) {
   const [jg, jd, bg, bd] = o.membres;
-  jg.setAttribute('cx', (2.6 * k).toFixed(2)); jd.setAttribute('cx', (-2.6 * k).toFixed(2));
-  bg.setAttribute('cx', (-1.6 * k).toFixed(2)); bd.setAttribute('cx', (1.6 * k).toFixed(2));
+  jg.setAttribute('transform', `translate(${(2.4 * k).toFixed(2)},0)`); jd.setAttribute('transform', `translate(${(-2.4 * k).toFixed(2)},0)`);
+  bg.setAttribute('transform', `translate(${(-1.5 * k).toFixed(2)},0)`); bd.setAttribute('transform', `translate(${(1.5 * k).toFixed(2)},0)`);
 }
+// gestes du corps : jambe de frappe tendue, glissade (les deux jambes en avant)
+function poseFrappe(o, d = 220) { if (!o || !o.membres) return Promise.resolve(); return tween(d, u => { const k = u < 0.4 ? -1.2 * (u / 0.4) : -1.2 + 3.2 * ((u - 0.4) / 0.6); const [jg] = o.membres; jg.setAttribute('transform', `translate(${(2.4 * k).toFixed(2)},0)`); }); }
+function poseGlissade(o, d = 300) { if (!o || !o.membres) return Promise.resolve(); return tween(d, u => { const k = Math.sin(Math.min(1, u * 1.4) * Math.PI / 2) * 1.8; const [jg, jd] = o.membres; jg.setAttribute('transform', `translate(${(2.4 * k).toFixed(2)},0)`); jd.setAttribute('transform', `translate(${(1.6 * k).toFixed(2)},0)`); }); }
 const ecran = o => proj(o.x, o.y);
 // un objet en mouvement commandé est « occupé » : l'ambiance ne le déplace pas ; à l'arrivée, c'est sa nouvelle place
 function aller(o, x, y, d, e) {
@@ -260,13 +263,19 @@ function jeton(sc, x, y, o) {
   el('ellipse', { cx: 1.6, cy: 2.6, rx: 6.6, ry: 5.2, fill: '#000', opacity: 0.3 }, g);
   el('circle', { r: 10.5, class: 'tk-anneau' }, g);
   const saut = el('g', {}, g), corps = el('g', {}, saut);
-  const peau = o.gk ? o.c2 : '#e9b98f';
-  const jg = el('ellipse', { rx: 2.3, ry: 1.5, cy: -2.3, fill: '#1b1b1b' }, corps), jd = el('ellipse', { rx: 2.3, ry: 1.5, cy: 2.3, fill: '#1b1b1b' }, corps);
-  const bg = el('circle', { r: 1.7, cy: -6.4, fill: o.gk ? o.c2 : peau, stroke: '#000', 'stroke-width': 0.5 }, corps), bd = el('circle', { r: 1.7, cy: 6.4, fill: o.gk ? o.c2 : peau, stroke: '#000', 'stroke-width': 0.5 }, corps);
-  // maillot : couleur principale, liseré de la deuxième (sauf si elle est claire : un liseré blanc mangerait le maillot)
-  el('ellipse', { rx: 3.8, ry: 6.2, fill: o.c1, stroke: clair(o.c2) && !clair(o.c1) ? '#111' : o.c2, 'stroke-width': 1 }, corps);
-  if (clair(o.c2) && !clair(o.c1)) el('rect', { x: -0.6, y: -5.6, width: 1.2, height: 11.2, rx: 0.6, fill: o.c2, opacity: 0.85 }, corps);
-  el('circle', { r: 2.9, cx: 0.4, fill: CHEVEUX[(o.num || x | 0) % CHEVEUX.length], stroke: '#000', 'stroke-width': 0.6 }, corps);
+  const peau = o.gk ? o.c2 : '#e9b98f', sombre = '#151515', bas = o.gk ? '#1c1240' : (clair(o.c2) ? '#2a2a3a' : o.c2);
+  // vu de dessus : jambes et bras en capsules (ils battent la foulée), short, épaules, tête
+  const jambe = cy => { const g = el('g', {}, corps); el('rect', { x: -1.2, y: cy - 1.15, width: 4.6, height: 2.3, rx: 1.15, fill: o.gk ? '#f0f0f0' : (clair(o.c1) ? '#e8e8e8' : o.c1), stroke: '#000', 'stroke-width': 0.45 }, g); el('rect', { x: 2.6, y: cy - 1.25, width: 2.2, height: 2.5, rx: 1.1, fill: sombre }, g); return g; };
+  const jg = jambe(-2.1), jd = jambe(2.1);
+  el('ellipse', { cx: -0.6, rx: 2.4, ry: 3.6, fill: bas, stroke: '#000', 'stroke-width': 0.45 }, corps); // short
+  const bras = cy => { const g = el('g', {}, corps); el('rect', { x: -2.2, y: cy - 1, width: 4.2, height: 2, rx: 1, fill: o.c1, stroke: '#000', 'stroke-width': 0.4 }, g); el('circle', { cx: 2.1, cy, r: 1.05, fill: o.gk ? o.c2 : peau, stroke: '#000', 'stroke-width': 0.35 }, g); return g; };
+  const bg = bras(-6.2), bd = bras(6.2);
+  // maillot : épaules arrondies ; liseré de la deuxième couleur (sauf si elle est claire et le maillot foncé)
+  el('rect', { x: -3.4, y: -5.9, width: 6.8, height: 11.8, rx: 3.3, fill: o.c1, stroke: clair(o.c2) && !clair(o.c1) ? '#111' : o.c2, 'stroke-width': 0.9 }, corps);
+  if (clair(o.c2) && !clair(o.c1)) el('rect', { x: -0.6, y: -5.4, width: 1.2, height: 10.8, rx: 0.6, fill: o.c2, opacity: 0.85 }, corps);
+  el('ellipse', { cx: -1.2, cy: 0, rx: 2.2, ry: 4.6, fill: '#fff', opacity: 0.16 }, corps); // reflet sur le dos
+  el('circle', { r: 2.75, cx: 0.5, fill: peau, stroke: '#000', 'stroke-width': 0.55 }, corps);
+  el('path', { d: 'M-1.9 -1.9 A2.75 2.75 0 0 1 3 -0.9 L3 0.9 A2.75 2.75 0 0 1 -1.9 1.9 Z', fill: CHEVEUX[(o.num || x | 0) % CHEVEUX.length] }, corps); // cheveux (le visage regarde vers l'avant)
   if (o.num != null && !o.part) { const b = el('g', { transform: 'translate(5.2,4.6)', class: 'tk-badge' }, g); el('circle', { r: 3.1, fill: '#120a33', stroke: o.c1, 'stroke-width': 0.8 }, b); const t = el('text', { y: 1.5, class: 'tk-num', fill: '#fff' }, b); t.textContent = o.num; }
   if (o.nom) {
     const tag = el('g', { class: 'tk-tag', transform: 'translate(0,-16)' }, g), w = o.nom.length * 3.3 + 8;
@@ -316,8 +325,15 @@ function creerScene(r) {
   const gkMoi = [gkPour(moiC1, euxC1), '#111'], gkEux = [gkPour(moiC1, euxC1, gkMoi[0]), '#111'];
   const domicile = S.dom ? eqP : eqA;
 
-  const racine = el('svg', { viewBox: '0 0 190 300', class: 'terrain-action', 'aria-label': 'L’action sur le terrain' }, ov.querySelector('.ap-terrain'));
-  const cam = el('g', {}, racine);
+  // deux couches : le cadre (mise en page + météo, fixe) et la caméra, un grand dessin déplacé par la carte graphique.
+  // La caméra ne redessine plus tout le terrain à chaque image : seuls les joueurs et le ballon qui bougent sont repeints.
+  const zone = ov.querySelector('.ap-terrain');
+  const couche = document.createElement('div'); couche.className = 'ap-cam'; const interieur = document.createElement('div'); interieur.className = 'ap-cam-in'; couche.appendChild(interieur); zone.appendChild(couche);
+  const racine = el('svg', { viewBox: '0 0 190 300', class: 'terrain-action', 'aria-label': 'L’action sur le terrain' }, zone);
+  const RES = 1.45, grand = el('svg', { viewBox: '0 0 190 300', class: 'terrain-cam' }, interieur);
+  const taille = () => { const r = racine.getBoundingClientRect(); grand.setAttribute('width', (r.width * RES).toFixed(0)); grand.setAttribute('height', (r.height * RES).toFixed(0)); return r.width / 190; };
+  let pxU = taille();
+  const cam = el('g', {}, grand);
   const decor = dessinerTerrain(cam, domicile.c1 || '#888', domicile.c2 || '#ddd');
   const sc = { ov, att, pts, buteur, i: 0, dernier: null, porteur: null, tireur: null, joueurs: {}, partenaires: [], eux: {} };
   sc.coul = { moiC1, moiC2, euxC1, euxC2, gkMoi, gkEux };
@@ -381,34 +397,48 @@ function creerScene(r) {
     const cx = hw - 14 > 190 - hw + 14 ? 95 : borne(K.x, hw - 14, 190 - hw + 14), cy = borne(K.y, hh - 24, 300 - hh + 24);
     const ox = K.shake ? hasardFx(-K.shake, K.shake) : 0, oy = K.shake ? hasardFx(-K.shake, K.shake) : 0;
     K.shake = K.shake > 0.05 ? K.shake * Math.exp(-brut / 140) : 0;
-    cam.setAttribute('transform', `translate(95,150) scale(${K.z.toFixed(3)}) translate(${(-cx + ox).toFixed(2)},${(-cy + oy).toFixed(2)})`);
+    if (!pxU) pxU = taille();
+    interieur.style.transform = `translate3d(${((95 - (cx - ox) * K.z) * pxU).toFixed(2)}px,${((150 - (cy - oy) * K.z) * pxU).toFixed(2)}px,0) scale(${(K.z / RES).toFixed(4)})`;
     // traînée du ballon quand il va vite
     hist.push([sx, sy - (B.h || 0)]); if (hist.length > 7) hist.shift();
     const v = Math.hypot(hist[hist.length - 1][0] - hist[0][0], hist[hist.length - 1][1] - hist[0][1]);
     sc.trace.setAttribute('points', v > 14 ? hist.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') : '');
   });
   if (meteo) ANIM.continu.add(meteo);
-  // ambiance : chacun suit l'action à sa façon (les adversaires coulissent vers le ballon, les gardiens se placent)
-  const amb = att ? [...sc.eux.def, ...sc.eux.mil, ...sc.partenaires, ...Object.values(sc.joueurs)] : [...sc.eux.appui, ...sc.eux.fond, ...Object.values(sc.joueurs).filter(o => o !== sc.gardien)];
+  // ambiance chorégraphiée : chaque joueur tient son couloir. L'équipe qui défend bouge en bloc (lignes qui coulissent
+  // ensemble), un seul défenseur sort au contact du porteur ; ceux qui attaquent sans ballon restent à leur place.
   const gks = att ? [sc.eux.gk] : [sc.gardien];
-  const mesJ = new Set(Object.values(sc.joueurs)), tous = [...new Set([...amb, ...gks, ...(att ? [] : [sc.eux.porteur])])].filter(Boolean);
+  const mesJ = new Set(Object.values(sc.joueurs));
+  const bloc = att ? { lignes: [{ L: sc.eux.def, dx: 0 }, { L: sc.eux.mil, dx: -36 }] } : { lignes: [{ L: [...mesJ].filter(o => o !== sc.gardien), dx: 0 }] };
+  bloc.lignes.forEach(l => l.L.forEach(o => (o.couloir = o.y)));
+  const soutien = att ? [...sc.partenaires, ...mesJ] : [...(sc.eux.appui || []), ...(sc.eux.fond || [])];
+  const tous = [...new Set([...bloc.lignes.flatMap(l => l.L), ...soutien, ...gks, ...(att ? [] : [sc.eux.porteur])])].filter(Boolean);
   ANIM.continu.add(dt => {
-    const vmax = 0.008 * dt, now = performance.now();
-    const viser = (o, tx, ty) => { const dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d < 0.3) return; const k = Math.min(1, vmax / d); poser(o, o.x + dx * k, o.y + dy * k); };
-    // bloc zonal : chacun garde son couloir et ne fait que coulisser vers le ballon
-    new Set(amb).forEach(o => { if (o.occ > 0 || o.plonge) return; const eux = !mesJ.has(o), kx = eux ? 0.1 : att ? 0.05 : 0.22, ky = eux ? 0.18 : att ? 0.08 : 0.2; viser(o, o.ancre.x + (B.x - o.ancre.x) * kx, o.ancre.y + (B.y - o.ancre.y) * ky); });
-    gks.forEach(o => { if (o && !(o.occ > 0) && !o.plonge) viser(o, o.ancre.x, 50 + (B.y - 50) * 0.35); });
-    // pressing : le plus proche du ballon (dans l'équipe qui défend) vient au contact, sans jamais le toucher
-    const def = att ? [...sc.eux.def, ...sc.eux.mil] : Object.values(sc.joueurs).filter(o => o !== sc.gardien);
-    const pr = def.filter(o => !(o.occ > 0) && !o.plonge).sort((a, b) => Math.hypot(a.x - B.x, a.y - B.y) - Math.hypot(b.x - B.x, b.y - B.y))[0];
-    if (pr) { const dx = B.x - pr.x, dy = B.y - pr.y, dd = Math.hypot(dx, dy); if (dd > 11 && dd < 60) { const k = Math.min(1, 0.009 * dt / dd); poser(pr, pr.x + dx * k * (dd - 11) / dd * 2, pr.y + dy * k * (dd - 11) / dd * 2); pr.ancre.x = pr.x; pr.ancre.y = pr.y; } }
-    // personne ne se marche dessus : deux joueurs trop proches s'écartent doucement
-    for (let i = 0; i < tous.length; i++) for (let j = i + 1; j < tous.length; j++) {
-      const a = tous[i], b = tous[j], dx = b.x - a.x, dy = (b.y - a.y) * 1.9, d = Math.hypot(dx, dy), R = 16;
-      if (d >= R || d < 0.01) continue;
-      const f = (R - d) * 0.06 * Math.min(1, dt / 16), ux = dx / d, uy = dy / d / 1.9, la = !(a.occ > 0) && !a.plonge, lb = !(b.occ > 0) && !b.plonge;
-      if (la) { poser(a, a.x - ux * f, a.y - uy * f); a.ancre.x = a.x; a.ancre.y = a.y; }
-      if (lb) { poser(b, b.x + ux * f, b.y + uy * f); b.ancre.x = b.x; b.ancre.y = b.y; }
+    const vmax = 0.0085 * dt, now = performance.now();
+    const viser = (o, tx, ty, v = vmax) => { const dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d < 0.25) return; const k = Math.min(1, v / d); poser(o, o.x + dx * k, o.y + dy * k); o.ancre.x = o.x; o.ancre.y = o.y; };
+    const libre = o => o && !(o.occ > 0) && !o.plonge;
+    // ligne de la défense : elle recule quand le ballon avance, et glisse vers le côté du ballon
+    const ligneX = att ? borne(B.x + 30, 200, 264) : borne(B.x - 34, 26, 120), glisse = (B.y - 50) * 0.28;
+    const presseur = bloc.lignes[0].L.filter(libre).sort((a, b) => Math.abs(a.couloir - B.y) - Math.abs(b.couloir - B.y))[0];
+    bloc.lignes.forEach(l => l.L.forEach(o => {
+      if (!libre(o) || o === sc.gardien) return;
+      if (o === presseur) {
+        // il sort sur le porteur, en gardant 9 unités de distance
+        const vx = att ? Math.max(B.x + 9, Math.min(ligneX, B.x + 22)) : Math.min(B.x - 9, Math.max(ligneX, B.x - 22));
+        return viser(o, vx, o.couloir + (B.y - o.couloir) * 0.6, vmax * 1.2);
+      }
+      viser(o, ligneX + (att ? l.dx : -l.dx), borne(o.couloir + glisse, 8, 92));
+    }));
+    // l'équipe qui a le ballon : chacun reste dans son couloir, en suivant un peu la progression du ballon
+    soutien.forEach(o => { if (!libre(o) || mesJ.has(o) && att) return; viser(o, o.ancre.x + (B.x - o.ancre.x) * 0.03, o.ancre.y, vmax * 0.6); });
+    gks.forEach(o => { if (libre(o)) viser(o, o.ancre.x, 50 + (B.y - 50) * 0.35); });
+    // sécurité : deux joueurs ne se chevauchent jamais
+    for (let a = 0; a < tous.length; a++) for (let b = a + 1; b < tous.length; b++) {
+      const p = tous[a], q = tous[b], dx = q.x - p.x, dy = (q.y - p.y) * 1.9, d = Math.hypot(dx, dy);
+      if (d >= 11 || d < 0.01) continue;
+      const f = (11 - d) * 0.05, ux = dx / d, uy = dy / d / 1.9;
+      if (libre(p)) poser(p, p.x - ux * f, p.y - uy * f);
+      if (libre(q)) poser(q, q.x + ux * f, q.y + uy * f);
     }
     // à l'arrêt, les jambes reviennent au repos
     tous.forEach(o => { if (!o.repos && o.membres && now - (o.tPose || 0) > 140) { o.repos = true; membres(o, 0); } });
@@ -437,22 +467,10 @@ const plusProche = (L, o) => L.reduce((a, b) => (Math.hypot(b.x - o.x, b.y - o.y
 
 // vie sans ballon : appels en profondeur ou dans l'intervalle en attaque, marquage des appuis en défense
 function appels(sc, moi, lui) {
-  if (!sc || REDUIT) return;
-  const libres = [...new Set([...Object.values(sc.joueurs), ...(sc.partenaires || [])])].filter(o => o && o !== moi && o !== lui && o !== sc.gardien && !(o.occ > 0) && !o.plonge);
-  if (!libres.length) return;
-  if (Math.random() < 0.45) return; // un appel de temps en temps, pas à chaque geste
-  const n = 1, B = sc.ballon;
-  libres.sort(() => Math.random() - 0.5).slice(0, n).forEach(o => {
-    if (sc.att) {
-      // appel : en profondeur (vers le but) ou en soutien sur le côté, en courbe
-      const prof = Math.random() < 0.6, nx = avant(o.x, prof ? 18 + Math.random() * 10 : 6, 262), ny = borne(prof ? o.y + (o.y < 50 ? 5 : -5) : o.y + (o.y < B.y ? -6 : 6), 10, 90);
-      courbe(o, nx, ny, tempsCourse(o, nx, ny, 0.07, 600, 1000), o.y < 50 ? -3 : 3);
-    } else {
-      // repli : chacun revient entre son adversaire et le but
-      const adv = plusProche([...(sc.eux.appui || []), ...(sc.eux.fond || [])], o);
-      if (adv) courbe(o, Math.max(30, adv.x - 9), adv.y + (50 - adv.y) * 0.15, tempsCourse(o, adv.x - 9, adv.y, 0.07, 520, 900), 0);
-    }
-  });
+  // chorégraphie : seul le prochain receveur bouge, il prépare son appel dans son couloir (jamais vers l'arrière)
+  if (!sc || REDUIT || !sc.att || !lui || lui === moi || lui.occ > 0) return;
+  const nx = avant(Math.max(lui.x, moi.x - 6), 10, 258);
+  courbe(lui, nx, lui.y, tempsCourse(lui, nx, lui.y, 0.06, 600, 1000), 0);
 }
 // un geste par carte ; impact() tombe au contact du ballon (points + son + effet)
 async function gesteSuivant(sc, impact) {
@@ -599,6 +617,7 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
           await Promise.all([courbe(moi, tx - 4.5, ty, tempsCourse(moi, tx - 4.5, ty, 0.09, 320, 560), unDe([-4, 4])), aller(B, tx, ty, tempsCourse(moi, tx - 4.5, ty, 0.09, 320, 560))]);
           if (c.t === 'tete') sauter(moi, 280);
         }
+        if (c.t !== 'tete' && v !== 'plongeante') await poseFrappe(moi, 200);
         await contact(touche);
         sc.tireur = { o: moi, t: c.t, ji: c.ji }; sc.porteur = c.ji;
       } else {
@@ -671,7 +690,9 @@ async function gesteDefense(sc, c, moi, nom, meme, touche) {
       if (v === 'glisse') {
         // tacle glissé : il part de loin, file au ras du sol
         await aller(moi, P.x - 16, P.y + 8, 220);
+        moi.plonge = true; poseGlissade(moi, 320);
         await allerSon(moi, P.x - 3, P.y + 2, 260, frappe, touche);
+        setTimeout(() => { moi.plonge = false; }, 400 * LENT);
         const [sx, sy] = ecran(P); fxPoussiere(sc, sx, sy); fxPoussiere(sc, sx - 6, sy + 3);
       } else {
         await allerSon(moi, P.x - 6, P.y + 4, 300, doux, touche);

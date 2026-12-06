@@ -74,3 +74,21 @@ function logoSVG(w = 260) {
     <path d="M100 122 q60 10 150 -4" stroke="#ffd23f" stroke-width="5" fill="none" stroke-linecap="round"/>
   </svg>`;
 }
+
+// compteur d'images par seconde (réglage) : moyenne sur une seconde et pire image, pour juger la fluidité réelle
+const Fps = {
+  el: null, raf: 0,
+  actif() { try { return localStorage.getItem('carton-plein-fps') === '1'; } catch (e) { return false; } },
+  basculer() { const on = !this.actif(); try { localStorage.setItem('carton-plein-fps', on ? '1' : '0'); } catch (e) { } on ? this.lancer() : this.stop(); },
+  lancer() {
+    if (this.raf) return;
+    this.el = document.createElement('div'); this.el.className = 'fps'; document.body.appendChild(this.el);
+    let n = 0, t0 = performance.now(), last = t0, pire = 0;
+    const pas = now => { n++; pire = Math.max(pire, now - last); last = now;
+      if (now - t0 >= 1000) { const f = Math.round(n * 1000 / (now - t0)); this.el.textContent = `${f} i/s · pire ${Math.round(pire)} ms`; this.el.className = 'fps ' + (f >= 55 ? 'ok' : f >= 40 ? 'moyen' : 'bas'); n = 0; t0 = now; pire = 0; }
+      this.raf = requestAnimationFrame(pas); };
+    this.raf = requestAnimationFrame(pas);
+  },
+  stop() { cancelAnimationFrame(this.raf); this.raf = 0; if (this.el) this.el.remove(); this.el = null; }
+};
+if (Fps.actif()) (document.readyState !== 'loading' ? Fps.lancer() : document.addEventListener('DOMContentLoaded', () => Fps.lancer()));

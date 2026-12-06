@@ -142,6 +142,7 @@ function zoneAction() {
     const cls = (jouee ? 'jouee ' : '') + (sel ? 'sel ' : '') + (!visible || (!utile && !S.modeChange) ? 'off ' : '') + (S.modeChange && sel ? 'change ' : '') + (ph === 'choix' && !S.dejaVu ? 'distrib' : '');
     return carteHTML(c, { cls, plus: visible && utile ? plusDe(c) : '', style: `--i:${i}`, disc: true, dos: cls.includes('distrib') });
   }).join('');
+  if (!S.dejaVu && Son.carte && S.phase === 'choix') mn.querySelectorAll('.carte.distrib').forEach((e, k) => setTimeout(() => Son.carte(false), 90 + k * 70));
   S.dejaVu = true;
   mn.querySelectorAll('.carte').forEach(el => (el.onclick = () => { const c = S.main.find(x => x.id === +el.dataset.id); if (c) choisirCarte(c); }));
   const on = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = f; };

@@ -36,7 +36,7 @@ function tvDecor(svg, couleurFoule) {
     <filter id="tvFlou"><feGaussianBlur stdDeviation="0.6"/></filter>`;
   el('rect', { x: -40, y: -40, width: 280, height: 150, fill: 'url(#tvCiel)' }, svg);
   // la foule : des points serrés qui sautent au but
-  const foule = el('g', { filter: 'url(#tvFlou)' }, svg), cols = [couleurFoule, '#ffffff', '#ffd23f', '#e8b48a', '#3a3360', couleurFoule];
+  const foule = el('g', { opacity: 0.85 }, svg), cols = [couleurFoule, '#ffffff', '#ffd23f', '#e8b48a', '#3a3360', couleurFoule];
   for (let r = 0; r < 7; r++) for (let i = 0; i < 34; i++) el('circle', { cx: -30 + i * 7.8 + (r % 2) * 3.9, cy: 18 + r * 9.5, r: 2.4 + r * 0.25, fill: cols[(i * 7 + r * 3) % cols.length], opacity: 0.55 + r * 0.05 }, foule);
   // panneaux publicitaires (inventés)
   const pubs = ['CARTON PLEIN', 'FOOT DU DIMANCHE', 'BOULANGERIE PRIAM', 'CARTON PLEIN', 'JUS DE STADE'];
@@ -167,9 +167,10 @@ async function cameraTV(sc, issue) {
   const trier = () => { const t = acteurs.slice().sort((a, b) => a.y() - b.y()), k = t.map(a => acteurs.indexOf(a)).join(); if (k !== ordre) { ordre = k; t.forEach(a => monde.appendChild(a.n)); } };
   ball.onPlace = trier; ANIM.continu.add(trier); trier();
   requestAnimationFrame(() => tv.classList.add('on'));
-  Son.nappe(1.15, 900, 0.07, 0.8);
+  Son.nappe(1.15, 900, 0.07, 0.8); if (Son.vent) Son.vent();
   // la caméra pousse doucement vers le but
-  tween(2600, u => { const z = 1 + 0.1 * doux(u); monde.setAttribute('transform', `translate(${(100 - 100 * z).toFixed(1)},${(150 - 150 * z).toFixed(1)}) scale(${z.toFixed(3)})`); });
+  svg.style.transformOrigin = '50% 50%'; svg.style.willChange = 'transform';
+  tween(2600, u => { svg.style.transform = `scale(${(1 + 0.1 * doux(u)).toFixed(4)})`; }); // poussée de caméra par la carte graphique
   // les défenseurs reviennent sur les côtés du couloir, le gardien se met sur ses appuis
   tvCourir(defs[0], posA.x - 14, posA.y - 6, posA.x, posA.y, 1.08, 1.12, 900, 2);
   tvCourir(defs[1], posB.x + 16, posB.y - 8, posB.x, posB.y, 1.0, 1.04, 900, 2);

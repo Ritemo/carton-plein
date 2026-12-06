@@ -24,6 +24,8 @@
     "ecrans/cartes_jeu.js",
     "ecrans/portraits.js",
     "ecrans/club.js",
+    "ecrans/bruitages_data.js",
+    "ecrans/bruitages.js",
     "ecrans/match.js",
     "ecrans/action.js",
     "ecrans/camtv.js",

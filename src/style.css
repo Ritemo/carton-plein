@@ -1166,3 +1166,10 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .carte .art img{height:100%;width:auto;max-width:100%;object-fit:contain}
 /* les coéquipiers sans carte restent en retrait visuel : l'œil suit ceux qui jouent */
 .tk.part{opacity:.62}
+.fps{position:fixed;left:6px;top:calc(4px + env(safe-area-inset-top));z-index:200;padding:2px 7px;border-radius:8px;background:rgba(0,0,0,.7);color:#fff;font:700 11px system-ui,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
+.fps.ok{color:#7dff9a}.fps.moyen{color:#ffd23f}.fps.bas{color:#ff7a6a}
+/* caméra accélérée : grand dessin déplacé en bloc, le cadre au-dessus reste fixe (météo, mise en page) */
+#actionPlein .ap-terrain .ap-cam{position:absolute;inset:0;overflow:hidden;z-index:0}
+#actionPlein .ap-cam-in{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#actionPlein .ap-cam-in svg{display:block}
+#actionPlein .terrain-action{position:relative;z-index:1;pointer-events:none;background:none}
