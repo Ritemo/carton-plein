@@ -15,7 +15,8 @@ jobs:
       - name: Règles du jeu
         run: node tests/regles.js && node tests/social.js
       - uses: actions/setup-python@v5
-        with: { python-version: '3.12' }
+        with:
+          python-version: '3.12'
       - name: Audit des textes (écran étroit, police agrandie)
         run: |
           pip install playwright >/dev/null && python3 -m playwright install --with-deps chromium >/dev/null
@@ -23,5 +24,7 @@ jobs:
           python3 tests/robots/audit_textes.py - 390 1
       - name: Alerte
         if: failure() && env.SUJET != ''
-        env: { SUJET: "${{ secrets.NTFY_SUJET }}" }
-        run: curl -s -H "Title: Carton Plein" -d "Les tests ont échoué sur ${{ github.sha }}" "https://ntfy.sh/$SUJET"
+        env:
+          SUJET: ${{ secrets.NTFY_SUJET }}
+        run: |
+          curl -s -H "Title: Carton Plein" -d "Les tests ont échoué sur ${{ github.sha }}" "https://ntfy.sh/$SUJET"
