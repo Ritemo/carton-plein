@@ -288,7 +288,7 @@ function creerScene(r) {
       <div class="ap-score"><b class="lil">${eqP.court}</b><span class="lil" id="apSc">${S.score.p} - ${S.score.ia}</span><b class="lil">${eqA.court}</b><i>${S.minute || 0}’</i></div>
       <div class="ap-comm" id="apLeg">&nbsp;</div>
     </div>
-    <div class="ap-cartes">${pts.map((p, i) => `<span class="ap-ch k-${couleurCarte(p.c)}" data-i="${i}">${img(ICT[p.c.t] || 'ballon', 'mini-ic')}<b>+${p.v}</b></span>`).join('')}</div>
+    <div class="ap-cartes">${pts.map((p, i) => `<span class="ap-ch k-${couleurCarte(p.c)}" data-i="${i}"><span class="apc-face">${img(ICT[p.c.t] || 'ballon', 'mini-ic')}<b>+${p.v}</b><small>${C.effectif[p.c.ji] ? nomCourt(p.c.ji) : ''}</small></span><span class="apc-dos"></span></span>`).join('')}</div>
     <div class="ap-calc lil"><span id="apPts">0</span><small>points</small><b>×</b><span id="apMult">${fmt(r.combo.mult)}</span><small>combo</small><b>=</b><span id="apTot" class="tot">?</span></div>
     <div class="ap-jauge"><i id="apFill"></i>${reperes}</div>
     <div class="ap-cible">${S.comp === 'direct' ? 'Contre le choix de ton adversaire' : att ? `Mur : ${F ? `${F[0]} à ${F[1]}` : S.cible}` : `Leur attaque : ${F ? `${F[0]} à ${F[1]}` : S.cible}`}</div>

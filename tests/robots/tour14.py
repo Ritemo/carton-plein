@@ -13,7 +13,7 @@ with sync_playwright() as p:
             pg.evaluate("()=>{ S.main.filter(c=>TYPES[c.t].att===true).sort((a,b)=>b.val-a.val).slice(0,maxJouees()).forEach(choisirCarte); }"); pg.wait_for_timeout(400)
             pg.screenshot(path=f'/tmp/v_{typ}_1.png')
             print(typ, pg.evaluate("()=>{const g=document.querySelector('.jauge .rempli'); return JSON.stringify({jauge: g? g.style.transform : 'ABSENT', type:S.type, cible:S.cible, sel:S.sel.length, total: calcul(S.sel).total})}"))
-            pg.evaluate('()=>{document.querySelector("#bJouer").scrollIntoView()}'); pg.click('#bJouer'); pg.wait_for_timeout(1200); pg.screenshot(path=f'/tmp/v_{typ}_2.png'); pg.wait_for_timeout(2500); pg.screenshot(path=f'/tmp/v_{typ}_3.png')
+            pg.evaluate('()=>{document.querySelector("#bJouer").scrollIntoView()}'); pg.click('#bJouer'); pg.wait_for_timeout(1200); pg.screenshot(path=f'/tmp/v_{typ}_2.png'); pg.wait_for_function("()=>!S || !['pose','calcul','action'].includes(S.phase)", timeout=30000); pg.wait_for_timeout(600); pg.screenshot(path=f'/tmp/v_{typ}_3.png')
         else:
             pg.click('[data-col="G"]'); pg.wait_for_timeout(500); pg.screenshot(path='/tmp/pl_jauge.png'); pg.click('#bPlonge'); pg.wait_for_timeout(1200); pg.screenshot(path=f'/tmp/v_{typ}_2.png'); pg.wait_for_timeout(2500); pg.screenshot(path=f'/tmp/v_{typ}_3.png')
     print(errs)

@@ -1017,3 +1017,84 @@ button.une{display:block;width:100%;text-align:left;font:inherit;color:inherit;c
 @media (hover:hover) and (pointer:fine){.carte:not(.off):not(.sel):hover{transform:translateY(-4px)}}
 .carte .piece{z-index:3}.carte .nom{z-index:2}.carte .pips{z-index:2}
 @media (prefers-reduced-motion: reduce){.carte.r-epique::after{animation:none}}
+/* la ligne d'aide garde toujours la même hauteur : la main ne saute plus */
+#possibles{height:28px;min-height:28px;align-items:center;overflow:hidden;position:relative}
+#possibles button.pz-i{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:2px 8px}
+#possibles .pz-carton{position:absolute;inset:0;margin:auto;height:24px;padding:2px 10px;z-index:2;background:#3a2c08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#possibles:empty{display:flex}
+#action .ruban{min-height:48px;display:flex;align-items:center;justify-content:center}
+#action .detail{height:58px;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+@media (max-height:700px){#action .detail{height:50px}#action .ruban{min-height:40px}}
+.toast{pointer-events:none}
+body.match .toast{bottom:auto;top:calc(110px + env(safe-area-inset-top))}
+/* ===== identité jeu de cartes ===== */
+/* dos de carte : violet profond, losanges dorés, médaillon */
+.dos{position:absolute;inset:-3px;border-radius:14px;border:3px solid #000;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  background:radial-gradient(circle at 50% 42%,rgba(255,210,63,.35),transparent 45%),repeating-linear-gradient(45deg,rgba(255,210,63,.18) 0 2px,transparent 2px 10px),repeating-linear-gradient(-45deg,rgba(255,210,63,.18) 0 2px,transparent 2px 10px),linear-gradient(160deg,#3b2390,#1c1240);
+  box-shadow:inset 0 0 0 3px #1c1240,inset 0 0 0 5px #ffd23f;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none}
+.dos-m{width:42%;aspect-ratio:1;border-radius:50%;background:#ffd23f;box-shadow:0 0 0 3px #000,0 3px 0 3px #000;display:flex}.dos-m svg{width:100%;height:100%}
+.dos-t{font-size:8px;color:#ffd23f;letter-spacing:.06em;text-shadow:0 1px 0 #000}
+/* distribution : la carte arrive face cachée et se retourne */
+.carte.distrib{transform-style:preserve-3d;animation:retourne 520ms var(--ease-out) both;animation-delay:calc(var(--i) * 70ms)}
+.carte.distrib>*:not(.dos){backface-visibility:hidden;-webkit-backface-visibility:hidden}
+@keyframes retourne{0%{opacity:0;transform:translate(calc(-60px + var(--i) * 0px),-26px) rotateY(180deg) scale(.9)}35%{opacity:1;transform:translateY(-8px) rotateY(180deg) scale(.96)}100%{opacity:1;transform:none}}
+#main{perspective:900px}
+/* pioche et défausse autour de l'indice */
+#possibles{justify-content:space-between;gap:6px;padding:0 2px}
+#possibles .pz-i,#possibles .pz-vide{flex:1;min-width:0;justify-content:center}
+.pile{position:relative;width:34px;height:26px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.pile i{position:absolute;width:17px;height:23px;border-radius:4px;border:2px solid #000;background:repeating-linear-gradient(45deg,rgba(255,210,63,.3) 0 1.5px,transparent 1.5px 5px),linear-gradient(160deg,#3b2390,#1c1240);box-shadow:inset 0 0 0 1.5px #ffd23f;left:calc(4px + var(--k) * 2px);top:calc(1px - var(--k) * 1.5px)}
+.pile.defausse i{background:linear-gradient(160deg,#ffffff,#d9d0f2);box-shadow:none;transform:rotate(calc(-8deg + var(--k) * 9deg))}
+.pile i.vide{opacity:.25;border-style:dashed}
+.pile b{position:absolute;right:-2px;bottom:-3px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:#000;color:#fff;font-size:10px;line-height:16px;text-align:center;font-variant-numeric:tabular-nums}
+.pile.pioche{order:-1}.pile.defausse{order:3}
+/* le tapis de jeu : feutre violet, couture dorée */
+#action{background:radial-gradient(120% 90% at 50% 0%,rgba(80,60,170,.55),transparent 70%),repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 1px,transparent 1px 3px),linear-gradient(#1e1350,#120b33);box-shadow:0 4px 0 #000,inset 0 0 0 4px rgba(18,11,51,1),inset 0 0 0 5px rgba(255,210,63,.25)}
+#action::after{content:"";position:absolute;inset:6px;border-radius:13px;border:1.5px dashed rgba(255,210,63,.22);pointer-events:none}
+#action{position:relative}
+/* carte en vol vers le tapis */
+.carte.vol{transition:none;box-shadow:0 10px 18px rgba(0,0,0,.45),0 4px 0 #000;pointer-events:none}
+@media (prefers-reduced-motion: reduce){.carte.distrib{animation:distrib .2s both}}
+/* ===== mini-jeu tir / plongeon : cage, viseur, gants, impacts ===== */
+.scene-tir{border-radius:14px;overflow:visible}
+.but-svg{filter:drop-shadow(0 6px 0 rgba(0,0,0,.45))}
+.gk-svg{filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.z6{position:relative;border:2px dashed rgba(255,255,255,.55);background:rgba(255,210,63,.1)}
+.z6 .viseur{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);border-radius:50%;border:2.5px solid rgba(255,255,255,.75);opacity:.55}
+.z6 .viseur::before,.z6 .viseur::after{content:"";position:absolute;background:rgba(255,255,255,.75);left:50%;top:50%;transform:translate(-50%,-50%)}
+.z6 .viseur::before{width:36px;height:2px}.z6 .viseur::after{width:2px;height:36px}
+.z6:active{background:rgba(255,210,63,.3)}
+.z6.vise .viseur{opacity:1;border-color:#ffd23f;animation:viseur 900ms ease-in-out infinite;box-shadow:0 0 12px rgba(255,210,63,.8)}
+.z6.vise .viseur::before,.z6.vise .viseur::after{background:#ffd23f}
+@keyframes viseur{50%{transform:translate(-50%,-50%) scale(.82)}}
+.z3{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed rgba(255,255,255,.55);background:rgba(92,192,255,.12)}
+.z3 small{font-size:11px;font-weight:800;letter-spacing:.04em;text-shadow:0 1px 0 #000}
+.z3:active{background:rgba(92,192,255,.3)}
+.gant-ic{width:34px;height:36px;display:block;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 36'%3E%3Crect x='5' y='12' width='24' height='22' rx='7' fill='%23c6ff3a' stroke='%23000' stroke-width='2.5'/%3E%3Cpath d='M9 12 V4 M14 12 V2 M19 12 V2 M24 12 V4' stroke='%23000' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M9 12 V4 M14 12 V2 M19 12 V2 M24 12 V4' stroke='%23c6ff3a' stroke-width='2.6' stroke-linecap='round'/%3E%3Crect x='7' y='27' width='20' height='5' rx='2' fill='%231c1240'/%3E%3C/svg%3E")}
+.gant-ic.G{transform:rotate(-35deg)}.gant-ic.D{transform:rotate(35deg) scaleX(-1)}
+.balle-t.fantome{pointer-events:none;z-index:3;filter:blur(1px)}
+.impact-tir{position:absolute;z-index:6;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;animation:impactTir 600ms var(--ease-out,ease-out) forwards}
+.impact-tir.but{box-shadow:0 0 0 3px #fff,0 0 18px 6px rgba(255,210,63,.9)}
+.impact-tir.arret{box-shadow:0 0 0 3px #c6ff3a,0 0 16px 6px rgba(198,255,58,.8)}
+.impact-tir.rate{box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+@keyframes impactTir{from{opacity:1;transform:translate(-50%,-50%) scale(.6)}to{opacity:0;transform:translate(-50%,-50%) scale(4.2)}}
+.tireur-elan{width:15%}
+@media (prefers-reduced-motion: reduce){.z6.vise .viseur{animation:none}.impact-tir{animation-duration:1ms}}
+/* cartes de l'action : face cachée, elles se retournent au moment de leur geste */
+.ap-cartes{perspective:600px}
+.ap-ch{position:relative;flex-direction:column;justify-content:center;width:46px;height:60px;padding:0;border-radius:8px;opacity:1;transform-style:preserve-3d;transform:rotateY(180deg);transition:transform 380ms cubic-bezier(.23,1,.32,1),box-shadow 160ms ease;background:none;border:0}
+.ap-ch.en-cours{transform:rotateY(0) translateY(-6px) scale(1.06);box-shadow:none}
+.ap-ch.fait{transform:rotateY(0)}
+.apc-face,.apc-dos{position:absolute;inset:0;border-radius:8px;border:2px solid #000;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.apc-face{background:radial-gradient(80% 50% at 50% 25%,rgba(255,255,255,.4),transparent 70%),linear-gradient(#7d6ad8,#3b2a8a);box-shadow:0 3px 0 #000}
+.ap-ch.k-rouge .apc-face{background:radial-gradient(80% 50% at 50% 25%,rgba(255,255,255,.4),transparent 70%),linear-gradient(#ff8a80,#e0453c)}
+.ap-ch.k-bleu .apc-face{background:radial-gradient(80% 50% at 50% 25%,rgba(255,255,255,.4),transparent 70%),linear-gradient(#7fb6ff,#2f72d6)}
+.ap-ch.k-vert .apc-face{background:radial-gradient(80% 50% at 50% 25%,rgba(255,255,255,.4),transparent 70%),linear-gradient(#7fe0a2,#1f9e55)}
+.ap-ch.k-jaune .apc-face{background:radial-gradient(80% 50% at 50% 25%,rgba(255,255,255,.4),transparent 70%),linear-gradient(#ffe27a,#e9a800)}
+.apc-face .mini-ic{width:22px;height:22px}
+.apc-face b{font-size:12px;color:#fff;text-shadow:0 1px 0 #000;line-height:1}
+.apc-face small{font-size:7.5px;font-weight:800;color:#fff;max-width:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 0 #000}
+.ap-ch.fait .apc-face b{color:#ffd84d}
+.ap-ch.en-cours .apc-face{box-shadow:0 0 0 2px #ffd23f,0 0 14px rgba(255,210,63,.7),0 3px 0 #000}
+.apc-dos{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,rgba(255,210,63,.3) 0 1.5px,transparent 1.5px 6px),linear-gradient(160deg,#3b2390,#1c1240);box-shadow:inset 0 0 0 2px #ffd23f,0 3px 0 #000}
+@media (prefers-reduced-motion: reduce){.ap-ch{transition:none}}

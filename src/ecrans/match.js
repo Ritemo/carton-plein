@@ -53,7 +53,7 @@ function zoneAction() {
   const pz = $('#possibles');
   if (pz) {
     const t = S.phase === 'choix' && !S.modeChange && !S.tuto ? indice() : '';
-    pz.innerHTML = t ? `<button class="pz-i">${img('ampoule', 'ic')}${t}</button>` : '';
+    pz.innerHTML = (S.pioche ? pileHTML(S.pioche.length, 'pioche') : '') + (t ? `<button class="pz-i">${img('ampoule', 'ic')}${t}</button>` : '<span class="pz-vide"></span>') + (S.defausse ? pileHTML(S.defausse.length, 'defausse') : '');
     // un tacle sélectionné alors que la défense est loin du compte : on prévient avant de jouer
     const tr = S.phase === 'choix' && !S.modeChange ? tacleEnRetard(S.sel) : null;
     if (tr) pz.insertAdjacentHTML('afterbegin', `<div class="pz-carton"><span class="mc ${tr.peine === 'rouge' ? 'carton-r' : 'carton-j'}"></span>Tacle en retard de ${echap(tr.nom)} (défense sous ${tr.pct} %) : ${tr.peine === 'jaune' ? 'carton jaune' : 'carton rouge'}</div>`);
@@ -138,7 +138,7 @@ function zoneAction() {
   mn.innerHTML = S.main.map((c, i) => {
     const sel = S.sel.some(x => x.id === c.id), utile = TYPES[c.t].att === att || !!TYPES[c.t].consigne;
     const cls = (sel ? 'sel ' : '') + (!visible || (!utile && !S.modeChange) ? 'off ' : '') + (S.modeChange && sel ? 'change ' : '') + (ph === 'choix' && !S.dejaVu ? 'distrib' : '');
-    return carteHTML(c, { cls, plus: visible && utile ? plusDe(c) : '', style: `--i:${i}`, disc: true });
+    return carteHTML(c, { cls, plus: visible && utile ? plusDe(c) : '', style: `--i:${i}`, disc: true, dos: cls.includes('distrib') });
   }).join('');
   S.dejaVu = true;
   mn.querySelectorAll('.carte').forEach(el => (el.onclick = () => { const c = S.main.find(x => x.id === +el.dataset.id); if (c) choisirCarte(c); }));
@@ -150,6 +150,16 @@ function zoneAction() {
   const bf = $('#bFrappe'); if (bf) bf.onclick = frapper;
   const bpl = $('#bPlonge'); if (bpl) bpl.onclick = plongeon;
   const jt = $('#jt'); if (jt) jt.onclick = () => (S.phase === 'occasion' ? frapper() : plongeon());
+  stabiliserMain();
+}
+// la main ne doit jamais bouger sous le doigt : les blocs au-dessus ont des hauteurs fixes (CSS),
+// et par sécurité le panneau ne rétrécit pas pendant la sélection d'un même temps fort.
+function stabiliserMain() {
+  const ac = $('#action'); if (!ac || !S) return;
+  const cle = S.tf + ':' + S.phase;
+  if (S.phase !== 'choix') { ac.style.minHeight = ''; S.hAction = null; return; }
+  if (!S.hAction || S.hAction.cle !== cle) { ac.style.minHeight = ''; S.hAction = { cle, h: 0 }; }
+  S.hAction.h = Math.max(S.hAction.h, ac.offsetHeight); ac.style.minHeight = S.hAction.h + 'px';
 }
 // détail du calcul : d'où viennent les points et le multiplicateur
 function detailCalcul(r) {
@@ -201,6 +211,8 @@ async function jouer(force) {
   Son.init();
   const r = calcul(S.sel);
   noterChoix(r);
+  S.phase = 'pose'; // plus de double appui pendant que les cartes se posent
+  await poserCartes(S.sel);
   S.phase = 'calcul'; S.anim = { r, pts: 0, mult: null, total: null };
   zoneAction();
   SCENE = REDUIT ? null : creerScene(r);
@@ -250,7 +262,66 @@ async function jouer(force) {
 const ZONES = ['HG', 'HC', 'HD', 'BG', 'BC', 'BD'];
 const nomZone = z => ({ H: 'en haut', B: 'à ras de terre' })[z[0]] + ' ' + cote(z[1]);
 function gardienSVG(eq) {
-  return `<svg viewBox="0 0 60 70" class="gk-svg" aria-hidden="true"><circle cx="30" cy="14" r="10" fill="#ffd2a1" stroke="#000" stroke-width="2.5"/><rect x="16" y="24" width="28" height="30" rx="8" fill="${eq.c1 === '#ffffff' ? eq.c2 : eq.c1}" stroke="#000" stroke-width="2.5"/><rect x="20" y="52" width="8" height="14" rx="3" fill="#1c1240"/><rect x="32" y="52" width="8" height="14" rx="3" fill="#1c1240"/><circle cx="8" cy="30" r="7" fill="#9b5cff" stroke="#000" stroke-width="2.5"/><circle cx="52" cy="30" r="7" fill="#9b5cff" stroke="#000" stroke-width="2.5"/><path d="M16 30 L10 30 M44 30 L50 30" stroke="#000" stroke-width="5"/></svg>`;
+  // gardien de face : maillot de gardien (couleur du club, ou contrastée si blanc), gants, short, chaussettes, ombre
+  const m = eq.c1 === '#ffffff' ? eq.c2 : eq.c1, n = '1';
+  return `<svg viewBox="0 0 60 70" class="gk-svg" aria-hidden="true">
+    <ellipse cx="30" cy="68" rx="15" ry="2.6" fill="rgba(0,0,0,.35)"/>
+    <rect x="21" y="52" width="7" height="14" rx="2.5" fill="#f0f0f0" stroke="#000" stroke-width="1.8"/><rect x="32" y="52" width="7" height="14" rx="2.5" fill="#f0f0f0" stroke="#000" stroke-width="1.8"/>
+    <path d="M20 66 h9 v3 h-10z M31 66 h9 l1 3 h-10z" fill="#111"/>
+    <rect x="19" y="44" width="22" height="11" rx="3" fill="#1c1240" stroke="#000" stroke-width="2"/>
+    <path d="M10 27 L18 24 L18 34 L9 36 Z M50 27 L42 24 L42 34 L51 36 Z" fill="${m}" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="17" y="23" width="26" height="24" rx="7" fill="${m}" stroke="#000" stroke-width="2.4"/>
+    <path d="M17 31 h26" stroke="rgba(0,0,0,.25)" stroke-width="3"/>
+    <text x="30" y="42" font-size="10" font-weight="900" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="2" paint-order="stroke" font-family="system-ui,sans-serif">${n}</text>
+    <path d="M25 23 l5 4 5-4" fill="none" stroke="#fff" stroke-width="1.6"/>
+    <circle cx="30" cy="14" r="9" fill="#f1c9a5" stroke="#000" stroke-width="2.2"/><path d="M21 13 q1-9 9-9 q8 0 9 9 q-3-4-9-4 q-6 0-9 4z" fill="#2a1a10"/>
+    <circle cx="27" cy="15" r="1" fill="#000"/><circle cx="33" cy="15" r="1" fill="#000"/>
+    <g class="gant-g"><rect x="1" y="30" width="12" height="13" rx="4" fill="#c6ff3a" stroke="#000" stroke-width="2.2"/><path d="M3 30 v-4 M6 30 v-5 M9 30 v-5 M12 30 v-4" stroke="#000" stroke-width="1.6" stroke-linecap="round"/></g>
+    <g class="gant-d"><rect x="47" y="30" width="12" height="13" rx="4" fill="#c6ff3a" stroke="#000" stroke-width="2.2"/><path d="M48 30 v-4 M51 30 v-5 M54 30 v-5 M57 30 v-4" stroke="#000" stroke-width="1.6" stroke-linecap="round"/></g>
+  </svg>`;
+}
+// la cage vue de face : tribune derrière, panneaux, filet en profondeur, poteaux ronds, pelouse
+function cageSVG() {
+  return `<svg class="but-svg" viewBox="0 0 300 150" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <pattern id="maille" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 5 L5 0 L10 5 L5 10 Z" fill="none" stroke="rgba(255,255,255,.42)" stroke-width=".9"/></pattern>
+      <pattern id="foule" width="9" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1.8" fill="rgba(255,255,255,.16)"/><circle cx="6.5" cy="6.5" r="1.8" fill="rgba(255,210,63,.14)"/></pattern>
+      <linearGradient id="poteau" x1="0" x2="1"><stop offset="0" stop-color="#c9d1e3"/><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#aab3c7"/></linearGradient>
+      <linearGradient id="barre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b7bfd2"/></linearGradient>
+      <linearGradient id="fondCage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140c36"/><stop offset="1" stop-color="#2a1d62"/></linearGradient>
+    </defs>
+    <rect x="0" y="0" width="300" height="150" fill="url(#fondCage)"/>
+    <rect x="0" y="0" width="300" height="104" fill="url(#foule)"/>
+    <g font-family="system-ui,sans-serif" font-weight="900" font-size="9">
+      <rect x="0" y="104" width="100" height="14" fill="#ffd23f"/><text x="50" y="114" text-anchor="middle" fill="#1c1240">CARTON PLEIN</text>
+      <rect x="100" y="104" width="100" height="14" fill="#1c1240"/><text x="150" y="114" text-anchor="middle" fill="#ffd23f">FOOT DU DIMANCHE</text>
+      <rect x="200" y="104" width="100" height="14" fill="#ffd23f"/><text x="250" y="114" text-anchor="middle" fill="#1c1240">CARTON PLEIN</text>
+    </g>
+    <rect x="0" y="118" width="300" height="32" fill="#2c8a45"/><rect x="0" y="126" width="300" height="9" fill="#33994f"/>
+    <path d="M10 8 L28 18 L272 18 L290 8 Z" fill="rgba(255,255,255,.08)"/>
+    <path d="M10 8 L28 18 L28 140 L10 150 Z M290 8 L272 18 L272 140 L290 150 Z" fill="rgba(0,0,0,.22)"/>
+    <rect x="28" y="18" width="244" height="122" fill="url(#maille)"/>
+    <path d="M10 8 L28 18 L28 140 L10 150 M290 8 L272 18 L272 140 L290 150" fill="url(#maille)" stroke="rgba(255,255,255,.3)" stroke-width=".8"/>
+    <path d="M28 18 L272 18 L272 140 L28 140 Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+    <path d="M0 149 L300 149" stroke="#fff" stroke-width="2"/>
+    <ellipse cx="13" cy="149" rx="8" ry="2" fill="rgba(0,0,0,.35)"/><ellipse cx="287" cy="149" rx="8" ry="2" fill="rgba(0,0,0,.35)"/>
+    <rect x="6" y="5" width="8" height="146" rx="3" fill="url(#poteau)" stroke="#000" stroke-width="1.8"/>
+    <rect x="286" y="5" width="8" height="146" rx="3" fill="url(#poteau)" stroke="#000" stroke-width="1.8"/>
+    <rect x="6" y="4" width="288" height="8" rx="3.5" fill="url(#barre)" stroke="#000" stroke-width="1.8"/>
+  </svg>`;
+}
+// le tireur adverse de face, pendant sa course d'élan (le corps penche via #tireurCorps)
+function tireurSVG(eq) {
+  const c1 = eq.c1, c2 = eq.c2 === eq.c1 ? '#ffffff' : eq.c2;
+  return `<svg viewBox="0 0 40 60"><ellipse cx="20" cy="57" rx="11" ry="2.6" fill="rgba(0,0,0,.35)"/><g id="tireurCorps">
+    <rect x="13" y="43" width="5" height="12" rx="2" fill="${c2}" stroke="#000" stroke-width="1.5"/><rect x="22" y="43" width="5" height="12" rx="2" fill="${c2}" stroke="#000" stroke-width="1.5"/>
+    <path d="M12 55 h7 v3 h-8z M21 55 h7 l1 3 h-8z" fill="#111"/>
+    <rect x="12" y="37" width="16" height="8" rx="2.5" fill="#1c1240" stroke="#000" stroke-width="1.6"/>
+    <path d="M7 22 L12 20 L12 30 L6 32Z M33 22 L28 20 L28 30 L34 32Z" fill="${c1}" stroke="#000" stroke-width="1.6"/>
+    <rect x="11" y="19" width="18" height="20" rx="6" fill="${c1}" stroke="#000" stroke-width="2"/>
+    <rect x="18" y="19" width="4" height="20" fill="${c2}" opacity=".85"/>
+    <circle cx="20" cy="11" r="7" fill="#c98a5e" stroke="#000" stroke-width="1.8"/><path d="M13 10 q0-7 7-7 q7 0 7 7 q-3-3-7-3 q-4 0-7 3z" fill="#1a120a"/>
+  </g></svg>`;
 }
 const POS_ZONE = { HG: [19, 22], HC: [50, 22], HD: [81, 22], BG: [19, 60], BC: [50, 60], BD: [81, 60] };
 const POS_GK = { G: 'translate(-112%,10%) rotate(-75deg)', C: 'translate(0,-28%)', D: 'translate(112%,10%) rotate(75deg)' };
@@ -294,17 +365,17 @@ function animerElan() {
 }
 function sceneTir(o) {
   const f = o.final;
-  const zonesHTML = o.choix && o.moi && !o.zone ? `<div class="zones6">${ZONES.map(z => `<button class="z6" data-z="${z}" aria-label="Viser ${nomZone(z)}"></button>`).join('')}</div>`
+  const zonesHTML = o.choix && o.moi && !o.zone ? `<div class="zones6">${ZONES.map(z => `<button class="z6" data-z="${z}" aria-label="Viser ${nomZone(z)}"><i class="viseur"></i></button>`).join('')}</div>`
     : o.choix && !o.moi && o.col ? `<div class="zones3 fixe">${['G', 'C', 'D'].map(c => `<span class="z3 ${c === o.col ? 'vise' : ''}"></span>`).join('')}</div>`
-    : o.choix && !o.moi ? `<div class="zones3">${['G', 'C', 'D'].map(c => `<button class="z3" data-col="${c}" aria-label="Plonger ${cote(c)}">${{ G: '⤺', C: '⤒', D: '⤻' }[c]}</button>`).join('')}</div>`
-    : o.zone ? `<div class="zones6 fixe">${ZONES.map(z => `<span class="z6 ${z === o.zone ? 'vise' : ''}"></span>`).join('')}</div>` : '';
+    : o.choix && !o.moi ? `<div class="zones3">${['G', 'C', 'D'].map(c => `<button class="z3" data-col="${c}" aria-label="Plonger ${cote(c)}"><i class="gant-ic ${c}"></i><small>${{ G: 'Gauche', C: 'Centre', D: 'Droite' }[c]}</small></button>`).join('')}</div>`
+    : o.zone ? `<div class="zones6 fixe">${ZONES.map(z => `<span class="z6 ${z === o.zone ? 'vise' : ''}">${z === o.zone ? '<i class="viseur"></i>' : ''}</span>`).join('')}</div>` : '';
   const gkT = f ? POS_GK[f.gk] : 'none';
   const bp = f ? (f.horsCadre ? [POS_ZONE[f.zone][0], -6] : f.marque ? POS_ZONE[f.zone] : f.rebond) : [50, 92];
   return `<div class="scene-tir ${f && f.marque ? 'filet-bouge' : ''}">
-    <svg class="but-svg" viewBox="0 0 300 150" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="maille" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 0 L12 12 M12 0 L0 12" stroke="rgba(255,255,255,.35)" stroke-width="1"/></pattern></defs><rect x="10" y="8" width="280" height="142" fill="url(#maille)"/><path d="M10 150 L10 8 L290 8 L290 150" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><path d="M10 150 L10 8 L290 8 L290 150" fill="none" stroke="#000" stroke-width="2" transform="translate(0,0)"/></svg>
+    ${cageSVG()}
     ${zonesHTML}
     <div class="gk" style="transform:${gkT}">${gardienSVG(o.gardienEq)}</div>
-    ${o.elan ? `<div class="tireur-elan" id="tireurElan" aria-hidden="true"><svg viewBox="0 0 40 60"><ellipse cx="20" cy="56" rx="11" ry="3" fill="rgba(0,0,0,.35)"/><g id="tireurCorps"><rect x="11" y="20" width="18" height="24" rx="7" fill="${S.eq.ia.c1}" stroke="#000" stroke-width="2"/><rect x="11" y="41" width="18" height="6" rx="2" fill="${S.eq.ia.c2}" stroke="#000" stroke-width="1.5"/><rect x="13" y="46" width="5" height="10" rx="2" fill="#f1c9a5" stroke="#000" stroke-width="1.5"/><rect x="22" y="46" width="5" height="10" rx="2" fill="#f1c9a5" stroke="#000" stroke-width="1.5"/><circle cx="20" cy="12" r="8" fill="#3b2a1a" stroke="#000" stroke-width="2"/></g></svg></div>` : ''}
+    ${o.elan ? `<div class="tireur-elan" id="tireurElan" aria-hidden="true">${tireurSVG(S.eq.ia)}</div>` : ''}
     <img class="balle-t" src="${IMG.ballon}" alt="" style="left:${bp[0]}%;top:${bp[1]}%">
   </div>`;
 }
@@ -396,9 +467,22 @@ function resoudreTir(t, pen) {
   sc.querySelectorAll('.z6,.z3').forEach(e => (e.style.pointerEvents = 'none'));
   const cible = t.horsCadre ? [POS_ZONE[t.zone][0], -6] : POS_ZONE[t.zone];
   const W = sc.clientWidth, H = sc.clientHeight, dx = (cible[0] - 50) / 100 * W, dy = (cible[1] - 92) / 100 * H;
-  gk.animate([{ transform: 'none' }, { transform: POS_GK[t.gk] }], { duration: 380, delay: 120, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'forwards' });
-  const anim = b.animate([{ transform: 'translate(-50%,-50%) scale(1)' }, { transform: `translate(calc(-50% + ${dx * 0.55}px), calc(-50% + ${dy * 0.6 - 30}px)) scale(.8)`, offset: 0.55 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.62)` }], { duration: 520, easing: 'cubic-bezier(.3,.1,.3,1)', fill: 'forwards' });
-  anim.onfinish = () => setTimeout(fin, t.marque ? 120 : 380);
+  // le gardien décolle en arc (plus haut au milieu du plongeon), bras tendus
+  const mi = t.gk === 'C' ? 'translate(0,-42%) scale(1.04)' : t.gk === 'G' ? 'translate(-64%,-26%) rotate(-42deg)' : 'translate(64%,-26%) rotate(42deg)';
+  gk.animate([{ transform: 'none' }, { transform: mi, offset: 0.45 }, { transform: POS_GK[t.gk] }], { duration: 470, delay: 110, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'forwards' });
+  // le ballon : arc, rotation, traînée et ombre au sol
+  const kf = [{ transform: 'translate(-50%,-50%) scale(1) rotate(0)' }, { transform: `translate(calc(-50% + ${dx * 0.55}px), calc(-50% + ${dy * 0.6 - 30}px)) scale(.82) rotate(300deg)`, offset: 0.55 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.62) rotate(560deg)` }];
+  const opt = { duration: 560, easing: 'cubic-bezier(.3,.1,.3,1)', fill: 'forwards' };
+  const anim = b.animate(kf, opt);
+  [1, 2, 3].forEach(k => { const g = b.cloneNode(); g.classList.add('fantome'); g.style.opacity = (0.4 - k * 0.11).toFixed(2); sc.appendChild(g); g.animate(kf, { ...opt, delay: k * 28 }).onfinish = () => g.remove(); });
+  sc.classList.add('en-tir');
+  anim.onfinish = () => {
+    // impact : anneau au point d'arrivée ; but = la scène tremble ; arrêt = éclat dans les gants
+    const imp = document.createElement('i'); imp.className = 'impact-tir ' + (t.marque ? 'but' : t.horsCadre ? 'rate' : 'arret');
+    imp.style.left = cible[0] + '%'; imp.style.top = Math.max(2, cible[1]) * 0.79 + '%'; sc.appendChild(imp); setTimeout(() => imp.remove(), 700);
+    if (t.marque) sc.animate([{ transform: 'none' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(3px,-2px)' }, { transform: 'none' }], { duration: 260 });
+    setTimeout(fin, t.marque ? 160 : 420);
+  };
 }
 function rafraichirTableau() { const s = document.querySelector('#tableau .sc'); if (s) s.innerHTML = `${S.score.p}<span>-</span>${S.score.ia}`; }
 function suiteTF() {
