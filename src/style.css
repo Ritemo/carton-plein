@@ -1176,3 +1176,51 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 /* l'indice peut tenir sur deux lignes courtes dans sa hauteur fixe */
 #possibles button.pz-i{white-space:normal;line-height:1.1;font-size:11.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:26px;padding:0 6px}
 #possibles button.pz-i .ic{display:inline-block;vertical-align:-3px;margin-right:3px}
+.tk-tag.on{opacity:1}
+/* sélection : le liseré blanc gagne toujours, même sur une carte rare, épique ou légendaire */
+#main .carte.sel{box-shadow:0 0 0 3px #fff,0 0 18px 4px rgba(255,210,63,.8),0 8px 0 #000;transform:translateY(-12px) scale(1.04)}
+#main .carte.sel.r-legendaire{box-shadow:0 0 0 3px #fff,0 0 22px 6px rgba(255,210,63,.9),0 8px 0 #000}
+#main .carte.sel:active{transform:translateY(-10px) scale(1.02)}
+/* détail du calcul : jamais de ligne cachée en haut ; si ça ne tient pas, les pastilles rapetissent */
+#action .detail{align-content:flex-start;justify-content:center}
+.carte.mini .sp.effet{max-height:32px;line-height:1}
+.carte.mini .sp:not(.effet){display:none}.carte.mini .art{max-height:38%}
+/* le bandeau du nom fait partie de la colonne : il ne peut plus recouvrir les points de niveau */
+.carte,.carte.mini{padding-bottom:0}
+.carte .nom{position:relative;left:auto;right:auto;bottom:auto;width:100%;flex-shrink:0;box-sizing:border-box}
+.carte .pips{order:1}.carte .nom{order:2}
+#main .carte .art,.grille-cartes .carte .art{margin-top:max(6%,20px)}
+@media (max-width:375px){#main .carte{aspect-ratio:.72}}
+.tv-geste{position:absolute;top:calc(7% + 6px);left:8px;z-index:2;padding:3px 10px;border-radius:6px;background:linear-gradient(90deg,#ffd23f,#ffb300);color:#1c1240;font-size:13px;letter-spacing:.03em;box-shadow:0 2px 0 rgba(0,0,0,.4);animation:tvL3 380ms var(--ease-out,ease-out) both}
+/* ===== accueil : encart du prochain match plus compact ===== */
+.prochain .pm-affiche{gap:6px;margin:2px 0}
+.prochain .pm-club .blason,.prochain .pm-club svg{max-width:46px;max-height:52px}
+.prochain .pm-club b{font-size:15px}.prochain .pm-club small{font-size:11px}
+.prochain .pm-vs{font-size:20px}
+.prochain .pm-infos{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;padding:0 8px}
+.prochain .pm-infos::-webkit-scrollbar{display:none}
+.prochain .pm-infos .chip{flex-shrink:0}
+.pm-plus{margin:2px 12px 4px;font-size:12px}
+.pm-plus summary{cursor:pointer;opacity:.75;font-weight:700;list-style:none;text-align:center;font-size:11.5px}
+.pm-plus summary::-webkit-details-marker{display:none}
+.pm-plus summary::after{content:" ▾"}.pm-plus[open] summary::after{content:" ▴"}
+.prochain #bJouer{margin-top:6px}
+/* fiche joueur */
+.fj-haut{display:flex;gap:12px;align-items:center;text-align:left}.fj-haut h1{margin:0;font-size:24px}
+.fj-stats{display:flex;gap:8px;margin-top:6px}.fj-stats span{display:flex;flex-direction:column;align-items:center;font-size:10.5px;padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.08)}.fj-stats b{font-size:17px}
+.xp.large{height:8px;margin:10px 0 2px}
+.fj-cartes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0}
+.joueur[data-joueur]{cursor:pointer}.joueur[data-joueur]:active{transform:scale(.99)}
+/* boutique : améliorations */
+.ups{display:grid;gap:8px;margin:6px 0 8px}.ups.liste{max-height:58vh;overflow-y:auto;padding:4px 2px}
+.up-ligne{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 14px;border-radius:14px;background:rgba(0,0,0,.28);border:2px solid #000}
+.up-ligne .carte.mini{width:50px;flex-shrink:0;margin:0}
+.up-t{flex:1;min-width:0;text-align:left}.up-t b{display:block;font-size:14px}.up-t small{display:block;font-size:11px;opacity:.85}
+.up-ic{position:relative;flex-shrink:0;width:44px;height:56px;border-radius:9px;border:2.5px solid #000;display:flex;align-items:center;justify-content:center;background:linear-gradient(#7fb6ff,#2f72d6);box-shadow:0 3px 0 #000}
+.up-ic.k-rouge{background:linear-gradient(#ff8a80,#e0453c)}.up-ic.k-vert{background:linear-gradient(#7fe0a2,#1f9e55)}.up-ic.k-jaune{background:linear-gradient(#ffe27a,#e9a800)}
+.up-ic img{width:28px;height:28px}
+.up-ic b{position:absolute;left:-7px;top:-8px;min-width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23f 45%,#e09a00);border:2px solid #000;font-size:11px;line-height:18px;text-align:center;color:#1c1240}
+.up-ic.r-rare{box-shadow:0 0 0 2px #5cc0ff,0 3px 0 #000}.up-ic.r-epique{box-shadow:0 0 0 2px #b06cff,0 3px 0 #000}.up-ic.r-legendaire{box-shadow:0 0 0 2px #ffd23f,0 0 10px rgba(255,210,63,.6),0 3px 0 #000}
+.prochain .pm-infos{flex-wrap:wrap;overflow:visible;justify-content:center;gap:4px}
+.prochain .pm-infos .chip{font-size:11.5px;padding:3px 8px}
+.recomp .carte.mini .sp.effet{display:none}

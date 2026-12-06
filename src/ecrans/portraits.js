@@ -90,12 +90,21 @@ function ajusterTextes(racine) {
     while (deborde() && n < 7) { f *= 0.94; e.style.fontSize = f.toFixed(2) + 'px'; n++; }
   });
 }
+// le détail du calcul : on réduit toutes les pastilles ensemble jusqu'à ce que le bloc tienne (sans défilement)
+function ajusterDetail() {
+  const d = document.querySelector('#action .detail'); if (!d || !d.offsetParent) return;
+  const dcs = d.querySelectorAll('.dc'); if (!dcs.length) return;
+  dcs.forEach(e => (e.style.fontSize = ''));
+  let f = parseFloat(getComputedStyle(dcs[0]).fontSize) * (window.ZOOM_TEXTE || 1), n = 0;
+  if (window.ZOOM_TEXTE) dcs.forEach(e => (e.style.fontSize = f + 'px'));
+  while (d.scrollHeight > d.clientHeight + 1 && n < 8) { f *= 0.92; dcs.forEach(e => (e.style.fontSize = f.toFixed(2) + 'px')); n++; }
+}
 let AJ_RAF = 0;
 function surveillerTextes() {
   if (typeof MutationObserver === 'undefined') return;
   // on ignore ce qui bouge dans les dessins (terrain, vue TV, effets) : ça change à chaque image et n'a pas de texte à ajuster
   const utile = L => L.some(m => { const t = m.target; return t && t.nodeType === 1 && !(t.closest && t.closest('svg,.ap-terrain,.ap-tv,.booster-ouv')) && !(t.namespaceURI || '').includes('svg'); });
-  new MutationObserver(L => { if (AJ_RAF || !utile(L)) return; AJ_RAF = requestAnimationFrame(() => { AJ_RAF = 0; try { ajusterTextes(); } catch (e) { } }); })
+  new MutationObserver(L => { if (AJ_RAF || !utile(L)) return; AJ_RAF = requestAnimationFrame(() => { AJ_RAF = 0; try { ajusterTextes(); ajusterDetail(); } catch (e) { } }); })
     .observe(document.body, { childList: true, subtree: true });
 }
 if (document.readyState !== 'loading') surveillerTextes(); else document.addEventListener('DOMContentLoaded', surveillerTextes);

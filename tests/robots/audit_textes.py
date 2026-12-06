@@ -7,7 +7,7 @@ LARG = int(sys.argv[2]) if len(sys.argv) > 2 else 390
 ZOOM = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0
 JS = ("""()=>{
   const Z=__ZOOM__; window.ZOOM_TEXTE=Z; if(Z!==1) document.querySelectorAll('body *').forEach(e=>{ if(e.dataset.gz) return; if(![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())) return; e.dataset.gz=1; e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)*Z).toFixed(1)+'px'; });
-  if (typeof ajusterTextes==='function') ajusterTextes();
+  if (typeof ajusterTextes==='function') { ajusterTextes(); ajusterDetail(); }
   const out=[], W=innerWidth;
   const nom=e=>{let s=e.tagName.toLowerCase(); if(e.id) s+='#'+e.id; if(e.classList.length) s+='.'+[...e.classList].slice(0,2).join('.'); const p=e.parentElement; return (p? (p.id?'#'+p.id:(p.classList[0]?'.'+p.classList[0]:p.tagName.toLowerCase()))+' > ':'')+s;};
   document.querySelectorAll('body *').forEach(e=>{
@@ -24,12 +24,13 @@ JS = ("""()=>{
   });
   // chevauchements dans les cartes : un texte recouvert par un badge, un portrait ou les points de niveau
   const inter=(a,b)=>{const x=Math.min(a.right,b.right)-Math.max(a.left,b.left), y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top); return x>2&&y>2?x*y:0;};
-  document.querySelectorAll('.carte').forEach(c=>{ if(!c.offsetParent) return;
+  document.querySelectorAll('.carte').forEach(c=>{ if(!c.offsetParent || c.classList.contains('distrib') || c.getAnimations().length) return;
     const txts=[...c.querySelectorAll('.haut,.sp,.nom')].filter(e=>e.offsetParent&&e.textContent.trim());
     const autres=[...c.querySelectorAll('.pips,.port,.piece,.plus,.etat-j')].filter(e=>e.offsetParent);
     txts.forEach(t=>{ const rt=t.getBoundingClientRange?null:null; const r1=(()=>{const rg=document.createRange(); rg.selectNodeContents(t); return rg.getBoundingClientRect();})();
       autres.forEach(o=>{ if(o.contains(t)||t.contains(o)) return; const a=inter(r1,o.getBoundingClientRect()); if(a>12) out.push({ou:'.carte '+t.className.split(' ')[0]+' sous .'+o.className.split(' ')[0], txt:t.textContent.trim().slice(0,30), pb:'recouvert', w:Math.round(a)}); }); });
   });
+  const dd=document.querySelector('#action .detail'); if(dd && dd.offsetParent && dd.scrollHeight>dd.clientHeight+1) out.push({ou:'#action .detail', txt:dd.textContent.slice(0,40), pb:'détail qui déborde', w:dd.scrollHeight});
   const vu=new Set(); return out.filter(o=>{const k=o.ou+o.txt; if(vu.has(k)) return false; vu.add(k); return true;});
 }""").replace("__ZOOM__", str(ZOOM))
 res = {}

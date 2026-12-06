@@ -1187,6 +1187,54 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 /* l'indice peut tenir sur deux lignes courtes dans sa hauteur fixe */
 #possibles button.pz-i{white-space:normal;line-height:1.1;font-size:11.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:26px;padding:0 6px}
 #possibles button.pz-i .ic{display:inline-block;vertical-align:-3px;margin-right:3px}
+.tk-tag.on{opacity:1}
+/* sélection : le liseré blanc gagne toujours, même sur une carte rare, épique ou légendaire */
+#main .carte.sel{box-shadow:0 0 0 3px #fff,0 0 18px 4px rgba(255,210,63,.8),0 8px 0 #000;transform:translateY(-12px) scale(1.04)}
+#main .carte.sel.r-legendaire{box-shadow:0 0 0 3px #fff,0 0 22px 6px rgba(255,210,63,.9),0 8px 0 #000}
+#main .carte.sel:active{transform:translateY(-10px) scale(1.02)}
+/* détail du calcul : jamais de ligne cachée en haut ; si ça ne tient pas, les pastilles rapetissent */
+#action .detail{align-content:flex-start;justify-content:center}
+.carte.mini .sp.effet{max-height:32px;line-height:1}
+.carte.mini .sp:not(.effet){display:none}.carte.mini .art{max-height:38%}
+/* le bandeau du nom fait partie de la colonne : il ne peut plus recouvrir les points de niveau */
+.carte,.carte.mini{padding-bottom:0}
+.carte .nom{position:relative;left:auto;right:auto;bottom:auto;width:100%;flex-shrink:0;box-sizing:border-box}
+.carte .pips{order:1}.carte .nom{order:2}
+#main .carte .art,.grille-cartes .carte .art{margin-top:max(6%,20px)}
+@media (max-width:375px){#main .carte{aspect-ratio:.72}}
+.tv-geste{position:absolute;top:calc(7% + 6px);left:8px;z-index:2;padding:3px 10px;border-radius:6px;background:linear-gradient(90deg,#ffd23f,#ffb300);color:#1c1240;font-size:13px;letter-spacing:.03em;box-shadow:0 2px 0 rgba(0,0,0,.4);animation:tvL3 380ms var(--ease-out,ease-out) both}
+/* ===== accueil : encart du prochain match plus compact ===== */
+.prochain .pm-affiche{gap:6px;margin:2px 0}
+.prochain .pm-club .blason,.prochain .pm-club svg{max-width:46px;max-height:52px}
+.prochain .pm-club b{font-size:15px}.prochain .pm-club small{font-size:11px}
+.prochain .pm-vs{font-size:20px}
+.prochain .pm-infos{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;padding:0 8px}
+.prochain .pm-infos::-webkit-scrollbar{display:none}
+.prochain .pm-infos .chip{flex-shrink:0}
+.pm-plus{margin:2px 12px 4px;font-size:12px}
+.pm-plus summary{cursor:pointer;opacity:.75;font-weight:700;list-style:none;text-align:center;font-size:11.5px}
+.pm-plus summary::-webkit-details-marker{display:none}
+.pm-plus summary::after{content:" ▾"}.pm-plus[open] summary::after{content:" ▴"}
+.prochain #bJouer{margin-top:6px}
+/* fiche joueur */
+.fj-haut{display:flex;gap:12px;align-items:center;text-align:left}.fj-haut h1{margin:0;font-size:24px}
+.fj-stats{display:flex;gap:8px;margin-top:6px}.fj-stats span{display:flex;flex-direction:column;align-items:center;font-size:10.5px;padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.08)}.fj-stats b{font-size:17px}
+.xp.large{height:8px;margin:10px 0 2px}
+.fj-cartes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0}
+.joueur[data-joueur]{cursor:pointer}.joueur[data-joueur]:active{transform:scale(.99)}
+/* boutique : améliorations */
+.ups{display:grid;gap:8px;margin:6px 0 8px}.ups.liste{max-height:58vh;overflow-y:auto;padding:4px 2px}
+.up-ligne{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 14px;border-radius:14px;background:rgba(0,0,0,.28);border:2px solid #000}
+.up-ligne .carte.mini{width:50px;flex-shrink:0;margin:0}
+.up-t{flex:1;min-width:0;text-align:left}.up-t b{display:block;font-size:14px}.up-t small{display:block;font-size:11px;opacity:.85}
+.up-ic{position:relative;flex-shrink:0;width:44px;height:56px;border-radius:9px;border:2.5px solid #000;display:flex;align-items:center;justify-content:center;background:linear-gradient(#7fb6ff,#2f72d6);box-shadow:0 3px 0 #000}
+.up-ic.k-rouge{background:linear-gradient(#ff8a80,#e0453c)}.up-ic.k-vert{background:linear-gradient(#7fe0a2,#1f9e55)}.up-ic.k-jaune{background:linear-gradient(#ffe27a,#e9a800)}
+.up-ic img{width:28px;height:28px}
+.up-ic b{position:absolute;left:-7px;top:-8px;min-width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23f 45%,#e09a00);border:2px solid #000;font-size:11px;line-height:18px;text-align:center;color:#1c1240}
+.up-ic.r-rare{box-shadow:0 0 0 2px #5cc0ff,0 3px 0 #000}.up-ic.r-epique{box-shadow:0 0 0 2px #b06cff,0 3px 0 #000}.up-ic.r-legendaire{box-shadow:0 0 0 2px #ffd23f,0 0 10px rgba(255,210,63,.6),0 3px 0 #000}
+.prochain .pm-infos{flex-wrap:wrap;overflow:visible;justify-content:center;gap:4px}
+.prochain .pm-infos .chip{font-size:11.5px;padding:3px 8px}
+.recomp .carte.mini .sp.effet{display:none}
 
 </style>
 </head>
@@ -3116,11 +3164,11 @@ function qualiteJauge(pos, vert, orange) { const p = Math.abs(pos - 0.5) * 100; 
 // =====================================================================
 // Elles appartiennent au club : en signant ailleurs, on repart des installations du nouveau club.
 const INFRAS = {
-  tribunes: { nom: 'Tribunes', ic: 'stade', niveaux: [150, 300, 500], effet: n => `+${[0, 5, 10, 15][n]} pièces par match à domicile`, txt: 'Plus de supporters, plus de recettes.' },
-  boutique: { nom: 'Boutique du club', ic: 'maillot', niveaux: [100, 200, 350], effet: n => `+${[0, 3, 6, 10][n]} pièces après chaque match`, txt: 'Maillots et écharpes aux couleurs du club.' },
-  pelouse: { nom: 'Pelouse et éclairage', ic: 'soleil', niveaux: [200, 400], effet: n => `+${n} point${n > 1 ? 's' : ''} sur chaque carte à domicile`, txt: 'Un billard sous les projecteurs : on joue mieux chez soi.' },
-  entrainement: { nom: 'Centre d’entraînement', ic: 'sablier', niveaux: [120, 250, 450], effet: n => `entraînements et expérience +${25 * n} %${n >= 2 ? ', 2 séances par journée' : ''}`, txt: 'Les joueurs progressent plus vite.' },
-  infirmerie: { nom: 'Infirmerie', ic: 'bouclier', niveaux: [150, 300], effet: n => n >= 2 ? 'risque de blessure 10 % (au lieu de 30)' : 'risque de blessure 20 % (au lieu de 30)', txt: 'Kiné, cryo, bons soins.' }
+  tribunes: { nom: 'Tribunes', ic: 'stade', niveaux: [80, 160, 280], effet: n => `+${[0, 8, 16, 25][n]} pièces par match à domicile`, txt: 'Plus de supporters, plus de recettes.' },
+  boutique: { nom: 'Boutique du club', ic: 'maillot', niveaux: [60, 130, 240], effet: n => `+${[0, 4, 8, 12][n]} pièces après chaque match`, txt: 'Maillots et écharpes aux couleurs du club.' },
+  pelouse: { nom: 'Pelouse et éclairage', ic: 'soleil', niveaux: [150, 300], effet: n => `+${n} point${n > 1 ? 's' : ''} sur chaque carte à domicile`, txt: 'Un billard sous les projecteurs : on joue mieux chez soi.' },
+  entrainement: { nom: 'Centre d’entraînement', ic: 'sablier', niveaux: [90, 180, 320], effet: n => `entraînements et expérience +${25 * n} %${n >= 2 ? ', 2 séances par journée' : ''}`, txt: 'Les joueurs progressent plus vite.' },
+  infirmerie: { nom: 'Infirmerie', ic: 'bouclier', niveaux: [80, 160], effet: n => n >= 2 ? 'risque de blessure 10 % (au lieu de 30)' : 'risque de blessure 20 % (au lieu de 30)', txt: 'Kiné, cryo, bons soins.' }
 };
 const infraClub = () => { C.infras = C.infras || {}; return (C.infras[C.club] = C.infras[C.club] || {}); };
 const niveauInfra = k => (typeof C !== 'undefined' && C ? infraClub()[k] || 0 : 0);
@@ -3130,7 +3178,19 @@ function acheterInfra(k) {
   C.pieces -= p; infraClub()[k] = niveauInfra(k) + 1; sauver(); return true;
 }
 // recettes après un match de carrière
-const recettesMatch = dom => (dom ? [0, 5, 10, 15][niveauInfra('tribunes')] : 0) + [0, 3, 6, 10][niveauInfra('boutique')];
+const recettesMatch = dom => (dom ? [0, 8, 16, 25][niveauInfra('tribunes')] : 0) + [0, 4, 8, 12][niveauInfra('boutique')];
+// Prix revus en décembre 2026 (les installations coûtaient trop cher pour ce qu'elles rapportaient) :
+// ce qui a déjà été construit est remboursé de la différence, une seule fois.
+const ANCIENS_PRIX_INFRAS = { tribunes: [150, 300, 500], boutique: [100, 200, 350], pelouse: [200, 400], entrainement: [120, 250, 450], infirmerie: [150, 300] };
+function reequilibrerInfras() {
+  if (!C || C.infraReeq != null) return 0;
+  let rendu = 0;
+  Object.values(C.infras || {}).forEach(I => Object.entries(I).forEach(([k, n]) => {
+    for (let i = 0; i < n; i++) rendu += (ANCIENS_PRIX_INFRAS[k] ? ANCIENS_PRIX_INFRAS[k][i] : 0) - (INFRAS[k] ? INFRAS[k].niveaux[i] : 0);
+  }));
+  C.infraReeq = Math.max(0, rendu); C.pieces = (C.pieces || 0) + C.infraReeq; if (C.infraReeq) C.infraMsg = true;
+  return C.infraReeq;
+}
 
 // =====================================================================
 // JOUEURS VIVANTS : expérience, progression, cadres, âge et retraites
@@ -3738,12 +3798,21 @@ function ajusterTextes(racine) {
     while (deborde() && n < 7) { f *= 0.94; e.style.fontSize = f.toFixed(2) + 'px'; n++; }
   });
 }
+// le détail du calcul : on réduit toutes les pastilles ensemble jusqu'à ce que le bloc tienne (sans défilement)
+function ajusterDetail() {
+  const d = document.querySelector('#action .detail'); if (!d || !d.offsetParent) return;
+  const dcs = d.querySelectorAll('.dc'); if (!dcs.length) return;
+  dcs.forEach(e => (e.style.fontSize = ''));
+  let f = parseFloat(getComputedStyle(dcs[0]).fontSize) * (window.ZOOM_TEXTE || 1), n = 0;
+  if (window.ZOOM_TEXTE) dcs.forEach(e => (e.style.fontSize = f + 'px'));
+  while (d.scrollHeight > d.clientHeight + 1 && n < 8) { f *= 0.92; dcs.forEach(e => (e.style.fontSize = f.toFixed(2) + 'px')); n++; }
+}
 let AJ_RAF = 0;
 function surveillerTextes() {
   if (typeof MutationObserver === 'undefined') return;
   // on ignore ce qui bouge dans les dessins (terrain, vue TV, effets) : ça change à chaque image et n'a pas de texte à ajuster
   const utile = L => L.some(m => { const t = m.target; return t && t.nodeType === 1 && !(t.closest && t.closest('svg,.ap-terrain,.ap-tv,.booster-ouv')) && !(t.namespaceURI || '').includes('svg'); });
-  new MutationObserver(L => { if (AJ_RAF || !utile(L)) return; AJ_RAF = requestAnimationFrame(() => { AJ_RAF = 0; try { ajusterTextes(); } catch (e) { } }); })
+  new MutationObserver(L => { if (AJ_RAF || !utile(L)) return; AJ_RAF = requestAnimationFrame(() => { AJ_RAF = 0; try { ajusterTextes(); ajusterDetail(); } catch (e) { } }); })
     .observe(document.body, { childList: true, subtree: true });
 }
 if (document.readyState !== 'loading') surveillerTextes(); else document.addEventListener('DOMContentLoaded', surveillerTextes);
@@ -3817,6 +3886,21 @@ function etatSaison(j, i) {
   if (j.susp) t.push(`<em class="tag rouge">${j.raison === 'blessé' ? 'blessé' : 'suspendu'} : prochain match</em>`);
   else if (j.touche) t.push('<em class="tag orange">touché −2</em>');
   return t.length ? `<div class="j-etat">${t.join('')}</div>` : '';
+}
+// fiche d'un joueur : portrait, carrière, caractère, et toutes ses cartes (touchables pour les entraîner)
+function ficheJoueur(i) {
+  const j = C.effectif[i]; if (!j) return;
+  Son.clic();
+  const cs = C.cartes.filter(c => c.ji === i), car = caractere(j, i);
+  modal(`<div class="fj-haut">${portraitSVG(j, 74)}<div><h1 class="lil">${j.nom}</h1><p class="petit">${j.p}${j.age ? ` · ${j.age} ans` : ''} · note +${j.note || 0}${car !== 'normal' ? ` · ${CARACTERES[car].nom.toLowerCase()}` : ''}</p>
+      <div class="fj-stats"><span><b class="lil">${j.matchs || 0}</b>matchs</span><span><b class="lil">${j.buts || 0}</b>buts</span><span><b class="lil">${cs.length}</b>cartes</span>${j.jaunes ? `<span><b class="lil">${j.jaunes}/3</b>jaunes</span>` : ''}</div></div></div>
+    ${j.note < NOTE_MAX ? `<div class="xp large" title="Expérience"><i style="transform:scaleX(${Math.min(1, (j.xp || 0) / seuilXP(j.note))})"></i></div><p class="petit centre">Expérience vers la note +${(j.note || 0) + 1}</p>` : ''}
+    <h2 class="lil">Ses cartes</h2><div class="fj-cartes">${cs.map(c => carteHTML(c, { portrait: false, tag: 'button', cls: 'fj-c' })).join('') || '<p class="petit">Aucune carte.</p>'}</div>
+    <p class="petit centre">Touche une carte pour l’entraîner (+2 points par niveau).</p>
+    <div class="btns"><button class="btn sec" id="fjOk">Fermer</button></div>`, () => {
+    $('#fjOk').onclick = fermerModal;
+    document.querySelectorAll('.fj-cartes .carte').forEach(b => (b.onclick = () => ficheCarte(+b.dataset.id)));
+  });
 }
 function carteHTML(c, opts) {
   opts = opts || {};
@@ -4047,7 +4131,8 @@ function barreHaut() {
 
 // ---------- Vestiaire ----------
 function vestiaire() {
-  initSaga();
+  initSaga(); reequilibrerInfras();
+  if (C.infraMsg) { C.infraMsg = false; sauver(); setTimeout(() => modal(`${img('chantier', 'grande-ic')}<h1 class="lil">Bonne nouvelle !</h1><p>Le prix des installations a baissé, et elles rapportent plus. Le club te rembourse la différence sur ce que tu as déjà construit : <b>+${C.infraReeq} pièces</b>.</p><div class="btns"><button class="btn" id="rbOk">Merci !</button></div>`, () => ($('#rbOk').onclick = () => { Son.piece(); fermerModal(); maj(); })), 300); }
   const m = prochainMatch();
   if (!m) return finDeSaison();
   const dl = dilemmeDuJour();
@@ -4083,7 +4168,7 @@ function vestiaire() {
       <div class="pm-affiche"><div class="pm-club">${blason(moi, 64)}<b class="lil">${moi.nom}</b><small>${ligue ? `${rang}e · ${l.pts} pts` : nomDiv(C.div)}</small></div><div class="pm-vs lil">VS</div><div class="pm-club">${blason(opp, 64)}<b class="lil">${opp.nom}</b><small>${sousOpp}</small></div></div>
       ${rv ? `<div class="pm-rv">${rv.raison}. Une victoire : +12 pièces et la confiance du président.</div>` : ''}
       <div class="pm-infos">${h2 ? `<span class="chip">${img('poignee')}Face à face ${bilanFace(opp.id)}</span>` : ''}<span class="chip">${img('tactique')}${STYLES[opp.style].nom}</span><span class="chip">${img(met.ic)}${met.nom}</span>${rep}</div>
-      <div class="pm-detail">${STYLES[opp.style].txt}. Météo : ${met.txt.toLowerCase()}.${C.ansD1 ? ` Réputation ${C.ansD1} : tout le monde te prend au sérieux, adversaires +${Math.round((bonusReputation(C.ansD1) - 1) * 100)} %.` : ''}</div>
+      <details class="pm-plus"><summary>Plus d’infos</summary><div class="pm-detail">${STYLES[opp.style].txt}. Météo : ${met.txt.toLowerCase()}.${C.ansD1 ? ` Réputation ${C.ansD1} : tout le monde te prend au sérieux, adversaires +${Math.round((bonusReputation(C.ansD1) - 1) * 100)} %.` : ''}</div></details>
       ${infirmerieHTML()}
       <button class="btn gros large" id="bJouer">${COOP && C.coop.relais ? 'Jouer la 2e mi-temps' : COOP ? 'Jouer la 1re mi-temps' : ligue ? 'Jouer le match' : 'Jouer le ' + m.tour.toLowerCase()}</button>
     </div>
@@ -4180,6 +4265,7 @@ function effectif() {
   brancher();
   document.querySelectorAll('[data-f]').forEach(b => (b.onclick = () => { Son.clic(); FILTRE = b.dataset.f; effectif(); }));
   document.querySelectorAll('.grille-cartes .carte').forEach(b => (b.onclick = () => ficheCarte(+b.dataset.id)));
+  document.querySelectorAll('[data-joueur]').forEach(b => (b.onclick = e => { if (e.target.closest('button,.vendre,.j-btns')) return; ficheJoueur(+b.dataset.joueur); }));
 }
 const etoilesQ = q => '<span class="pot">' + Array.from({ length: 5 }, (_, i) => `<i class="${i < q ? 'on' : ''}"></i>`).join('') + '</span>';
 function joueurs(segs) {
@@ -4188,7 +4274,7 @@ function joueurs(segs) {
   liste.sort((a, b) => (ordre[a.j.l] ?? 2) - (ordre[b.j.l] ?? 2));
   vue(`<div class="page">${segs}
     <p class="astuce">${liste.length} joueurs. Chaque joueur apporte ses cartes ; sa note s’ajoute à leur valeur. Ils progressent en jouant (barre d’expérience) ; après ${CADRE_MATCHS} matchs joués, un joueur devient cadre (+1).${ouvert ? '' : ' Les ventes se font pendant le mercato.'}</p>
-    ${liste.map(({ j, i }) => { const cs = C.cartes.filter(c => c.ji === i); return `<div class="joueur">${portraitSVG(j, 42)}<div class="j-id"><b class="lil">${pastilleK(j.k)} ${j.nom}${estCadre(j) ? ' <em class="tag or">cadre</em>' : ''}${j.recrue ? ' <em class="tag">recrue</em>' : j.formé ? ' <em class="tag">formé</em>' : ''}</b><small>${j.p}${j.age ? ` · ${j.age} ans` : ''}${j.note ? ` · note +${j.note}` : ''}${j.buts ? ` · ${j.buts} but${j.buts > 1 ? 's' : ''}` : ''}</small>${etatSaison(j, i)}${j.note < NOTE_MAX ? `<div class="xp" title="Expérience"><i style="transform:scaleX(${Math.min(1, (j.xp || 0) / seuilXP(j.note))})"></i></div>` : ''}</div><div class="j-cartes">${cs.map(c => `<span class="mini-t r-${c.r}">${img(ICT[c.t])}</span>`).join('')}</div>${ouvert ? `<button class="btn sec petit" data-vj="${i}">Vendre ${valeurJoueur(i)} ${img('piece', 'mini-piece')}</button>` : ''}</div>`; }).join('')}
+    ${liste.map(({ j, i }) => { const cs = C.cartes.filter(c => c.ji === i); return `<div class="joueur" data-joueur="${i}">${portraitSVG(j, 42)}<div class="j-id"><b class="lil">${pastilleK(j.k)} ${j.nom}${estCadre(j) ? ' <em class="tag or">cadre</em>' : ''}${j.recrue ? ' <em class="tag">recrue</em>' : j.formé ? ' <em class="tag">formé</em>' : ''}</b><small>${j.p}${j.age ? ` · ${j.age} ans` : ''}${j.note ? ` · note +${j.note}` : ''}${j.buts ? ` · ${j.buts} but${j.buts > 1 ? 's' : ''}` : ''}</small>${etatSaison(j, i)}${j.note < NOTE_MAX ? `<div class="xp" title="Expérience"><i style="transform:scaleX(${Math.min(1, (j.xp || 0) / seuilXP(j.note))})"></i></div>` : ''}</div><div class="j-cartes">${cs.map(c => `<span class="mini-t r-${c.r}">${img(ICT[c.t])}</span>`).join('')}</div>${ouvert ? `<button class="btn sec petit" data-vj="${i}">Vendre ${valeurJoueur(i)} ${img('piece', 'mini-piece')}</button>` : ''}</div>`; }).join('')}
   </div>`);
   document.querySelectorAll('[data-vj]').forEach(b => (b.onclick = () => {
     const i = +b.dataset.vj, j = C.effectif[i], err = peutVendre(i);
@@ -4196,6 +4282,7 @@ function joueurs(segs) {
     modal(`<h1 class="lil">Vendre ${j.nom} ?</h1><p>Il part avec ses ${C.cartes.filter(c => c.ji === i).length} cartes. Tu touches ${valeurJoueur(i)} pièces.</p><div class="btns"><button class="btn" id="mOui">Vendre</button><button class="btn sec" id="mNon">Garder</button></div>`, () => {
       $('#mOui').onclick = () => { const p = vendreJoueur(i); Son.piece(); fermerModal(); toast(`${j.nom} vendu : +${p} pièces`); maj(); }; $('#mNon').onclick = fermerModal; });
   }));
+  document.querySelectorAll('[data-joueur]').forEach(b => (b.onclick = e => { if (e.target.closest('button,[data-vj]')) return; ficheJoueur(+b.dataset.joueur); }));
 }
 function mercato(segs) {
   const f = fenetreMercato(), M = C.mercato;
@@ -4234,6 +4321,32 @@ function ficheCarte(id) {
 }
 
 // ---------- Boutique ----------
+// améliorer ses cartes : +2 points par niveau, jusqu'au maximum de la rareté
+const coutEntr = c => RARETES[c.r].prix * c.niv;
+const entrainables = () => C.cartes.filter(c => !TYPES[c.t].consigne && c.niv < RARETES[c.r].max);
+function entrainerCarte(id) {
+  const c = C.cartes.find(x => x.id === id); if (!c || TYPES[c.t].consigne || c.niv >= RARETES[c.r].max) return;
+  const p = coutEntr(c); if (C.pieces < p) return toast('Pas assez de pièces');
+  C.pieces -= p; c.niv++; Son.piece(); sauver(); toast(`${TYPES[c.t].nom} de ${C.effectif[c.ji].nom.replace(/^[A-ZÉÈÀ]\.\s*/, '')} : niveau ${c.niv} !`); maj();
+}
+function ligneAmelioration(c) {
+  const p = coutEntr(c), j = C.effectif[c.ji];
+  return `<div class="up-ligne"><span class="up-ic k-${(j && j.k) || 'bleu'} r-${c.r}">${img(ICT[c.t])}<b class="lil">${valeurCarte(c)}</b></span><div class="up-t"><b>${TYPES[c.t].nom}${c.sp ? ` · ${SPECIAUX[c.t].nom}` : ''}</b><small>${j ? j.nom : ''} · niveau ${c.niv} → ${c.niv + 1} · ${valeurCarte(c)} → ${valeurCarte(c) + 2} pts</small></div><button class="btn prix" data-up="${c.id}" ${C.pieces < p ? 'disabled' : ''}>${p} ${img('piece', 'mini-piece')}</button></div>`;
+}
+function ameliorationsHTML() {
+  // en tête : les cartes que tu joues le plus (selon le carnet), puis les plus fortes
+  const jouees = (C.carnet && C.carnet.parCarte) || {};
+  const L = entrainables().sort((a, b) => (jouees[b.id] || 0) - (jouees[a.id] || 0) || valeurCarte(b) - valeurCarte(a)).slice(0, 4);
+  if (!L.length) return '';
+  return `<h2 class="lil">Améliorer tes cartes</h2><div class="ups">${L.map(ligneAmelioration).join('')}</div><button class="btn sec large" id="bToutes">Voir toutes les cartes (${entrainables().length})</button>`;
+}
+function toutesAmeliorations() {
+  const L = entrainables().sort((a, b) => valeurCarte(b) - valeurCarte(a));
+  modal(`<h1 class="lil">Améliorer une carte</h1><p class="petit">+2 points par niveau, pour toujours. ${C.pieces} pièces disponibles.</p><div class="ups liste">${L.map(ligneAmelioration).join('')}</div><div class="btns"><button class="btn sec" id="upOk">Fermer</button></div>`, () => {
+    $('#upOk').onclick = fermerModal;
+    document.querySelectorAll('.boite [data-up]').forEach(bt => (bt.onclick = () => { entrainerCarte(+bt.dataset.up); toutesAmeliorations(); }));
+  });
+}
 const prixFiche = id => prixNiveau(C.niveaux[id] || 1);
 const comboFavori = () => { const K = C.carnet && C.carnet.combos; if (!K) return null; const e = Object.entries(K).filter(([id]) => comboPar(id) && ficheAmeliorable(comboPar(id))).sort((a, b) => b[1] - a[1])[0]; return e ? comboPar(e[0]) : null; };
 function choisirFiche() {
@@ -4285,9 +4398,12 @@ function boutique() {
       ${offre('fiche', 'tactique', 'Fiche tactique au choix', 'La combinaison de ton choix gagne +0,5 au multiplicateur et +5 points. Dès 60 pièces', 60, b.achete.fiche)}
       ${offre('carte', ICT[b.carte.t], `Booster ${RARETES[b.carte.r].nom.toLowerCase()}`, `Une carte ${TYPES[b.carte.t].nom} ${RARETES[b.carte.r].nom.toLowerCase()} pour ton paquet, à ouvrir`, b.carte.prix, b.achete.carte).replace(`${img(ICT[b.carte.t], 'of-ic')}`, `<span class="of-booster">${boosterSVG(b.carte.r, 44)}</span>`)}
     </div>
+    ${ameliorationsHTML()}
     ${C.stars.length >= MAX_STARS ? '<p class="astuce">Tes 5 places de stars sont prises : en achetant une nouvelle star, tu choisis laquelle elle remplace (l’ancienne est revendue à moitié prix).</p>' : ''}
-    <p class="astuce">Pour entraîner ou retirer une carte, touche-la dans l'onglet Effectif.</p>
+    <p class="astuce">Pour retirer une carte de ton paquet, touche-la dans l'onglet Effectif.</p>
   </div>`);
+  document.querySelectorAll('[data-up]').forEach(bt => (bt.onclick = () => entrainerCarte(+bt.dataset.up)));
+  const vt = $('#bToutes'); if (vt) vt.onclick = () => { Son.clic(); toutesAmeliorations(); };
   document.querySelectorAll('.offre [data-k]').forEach(bt => (bt.onclick = () => {
     const k = bt.dataset.k;
     if (k === 'star') { const p = PRIX_STAR[st.r]; if (C.pieces < p) return; if (C.stars.length >= MAX_STARS) return remplacerStar(st); C.pieces -= p; C.stars.push(st.id); toast(`${st.nom} rejoint le club !`); }
@@ -5253,6 +5369,7 @@ async function contact(fn) { fn(); const l = Son.latence() * 1000; if (l > 15) a
 function poser(o, x, y) {
   const dx = x - o.x, dy = y - o.y; o.x = x; o.y = y;
   const [sx, sy] = proj(x, y); o.g.setAttribute('transform', `translate(${sx.toFixed(1)},${sy.toFixed(1)})`);
+  if (o.tag) o.tag.setAttribute('transform', `translate(${sx.toFixed(1)},${(sy - 16).toFixed(1)})`);
   const d = Math.hypot(dx, dy * 1.9);
   if (o.joueur && d > 0.05) {
     // il se tourne en douceur vers sa course, et ses jambes et ses bras battent la mesure
@@ -5487,12 +5604,12 @@ function jeton(sc, x, y, o) {
   el('path', { d: 'M-1.9 -1.9 A2.75 2.75 0 0 1 3 -0.9 L3 0.9 A2.75 2.75 0 0 1 -1.9 1.9 Z', fill: CHEVEUX[(o.num || x | 0) % CHEVEUX.length] }, corps); // cheveux (le visage regarde vers l'avant)
   if (o.num != null && !o.part) { const b = el('g', { transform: 'translate(5.2,4.6)', class: 'tk-badge' }, g); el('circle', { r: 3.1, fill: '#120a33', stroke: o.c1, 'stroke-width': 0.8 }, b); const t = el('text', { y: 1.5, class: 'tk-num', fill: '#fff' }, b); t.textContent = o.num; }
   if (o.nom) {
-    const tag = el('g', { class: 'tk-tag', transform: 'translate(0,-16)' }, g), w = o.nom.length * 3.3 + 8;
+    const tag = el('g', { class: 'tk-tag', transform: 'translate(0,-16)' }, sc.etiquettes || g), w = o.nom.length * 3.3 + 8; // les noms passent au-dessus de tous les joueurs
     el('rect', { x: -w / 2, y: -5, width: w, height: 9, rx: 4.5, fill: '#120a33', stroke: '#ffd23f', 'stroke-width': 0.6 }, tag);
     const t = el('text', { y: 1.8, class: 'tk-nom' }, tag); t.textContent = o.nom;
     var etiquette = (nom) => { const w2 = nom.length * 3.3 + 8; tag.firstChild.setAttribute('x', -w2 / 2); tag.firstChild.setAttribute('width', w2); t.textContent = nom; };
   }
-  const j = { g, saut, corps, membres: [jg, jd, bg, bd], x, y, joueur: true, etiquette, ang: o.vers || -90, ancre: { x, y } };
+  const j = { g, saut, corps, membres: [jg, jd, bg, bd], x, y, joueur: true, etiquette, ang: o.vers || -90, ancre: { x, y }, tag: o.nom && sc.etiquettes ? g.ownerDocument && sc.etiquettes.lastChild : null };
   poser(j, x, y); j.corps.setAttribute('transform', `rotate(${j.ang})`); return j;
 }
 
@@ -5539,8 +5656,9 @@ function creerScene(r) {
   const zone = ov.querySelector('.ap-terrain');
   const couche = document.createElement('div'); couche.className = 'ap-cam'; const interieur = document.createElement('div'); interieur.className = 'ap-cam-in'; couche.appendChild(interieur); zone.appendChild(couche);
   const racine = el('svg', { viewBox: '0 0 190 300', class: 'terrain-action', 'aria-label': 'L’action sur le terrain' }, zone);
-  const RES = 1.45, grand = el('svg', { viewBox: '0 0 190 300', class: 'terrain-cam' }, interieur);
-  const taille = () => { const r = racine.getBoundingClientRect(); grand.setAttribute('width', (r.width * RES).toFixed(0)); grand.setAttribute('height', (r.height * RES).toFixed(0)); return r.width / 190; };
+  // le grand dessin couvre aussi les tribunes (de -60 à +60 autour du terrain) : rien n'est coupé quand la caméra se déplace
+  const RES = 1.45, MARGE = 60, grand = el('svg', { viewBox: `${-MARGE} ${-MARGE} ${190 + 2 * MARGE} ${300 + 2 * MARGE}`, class: 'terrain-cam' }, interieur);
+  const taille = () => { const r = racine.getBoundingClientRect(); grand.setAttribute('width', (r.width * RES * (190 + 2 * MARGE) / 190).toFixed(0)); grand.setAttribute('height', (r.height * RES * (300 + 2 * MARGE) / 300).toFixed(0)); return r.width / 190; };
   let pxU = taille();
   const cam = el('g', {}, grand);
   const decor = dessinerTerrain(cam, domicile.c1 || '#888', domicile.c2 || '#ddd');
@@ -5549,7 +5667,7 @@ function creerScene(r) {
   sc.foule = decor.foule; sc.filetHaut = decor.filetHaut; sc.filetBas = decor.filetBas;
   sc.fxSous = el('g', {}, cam); sc.trace = el('polyline', { fill: 'none', stroke: '#fff', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.45 }, cam);
   sc.calque = el('g', {}, cam);
-  const calqueBallon = el('g', {}, cam); sc.fx = el('g', {}, cam);
+  const calqueBallon = el('g', {}, cam); sc.fx = el('g', {}, cam); sc.etiquettes = el('g', {}, cam);
   const meteo = meteoScene(racine, S.meteo);
 
   // mes joueurs (ceux qui ont une carte), à leur poste
@@ -5607,7 +5725,7 @@ function creerScene(r) {
     const ox = K.shake ? hasardFx(-K.shake, K.shake) : 0, oy = K.shake ? hasardFx(-K.shake, K.shake) : 0;
     K.shake = K.shake > 0.05 ? K.shake * Math.exp(-brut / 140) : 0;
     if (!pxU) pxU = taille();
-    interieur.style.transform = `translate3d(${((95 - (cx - ox) * K.z) * pxU).toFixed(2)}px,${((150 - (cy - oy) * K.z) * pxU).toFixed(2)}px,0) scale(${(K.z / RES).toFixed(4)})`;
+    interieur.style.transform = `translate3d(${((95 - (cx - ox + MARGE) * K.z) * pxU).toFixed(2)}px,${((150 - (cy - oy + MARGE) * K.z) * pxU).toFixed(2)}px,0) scale(${(K.z / RES).toFixed(4)})`;
     // traînée du ballon quand il va vite
     hist.push([sx, sy - (B.h || 0)]); if (hist.length > 7) hist.shift();
     const v = Math.hypot(hist[hist.length - 1][0] - hist[0][0], hist[hist.length - 1][1] - hist[0][1]);
@@ -5655,7 +5773,7 @@ function creerScene(r) {
   demarrerAnim();
   const legende = ov.querySelector('#apLeg');
   sc.dire = (x, y, txt) => { legende.textContent = txt; legende.classList.remove('ta-pop'); void legende.offsetWidth; legende.classList.add('ta-pop'); };
-  sc.actif = o => { sc.calque.querySelectorAll('.tk.actif').forEach(e => e.classList.remove('actif')); if (o) o.g.classList.add('actif'); };
+  sc.actif = o => { sc.calque.querySelectorAll('.tk.actif').forEach(e => e.classList.remove('actif')); sc.etiquettes.querySelectorAll('.tk-tag.on').forEach(e => e.classList.remove('on')); if (o) { o.g.classList.add('actif'); if (o.tag) o.tag.classList.add('on'); } };
   return sc;
 }
 
@@ -5828,7 +5946,7 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
         }
         if (c.t !== 'tete' && v !== 'plongeante') await poseFrappe(moi, 200);
         await contact(touche);
-        sc.tireur = { o: moi, t: c.t, ji: c.ji }; sc.porteur = c.ji;
+        sc.tireur = { o: moi, t: c.t, ji: c.ji, geste: v }; sc.porteur = c.ji; // le ralenti reprendra le même geste
       } else {
         sc.dire(0, 0, phrase('contre', nom));
         const d = plusProche(sc.eux.def, moi); await aller(d, moi.x + 14, moi.y, 300);
@@ -6149,6 +6267,20 @@ async function cameraTV(sc, issue) {
     if (L.length === 2) L.push('capte', 'contre');
     v = unDe(L);
   }
+  // le geste de finition suit l'action : une tête après un centre, une volée, une frappe de loin…
+  const dernier = sc.pts.length ? sc.pts[sc.pts.length - 1].c.t : null, precedent = sc.pts.length > 1 ? sc.pts[sc.pts.length - 2].c.t : null;
+  let geste = 'frappe';
+  if (v !== 'tacle' && v !== 'intercepte') {
+    if (att) {
+      const tt = sc.tireur ? sc.tireur.t : dernier, g0 = sc.tireur && sc.tireur.geste;
+      if (g0) geste = ['plongeante', 'volee', 'tete'].includes(g0) ? g0 : sc.tireur.o && sc.tireur.o.x < 242 ? 'loin' : 'frappe'; else
+      if (tt === 'tete' || dernier === 'tete') geste = Math.random() < 0.3 ? 'plongeante' : 'tete';
+      else if (precedent === 'centre' || dernier === 'centre') geste = Math.random() < 0.7 ? 'volee' : 'frappe';
+      else if (sc.tireur && sc.tireur.o && sc.tireur.o.x < 242) geste = 'loin';
+    } else geste = unDe(['frappe', 'frappe', 'tete', 'loin', 'volee']);
+  }
+  if (v === 'pique' && geste !== 'frappe') v = 'placee'; // le piqué se joue au sol, du pied
+  const NOM_GESTE = { frappe: 'Frappe', loin: 'Frappe de loin', tete: 'Tête', plongeante: 'Tête plongeante', volee: 'Reprise de volée' };
   const haut = v === 'barre' ? true : Math.random() < 0.5, gauche = Math.random() < 0.5, cx = gauche ? 72 : 128, cy = haut ? 117 : 140;
   const eff = v === 'placee' ? (gauche ? -10 : 10) : v === 'capte' || v === 'parade' || v === 'repousse' ? (gauche ? -5 : 5) : 0;
   // abscisse du couloir de tir à une profondeur donnée
@@ -6178,14 +6310,30 @@ async function cameraTV(sc, issue) {
   tvCourir(defs[1], posB.x + 16, posB.y - 8, posB.x, posB.y, 1.0, 1.04, 900, 2);
   const appuis = tween(700, u => { const ph = Math.sin(u * Math.PI * 6); gk.place(100 + ph * 1.2, 149, 0.86); gk.jambes(14, -14); gk.bras(36 + ph * 4, -36 - ph * 4); });
   await attendre(260);
-  // course d'élan : deux, trois appuis
-  await tvCourir(tir, 128, 318, 118, 294, 2.1, 1.95, 620, 2.5);
+  const bandeau = document.createElement('div'); bandeau.className = 'tv-geste lil'; bandeau.textContent = NOM_GESTE[geste]; tv.appendChild(bandeau);
+  const cote = Math.random() < 0.5 ? -1 : 1; // côté d'où vient le centre
+  if (geste === 'frappe') await tvCourir(tir, 128, 318, 118, 294, 2.1, 1.95, 620, 2.5);
+  else if (geste === 'loin') {
+    // il est plus loin, plus gros à l'image : on sent la distance
+    tir.place(134, 336, 2.45); ball.place(110, 300, 1.2); ball.sansTrace();
+    await tvCourir(tir, 134, 336, 122, 312, 2.45, 2.3, 700, 3);
+  } else {
+    // le ballon arrive du côté (centre), le tireur attaque le ballon
+    const tx = geste === 'volee' ? 114 : 110, ty = geste === 'volee' ? 284 : geste === 'plongeante' ? 262 : 250, sy = geste === 'volee' ? 2.0 : 1.85;
+    tir.place(122, 300, sy); ball.place(cote < 0 ? -24 : 224, 236, 0.8, 34); ball.sansTrace();
+    const course = tvCourir(tir, 122, 300, tx + (geste === 'volee' ? 6 : 2), geste === 'volee' ? 292 : 276, sy, sy, 560, 2);
+    Son.vent && Son.vent();
+    await tvTir(ball, tx, ty, 640, { lob: geste === 'volee' ? 26 : 18, s1: 1.0, prof: 278 });
+    await course;
+    if (geste === 'tete') await tween(200, u => { tir.place(tir.x, 276 - 24 * Math.sin(u * Math.PI / 2), sy * (1 + 0.08 * u)); tir.bras(-70 * u, 70 * u); tir.jambes(25 * u, -10 * u); });
+    if (geste === 'plongeante') await tween(180, u => { tir.place(tir.x - cote * 10 * u, 276 - 4 * u, sy, cote * 70 * doux(u)); tir.bras(-120 * u, 120 * u); });
+  }
   await appuis;
   const fin = async () => { ANIM.continu.delete(trier); };
 
   // ---- mini-jeu : l'image se fige juste avant la frappe ----
   if (v === 'fige') {
-    await tween(260, u => { tir.jambes(-40 * u, 18 * u); tir.bras(-30 * u, 50 * u); tir.place(118 - 3 * u, 294 - 2 * u, 1.95); });
+    if (geste === 'frappe' || geste === 'loin') await tween(260, u => { tir.jambes(-40 * u, 18 * u); tir.bras(-30 * u, 50 * u); tir.place(tir.x - 3 * u / 4, tir.y - 2 * u / 4, tir.s); });
     tv.classList.add('fige');
     const f = document.createElement('div'); f.className = 'tv-fige lil'; f.innerHTML = att ? 'À toi de tirer !<small>Choisis où frapper</small>' : 'À toi d’arrêter !<small>Lis le tireur</small>';
     tv.appendChild(f); Son.oh && Son.oh();
@@ -6193,10 +6341,16 @@ async function cameraTV(sc, issue) {
     await attendre(650); fin();
     return false;
   }
-  const lent0 = LENT, ralenti = () => { LENT = LENT * 1.25; }, normal = () => { LENT = Math.min(LENT, lent0); };
+  const lent0 = LENT, normal = () => { LENT = Math.min(LENT, lent0); };
   const nomBut = att ? nomTir : S.eq.ia.court;
   const armer = () => tween(170, u => { tir.jambes(-42 * u, 15 * u); tir.bras(-25 * u, 45 * u); });
-  const frapper = async () => { await armer(); await contact(() => Son.frappe()); tween(220, u => { tir.jambes(-42 + 120 * doux(u), 15 - 10 * u); tir.place(115, 292 - 3 * u, 1.95); }); ralenti(); };
+  const frapper = async () => {
+    if (geste === 'tete') { await contact(() => Son.touche()); tween(200, u => { tir.place(tir.x, tir.y + 4 * Math.sin(u * Math.PI), tir.s); }); }
+    else if (geste === 'plongeante') { await contact(() => Son.touche()); tween(300, u => tir.place(tir.x - 2 * u, tir.y + 10 * u, tir.s, tir.rot)); }
+    else if (geste === 'volee') { await tween(140, u => { tir.jambes(-50 * u, 20 * u); tir.place(tir.x, tir.y, tir.s, -18 * u); }); await contact(() => Son.frappe()); tween(220, u => { tir.jambes(-50 + 140 * doux(u), 20); tir.place(tir.x, tir.y, tir.s, -18 + 10 * u); }); }
+    else { await armer(); await contact(() => Son.frappe()); tween(220, u => { tir.jambes(-42 + 120 * doux(u), 15 - 10 * u); tir.place(tir.x - 3 * u, tir.y - 3 * u, tir.s); }); }
+    LENT = LENT * (geste === 'loin' ? 1.5 : 1.25);
+  };
   const tomber = (J, cote) => tween(420, u => { J.place(J.x + cote * 0.4, J.y + 0.3, J.s, cote * 55 * doux(u)); J.bras(-60 * u, 60 * u); });
 
   // ---- le ballon ne part même pas : tacle ou interception devant le tireur ----

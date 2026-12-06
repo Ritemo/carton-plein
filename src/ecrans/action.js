@@ -44,6 +44,7 @@ async function contact(fn) { fn(); const l = Son.latence() * 1000; if (l > 15) a
 function poser(o, x, y) {
   const dx = x - o.x, dy = y - o.y; o.x = x; o.y = y;
   const [sx, sy] = proj(x, y); o.g.setAttribute('transform', `translate(${sx.toFixed(1)},${sy.toFixed(1)})`);
+  if (o.tag) o.tag.setAttribute('transform', `translate(${sx.toFixed(1)},${(sy - 16).toFixed(1)})`);
   const d = Math.hypot(dx, dy * 1.9);
   if (o.joueur && d > 0.05) {
     // il se tourne en douceur vers sa course, et ses jambes et ses bras battent la mesure
@@ -278,12 +279,12 @@ function jeton(sc, x, y, o) {
   el('path', { d: 'M-1.9 -1.9 A2.75 2.75 0 0 1 3 -0.9 L3 0.9 A2.75 2.75 0 0 1 -1.9 1.9 Z', fill: CHEVEUX[(o.num || x | 0) % CHEVEUX.length] }, corps); // cheveux (le visage regarde vers l'avant)
   if (o.num != null && !o.part) { const b = el('g', { transform: 'translate(5.2,4.6)', class: 'tk-badge' }, g); el('circle', { r: 3.1, fill: '#120a33', stroke: o.c1, 'stroke-width': 0.8 }, b); const t = el('text', { y: 1.5, class: 'tk-num', fill: '#fff' }, b); t.textContent = o.num; }
   if (o.nom) {
-    const tag = el('g', { class: 'tk-tag', transform: 'translate(0,-16)' }, g), w = o.nom.length * 3.3 + 8;
+    const tag = el('g', { class: 'tk-tag', transform: 'translate(0,-16)' }, sc.etiquettes || g), w = o.nom.length * 3.3 + 8; // les noms passent au-dessus de tous les joueurs
     el('rect', { x: -w / 2, y: -5, width: w, height: 9, rx: 4.5, fill: '#120a33', stroke: '#ffd23f', 'stroke-width': 0.6 }, tag);
     const t = el('text', { y: 1.8, class: 'tk-nom' }, tag); t.textContent = o.nom;
     var etiquette = (nom) => { const w2 = nom.length * 3.3 + 8; tag.firstChild.setAttribute('x', -w2 / 2); tag.firstChild.setAttribute('width', w2); t.textContent = nom; };
   }
-  const j = { g, saut, corps, membres: [jg, jd, bg, bd], x, y, joueur: true, etiquette, ang: o.vers || -90, ancre: { x, y } };
+  const j = { g, saut, corps, membres: [jg, jd, bg, bd], x, y, joueur: true, etiquette, ang: o.vers || -90, ancre: { x, y }, tag: o.nom && sc.etiquettes ? g.ownerDocument && sc.etiquettes.lastChild : null };
   poser(j, x, y); j.corps.setAttribute('transform', `rotate(${j.ang})`); return j;
 }
 
@@ -330,8 +331,9 @@ function creerScene(r) {
   const zone = ov.querySelector('.ap-terrain');
   const couche = document.createElement('div'); couche.className = 'ap-cam'; const interieur = document.createElement('div'); interieur.className = 'ap-cam-in'; couche.appendChild(interieur); zone.appendChild(couche);
   const racine = el('svg', { viewBox: '0 0 190 300', class: 'terrain-action', 'aria-label': 'L’action sur le terrain' }, zone);
-  const RES = 1.45, grand = el('svg', { viewBox: '0 0 190 300', class: 'terrain-cam' }, interieur);
-  const taille = () => { const r = racine.getBoundingClientRect(); grand.setAttribute('width', (r.width * RES).toFixed(0)); grand.setAttribute('height', (r.height * RES).toFixed(0)); return r.width / 190; };
+  // le grand dessin couvre aussi les tribunes (de -60 à +60 autour du terrain) : rien n'est coupé quand la caméra se déplace
+  const RES = 1.45, MARGE = 60, grand = el('svg', { viewBox: `${-MARGE} ${-MARGE} ${190 + 2 * MARGE} ${300 + 2 * MARGE}`, class: 'terrain-cam' }, interieur);
+  const taille = () => { const r = racine.getBoundingClientRect(); grand.setAttribute('width', (r.width * RES * (190 + 2 * MARGE) / 190).toFixed(0)); grand.setAttribute('height', (r.height * RES * (300 + 2 * MARGE) / 300).toFixed(0)); return r.width / 190; };
   let pxU = taille();
   const cam = el('g', {}, grand);
   const decor = dessinerTerrain(cam, domicile.c1 || '#888', domicile.c2 || '#ddd');
@@ -340,7 +342,7 @@ function creerScene(r) {
   sc.foule = decor.foule; sc.filetHaut = decor.filetHaut; sc.filetBas = decor.filetBas;
   sc.fxSous = el('g', {}, cam); sc.trace = el('polyline', { fill: 'none', stroke: '#fff', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.45 }, cam);
   sc.calque = el('g', {}, cam);
-  const calqueBallon = el('g', {}, cam); sc.fx = el('g', {}, cam);
+  const calqueBallon = el('g', {}, cam); sc.fx = el('g', {}, cam); sc.etiquettes = el('g', {}, cam);
   const meteo = meteoScene(racine, S.meteo);
 
   // mes joueurs (ceux qui ont une carte), à leur poste
@@ -398,7 +400,7 @@ function creerScene(r) {
     const ox = K.shake ? hasardFx(-K.shake, K.shake) : 0, oy = K.shake ? hasardFx(-K.shake, K.shake) : 0;
     K.shake = K.shake > 0.05 ? K.shake * Math.exp(-brut / 140) : 0;
     if (!pxU) pxU = taille();
-    interieur.style.transform = `translate3d(${((95 - (cx - ox) * K.z) * pxU).toFixed(2)}px,${((150 - (cy - oy) * K.z) * pxU).toFixed(2)}px,0) scale(${(K.z / RES).toFixed(4)})`;
+    interieur.style.transform = `translate3d(${((95 - (cx - ox + MARGE) * K.z) * pxU).toFixed(2)}px,${((150 - (cy - oy + MARGE) * K.z) * pxU).toFixed(2)}px,0) scale(${(K.z / RES).toFixed(4)})`;
     // traînée du ballon quand il va vite
     hist.push([sx, sy - (B.h || 0)]); if (hist.length > 7) hist.shift();
     const v = Math.hypot(hist[hist.length - 1][0] - hist[0][0], hist[hist.length - 1][1] - hist[0][1]);
@@ -446,7 +448,7 @@ function creerScene(r) {
   demarrerAnim();
   const legende = ov.querySelector('#apLeg');
   sc.dire = (x, y, txt) => { legende.textContent = txt; legende.classList.remove('ta-pop'); void legende.offsetWidth; legende.classList.add('ta-pop'); };
-  sc.actif = o => { sc.calque.querySelectorAll('.tk.actif').forEach(e => e.classList.remove('actif')); if (o) o.g.classList.add('actif'); };
+  sc.actif = o => { sc.calque.querySelectorAll('.tk.actif').forEach(e => e.classList.remove('actif')); sc.etiquettes.querySelectorAll('.tk-tag.on').forEach(e => e.classList.remove('on')); if (o) { o.g.classList.add('actif'); if (o.tag) o.tag.classList.add('on'); } };
   return sc;
 }
 
@@ -619,7 +621,7 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
         }
         if (c.t !== 'tete' && v !== 'plongeante') await poseFrappe(moi, 200);
         await contact(touche);
-        sc.tireur = { o: moi, t: c.t, ji: c.ji }; sc.porteur = c.ji;
+        sc.tireur = { o: moi, t: c.t, ji: c.ji, geste: v }; sc.porteur = c.ji; // le ralenti reprendra le même geste
       } else {
         sc.dire(0, 0, phrase('contre', nom));
         const d = plusProche(sc.eux.def, moi); await aller(d, moi.x + 14, moi.y, 300);

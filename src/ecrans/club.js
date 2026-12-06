@@ -68,6 +68,21 @@ function etatSaison(j, i) {
   else if (j.touche) t.push('<em class="tag orange">touché −2</em>');
   return t.length ? `<div class="j-etat">${t.join('')}</div>` : '';
 }
+// fiche d'un joueur : portrait, carrière, caractère, et toutes ses cartes (touchables pour les entraîner)
+function ficheJoueur(i) {
+  const j = C.effectif[i]; if (!j) return;
+  Son.clic();
+  const cs = C.cartes.filter(c => c.ji === i), car = caractere(j, i);
+  modal(`<div class="fj-haut">${portraitSVG(j, 74)}<div><h1 class="lil">${j.nom}</h1><p class="petit">${j.p}${j.age ? ` · ${j.age} ans` : ''} · note +${j.note || 0}${car !== 'normal' ? ` · ${CARACTERES[car].nom.toLowerCase()}` : ''}</p>
+      <div class="fj-stats"><span><b class="lil">${j.matchs || 0}</b>matchs</span><span><b class="lil">${j.buts || 0}</b>buts</span><span><b class="lil">${cs.length}</b>cartes</span>${j.jaunes ? `<span><b class="lil">${j.jaunes}/3</b>jaunes</span>` : ''}</div></div></div>
+    ${j.note < NOTE_MAX ? `<div class="xp large" title="Expérience"><i style="transform:scaleX(${Math.min(1, (j.xp || 0) / seuilXP(j.note))})"></i></div><p class="petit centre">Expérience vers la note +${(j.note || 0) + 1}</p>` : ''}
+    <h2 class="lil">Ses cartes</h2><div class="fj-cartes">${cs.map(c => carteHTML(c, { portrait: false, tag: 'button', cls: 'fj-c' })).join('') || '<p class="petit">Aucune carte.</p>'}</div>
+    <p class="petit centre">Touche une carte pour l’entraîner (+2 points par niveau).</p>
+    <div class="btns"><button class="btn sec" id="fjOk">Fermer</button></div>`, () => {
+    $('#fjOk').onclick = fermerModal;
+    document.querySelectorAll('.fj-cartes .carte').forEach(b => (b.onclick = () => ficheCarte(+b.dataset.id)));
+  });
+}
 function carteHTML(c, opts) {
   opts = opts || {};
   const T = TYPES[c.t], j = C.effectif[c.ji], v = c.val != null ? c.val : valeurCarte(c);
@@ -297,7 +312,8 @@ function barreHaut() {
 
 // ---------- Vestiaire ----------
 function vestiaire() {
-  initSaga();
+  initSaga(); reequilibrerInfras();
+  if (C.infraMsg) { C.infraMsg = false; sauver(); setTimeout(() => modal(`${img('chantier', 'grande-ic')}<h1 class="lil">Bonne nouvelle !</h1><p>Le prix des installations a baissé, et elles rapportent plus. Le club te rembourse la différence sur ce que tu as déjà construit : <b>+${C.infraReeq} pièces</b>.</p><div class="btns"><button class="btn" id="rbOk">Merci !</button></div>`, () => ($('#rbOk').onclick = () => { Son.piece(); fermerModal(); maj(); })), 300); }
   const m = prochainMatch();
   if (!m) return finDeSaison();
   const dl = dilemmeDuJour();
@@ -333,7 +349,7 @@ function vestiaire() {
       <div class="pm-affiche"><div class="pm-club">${blason(moi, 64)}<b class="lil">${moi.nom}</b><small>${ligue ? `${rang}e · ${l.pts} pts` : nomDiv(C.div)}</small></div><div class="pm-vs lil">VS</div><div class="pm-club">${blason(opp, 64)}<b class="lil">${opp.nom}</b><small>${sousOpp}</small></div></div>
       ${rv ? `<div class="pm-rv">${rv.raison}. Une victoire : +12 pièces et la confiance du président.</div>` : ''}
       <div class="pm-infos">${h2 ? `<span class="chip">${img('poignee')}Face à face ${bilanFace(opp.id)}</span>` : ''}<span class="chip">${img('tactique')}${STYLES[opp.style].nom}</span><span class="chip">${img(met.ic)}${met.nom}</span>${rep}</div>
-      <div class="pm-detail">${STYLES[opp.style].txt}. Météo : ${met.txt.toLowerCase()}.${C.ansD1 ? ` Réputation ${C.ansD1} : tout le monde te prend au sérieux, adversaires +${Math.round((bonusReputation(C.ansD1) - 1) * 100)} %.` : ''}</div>
+      <details class="pm-plus"><summary>Plus d’infos</summary><div class="pm-detail">${STYLES[opp.style].txt}. Météo : ${met.txt.toLowerCase()}.${C.ansD1 ? ` Réputation ${C.ansD1} : tout le monde te prend au sérieux, adversaires +${Math.round((bonusReputation(C.ansD1) - 1) * 100)} %.` : ''}</div></details>
       ${infirmerieHTML()}
       <button class="btn gros large" id="bJouer">${COOP && C.coop.relais ? 'Jouer la 2e mi-temps' : COOP ? 'Jouer la 1re mi-temps' : ligue ? 'Jouer le match' : 'Jouer le ' + m.tour.toLowerCase()}</button>
     </div>
@@ -430,6 +446,7 @@ function effectif() {
   brancher();
   document.querySelectorAll('[data-f]').forEach(b => (b.onclick = () => { Son.clic(); FILTRE = b.dataset.f; effectif(); }));
   document.querySelectorAll('.grille-cartes .carte').forEach(b => (b.onclick = () => ficheCarte(+b.dataset.id)));
+  document.querySelectorAll('[data-joueur]').forEach(b => (b.onclick = e => { if (e.target.closest('button,.vendre,.j-btns')) return; ficheJoueur(+b.dataset.joueur); }));
 }
 const etoilesQ = q => '<span class="pot">' + Array.from({ length: 5 }, (_, i) => `<i class="${i < q ? 'on' : ''}"></i>`).join('') + '</span>';
 function joueurs(segs) {
@@ -438,7 +455,7 @@ function joueurs(segs) {
   liste.sort((a, b) => (ordre[a.j.l] ?? 2) - (ordre[b.j.l] ?? 2));
   vue(`<div class="page">${segs}
     <p class="astuce">${liste.length} joueurs. Chaque joueur apporte ses cartes ; sa note s’ajoute à leur valeur. Ils progressent en jouant (barre d’expérience) ; après ${CADRE_MATCHS} matchs joués, un joueur devient cadre (+1).${ouvert ? '' : ' Les ventes se font pendant le mercato.'}</p>
-    ${liste.map(({ j, i }) => { const cs = C.cartes.filter(c => c.ji === i); return `<div class="joueur">${portraitSVG(j, 42)}<div class="j-id"><b class="lil">${pastilleK(j.k)} ${j.nom}${estCadre(j) ? ' <em class="tag or">cadre</em>' : ''}${j.recrue ? ' <em class="tag">recrue</em>' : j.formé ? ' <em class="tag">formé</em>' : ''}</b><small>${j.p}${j.age ? ` · ${j.age} ans` : ''}${j.note ? ` · note +${j.note}` : ''}${j.buts ? ` · ${j.buts} but${j.buts > 1 ? 's' : ''}` : ''}</small>${etatSaison(j, i)}${j.note < NOTE_MAX ? `<div class="xp" title="Expérience"><i style="transform:scaleX(${Math.min(1, (j.xp || 0) / seuilXP(j.note))})"></i></div>` : ''}</div><div class="j-cartes">${cs.map(c => `<span class="mini-t r-${c.r}">${img(ICT[c.t])}</span>`).join('')}</div>${ouvert ? `<button class="btn sec petit" data-vj="${i}">Vendre ${valeurJoueur(i)} ${img('piece', 'mini-piece')}</button>` : ''}</div>`; }).join('')}
+    ${liste.map(({ j, i }) => { const cs = C.cartes.filter(c => c.ji === i); return `<div class="joueur" data-joueur="${i}">${portraitSVG(j, 42)}<div class="j-id"><b class="lil">${pastilleK(j.k)} ${j.nom}${estCadre(j) ? ' <em class="tag or">cadre</em>' : ''}${j.recrue ? ' <em class="tag">recrue</em>' : j.formé ? ' <em class="tag">formé</em>' : ''}</b><small>${j.p}${j.age ? ` · ${j.age} ans` : ''}${j.note ? ` · note +${j.note}` : ''}${j.buts ? ` · ${j.buts} but${j.buts > 1 ? 's' : ''}` : ''}</small>${etatSaison(j, i)}${j.note < NOTE_MAX ? `<div class="xp" title="Expérience"><i style="transform:scaleX(${Math.min(1, (j.xp || 0) / seuilXP(j.note))})"></i></div>` : ''}</div><div class="j-cartes">${cs.map(c => `<span class="mini-t r-${c.r}">${img(ICT[c.t])}</span>`).join('')}</div>${ouvert ? `<button class="btn sec petit" data-vj="${i}">Vendre ${valeurJoueur(i)} ${img('piece', 'mini-piece')}</button>` : ''}</div>`; }).join('')}
   </div>`);
   document.querySelectorAll('[data-vj]').forEach(b => (b.onclick = () => {
     const i = +b.dataset.vj, j = C.effectif[i], err = peutVendre(i);
@@ -446,6 +463,7 @@ function joueurs(segs) {
     modal(`<h1 class="lil">Vendre ${j.nom} ?</h1><p>Il part avec ses ${C.cartes.filter(c => c.ji === i).length} cartes. Tu touches ${valeurJoueur(i)} pièces.</p><div class="btns"><button class="btn" id="mOui">Vendre</button><button class="btn sec" id="mNon">Garder</button></div>`, () => {
       $('#mOui').onclick = () => { const p = vendreJoueur(i); Son.piece(); fermerModal(); toast(`${j.nom} vendu : +${p} pièces`); maj(); }; $('#mNon').onclick = fermerModal; });
   }));
+  document.querySelectorAll('[data-joueur]').forEach(b => (b.onclick = e => { if (e.target.closest('button,[data-vj]')) return; ficheJoueur(+b.dataset.joueur); }));
 }
 function mercato(segs) {
   const f = fenetreMercato(), M = C.mercato;
@@ -484,6 +502,32 @@ function ficheCarte(id) {
 }
 
 // ---------- Boutique ----------
+// améliorer ses cartes : +2 points par niveau, jusqu'au maximum de la rareté
+const coutEntr = c => RARETES[c.r].prix * c.niv;
+const entrainables = () => C.cartes.filter(c => !TYPES[c.t].consigne && c.niv < RARETES[c.r].max);
+function entrainerCarte(id) {
+  const c = C.cartes.find(x => x.id === id); if (!c || TYPES[c.t].consigne || c.niv >= RARETES[c.r].max) return;
+  const p = coutEntr(c); if (C.pieces < p) return toast('Pas assez de pièces');
+  C.pieces -= p; c.niv++; Son.piece(); sauver(); toast(`${TYPES[c.t].nom} de ${C.effectif[c.ji].nom.replace(/^[A-ZÉÈÀ]\.\s*/, '')} : niveau ${c.niv} !`); maj();
+}
+function ligneAmelioration(c) {
+  const p = coutEntr(c), j = C.effectif[c.ji];
+  return `<div class="up-ligne"><span class="up-ic k-${(j && j.k) || 'bleu'} r-${c.r}">${img(ICT[c.t])}<b class="lil">${valeurCarte(c)}</b></span><div class="up-t"><b>${TYPES[c.t].nom}${c.sp ? ` · ${SPECIAUX[c.t].nom}` : ''}</b><small>${j ? j.nom : ''} · niveau ${c.niv} → ${c.niv + 1} · ${valeurCarte(c)} → ${valeurCarte(c) + 2} pts</small></div><button class="btn prix" data-up="${c.id}" ${C.pieces < p ? 'disabled' : ''}>${p} ${img('piece', 'mini-piece')}</button></div>`;
+}
+function ameliorationsHTML() {
+  // en tête : les cartes que tu joues le plus (selon le carnet), puis les plus fortes
+  const jouees = (C.carnet && C.carnet.parCarte) || {};
+  const L = entrainables().sort((a, b) => (jouees[b.id] || 0) - (jouees[a.id] || 0) || valeurCarte(b) - valeurCarte(a)).slice(0, 4);
+  if (!L.length) return '';
+  return `<h2 class="lil">Améliorer tes cartes</h2><div class="ups">${L.map(ligneAmelioration).join('')}</div><button class="btn sec large" id="bToutes">Voir toutes les cartes (${entrainables().length})</button>`;
+}
+function toutesAmeliorations() {
+  const L = entrainables().sort((a, b) => valeurCarte(b) - valeurCarte(a));
+  modal(`<h1 class="lil">Améliorer une carte</h1><p class="petit">+2 points par niveau, pour toujours. ${C.pieces} pièces disponibles.</p><div class="ups liste">${L.map(ligneAmelioration).join('')}</div><div class="btns"><button class="btn sec" id="upOk">Fermer</button></div>`, () => {
+    $('#upOk').onclick = fermerModal;
+    document.querySelectorAll('.boite [data-up]').forEach(bt => (bt.onclick = () => { entrainerCarte(+bt.dataset.up); toutesAmeliorations(); }));
+  });
+}
 const prixFiche = id => prixNiveau(C.niveaux[id] || 1);
 const comboFavori = () => { const K = C.carnet && C.carnet.combos; if (!K) return null; const e = Object.entries(K).filter(([id]) => comboPar(id) && ficheAmeliorable(comboPar(id))).sort((a, b) => b[1] - a[1])[0]; return e ? comboPar(e[0]) : null; };
 function choisirFiche() {
@@ -535,9 +579,12 @@ function boutique() {
       ${offre('fiche', 'tactique', 'Fiche tactique au choix', 'La combinaison de ton choix gagne +0,5 au multiplicateur et +5 points. Dès 60 pièces', 60, b.achete.fiche)}
       ${offre('carte', ICT[b.carte.t], `Booster ${RARETES[b.carte.r].nom.toLowerCase()}`, `Une carte ${TYPES[b.carte.t].nom} ${RARETES[b.carte.r].nom.toLowerCase()} pour ton paquet, à ouvrir`, b.carte.prix, b.achete.carte).replace(`${img(ICT[b.carte.t], 'of-ic')}`, `<span class="of-booster">${boosterSVG(b.carte.r, 44)}</span>`)}
     </div>
+    ${ameliorationsHTML()}
     ${C.stars.length >= MAX_STARS ? '<p class="astuce">Tes 5 places de stars sont prises : en achetant une nouvelle star, tu choisis laquelle elle remplace (l’ancienne est revendue à moitié prix).</p>' : ''}
-    <p class="astuce">Pour entraîner ou retirer une carte, touche-la dans l'onglet Effectif.</p>
+    <p class="astuce">Pour retirer une carte de ton paquet, touche-la dans l'onglet Effectif.</p>
   </div>`);
+  document.querySelectorAll('[data-up]').forEach(bt => (bt.onclick = () => entrainerCarte(+bt.dataset.up)));
+  const vt = $('#bToutes'); if (vt) vt.onclick = () => { Son.clic(); toutesAmeliorations(); };
   document.querySelectorAll('.offre [data-k]').forEach(bt => (bt.onclick = () => {
     const k = bt.dataset.k;
     if (k === 'star') { const p = PRIX_STAR[st.r]; if (C.pieces < p) return; if (C.stars.length >= MAX_STARS) return remplacerStar(st); C.pieces -= p; C.stars.push(st.id); toast(`${st.nom} rejoint le club !`); }
