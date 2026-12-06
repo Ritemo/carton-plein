@@ -3,6 +3,8 @@
 // MATCH (S)
 // =====================================================================
 const DIFF = { 3: 0.85, 2: 1.5, 1: 2.15, j: 0.02, s: 0.1, r: 0.25 };
+// réputation (années en élite) : +15 % la 1re année, puis +5 % par an, plafonné à +30 %
+const bonusReputation = n => (n > 0 ? 1 + Math.min(0.3, 0.15 + 0.05 * (n - 1)) : 1);
 let S = null;
 const NB_TF = 6, CHANGEMENTS = 3, PIOCHE_TF = 3; // après chaque temps fort, on ne pioche que 3 cartes (main pleine à la mi-temps)
 const aStar = id => S && S.stars.includes(id);

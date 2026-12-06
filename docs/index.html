@@ -1314,7 +1314,7 @@ function facteurBrut(id) {
   let base = DIFF[C.div];
   // coupe nationale : un club d'élite reste plus fort, mais pas hors d'atteinte (au plus +30 % sur ta division)
   if (S && S.cup) { const K = COUPES[S.cup.k]; base = S.cup.k === 'nat' ? Math.min(DIFF[C.divisions[id]], DIFF[C.div] * 1.3) * K.diff[S.cup.tour] : K.diff[S.cup.tour]; }
-  return base * (0.88 + 0.3 * clubPar(id).force) * (1 + DIFF.j * C.journee * 9 / Math.max(9, C.calendrier.length)) * (1 + DIFF.s * Math.max(0, C.saison - 1)) * (1 + DIFF.r * (C.ansD1 || 0));
+  return base * (0.88 + 0.3 * clubPar(id).force) * (1 + DIFF.j * C.journee * 9 / Math.max(9, C.calendrier.length)) * (1 + DIFF.s * Math.max(0, C.saison - 1)) * bonusReputation(C.ansD1 || 0);
 }
 
 // ---------- Fin de match côté carrière ----------
@@ -1447,6 +1447,8 @@ function accepterOffre(id) {
 // MATCH (S)
 // =====================================================================
 const DIFF = { 3: 0.85, 2: 1.5, 1: 2.15, j: 0.02, s: 0.1, r: 0.25 };
+// réputation (années en élite) : +15 % la 1re année, puis +5 % par an, plafonné à +30 %
+const bonusReputation = n => (n > 0 ? 1 + Math.min(0.3, 0.15 + 0.05 * (n - 1)) : 1);
 let S = null;
 const NB_TF = 6, CHANGEMENTS = 3, PIOCHE_TF = 3; // après chaque temps fort, on ne pioche que 3 cartes (main pleine à la mi-temps)
 const aStar = id => S && S.stars.includes(id);
@@ -2976,7 +2978,7 @@ function habitudes(P) {
 // force de l'ombre : la difficulté que l'ami affronte dans sa propre carrière, à mi-saison
 function facteurOmbre(P) {
   const cl = clubPar(P.club) || { force: 0.5 };
-  return DIFF[P.div || 3] * (0.88 + 0.3 * cl.force) * (1 + DIFF.j * 4.5) * (1 + DIFF.s * Math.max(0, (P.saison || 1) - 1)) * (1 + DIFF.r * (P.ansD1 || 0));
+  return DIFF[P.div || 3] * (0.88 + 0.3 * cl.force) * (1 + DIFF.j * 4.5) * (1 + DIFF.s * Math.max(0, (P.saison || 1) - 1)) * bonusReputation(P.ansD1 || 0);
 }
 function matchOmbre(P) {
   const H = habitudes(P);
@@ -2987,7 +2989,7 @@ function matchOmbre(P) {
 function matchDefi() {
   const sem = semaineDefi(), g = hacher('defi' + sem), grands = CLUBS.filter(c => c.div === 1 && c.force >= 0.75 && c.id !== C.club);
   const opp = grands[g % grands.length];
-  const f = DIFF[C.div] * (0.88 + 0.3 * opp.force) * (1 + DIFF.s * Math.max(0, C.saison - 1)) * (1 + DIFF.r * (C.ansD1 || 0)) * 1.1;
+  const f = DIFF[C.div] * (0.88 + 0.3 * opp.force) * (1 + DIFF.s * Math.max(0, C.saison - 1)) * bonusReputation(C.ansD1 || 0) * 1.1;
   return { m: { comp: 'defi', opp: opp.id, dom: false, nom: MODES.defi.nom, tour: 'semaine ' + sem.slice(5) }, opts: { graine: g, semaine: sem, facteurFixe: f, defiPts: 0 } };
 }
 // score du défi : la qualité de chaque temps fort (score / objectif, plafonnée) plus les buts
@@ -6467,7 +6469,7 @@ function adversaireTournee(sem, i, k, type) {
 }
 const meteoTournee = (sem, i) => ['pluie', 'vent', 'neige'][Math.floor(tirageCommun('tournee' + sem, 'm' + i) * 3)];
 function facteurTournee(opp, i, type) {
-  return DIFF[C.div] * (0.88 + 0.3 * opp.force) * (1 + DIFF.s * Math.max(0, C.saison - 1)) * (1 + DIFF.r * (C.ansD1 || 0)) * (1 + 0.06 * i) * NOEUDS[type].mod;
+  return DIFF[C.div] * (0.88 + 0.3 * opp.force) * (1 + DIFF.s * Math.max(0, C.saison - 1)) * bonusReputation(C.ansD1 || 0) * (1 + 0.06 * i) * NOEUDS[type].mod;
 }
 
 // ---------- état (dans la sauvegarde : suit le joueur d'un téléphone à l'autre) ----------

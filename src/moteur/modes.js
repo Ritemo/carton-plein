@@ -34,7 +34,7 @@ function habitudes(P) {
 // force de l'ombre : la difficulté que l'ami affronte dans sa propre carrière, à mi-saison
 function facteurOmbre(P) {
   const cl = clubPar(P.club) || { force: 0.5 };
-  return DIFF[P.div || 3] * (0.88 + 0.3 * cl.force) * (1 + DIFF.j * 4.5) * (1 + DIFF.s * Math.max(0, (P.saison || 1) - 1)) * (1 + DIFF.r * (P.ansD1 || 0));
+  return DIFF[P.div || 3] * (0.88 + 0.3 * cl.force) * (1 + DIFF.j * 4.5) * (1 + DIFF.s * Math.max(0, (P.saison || 1) - 1)) * bonusReputation(P.ansD1 || 0);
 }
 function matchOmbre(P) {
   const H = habitudes(P);
@@ -45,7 +45,7 @@ function matchOmbre(P) {
 function matchDefi() {
   const sem = semaineDefi(), g = hacher('defi' + sem), grands = CLUBS.filter(c => c.div === 1 && c.force >= 0.75 && c.id !== C.club);
   const opp = grands[g % grands.length];
-  const f = DIFF[C.div] * (0.88 + 0.3 * opp.force) * (1 + DIFF.s * Math.max(0, C.saison - 1)) * (1 + DIFF.r * (C.ansD1 || 0)) * 1.1;
+  const f = DIFF[C.div] * (0.88 + 0.3 * opp.force) * (1 + DIFF.s * Math.max(0, C.saison - 1)) * bonusReputation(C.ansD1 || 0) * 1.1;
   return { m: { comp: 'defi', opp: opp.id, dom: false, nom: MODES.defi.nom, tour: 'semaine ' + sem.slice(5) }, opts: { graine: g, semaine: sem, facteurFixe: f, defiPts: 0 } };
 }
 // score du défi : la qualité de chaque temps fort (score / objectif, plafonnée) plus les buts

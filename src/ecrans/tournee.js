@@ -43,7 +43,7 @@ function adversaireTournee(sem, i, k, type) {
 }
 const meteoTournee = (sem, i) => ['pluie', 'vent', 'neige'][Math.floor(tirageCommun('tournee' + sem, 'm' + i) * 3)];
 function facteurTournee(opp, i, type) {
-  return DIFF[C.div] * (0.88 + 0.3 * opp.force) * (1 + DIFF.s * Math.max(0, C.saison - 1)) * (1 + DIFF.r * (C.ansD1 || 0)) * (1 + 0.06 * i) * NOEUDS[type].mod;
+  return DIFF[C.div] * (0.88 + 0.3 * opp.force) * (1 + DIFF.s * Math.max(0, C.saison - 1)) * bonusReputation(C.ansD1 || 0) * (1 + 0.06 * i) * NOEUDS[type].mod;
 }
 
 // ---------- état (dans la sauvegarde : suit le joueur d'un téléphone à l'autre) ----------
