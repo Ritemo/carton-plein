@@ -62,7 +62,7 @@ function nouvelleTournee() {
 
 // ---------- carte d'entrée dans le vestiaire ----------
 function carteTourneeHTML() {
-  if (!C || COOP || C.saison === 1 && C.journee < 3) return '';
+  if (!C || COOP || SCEN || C.saison === 1 && C.journee < 3) return '';
   const T = etatTournee(), R = T.run, enCours = R && !R.fini;
   const reste = TOURNEE_ESSAIS - T.essais;
   if (!enCours && reste <= 0) return '';
@@ -189,6 +189,7 @@ function terminerTournee() {
   const T = etatTournee(), R = T.run;
   const pieces = 8 * R.etape + (R.gagne ? 60 : 0);
   C.pieces += pieces; T.meilleur = Math.max(T.meilleur || 0, R.pts);
+  if (R.gagne) C.tourneesGagnees = (C.tourneesGagnees || 0) + 1;
   const p = profil();
   if (urlCloud() && p.pseudo) {
     apiEcrire('defi', { semaine: T.sem, code: p.code, pseudo: p.pseudo, club: clubPar(C.club).nom, score: R.pts }).catch(() => { });

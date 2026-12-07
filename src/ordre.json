@@ -34,6 +34,9 @@
     "ecrans/coop.js",
     "ecrans/entrainement.js",
     "ecrans/tournee.js",
-    "ecrans/selection.js"
+    "ecrans/selection.js",
+    "ecrans/survie.js",
+    "ecrans/scenarios.js",
+    "ecrans/album.js"
   ]
 }

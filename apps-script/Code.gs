@@ -10,7 +10,7 @@
  * Mise à jour du code : Déployer > Gérer les déploiements > crayon > Version : « Nouvelle version » > Déployer.
  *   L'adresse ne change pas.
  */
-const VERSION_SERVEUR = 3;
+const VERSION_SERVEUR = 4;
 const DOSSIER = 'Carton Plein - sauvegardes';
 const MAX_FIL = 300, MAX_MSG = 500, DUREE_SALON = 6 * 3600;
 
@@ -33,7 +33,8 @@ function social_() { const s = lireJSON_('social.json', { fil: [], messages: [],
 function sauverSocial_(s) {
   if (s.fil.length > MAX_FIL) s.fil = s.fil.slice(-MAX_FIL);
   if (s.messages.length > MAX_MSG) s.messages = s.messages.slice(-MAX_MSG);
-  const semaines = Object.keys(s.defis).sort(); while (semaines.length > 8) delete s.defis[semaines.shift()];
+  // on garde les 8 dernières semaines de chaque famille (défi « 2026-50 », Tournée « T2026-50 ») ; les classements permanents (SURVIE) restent
+  ['2', 'T'].forEach(f => { const semaines = Object.keys(s.defis).filter(k => k.charAt(0) === f).sort(); while (semaines.length > 8) delete s.defis[semaines.shift()]; });
   ecrireJSON_('social.json', s);
 }
 

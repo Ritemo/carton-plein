@@ -103,3 +103,35 @@ function enrichirJournal(e, gp, gc, hdm) {
   e.b = noms; e.hdm = hdm || null; e.q = reactionCoach(gp, gc, noms[0]);
   const rv = rivaliteAvec(S.opp); if (rv && gp > gc) e.revanche = true;
 }
+
+// =====================================================================
+// TROPHÉES INDIVIDUELS : meilleur buteur, homme de la saison, révélation, Ballon d'or
+// =====================================================================
+// Tout se lit dans le journal de la saison (buteurs et homme du match de chaque rencontre).
+const DISTINCTIONS = {
+  ballonor: { nom: 'Ballon d’or', ic: 'trophee' },
+  buteur: { nom: 'Meilleur buteur du club', ic: 'ballon' },
+  homme: { nom: 'Homme de la saison', ic: 'etoile' },
+  revelation: { nom: 'Révélation de l’année', ic: 'fusee' }
+};
+function distinctionsSaison(rang) {
+  const s = C.saison, E = (C.journal || []).filter(e => e.s === s && e.pays === C.pays);
+  const buts = {}, hdm = {};
+  E.forEach(e => { (e.b || []).forEach(n => (buts[n] = (buts[n] || 0) + 1)); if (e.hdm) hdm[e.hdm] = (hdm[e.hdm] || 0) + 1; });
+  const parNom = n => C.effectif.findIndex(j => j.nom === n && !j.parti);
+  const top = o => Object.entries(o).filter(([n]) => parNom(n) >= 0).sort((a, b) => b[1] - a[1])[0];
+  const out = [], donner = (k, n, txt) => { const ji = parNom(n); if (ji < 0) return; const j = C.effectif[ji]; j.distinctions = (j.distinctions || []).concat({ s, k }); out.push({ k, nom: j.nom, ji, txt }); };
+  const b = top(buts), h = top(hdm);
+  if (b && b[1] >= 3) donner('buteur', b[0], `${b[1]} buts`);
+  if (h && h[1] >= 2) donner('homme', h[0], `${h[1]} fois homme du match`);
+  const jeunes = Object.keys({ ...buts, ...hdm }).filter(n => parNom(n) >= 0 && (C.effectif[parNom(n)].age || 30) <= 21)
+    .map(n => [n, (buts[n] || 0) + 2 * (hdm[n] || 0)]).sort((a, b) => b[1] - a[1]);
+  if (jeunes.length && jeunes[0][1] >= 3) donner('revelation', jeunes[0][0], `${buts[jeunes[0][0]] || 0} buts à ${C.effectif[parNom(jeunes[0][0])].age} ans`);
+  // Ballon d'or : seulement en 1re division, pour ta star de la saison si l'équipe a brillé
+  if (C.div === 1 && b) {
+    const n = b[0], cp = C.coupes || {}, note = b[1] + 3 * (hdm[n] || 0) + (rang === 1 ? 10 : rang <= 4 ? 5 : 0) + (cp.eur && cp.eur.gagne ? 10 : 0) + (cp.nat && cp.nat.gagne ? 4 : 0);
+    if (note >= 30) { donner('ballonor', n, `${b[1]} buts, ${hdm[n] || 0} fois homme du match`); C.trophees.push({ s, k: 'ballonor', nom: `Ballon d’or (${n})` }); }
+    else if (note >= 20) out.push({ k: 'podium', nom: n, txt: `${note >= 25 ? '2e' : '3e'} du Ballon d’or` });
+  }
+  return out;
+}

@@ -39,7 +39,7 @@ const tournoiDeSaison = s => (s >= 2 && s % 2 === 0 ? ((s / 2) % 2 === 1 ? 'cdm'
 
 // ---------- état (dans la sauvegarde) ----------
 function etatSelection() {
-  if (!C || COOP) return null;
+  if (!C || COOP || SCEN) return null;
   const k = tournoiDeSaison(C.saison); if (!k) return null;
   if (C.selection && C.selection.ed === C.saison) return C.selection;
   const moi = maNation();

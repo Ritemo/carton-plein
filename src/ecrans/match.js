@@ -552,6 +552,7 @@ function finMatch() {
   S.phase = 'fin'; Son.sifflet(true); Son.tension(0);
   if (S.tuto) return finTuto();
   if (S.comp === 'tournee') return finMatchTournee();
+  if (S.comp === 'survie') return finMatchSurvie();
   if (S.comp === 'selection') return S.selKO && S.score.p === S.score.ia ? seanceTab() : finMatchSelection(null);
   if (estAmical()) return ecranFinAmical();
   if (S.comp !== 'ligue' && !(S.cup && S.cup.groupe) && S.score.p === S.score.ia) return seanceTab();
@@ -691,6 +692,7 @@ function finDeSaison() {
   const jeunes = res.nouveaux && res.nouveaux.length ? `<div class="palm">${img('poussin', 'mini-ic')} ${res.nouveaux.length} jeune${res.nouveaux.length > 1 ? 's' : ''} au centre de formation : ${res.nouveaux.map(j => `${j.nom} (${'★'.repeat(j.pot)})`).join(', ')}</div>` : '';
   vue(`<div class="scene">${img(txt[1], 'scene-ic grosse')}<div class="fm-titre lil v">${txt[2]}</div>${bulle(res.issue === 'champion' ? 'president' : 'dede', txt[0])}
     ${res.verdict ? `<div class="verdict ${res.verdict.prime > 0 ? 'bon' : res.verdict.prime < 0 ? 'mauvais' : ''}">${img('president', 'mini-ic')}<div><b class="lil">Le président : ${res.verdict.humeur.toLowerCase()}</b><small>Confiance ${res.verdict.c}/100. ${res.verdict.txt}</small></div></div>` : ''}
+    ${(res.distinctions || []).map(d => `<div class="palm distinction ${d.k}">${img(d.k === 'podium' ? 'medaille2' : DISTINCTIONS[d.k].ic, 'mini-ic')} <b>${d.nom}</b> : ${d.k === 'podium' ? d.txt : `${DISTINCTIONS[d.k].nom} (${d.txt})`}</div>`).join('')}
     ${res.exploit ? `<div class="palm exploit">${img('trophee', 'mini-ic')} <b>${res.exploit.nom} !</b> ${res.exploit.txt} (+${res.exploit.prime})</div>` : ''}
     ${(res.legendes || []).map(l => `<div class="palm legende-n">${img('etoile', 'mini-ic')} <b>${l.nom}</b> entre dans les légendes du club (${l.buts} buts, ${l.matchs} matchs)</div>`).join('')}
     <div class="bilan-saison">${(res.objectifsSaison || []).map(o => `<div class="palm ${o.fait ? 'ok' : ''}">${o.fait ? '✓' : '✕'} ${o.txt}${o.fait ? ` (+${o.prime})` : ''}</div>`).join('')}${cps}${jeunes}${retr}</div>
@@ -698,6 +700,7 @@ function finDeSaison() {
     <button class="btn gros" id="bSaison">${res.offres && res.offres.length ? `Voir les offres (${res.offres.length})` : `Saison ${C.saison} en ${nomDiv(C.div)}`}</button></div>`, 'plein scene-fond');
   if (['montee', 'champion', 'europe'].includes(res.issue)) { Son.jingle(); confettis(); }
   if (rang === 1) setTimeout(() => souleverTrophee(`Champion de ${nomDiv(res.avant || C.div)}`, cl.nom), 500);
+  const bo = (res.distinctions || []).find(d => d.k === 'ballonor'); if (bo) { setTimeout(() => souleverTrophee('Ballon d’or', bo.nom), rang === 1 || res.exploit ? 6200 : 600); publier(`voit ${bo.nom} remporter le Ballon d’or !`, 'trophee'); }
   if (res.exploit) { setTimeout(() => souleverTrophee(res.exploit.nom, cl.nom), rang === 1 ? 3400 : 500); publier(`réussit ${res.exploit.k === 'chelem' ? 'le Grand Chelem' : 'le ' + res.exploit.nom.toLowerCase()} avec ${cl.nom} !`, 'trophee'); }
   const fil = { montee: `monte en ${nomDiv(res.apres)} avec ${cl.nom}`, champion: `est champion ${P.de} avec ${cl.nom} !`, europe: `qualifie ${cl.nom} pour l’Europe`, descente: `descend avec ${cl.nom}, la revanche se prépare` }[res.issue];
   if (fil) publier(fil, 'saison');

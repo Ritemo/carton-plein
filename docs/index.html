@@ -838,7 +838,7 @@ button.pz-i:active{transform:scale(.97)}
 .a-faire{margin:10px 0 4px}
 .af-t{font-size:13px;color:#ffd84d;margin:0 0 6px 2px}
 .af-tuiles{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.af-tuiles.n1{grid-template-columns:1fr}.af-tuiles.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.af-tuiles.n4{grid-template-columns:repeat(2,minmax(0,1fr))}.af-tuiles.n1{grid-template-columns:1fr}.af-tuiles.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .af-tuiles .coupe-ligne{flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:3px;padding:10px 6px;margin:0;min-height:96px}
 .af-tuiles .coupe-ligne img{width:30px;height:30px;margin:0}
 .af-tuiles .coupe-ligne b{font-size:14px;line-height:1.1}
@@ -1288,6 +1288,42 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .ei-t2{font-size:20px;color:#ffe680;-webkit-text-stroke:1.5px #0b1640;paint-order:stroke;margin-top:2px}
 .palm.exploit{color:#ffe680}
 .gr-l .nm{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;overflow-wrap:anywhere}
+/* v61 : survie, scénarios, distinctions, album et succès */
+.modes-page .mode-bloc{margin:8px 0 14px;padding:10px;border-radius:14px;background:rgba(0,0,0,.22);border:2px solid rgba(255,255,255,.12)}
+.mode-bloc.survie{border-color:#ff8b5c}
+.mb-t{display:flex;align-items:center;gap:6px;margin-bottom:4px}.mb-t b{font-size:19px;flex:1}.mb-rec{color:var(--jaune);font-size:16px}
+.scen-liste{display:flex;flex-direction:column;gap:8px}
+.scen{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:10px;border-radius:12px;border:2px solid #000;background:#2a1f5c;color:#fff;font:inherit}
+.scen img{width:30px;height:30px;flex-shrink:0}
+.scen span{display:flex;flex-direction:column;gap:2px;min-width:0}.scen b{font-size:16px}.scen small{font-size:12.5px;opacity:.85;line-height:1.25}.scen i{font-style:normal;font-size:12px;color:var(--jaune)}
+.scen.ok{background:#1f5a3a}.scen.enc{box-shadow:inset 0 0 0 2px var(--jaune)}
+.bandeau-scen{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:8px 10px;border-radius:12px;background:linear-gradient(135deg,#6b4f12,#3a2a08);border:2px solid var(--jaune)}
+.bandeau-scen>div{flex:1;min-width:0;display:flex;flex-direction:column}.bandeau-scen small{font-size:12px;opacity:.9}
+.petit-btn{padding:6px 10px;font-size:13px;min-height:36px}
+.sv-hist{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:6px 0}
+.sv-h{padding:2px 8px;border-radius:10px;border:2px solid #000;font-size:12px;font-variant-numeric:tabular-nums;background:#3a3456}
+.sv-h.v{background:#1f7a43}.sv-h.d{background:#8a2b2b}
+.sv-pente{display:flex;align-items:center;gap:8px;margin:6px 4px 10px;font-size:12px;opacity:.9}
+.sv-pente i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.15);position:relative;overflow:hidden}
+.sv-pente i::after{content:'';position:absolute;inset:0;width:var(--p);background:linear-gradient(90deg,#ffd84d,#ff5c5c)}
+.coupe-ligne.modes{background:linear-gradient(135deg,#8a2b2b,#3a1430)}
+.fj-dist{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip.or{background:#6b4f12;border-color:var(--jaune)}
+.palm.distinction.ballonor{color:#ffe680;font-weight:600}
+.album,.succes{margin:8px 0 14px;padding:10px;border-radius:14px;background:rgba(0,0,0,.22)}
+.al-tete{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.al-tete b{font-size:19px}.al-tete span{color:var(--jaune);font-variant-numeric:tabular-nums}
+.al-leg{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0;font-size:12px;opacity:.85}.al-leg span{display:inline-flex;align-items:center;gap:4px}
+.al-l{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,30px);align-items:center;gap:6px;padding:4px 2px;border-bottom:1px solid rgba(255,255,255,.07)}
+.al-l.cons{grid-template-columns:minmax(0,1fr) repeat(7,22px)}
+.al-l.pleine .al-t{color:var(--jaune)}
+.al-t{display:flex;align-items:center;gap:6px;font-size:14px;min-width:0}
+.al-c{display:inline-grid;place-items:center;width:100%;aspect-ratio:1;border-radius:6px;border:2px dashed rgba(255,255,255,.25);font-style:normal;font-size:13px;color:#1c1240;font-weight:700}
+.al-c.on{border:2px solid #000}
+.al-c.r-commune.on{background:#cfd6e4}.al-c.r-rare.on{background:#5aa9ff}.al-c.r-epique.on{background:#b377ff}.al-c.r-legendaire.on{background:linear-gradient(135deg,#ffe680,#ff9d2e)}
+.al-leg .al-c{width:14px;font-size:0}
+.su{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.07);opacity:.6}
+.su.on{opacity:1}.su span{display:flex;flex-direction:column;min-width:0}.su b{font-size:14px}.su small{font-size:12px;opacity:.8}.su i{font-style:normal;color:var(--jaune)}
+.toast{white-space:normal;width:max-content;max-width:calc(100vw - 28px);text-align:center;line-height:1.2}
 
 </style>
 </head>
@@ -1483,8 +1519,12 @@ let TUTO_EN_COURS = false;
 // carrière coop : C est alors le club partagé, rangé à part (jamais à la place de la carrière solo)
 let COOP = null, COOP_CREATION = null;
 const cleCoop = id => 'carton-plein-coop-' + id;
+// scénario en cours : C est alors une copie de ton équipe, rangée à part et jamais envoyée dans le cloud
+let SCEN = null; const CLE_SCEN = 'carton-plein-scenario';
 function sauver() {
   if (!C || C.temp || TUTO_EN_COURS || COOP_CREATION) return; C.maj = Date.now();
+  if (SCEN) { try { localStorage.setItem(CLE_SCEN, JSON.stringify(C)); } catch (e) { } return; }
+  if (typeof majAlbum === 'function') majAlbum();
   try { localStorage.setItem(COOP ? cleCoop(COOP) : CLE, JSON.stringify(C)); } catch (e) { }
   if (COOP) { if (typeof coopPlanifier === 'function') coopPlanifier(); } else if (typeof syncPlanifier === 'function') syncPlanifier();
 }
@@ -1727,7 +1767,7 @@ function bilanMatch(tab) {
   if (objQualif) ajoute(avancerObjectif('europe', 1));
   if (comp === 'ligue' && opp === C.rival && gp > gc) ajoute(avancerObjectif('derby', 1));
   if (S.stats.cartons) ajoute(avancerObjectif('cartons', S.stats.cartons));
-  C.serie = gp >= gc ? (C.serie || 0) + 1 : 0; ajoute(avancerObjectif('serie', C.serie, true));
+  C.serie = gp >= gc ? (C.serie || 0) + 1 : 0; C.serieMax = Math.max(C.serieMax || 0, C.serie); ajoute(avancerObjectif('serie', C.serie, true));
   if (comp === 'nat' && C.coupes.nat && (C.coupes.nat.tour >= 2 || C.coupes.nat.gagne)) ajoute(avancerObjectif('coupe', 1));
   const recettes = recettesMatch(S.dom); gain += recettes;
   if (revanche) gain += 12; // battre un rival de ton histoire rapporte un peu plus
@@ -1797,6 +1837,7 @@ function finSaison() {
   const objRang = avancerObjectif('rang', rang <= ((C.objectifs || []).find(o => o.id === 'rang') || { cible: 0 }).cible ? 99 : 0, true);
   const objectifsSaison = (C.objectifs || []).map(o => ({ txt: OBJ_SAISON[o.id].txt(o), fait: o.fait, prime: OBJ_SAISON[o.id].prime }));
   C.palmares.push({ s: C.saison, div: C.div, pays: C.pays, club: C.club, rang, nb, issue: issueS, coupes: coupesSaison });
+  const distinctions = distinctionsSaison(rang);
   const retraites = vieillir(); initSaga();
   const legendes = ajouterLegendes(retraites), verdict = verdictPresident();
   Object.values(C.rivalites || {}).forEach(R => (R.a = Math.round(R.a * 0.7 * 10) / 10)); // les rancœurs s'apaisent un peu chaque été
@@ -1832,7 +1873,7 @@ function finSaison() {
   nouvelleSaison();
   const nouveaux = arriveeJeunes();
   sauver();
-  return { exploit, retraites, legendes, verdict, objectifsSaison, rang, nb, issue: issueS, avant, apres: C.div, qualif: C.qualifEurope || (C.coupes.eur && C.coupes.eur.k), nouveaux, offres: C.offres, coupes: coupesSaison };
+  return { distinctions, exploit, retraites, legendes, verdict, objectifsSaison, rang, nb, issue: issueS, avant, apres: C.div, qualif: C.qualifEurope || (C.coupes.eur && C.coupes.eur.k), nouveaux, offres: C.offres, coupes: coupesSaison };
 }
 function accepterOffre(id) {
   const o = (C.offres || []).find(x => x.id === id); if (!o) return;
@@ -3260,6 +3301,38 @@ function enrichirJournal(e, gp, gc, hdm) {
 }
 
 // =====================================================================
+// TROPHÉES INDIVIDUELS : meilleur buteur, homme de la saison, révélation, Ballon d'or
+// =====================================================================
+// Tout se lit dans le journal de la saison (buteurs et homme du match de chaque rencontre).
+const DISTINCTIONS = {
+  ballonor: { nom: 'Ballon d’or', ic: 'trophee' },
+  buteur: { nom: 'Meilleur buteur du club', ic: 'ballon' },
+  homme: { nom: 'Homme de la saison', ic: 'etoile' },
+  revelation: { nom: 'Révélation de l’année', ic: 'fusee' }
+};
+function distinctionsSaison(rang) {
+  const s = C.saison, E = (C.journal || []).filter(e => e.s === s && e.pays === C.pays);
+  const buts = {}, hdm = {};
+  E.forEach(e => { (e.b || []).forEach(n => (buts[n] = (buts[n] || 0) + 1)); if (e.hdm) hdm[e.hdm] = (hdm[e.hdm] || 0) + 1; });
+  const parNom = n => C.effectif.findIndex(j => j.nom === n && !j.parti);
+  const top = o => Object.entries(o).filter(([n]) => parNom(n) >= 0).sort((a, b) => b[1] - a[1])[0];
+  const out = [], donner = (k, n, txt) => { const ji = parNom(n); if (ji < 0) return; const j = C.effectif[ji]; j.distinctions = (j.distinctions || []).concat({ s, k }); out.push({ k, nom: j.nom, ji, txt }); };
+  const b = top(buts), h = top(hdm);
+  if (b && b[1] >= 3) donner('buteur', b[0], `${b[1]} buts`);
+  if (h && h[1] >= 2) donner('homme', h[0], `${h[1]} fois homme du match`);
+  const jeunes = Object.keys({ ...buts, ...hdm }).filter(n => parNom(n) >= 0 && (C.effectif[parNom(n)].age || 30) <= 21)
+    .map(n => [n, (buts[n] || 0) + 2 * (hdm[n] || 0)]).sort((a, b) => b[1] - a[1]);
+  if (jeunes.length && jeunes[0][1] >= 3) donner('revelation', jeunes[0][0], `${buts[jeunes[0][0]] || 0} buts à ${C.effectif[parNom(jeunes[0][0])].age} ans`);
+  // Ballon d'or : seulement en 1re division, pour ta star de la saison si l'équipe a brillé
+  if (C.div === 1 && b) {
+    const n = b[0], cp = C.coupes || {}, note = b[1] + 3 * (hdm[n] || 0) + (rang === 1 ? 10 : rang <= 4 ? 5 : 0) + (cp.eur && cp.eur.gagne ? 10 : 0) + (cp.nat && cp.nat.gagne ? 4 : 0);
+    if (note >= 30) { donner('ballonor', n, `${b[1]} buts, ${hdm[n] || 0} fois homme du match`); C.trophees.push({ s, k: 'ballonor', nom: `Ballon d’or (${n})` }); }
+    else if (note >= 20) out.push({ k: 'podium', nom: n, txt: `${note >= 25 ? '2e' : '3e'} du Ballon d’or` });
+  }
+  return out;
+}
+
+// =====================================================================
 // TIRS : règles des occasions, penalties et plongeons (sans affichage)
 // =====================================================================
 // Jauge de frappe : vert = avantage au tireur, orange = avantage au gardien, rouge = raté.
@@ -3515,7 +3588,7 @@ function verserCarnet(gp, gc) {
 // MODES ENTRE AMIS : ombre, défi de la semaine, direct (règles sans affichage)
 // =====================================================================
 // Ces matchs ne comptent pas pour la carrière : ni classement ni coupe, un peu de pièces seulement.
-const MODES = { ombre: { nom: 'Contre l’ombre', ic: 'epees', gain: [18, 8, 4] }, defi: { nom: 'Défi de la semaine', ic: 'medaille', gain: [12, 6, 4] }, direct: { nom: 'Match en direct', ic: 'poignee', gain: [20, 10, 6] }, tournee: { nom: 'La Tournée', ic: 'globe', gain: [0, 0, 0] }, selection: { nom: 'Sélection', ic: 'globe', gain: [0, 0, 0] } };
+const MODES = { ombre: { nom: 'Contre l’ombre', ic: 'epees', gain: [18, 8, 4] }, defi: { nom: 'Défi de la semaine', ic: 'medaille', gain: [12, 6, 4] }, direct: { nom: 'Match en direct', ic: 'poignee', gain: [20, 10, 6] }, tournee: { nom: 'La Tournée', ic: 'globe', gain: [0, 0, 0] }, selection: { nom: 'Sélection', ic: 'globe', gain: [0, 0, 0] }, survie: { nom: 'La Survie', ic: 'feu', gain: [0, 0, 0] } };
 const DEFI_ESSAIS = 3;
 const estAmical = () => !!(S && MODES[S.comp]);
 
@@ -4050,6 +4123,7 @@ function ficheJoueur(i) {
   modal(`<div class="fj-haut">${portraitSVG(j, 74)}<div><h1 class="lil">${j.nom}</h1><p class="petit">${j.p}${j.age ? ` · ${j.age} ans` : ''} · note +${j.note || 0}${car !== 'normal' ? ` · ${CARACTERES[car].nom.toLowerCase()}` : ''}</p>
       <div class="fj-stats"><span><b class="lil">${j.matchs || 0}</b>matchs</span><span><b class="lil">${j.buts || 0}</b>buts</span><span><b class="lil">${cs.length}</b>cartes</span>${j.jaunes ? `<span><b class="lil">${j.jaunes}/3</b>jaunes</span>` : ''}</div></div></div>
     ${j.note < NOTE_MAX ? `<div class="xp large" title="Expérience"><i style="transform:scaleX(${Math.min(1, (j.xp || 0) / seuilXP(j.note))})"></i></div><p class="petit centre">Expérience vers la note +${(j.note || 0) + 1}</p>` : ''}
+    ${(j.distinctions || []).length || j.sel ? `<div class="fj-dist">${(j.distinctions || []).map(d => `<span class="chip or">${img(DISTINCTIONS[d.k].ic)}${DISTINCTIONS[d.k].nom} · saison ${d.s}</span>`).join('')}${j.sel ? `<span class="chip">${img('globe')}${j.sel} sélection${j.sel > 1 ? 's' : ''}${j.butsSel ? `, ${j.butsSel} but${j.butsSel > 1 ? 's' : ''}` : ''}</span>` : ''}</div>` : ''}
     <h2 class="lil">Ses cartes</h2><div class="fj-cartes">${cs.map(c => carteHTML(c, { portrait: false, tag: 'button', cls: 'fj-c' })).join('') || '<p class="petit">Aucune carte.</p>'}</div>
     <p class="petit centre">Touche une carte pour l’entraîner (+2 points par niveau).</p>
     <div class="btns"><button class="btn sec" id="fjOk">Fermer</button></div>`, () => {
@@ -4142,6 +4216,7 @@ function ecranSauvegarde() {
 }
 function accueil() {
   if (COOP) quitterCoop();
+  if (SCEN) sortirScenario();
   Son.tension(0); document.body.className = 'menu'; Musique.entrer();
   syncVerifier(j => modal(`${img('bouclier', 'grande-ic')}<h1 class="lil">Sauvegarde plus récente</h1><p>Le cloud a une carrière plus récente (${new Date(j.maj).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}). La reprendre sur ce téléphone ?</p><div class="btns"><button class="btn" id="mOui">Reprendre</button><button class="btn sec" id="mNon">Garder celle-ci</button></div>`, () => { $('#mOui').onclick = () => { C = migrer(j.data); sauver(); fermerModal(); accueil(); }; $('#mNon').onclick = fermerModal; }));
   const sv = charger();
@@ -4258,9 +4333,10 @@ function regles() {
 let NAV_PREC = null;
 function hub(onglet) {
   ONGLET = onglet || ONGLET; document.body.className = 'hub'; Son.tension(0); Musique.entrer();
+  verifierSucces();
   barreHaut();
   const cl = clubPar(C.club);
-  $('#bMenu').onclick = () => { Son.clic(); modal(`<h1 class="lil">Menu</h1><div class="btns col"><button class="btn sec" id="mReg">Comment jouer</button><button class="btn sec" id="mSon">${Son.on ? 'Couper le son' : 'Activer le son'}</button><button class="btn sec" id="mMus">${Musique.active() ? 'Couper la musique des menus' : 'Activer la musique des menus'}</button><button class="btn sec" id="mRgl">Réglages</button><button class="btn sec" id="mSauv">Sauvegarde</button><button class="btn sec" id="mTut">Refaire l'entraînement</button><button class="btn sec" id="mAcc">Écran d'accueil</button>${COOP ? '<button class="btn sec" id="mSolo">Revenir à ma carrière solo</button>' : '<button class="btn sec" id="mCoop">Carrière coop</button><button class="btn sec" id="mNew">Recommencer ma carrière</button>'}<button class="btn" id="mFer">Fermer</button></div>`, () => { $('#mReg').onclick = regles; $('#mSon').onclick = () => { Son.on = !Son.on; if (!Son.on) Musique.stop(true); fermerModal(); }; $('#mMus').onclick = () => { const oui = !Musique.active(); Musique.regler(oui); fermerModal(); if (oui) { Son.init(); Musique.finA = 0; Musique.entrer(); } }; $('#mAcc').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; accueil(); }; $('#mFer').onclick = fermerModal; $('#mTut').onclick = () => { fermerModal(); lancerTuto(1); }; $('#mSauv').onclick = ecranSauvegarde; $('#mRgl').onclick = ecranReglages; on('mSolo', () => { fermerModal(); quitterCoop(); C ? hub('vestiaire') : accueil(); }); on('mCoop', () => { fermerModal(); ecranCoop(); }); if ($('#mNew')) $('#mNew').onclick = () => modal(`<h1 class="lil">Recommencer ?</h1><p>Ta carrière avec ${clubPar(C.club).nom} sera effacée, sur ce téléphone et dans la sauvegarde automatique. Tes amis et ton code restent.</p><div class="btns"><button class="btn" id="mOui">Recommencer</button><button class="btn sec" id="mNon">Annuler</button></div>`, () => { $('#mOui').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; demarrerNouvelle(); }; $('#mNon').onclick = fermerModal; }); }); };
+  $('#bMenu').onclick = () => { Son.clic(); modal(`<h1 class="lil">Menu</h1><div class="btns col"><button class="btn sec" id="mReg">Comment jouer</button><button class="btn sec" id="mSon">${Son.on ? 'Couper le son' : 'Activer le son'}</button><button class="btn sec" id="mMus">${Musique.active() ? 'Couper la musique des menus' : 'Activer la musique des menus'}</button><button class="btn sec" id="mRgl">Réglages</button><button class="btn sec" id="mSauv">Sauvegarde</button><button class="btn sec" id="mTut">Refaire l'entraînement</button><button class="btn sec" id="mAcc">Écran d'accueil</button>${COOP ? '<button class="btn sec" id="mSolo">Revenir à ma carrière solo</button>' : SCEN ? '' : '<button class="btn sec" id="mCoop">Carrière coop</button><button class="btn sec" id="mNew">Recommencer ma carrière</button>'}<button class="btn" id="mFer">Fermer</button></div>`, () => { $('#mReg').onclick = regles; $('#mSon').onclick = () => { Son.on = !Son.on; if (!Son.on) Musique.stop(true); fermerModal(); }; $('#mMus').onclick = () => { const oui = !Musique.active(); Musique.regler(oui); fermerModal(); if (oui) { Son.init(); Musique.finA = 0; Musique.entrer(); } }; $('#mAcc').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; accueil(); }; $('#mFer').onclick = fermerModal; $('#mTut').onclick = () => { fermerModal(); lancerTuto(1); }; $('#mSauv').onclick = ecranSauvegarde; $('#mRgl').onclick = ecranReglages; on('mSolo', () => { fermerModal(); quitterCoop(); C ? hub('vestiaire') : accueil(); }); on('mCoop', () => { fermerModal(); ecranCoop(); }); if ($('#mNew')) $('#mNew').onclick = () => modal(`<h1 class="lil">Recommencer ?</h1><p>Ta carrière avec ${clubPar(C.club).nom} sera effacée, sur ce téléphone et dans la sauvegarde automatique. Tes amis et ton code restent.</p><div class="btns"><button class="btn" id="mOui">Recommencer</button><button class="btn sec" id="mNon">Annuler</button></div>`, () => { $('#mOui').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; demarrerNouvelle(); }; $('#mNon').onclick = fermerModal; }); }); };
   if (ONGLET === 'classement' || ONGLET === 'journal') ONGLET = 'competitions';
   const pret = C.formation.jeunes.some(j => j.prog >= 100);
   const tabs = [['vestiaire', 'stade', 'Vestiaire'], ['effectif', 'maillot', 'Effectif'], ['formation', 'chantier', 'Club'], ['boutique', 'boutique', 'Boutique'], ['competitions', 'classement', 'Compét.'], ['amis', 'poignee', 'Amis']];
@@ -4289,6 +4365,7 @@ function vestiaire() {
   initSaga(); reequilibrerInfras();
   if (C.infraMsg) { C.infraMsg = false; sauver(); setTimeout(() => modal(`${img('chantier', 'grande-ic')}<h1 class="lil">Bonne nouvelle !</h1><p>Le prix des installations a baissé, et elles rapportent plus. Le club te rembourse la différence sur ce que tu as déjà construit : <b>+${C.infraReeq} pièces</b>.</p><div class="btns"><button class="btn" id="rbOk">Merci !</button></div>`, () => ($('#rbOk').onclick = () => { Son.piece(); fermerModal(); maj(); })), 300); }
   const m = prochainMatch();
+  if (SCEN) { const v = verdictScenario(m); if (v) return finScenario(v.ok, false, v.txt); }
   if (!m) return finDeSaison();
   const dl = dilemmeDuJour();
   if (dl) return dilemme(dl);
@@ -4316,8 +4393,8 @@ function vestiaire() {
   const sousOpp = ligue ? `${rangDe(opp.id)}e · ${C.classement[opp.id].pts} pts` : opp.pays !== C.pays ? `${drapeau(opp.pays, 16)} ${nomDiv(C.divisions[opp.id] || opp.div, opp.pays)}` : nomDiv(C.divisions[opp.id]);
   const rep = C.ansD1 ? `<span class="chip">${img('etoile')}Réputation ${C.ansD1}</span>` : '';
   // à faire aujourd'hui : petites tuiles côte à côte sous le match
-  const aFaire = [pressePrete() && !COOP ? `<button class="coupe-ligne presse" id="bPresse" data-merc="1">${img('journal')}<b class="lil">Presse</b><small>Les journalistes t’attendent</small></button>` : '', carteEntrainement(), carteTourneeHTML(), carteSelectionHTML()].filter(Boolean);
-  vue(`<div class="page">${bandeauCoop()}
+  const aFaire = [pressePrete() && !COOP && !SCEN ? `<button class="coupe-ligne presse" id="bPresse" data-merc="1">${img('journal')}<b class="lil">Presse</b><small>Les journalistes t’attendent</small></button>` : '', carteEntrainement(), carteTourneeHTML(), carteSelectionHTML(), carteModesHTML()].filter(Boolean);
+  vue(`<div class="page">${bandeauCoop()}${bandeauScenario()}
     <div class="prochain ${derby ? 'derby' : ''} ${rv ? 'rivalite' : ''} ${finale ? 'finale' : ''} ${!ligue ? 'coupe ' + (m.comp === 'eur' ? 'europe' : '') : ''}">
       ${finale ? `<div class="pm-ruban lil">${img('trophee')} Finale</div>` : ''}
       <div class="pm-haut lil">${rv && !derby ? `${img('feu')} RIVALITÉ · ` : ''}${entete}</div>
@@ -4343,12 +4420,13 @@ function vestiaire() {
   </div>`);
   if (C.migre || C.nouveautesV10 || C.nouveautesV16 || C.nouveautesV17 || C.nouveautesV18 || C.nouveautesV60) { C.migre = false; C.nouveautesV10 = false; C.nouveautesV16 = false; C.nouveautesV17 = false; C.nouveautesV18 = false; C.nouveautesV60 = false; sauver(); }
   $('#bJouer').onclick = () => { Son.init(); Son.clic(); COOP ? lancerMatchCoop() : lancerMatch(); };
-  brancherBandeauCoop();
+  brancherBandeauCoop(); brancherBandeauScenario();
   proposerFacile();
   on('bOffres', () => { Son.clic(); choixOffres(); });
   on('bEntr', () => { Son.clic(); ecranEntrainement(); });
   on('bTournee', () => { Son.clic(); ecranTournee(); });
   on('bSelection', () => { Son.clic(); ecranSelection(); });
+  on('bModes', () => { Son.clic(); ecranModes(); });
   on('bPresse', () => {
     Son.clic(); const qi = hacher(`${C.saison}-${C.journee}-${C.club}`) % PRESSE.length, Q = PRESSE[qi];
     modal(`${img('journal', 'grande-ic')}<h1 class="lil">Conférence de presse</h1><p><b>${Q.q}</b></p><div class="rgl">${Q.r.map((r, i) => `<button class="choix-rgl" data-rep="${i}"><b>${r.t}</b></button>`).join('')}</div>`, () => {
@@ -4418,10 +4496,11 @@ function dilemme(o) {
 let FILTRE = 'tout';
 let SEG_EFF = 'cartes';
 function effectif() {
-  const segs = `<div class="segments">${[['cartes', 'Cartes'], ['joueurs', 'Joueurs'], ['mercato', 'Mercato']].map(([k, n]) => `<button class="seg ${SEG_EFF === k ? 'on' : ''}" data-ge="${k}">${n}${k === 'mercato' && fenetreMercato() ? ' •' : ''}</button>`).join('')}</div>`;
+  const segs = `<div class="segments">${[['cartes', 'Cartes'], ['joueurs', 'Joueurs'], ['mercato', 'Mercato'], ['album', 'Album']].map(([k, n]) => `<button class="seg ${SEG_EFF === k ? 'on' : ''}" data-ge="${k}">${n}${k === 'mercato' && fenetreMercato() ? ' •' : ''}</button>`).join('')}</div>`;
   const brancher = () => document.querySelectorAll('[data-ge]').forEach(b => (b.onclick = () => { Son.clic(); SEG_EFF = b.dataset.ge; effectif(); }));
   if (SEG_EFF === 'joueurs') { joueurs(segs); return brancher(); }
   if (SEG_EFF === 'mercato') { mercato(segs); return brancher(); }
+  if (SEG_EFF === 'album') { vue(`<div class="page">${segs}${albumHTML()}${succesHTML()}</div>`); return brancher(); }
   const cartes = C.cartes.map(c => ({ ...c, val: valeurCarte(c) }))
     .filter(c => FILTRE === 'tout' || (FILTRE === 'att' ? TYPES[c.t].att === true : FILTRE === 'cons' ? !!TYPES[c.t].consigne : TYPES[c.t].att === false))
     .sort((a, b) => ((TYPES[b.t].att === true) - (TYPES[a.t].att === true)) || ((TYPES[a.t].consigne ? 1 : 0) - (TYPES[b.t].consigne ? 1 : 0)) || a.t.localeCompare(b.t) || b.val - a.val);
@@ -4633,6 +4712,7 @@ function tropheeSVG(k, w = 64) {
     <linearGradient id="trAr" x1="0" x2="1"><stop offset="0" stop-color="#8d96a8"/><stop offset=".4" stop-color="#f4f7ff"/><stop offset=".7" stop-color="#c9d1e3"/><stop offset="1" stop-color="#7d8698"/></linearGradient></defs>`;
   const socle = `<rect x="22" y="70" width="36" height="9" rx="2" fill="#3a2a1a"/><rect x="18" y="78" width="44" height="8" rx="2" fill="#2a1d12"/>`;
   if (k === 'chelem') return `<svg viewBox="0 0 80 88" width="${w}" height="${Math.round(w * 1.1)}" class="trophee-svg">${defs}<path d="M22 12 h36 v8 c0 18 -7 28 -18 32 c-11 -4 -18 -14 -18 -32z" fill="${or}" stroke="#7a5600" stroke-width="1.2"/><path d="M22 16 c-15 -4 -19 18 -4 24 M58 16 c15 -4 19 18 4 24" fill="none" stroke="${or}" stroke-width="5" stroke-linecap="round"/><path d="M40 20 l3 6.4 7 .9 -5.1 4.8 1.3 6.9 -6.2-3.4 -6.2 3.4 1.3-6.9 -5.1-4.8 7-.9z" fill="#fff" opacity=".9"/><path d="M37 52 h6 v8 l6 6 h-18 l6 -6z" fill="${or}"/>${socle}</svg>`;
+  if (k === 'ballonor') return `<svg viewBox="0 0 80 88" width="${w}" height="${Math.round(w * 1.1)}" class="trophee-svg">${defs}<circle cx="40" cy="36" r="24" fill="${or}" stroke="#7a5600" stroke-width="1.4"/><path d="M40 26 l9 6.5 -3.4 10.5 h-11.2 l-3.4-10.5z" fill="#7a5600" opacity=".55"/><path d="M40 12 v14 M49 32.5 l13 -5 M45.6 43 l8 11 M34.4 43 l-8 11 M31 32.5 l-13 -5" stroke="#7a5600" stroke-opacity=".45" stroke-width="1.4"/><path d="M28 24 q6 -8 16 -9" stroke="#fff" stroke-opacity=".7" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="34" y="60" width="12" height="10" fill="${or}"/>${socle}</svg>`;
   if (k === 'monde') return `<svg viewBox="0 0 80 88" width="${w}" height="${Math.round(w * 1.1)}" class="trophee-svg">${defs}<circle cx="40" cy="22" r="15" fill="${or}" stroke="#7a5600" stroke-width="1.2"/><path d="M25 22 h30 M40 7 c-8 8 -8 22 0 30 c8 -8 8 -22 0 -30" fill="none" stroke="#7a5600" stroke-opacity=".6" stroke-width="1.4"/><path d="M30 34 c-6 10 0 18 4 24 c2 4 0 8 -3 12 h18 c-3 -4 -5 -8 -3 -12 c4 -6 10 -14 4 -24 c-4 6 -14 6 -20 0z" fill="${or}" stroke="#7a5600" stroke-width="1.2"/><path d="M34 40 q2 10 6 16" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none"/>${socle}</svg>`;
   const corps = k === 'titre'
     ? `<ellipse cx="40" cy="38" rx="27" ry="27" fill="${ar}" stroke="#5d6577" stroke-width="1.5"/><ellipse cx="40" cy="38" rx="19" ry="19" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><path d="M40 26 l3.5 7.5 8 1 -6 5.5 1.6 8 -7.1-4 -7.1 4 1.6-8 -6-5.5 8-1z" fill="${or}"/><rect x="36" y="64" width="8" height="7" fill="${ar}"/>`
@@ -4644,7 +4724,7 @@ function tropheeSVG(k, w = 64) {
 function segPalmares() {
   initSaga();
   const tr = C.trophees || [], leg = C.legendes || [];
-  const vitrine = tr.length ? `<div class="vitrine2">${tr.map((t, i) => `<div class="tv-item" style="--i:${i}">${tropheeSVG(t.k === 'nat' ? 'nat' : t.k === 'titre' || t.k === 'double' ? 'titre' : t.k === 'chelem' ? 'chelem' : t.k === 'cdm' || t.k === 'euro' ? 'monde' : 'eur')}<small>${t.nom}<br><span>saison ${t.s}</span></small></div>`).join('')}<div class="etagere"></div></div>`
+  const vitrine = tr.length ? `<div class="vitrine2">${tr.map((t, i) => `<div class="tv-item" style="--i:${i}">${tropheeSVG(t.k === 'nat' ? 'nat' : t.k === 'titre' || t.k === 'double' ? 'titre' : t.k === 'chelem' ? 'chelem' : t.k === 'ballonor' ? 'ballonor' : t.k === 'cdm' || t.k === 'euro' ? 'monde' : 'eur')}<small>${t.nom}<br><span>saison ${t.s}</span></small></div>`).join('')}<div class="etagere"></div></div>`
     : bulle('dede', 'La vitrine du club est vide. J’ai pourtant fait de la place à côté de la machine à café.');
   const champ = tr.filter(t => t.k === 'titre').length, nbCoupes = tr.length - champ;
   // records du club, tirés du journal et des confrontations
@@ -5354,6 +5434,7 @@ function finMatch() {
   S.phase = 'fin'; Son.sifflet(true); Son.tension(0);
   if (S.tuto) return finTuto();
   if (S.comp === 'tournee') return finMatchTournee();
+  if (S.comp === 'survie') return finMatchSurvie();
   if (S.comp === 'selection') return S.selKO && S.score.p === S.score.ia ? seanceTab() : finMatchSelection(null);
   if (estAmical()) return ecranFinAmical();
   if (S.comp !== 'ligue' && !(S.cup && S.cup.groupe) && S.score.p === S.score.ia) return seanceTab();
@@ -5493,6 +5574,7 @@ function finDeSaison() {
   const jeunes = res.nouveaux && res.nouveaux.length ? `<div class="palm">${img('poussin', 'mini-ic')} ${res.nouveaux.length} jeune${res.nouveaux.length > 1 ? 's' : ''} au centre de formation : ${res.nouveaux.map(j => `${j.nom} (${'★'.repeat(j.pot)})`).join(', ')}</div>` : '';
   vue(`<div class="scene">${img(txt[1], 'scene-ic grosse')}<div class="fm-titre lil v">${txt[2]}</div>${bulle(res.issue === 'champion' ? 'president' : 'dede', txt[0])}
     ${res.verdict ? `<div class="verdict ${res.verdict.prime > 0 ? 'bon' : res.verdict.prime < 0 ? 'mauvais' : ''}">${img('president', 'mini-ic')}<div><b class="lil">Le président : ${res.verdict.humeur.toLowerCase()}</b><small>Confiance ${res.verdict.c}/100. ${res.verdict.txt}</small></div></div>` : ''}
+    ${(res.distinctions || []).map(d => `<div class="palm distinction ${d.k}">${img(d.k === 'podium' ? 'medaille2' : DISTINCTIONS[d.k].ic, 'mini-ic')} <b>${d.nom}</b> : ${d.k === 'podium' ? d.txt : `${DISTINCTIONS[d.k].nom} (${d.txt})`}</div>`).join('')}
     ${res.exploit ? `<div class="palm exploit">${img('trophee', 'mini-ic')} <b>${res.exploit.nom} !</b> ${res.exploit.txt} (+${res.exploit.prime})</div>` : ''}
     ${(res.legendes || []).map(l => `<div class="palm legende-n">${img('etoile', 'mini-ic')} <b>${l.nom}</b> entre dans les légendes du club (${l.buts} buts, ${l.matchs} matchs)</div>`).join('')}
     <div class="bilan-saison">${(res.objectifsSaison || []).map(o => `<div class="palm ${o.fait ? 'ok' : ''}">${o.fait ? '✓' : '✕'} ${o.txt}${o.fait ? ` (+${o.prime})` : ''}</div>`).join('')}${cps}${jeunes}${retr}</div>
@@ -5500,6 +5582,7 @@ function finDeSaison() {
     <button class="btn gros" id="bSaison">${res.offres && res.offres.length ? `Voir les offres (${res.offres.length})` : `Saison ${C.saison} en ${nomDiv(C.div)}`}</button></div>`, 'plein scene-fond');
   if (['montee', 'champion', 'europe'].includes(res.issue)) { Son.jingle(); confettis(); }
   if (rang === 1) setTimeout(() => souleverTrophee(`Champion de ${nomDiv(res.avant || C.div)}`, cl.nom), 500);
+  const bo = (res.distinctions || []).find(d => d.k === 'ballonor'); if (bo) { setTimeout(() => souleverTrophee('Ballon d’or', bo.nom), rang === 1 || res.exploit ? 6200 : 600); publier(`voit ${bo.nom} remporter le Ballon d’or !`, 'trophee'); }
   if (res.exploit) { setTimeout(() => souleverTrophee(res.exploit.nom, cl.nom), rang === 1 ? 3400 : 500); publier(`réussit ${res.exploit.k === 'chelem' ? 'le Grand Chelem' : 'le ' + res.exploit.nom.toLowerCase()} avec ${cl.nom} !`, 'trophee'); }
   const fil = { montee: `monte en ${nomDiv(res.apres)} avec ${cl.nom}`, champion: `est champion ${P.de} avec ${cl.nom} !`, europe: `qualifie ${cl.nom} pour l’Europe`, descente: `descend avec ${cl.nom}, la revanche se prépare` }[res.issue];
   if (fil) publier(fil, 'saison');
@@ -7750,7 +7833,7 @@ function nouvelleTournee() {
 
 // ---------- carte d'entrée dans le vestiaire ----------
 function carteTourneeHTML() {
-  if (!C || COOP || C.saison === 1 && C.journee < 3) return '';
+  if (!C || COOP || SCEN || C.saison === 1 && C.journee < 3) return '';
   const T = etatTournee(), R = T.run, enCours = R && !R.fini;
   const reste = TOURNEE_ESSAIS - T.essais;
   if (!enCours && reste <= 0) return '';
@@ -7877,6 +7960,7 @@ function terminerTournee() {
   const T = etatTournee(), R = T.run;
   const pieces = 8 * R.etape + (R.gagne ? 60 : 0);
   C.pieces += pieces; T.meilleur = Math.max(T.meilleur || 0, R.pts);
+  if (R.gagne) C.tourneesGagnees = (C.tourneesGagnees || 0) + 1;
   const p = profil();
   if (urlCloud() && p.pseudo) {
     apiEcrire('defi', { semaine: T.sem, code: p.code, pseudo: p.pseudo, club: clubPar(C.club).nom, score: R.pts }).catch(() => { });
@@ -7926,7 +8010,7 @@ const tournoiDeSaison = s => (s >= 2 && s % 2 === 0 ? ((s / 2) % 2 === 1 ? 'cdm'
 
 // ---------- état (dans la sauvegarde) ----------
 function etatSelection() {
-  if (!C || COOP) return null;
+  if (!C || COOP || SCEN) return null;
   const k = tournoiDeSaison(C.saison); if (!k) return null;
   if (C.selection && C.selection.ed === C.saison) return C.selection;
   const moi = maNation();
@@ -8049,6 +8133,381 @@ function finMatchSelection(tab) {
     <button class="btn gros" id="bFinOk">Voir le tournoi</button>
   </div>`, 'plein');
   $('#bFinOk').onclick = () => { Son.clic(); S = null; ecranSelection(); };
+}
+
+// =====================================================================
+// LA SURVIE : des matchs à la suite, de plus en plus durs, jusqu'à la chute
+// =====================================================================
+// 3 cœurs, une défaite en coûte un. Tous les 3 succès, un bonus au choix (cœur, renfort, forme).
+// Les adversaires montent en gamme : ta division, puis l'élite, puis les grands d'Europe.
+// Hors carrière comme la Tournée. Le record (nombre de victoires) est partagé avec tes amis.
+const SURVIE_COEURS = 3, SURVIE_COEURS_MAX = 5, SURVIE_PALIER = 3, SURVIE_PIECES_MAX = 90;
+const CLE_SURVIE = 'SURVIE'; // classement permanent entre amis (même canal que le défi de la semaine)
+function etatSurvie() { if (!C.survie) C.survie = { run: null, record: 0, meilleurPts: 0, parties: 0 }; return C.survie; }
+function nouvelleSurvie() {
+  const V = etatSurvie();
+  V.parties++;
+  V.run = { n: 0, v: 0, coeurs: SURVIE_COEURS, pts: 0, buts: 0, renforts: [], forme: 0, bonus: 0, fini: false, hist: [] };
+  sauver(); ecranSurvie();
+}
+// adversaire du n-ième match : tiré au hasard, de plus en plus fort
+function adversaireSurvie(n) {
+  const deja = new Set((etatSurvie().run.hist || []).slice(-6).map(h => h.opp));
+  let L;
+  if (n < 4) L = CLUBS.filter(c => c.pays === C.pays && C.divisions[c.id] === C.div && c.id !== C.club);
+  else if (n < 8) L = CLUBS.filter(c => c.pays === C.pays && C.divisions[c.id] === Math.max(1, C.div - 1) && c.id !== C.club);
+  else if (n < 12) L = CLUBS.filter(c => c.div === 1 && c.force >= 0.75 && c.id !== C.club);
+  else L = CLUBS.filter(c => c.div === 1 && c.force >= 0.88 && c.id !== C.club).concat(NATIONS.filter(x => x.force >= 0.9));
+  const libres = L.filter(c => !deja.has(c.id));
+  return pick(libres.length ? libres : L);
+}
+// la pente : +5 % par match, puis +8 % au-delà du 12e
+const penteSurvie = n => 0.9 + 0.05 * Math.min(n, 12) + 0.08 * Math.max(0, n - 12);
+function facteurSurvie(opp, n) {
+  return DIFF[C.div] * (0.88 + 0.3 * opp.force) * (1 + DIFF.s * Math.max(0, C.saison - 1)) * bonusReputation(C.ansD1 || 0) * penteSurvie(n);
+}
+
+// ---------- écran des modes : Survie et Scénarios ----------
+function carteModesHTML() {
+  if (!C || COOP || SCEN || (C.saison === 1 && C.journee < 3)) return '';
+  const R = C.survie && C.survie.run, enCours = R && !R.fini;
+  return `<button class="coupe-ligne modes" id="bModes" data-merc="1">${img('epees')}<b class="lil">Survie et scénarios</b><small>${enCours ? `Survie : ${R.v} victoire${R.v > 1 ? 's' : ''} · ${'♥'.repeat(R.coeurs)}` : `Record de survie : ${(C.survie && C.survie.record) || 0}`}</small></button>`;
+}
+function ecranModes() {
+  document.body.className = 'hub'; barreHaut(); $('#nav').innerHTML = '';
+  const V = etatSurvie(), R = V.run, enCours = R && !R.fini;
+  vue(`<div class="page modes-page">
+    <h1 class="lil centre">Survie et scénarios</h1>
+    <div class="mode-bloc survie">
+      <div class="mb-t">${img('feu', 'mini-ic')}<b class="lil">La Survie</b><span class="mb-rec lil">Record : ${V.record}</span></div>
+      <p class="petit">Des matchs à la suite, de plus en plus durs. ${SURVIE_COEURS} cœurs : une défaite en coûte un. Un bonus tous les ${SURVIE_PALIER} succès. Jusqu’où iras-tu ?</p>
+      <button class="btn gros large" id="mdSurvie">${enCours ? `Reprendre (${R.v} victoire${R.v > 1 ? 's' : ''}, ${'♥'.repeat(R.coeurs)})` : 'Lancer une survie'}</button>
+      <div id="svClass"></div>
+    </div>
+    <div class="mode-bloc"><div class="mb-t">${img('journal', 'mini-ic')}<b class="lil">Les scénarios</b></div>
+      <p class="petit">Ton équipe, une autre histoire : un objectif précis, quelques matchs. Ta carrière n’est pas touchée, la prime arrive à ton club.</p>
+      ${scenariosHTML()}
+    </div>
+    <button class="btn sec large" id="mdRet">Retour au club</button>
+  </div>`);
+  $('#mdSurvie').onclick = () => { Son.init(); Son.clic(); enCours ? ecranSurvie() : nouvelleSurvie(); };
+  $('#mdRet').onclick = () => { Son.clic(); hub('vestiaire'); };
+  brancherScenarios();
+  classementSurvie('#svClass');
+}
+async function classementSurvie(sel) {
+  const p = profil(); if (!urlCloud() || !p.pseudo) return;
+  try {
+    const j = await apiLire('social', { code: p.code, amis: amisListe().map(a => a.code).join(','), semaine: CLE_SURVIE });
+    const codes = new Set([p.code, ...amisListe().map(a => a.code)]);
+    const L = Object.entries(j.defi || {}).filter(([c]) => codes.has(c)).sort((a, b) => b[1].score - a[1].score);
+    const z = $(sel); if (L.length && z) z.innerHTML = `<div class="soc-t lil">${img('classement', 'mini-ic')} Records entre amis</div><ol class="defi-cl">${L.map(([c, l]) => `<li class="${c === p.code ? 'moi' : ''}"><span>${echap(c === p.code ? 'Toi' : l.pseudo)}</span><b class="lil">${l.score}</b></li>`).join('')}</ol>`;
+  } catch (e) { }
+}
+
+// ---------- écran d'une survie en cours ----------
+function ecranSurvie() {
+  const V = etatSurvie(), R = V.run;
+  if (!R || R.fini) return ecranModes();
+  document.body.className = 'hub'; barreHaut(); $('#nav').innerHTML = '';
+  preparerSurvie(R);
+  const opp = clubPar(R.prochain), palier = R.bonus > 0;
+  const derniers = (R.hist || []).slice(-5).map(h => `<span class="sv-h ${h.r}">${h.sc}</span>`).join('');
+  vue(`<div class="page survie-page">
+    <h1 class="lil centre">${img('feu', 'mini-ic')} La Survie</h1>
+    <div class="tr-tete"><span class="tr-coeurs">${'♥'.repeat(R.coeurs)}<s>${'♥'.repeat(Math.max(0, SURVIE_COEURS_MAX - R.coeurs))}</s></span><b class="lil">${R.v} victoire${R.v > 1 ? 's' : ''}</b></div>
+    <p class="petit centre">Record : ${V.record} · ${R.pts} points${R.renforts.length ? ` · ${R.renforts.length} renfort${R.renforts.length > 1 ? 's' : ''}` : ''}${R.forme ? ` · forme +${R.forme}` : ''}</p>
+    ${derniers ? `<div class="sv-hist">${derniers}</div>` : ''}
+    ${palier ? `<div class="cp-res or">${img('etoile', 'mini-ic')} Palier atteint : choisis ton bonus avant le prochain match.</div><div class="rgl">${Object.entries(BONUS_VESTIAIRE).map(([id, B]) => { const off = id === 'coeur' && R.coeurs >= SURVIE_COEURS_MAX; return `<button class="choix-rgl" data-svb="${id}" ${off ? 'disabled' : ''}>${img(B.ic, 'mini-ic')}<b>${B.nom}</b><small>${off ? 'Cœurs au maximum' : B.txt.replace('pour toute la Tournée', 'pour toute la survie')}</small></button>`; }).join('')}</div>`
+      : `<div class="prochain sv-match"><div class="pm-haut lil">Match ${R.n + 1}${R.meteo ? ` · ${METEOS[R.meteo].nom}` : ''}</div>
+      <div class="pm-affiche"><div class="pm-club">${blason(clubPar(C.club), 56)}<b class="lil">${clubPar(C.club).nom}</b></div><div class="pm-vs lil">VS</div><div class="pm-club">${blason(opp, 56)}<b class="lil">${opp.nom}</b><small>${STYLES[opp.style].nom}</small></div></div>
+      <div class="sv-pente"><span>Difficulté</span><i style="--p:${Math.min(100, Math.round((penteSurvie(R.n) - 0.9) / 1.1 * 100))}%"></i></div>
+      <button class="btn gros large" id="svGo">Jouer le match ${R.n + 1}</button></div>`}
+    <button class="btn sec large" id="svStop">Abandonner la survie</button>
+    <button class="btn sec large" id="svRet">Retour</button>
+  </div>`);
+  on('svGo', () => { Son.init(); Son.clic(); lancerSurvie(); });
+  $('#svRet').onclick = () => { Son.clic(); ecranModes(); };
+  $('#svStop').onclick = () => { Son.clic(); modal(`<h1 class="lil">Abandonner ?</h1><p>Ta série s’arrête à ${R.v} victoire${R.v > 1 ? 's' : ''}. Les pièces gagnées arrivent au club.</p><div class="btns"><button class="btn gros" id="svOui">Abandonner</button><button class="btn sec" id="svNon">Continuer</button></div>`, () => { $('#svOui').onclick = () => { fermerModal(); R.fini = true; terminerSurvie(); sauver(); toast('Survie terminée'); ecranModes(); }; $('#svNon').onclick = fermerModal; }); };
+  document.querySelectorAll('[data-svb]').forEach(b => (b.onclick = () => {
+    const id = b.dataset.svb; let txt = BONUS_VESTIAIRE[id].txt;
+    if (id === 'coeur') R.coeurs = Math.min(SURVIE_COEURS_MAX, R.coeurs + 1);
+    if (id === 'forme') R.forme += 4;
+    if (id === 'renfort') { const types = Object.keys(TYPES).filter(t => !estConsigne(t)), t = pick(types); R.renforts.push(nouvelleCarte(t, jiPourType(t), 'epique')); txt = `${TYPES[t].nom} épique pour ${C.effectif[R.renforts[R.renforts.length - 1].ji].nom}`; }
+    R.bonus--; sauver(); Son.piece(); toast(txt); ecranSurvie();
+  }));
+}
+// adversaire et météo du prochain match, tirés une seule fois (pas de nouveau tirage en revenant à l'écran)
+function preparerSurvie(R) { if (R.prochain) return; R.prochain = adversaireSurvie(R.n).id; R.meteo = (R.n + 1) % 5 === 0 ? pick(['pluie', 'vent', 'neige']) : null; sauver(); }
+function lancerSurvie() {
+  const R = etatSurvie().run; preparerSurvie(R); const opp = clubPar(R.prochain);
+  const m = { comp: 'survie', opp: opp.id, dom: R.n % 2 === 0, nom: 'La Survie', tour: `match ${R.n + 1}` };
+  const opts = { facteurFixe: facteurSurvie(opp, R.n), renforts: R.renforts, survieN: R.n };
+  if (R.meteo) opts.meteo = R.meteo;
+  if (R.forme) opts.forme = R.forme;
+  if (R.n >= 8) opts.boss = true; // au-delà du 8e match, l'adversaire joue deux cartes
+  document.body.className = 'match'; $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = '';
+  Musique.stop(true);
+  nouveauMatch(m, false, opts);
+  const met = METEOS[S.meteo];
+  modal(`<div class="comp-tag lil europe">La Survie · match ${R.n + 1}</div><div class="coup-envoi">${blason(S.eq.p, 56)}<span class="lil">VS</span>${blason(opp, 56)}</div><h1 class="lil centre">${S.eq.p.nom} - ${opp.nom}</h1>
+    <div class="regles"><div>${img('feu')}<span>${'♥'.repeat(R.coeurs)} : une défaite coûte un cœur. Victoire : +100 points, +20 par but.</span></div>
+    <div>${img(met.ic)}<span><b>${met.nom}</b> : ${met.txt}.</span></div>
+    ${R.n >= 8 ? `<div>${img('biceps')}<span>À ce niveau, l’adversaire joue deux cartes à chaque temps fort.</span></div>` : ''}</div>
+    <div class="btns"><button class="btn gros" id="mGo">Coup d'envoi</button><button class="btn sec" id="mAnn">Plus tard</button></div>`, () => {
+    $('#mGo').onclick = () => { Son.sifflet(false); fermerModal(); R.forme = 0; sauver(); afficherMatch(); };
+    $('#mAnn').onclick = () => { fermerModal(); S = null; ecranSurvie(); };
+  });
+}
+function finMatchSurvie() {
+  const V = etatSurvie(), R = V.run, opp = S.eq.ia;
+  const gp = S.score.p, gc = S.score.ia, res = gp > gc ? 0 : gp === gc ? 1 : 2;
+  const pts = (res === 0 ? 100 + 10 * R.n : res === 1 ? 30 : 0) + 20 * gp;
+  R.pts += pts; R.buts += gp; R.n++; R.prochain = null;
+  R.hist = (R.hist || []).concat({ opp: opp.id, sc: `${gp}-${gc}`, r: ['v', 'n', 'd'][res] }).slice(-12);
+  if (res === 0) { R.v++; if (R.v % SURVIE_PALIER === 0) R.bonus++; }
+  if (res === 2) R.coeurs--;
+  let fin = '';
+  if (R.coeurs <= 0) { R.fini = true; fin = terminerSurvie(); }
+  sauver();
+  const titre = ['Victoire !', 'Match nul', 'Défaite'][res];
+  if (res === 0) setTimeout(() => { Son.jingle(); confettis(); }, 400);
+  vue(`<div class="page fin-match">
+    <div class="comp-tag lil europe">La Survie · match ${R.n}</div>
+    <div class="fm-titre lil ${['v', 'n', 'd'][res]}">${titre}</div>
+    <div class="score-fin lil">${blason(S.eq.p, 50)}<span>${gp} - ${gc}</span>${blason(opp, 50)}</div>
+    ${S.buteurs.length ? `<div class="buteurs">${img('ballon', 'mini-ic')} ${S.buteurs.map(ji => C.effectif[ji].nom).join(', ')}</div>` : ''}
+    <div class="gain lil">+${pts} points</div>
+    ${res === 2 ? `<div class="cp-res">Un cœur perdu : ${R.coeurs > 0 ? '♥'.repeat(R.coeurs) + ' restant' + (R.coeurs > 1 ? 's' : '') : 'plus aucun'}</div>` : ''}
+    ${res === 0 && R.v % SURVIE_PALIER === 0 ? `<div class="cp-res or">${img('etoile', 'mini-ic')} ${R.v} victoires : un bonus t’attend.</div>` : ''}
+    ${fin}
+    <button class="btn gros" id="bFinOk">${R.fini ? 'Voir les records' : 'Continuer'}</button>
+  </div>`, 'plein');
+  $('#bFinOk').onclick = () => { Son.clic(); S = null; R.fini ? ecranModes() : ecranSurvie(); };
+}
+function terminerSurvie() {
+  const V = etatSurvie(), R = V.run;
+  const pieces = Math.min(SURVIE_PIECES_MAX, 6 * R.v + 2 * R.n), record = R.v > V.record;
+  C.pieces += pieces; V.meilleurPts = Math.max(V.meilleurPts || 0, R.pts);
+  if (record) V.record = R.v;
+  const p = profil();
+  if (urlCloud() && p.pseudo && R.v > 0) {
+    apiEcrire('defi', { semaine: CLE_SURVIE, code: p.code, pseudo: p.pseudo, club: clubPar(C.club).nom, score: R.v }).catch(() => { });
+    if (record) publier(`a tenu ${R.v} victoire${R.v > 1 ? 's' : ''} d’affilée en Survie, nouveau record !`, 'defi');
+  }
+  return `<div class="cp-res or">${img('feu', 'mini-ic')} Fin de la survie : ${R.v} victoire${R.v > 1 ? 's' : ''}${record ? ', nouveau record !' : ''}</div><div class="gain lil">${img('piece')}<span>+${pieces} pièces</span></div>`;
+}
+
+// =====================================================================
+// LES SCÉNARIOS : ton équipe, une autre histoire
+// =====================================================================
+// On copie ton effectif, tes cartes, tes stars et tes fiches dans un autre club, mis en situation.
+// La copie est rangée à part (jamais dans le cloud) ; ta vraie carrière n'est pas touchée.
+// Objectif atteint : la prime arrive à ton vrai club et le scénario est coché.
+const SCENARIOS = {
+  sauvetage: {
+    nom: 'Le sauvetage', ic: 'mains', diff: 3, prime: 160,
+    txt: 'Mi-saison : ton club est dans la zone rouge de 1re division avec 1 point. Il reste 9 journées pour éviter la descente.',
+    club: () => clubsDiv(1).map(clubPar).sort((a, b) => a.force - b.force)[1].id, div: 1, depart: 8,
+    resultat: j => (j === 5 ? [1, 1] : j % 3 === 0 ? [1, 3] : [0, 2]),
+    but: 'maintien', objectif: () => `Finir hors des ${quotas(1).down} places de relégation`
+  },
+  invincibles: {
+    nom: 'Les invincibles', ic: 'bouclier', diff: 2, prime: 130,
+    txt: 'Tu reprends le plus grand club du pays. Le président veut 10 matchs de championnat sans défaite.',
+    club: () => clubsDiv(1).map(clubPar).sort((a, b) => b.force - a.force)[0].id, div: 1, depart: 0,
+    but: 'invaincu', n: 10, objectif: () => '10 matchs de championnat sans défaite'
+  },
+  montee: {
+    nom: 'La montée express', ic: 'fusee', diff: 2, prime: 150,
+    txt: 'Un petit club de 2e division, une seule saison pour monter.',
+    club: () => clubsDiv(2).map(clubPar).sort((a, b) => a.force - b.force)[2].id, div: 2, depart: 0,
+    but: 'montee', objectif: () => `Finir dans les ${quotas(2).up} premiers de ${nomDiv(2)}`
+  },
+  europe: {
+    nom: 'Mission Europe', ic: 'globe', diff: 3, prime: 180,
+    txt: 'Un club du milieu de tableau en 1re division. Les supporters rêvent d’Europe.',
+    club: () => clubsDiv(1).map(clubPar).sort((a, b) => b.force - a.force)[9].id, div: 1, depart: 0,
+    but: 'europe', objectif: () => 'Finir dans les 4 premiers'
+  }
+};
+const etoilesDiff = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+function scenarioSauve() { try { const t = localStorage.getItem(CLE_SCEN); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+function scenariosHTML() {
+  const enCours = scenarioSauve(), faits = (C && C.scenariosOk) || [];
+  return `<div class="scen-liste">${Object.entries(SCENARIOS).map(([id, D]) => {
+    const enc = enCours && enCours.scenario && enCours.scenario.id === id, ok = faits.includes(id);
+    return `<button class="scen ${ok ? 'ok' : ''} ${enc ? 'enc' : ''}" data-scen="${id}">${img(D.ic, 'mini-ic')}<span><b class="lil">${D.nom}${ok ? ' ✓' : ''}</b><small>${D.txt}</small><i>${etoilesDiff(D.diff)} · prime ${D.prime} pièces${enc ? ' · en cours' : ''}</i></span></button>`;
+  }).join('')}</div>`;
+}
+function brancherScenarios() {
+  document.querySelectorAll('[data-scen]').forEach(b => (b.onclick = () => {
+    Son.clic(); const id = b.dataset.scen, D = SCENARIOS[id], enCours = scenarioSauve();
+    const autre = enCours && enCours.scenario && enCours.scenario.id !== id ? SCENARIOS[enCours.scenario.id] : null;
+    const reprendre = enCours && enCours.scenario && enCours.scenario.id === id;
+    modal(`${img(D.ic, 'grande-ic')}<h1 class="lil">${D.nom}</h1><p>${D.txt}</p><p class="petit"><b>Objectif :</b> ${D.objectif()}. Tu joues avec ton équipe actuelle (joueurs, cartes, stars, fiches). Ta carrière reste intacte.</p>
+      ${autre ? `<p class="petit">Le scénario « ${autre.nom} » en cours sera abandonné.</p>` : ''}
+      <div class="btns"><button class="btn gros" id="scGo">${reprendre ? 'Reprendre' : 'Commencer'}</button>${reprendre ? '<button class="btn sec" id="scNeuf">Recommencer</button>' : ''}<button class="btn sec" id="scAnn">Annuler</button></div>`, () => {
+      $('#scGo').onclick = () => { fermerModal(); reprendre ? reprendreScenario() : entrerScenario(id); };
+      on('scNeuf', () => { fermerModal(); entrerScenario(id); });
+      $('#scAnn').onclick = fermerModal;
+    });
+  }));
+}
+function entrerScenario(id) {
+  const D = SCENARIOS[id], base = JSON.parse(JSON.stringify(C));
+  sauver(); // la vraie carrière d'abord
+  SCEN = id; C = base;
+  const club = D.club();
+  Object.assign(C, { club, div: D.div, journal: [], palmares: [], trophees: [], offres: null, offre: null, selection: null, survie: null, tournee: null, coachRival: null, h2h: {}, rivalites: {}, legendes: [], qualifEurope: null, confiance: 60, scenariosOk: [] });
+  C.divisions[club] = D.div;
+  C.rival = choisirRival();
+  nouvelleSaison();
+  C.coupes = {}; C.objectifs = []; C.serie = 0; C.forme = 0;
+  C.scenario = { id, debut: Date.now() };
+  for (let j = 0; j < D.depart; j++) { const [a, b] = D.resultat(j); enregistrer(C.club, C.calendrier[C.journee], a, b); simulerJournee(); C.journee++; }
+  sauver();
+  hub('vestiaire');
+}
+function reprendreScenario() {
+  const s = scenarioSauve(); if (!s || !s.scenario) return;
+  sauver(); SCEN = s.scenario.id; C = migrer(s); hub('vestiaire');
+}
+// quitter sans perdre le scénario (retour à l'accueil) : la copie reste rangée
+function sortirScenario() { if (!SCEN) return; try { localStorage.setItem(CLE_SCEN, JSON.stringify(C)); } catch (e) { } SCEN = null; C = charger(); }
+function bandeauScenario() {
+  if (!SCEN) return '';
+  const D = SCENARIOS[SCEN];
+  return `<div class="bandeau-scen">${img(D.ic, 'mini-ic')}<div><b class="lil">Scénario : ${D.nom}</b><small>${D.objectif()} · ${progresScenario()}</small></div><button class="btn sec petit-btn" id="bScenQuit">Quitter</button></div>`;
+}
+function progresScenario() {
+  const D = SCENARIOS[SCEN], l = C.classement[C.club], r = rangDe(C.club);
+  if (D.but === 'invaincu') return `${l.p ? 0 : l.j}/${D.n} sans défaite`;
+  return `${ordinal(r)} après ${C.journee} journée${C.journee > 1 ? 's' : ''}`;
+}
+function brancherBandeauScenario() {
+  on('bScenQuit', () => {
+    Son.clic(); modal(`<h1 class="lil">Quitter le scénario ?</h1><p>Tu peux le reprendre plus tard depuis « Survie et scénarios », ou l’abandonner.</p><div class="btns"><button class="btn gros" id="sqPause">Mettre en pause</button><button class="btn sec" id="sqAband">Abandonner</button><button class="btn sec" id="sqAnn">Rester</button></div>`, () => {
+      $('#sqPause').onclick = () => { fermerModal(); sortirScenario(); hub('vestiaire'); };
+      $('#sqAband').onclick = () => { fermerModal(); finScenario(false, true); };
+      $('#sqAnn').onclick = fermerModal;
+    });
+  });
+}
+// vérifié à chaque passage au vestiaire : null tant que rien n'est joué
+function verdictScenario(m) {
+  const D = SCENARIOS[SCEN], l = C.classement[C.club]; if (!l) return null;
+  if (D.but === 'invaincu') { if (l.p > 0) return { ok: false, txt: `Première défaite après ${l.j - 1} match${l.j > 2 ? 's' : ''} sans perdre.` }; if (l.j >= D.n) return { ok: true, txt: `${D.n} matchs sans défaite : ${l.g} victoires, ${l.n} nuls.` }; return null; }
+  if (m) return null;
+  const t = classementTrie(), r = t.findIndex(x => x.id === C.club) + 1, nb = t.length;
+  const ok = D.but === 'maintien' ? r <= nb - quotas(1).down : D.but === 'montee' ? r <= quotas(2).up : r <= 4;
+  return { ok, txt: `${ordinal(r)} sur ${nb} à la fin de la saison.` };
+}
+function finScenario(ok, abandon, txt) {
+  const id = SCEN, D = SCENARIOS[id];
+  try { localStorage.removeItem(CLE_SCEN); } catch (e) { }
+  SCEN = null; C = charger();
+  if (abandon) { toast('Scénario abandonné'); return hub('vestiaire'); }
+  if (ok) { C.pieces += D.prime; C.scenariosOk = [...new Set([...(C.scenariosOk || []), id])]; sauver(); publier(`a réussi le scénario « ${D.nom} »`, 'saison'); }
+  if (ok) setTimeout(() => { Son.jingle(); confettis(); }, 400);
+  vue(`<div class="scene">${img(D.ic, 'scene-ic grosse')}<div class="fm-titre lil ${ok ? 'v' : 'd'}">${ok ? 'Mission réussie !' : 'Mission ratée'}</div>
+    ${bulle('president', `${D.nom} : ${txt || ''} ${ok ? 'Chapeau, coach.' : 'On retentera le coup.'}`)}
+    ${ok ? `<div class="gain lil">${img('piece')}<span>+${D.prime} pièces pour ton club</span></div>` : ''}
+    <button class="btn gros" id="bScFin">Retour à ta carrière</button></div>`, 'plein scene-fond');
+  $('#bScFin').onclick = () => { Son.clic(); hub('vestiaire'); };
+}
+
+// =====================================================================
+// ALBUM DE CARTES ET SUCCÈS
+// =====================================================================
+// Album : chaque carte d'action dans chaque rareté (10 × 4) et chaque consigne (7).
+// Une carte compte dès qu'elle est passée dans ton paquet, même revendue ensuite.
+// Ligne complète (les 4 raretés d'une carte) : +30 pièces. Album complet : +200.
+const RAR_ORDRE = ['commune', 'rare', 'epique', 'legendaire'];
+const typesAction = () => Object.keys(TYPES).filter(t => !estConsigne(t));
+const typesConsigne = () => Object.keys(TYPES).filter(t => estConsigne(t));
+const cleAlbum = (t, r) => (estConsigne(t) ? t : `${t}:${r}`);
+const totalAlbum = () => typesAction().length * RAR_ORDRE.length + typesConsigne().length;
+function majAlbum() {
+  if (!C || !C.cartes || SCEN || COOP) return;
+  const A = C.album = C.album || {};
+  C.cartes.forEach(c => { const k = cleAlbum(c.t, c.r); if (!A[k]) A[k] = C.saison || 1; });
+}
+function primesAlbum() {
+  const A = C.album || {}, P = C.albumPrimes = C.albumPrimes || {}, gains = [];
+  typesAction().forEach(t => { if (!P[t] && RAR_ORDRE.every(r => A[cleAlbum(t, r)])) { P[t] = 1; C.pieces += 30; gains.push(`Ligne ${TYPES[t].nom} complète : +30 pièces`); } });
+  if (!P.tout && Object.keys(A).length >= totalAlbum()) { P.tout = 1; C.pieces += 200; gains.push('Album complet : +200 pièces !'); }
+  return gains;
+}
+function albumHTML() {
+  majAlbum();
+  const A = C.album || {}, n = Object.keys(A).length, tot = totalAlbum();
+  const ligne = t => `<div class="al-l ${RAR_ORDRE.every(r => A[cleAlbum(t, r)]) ? 'pleine' : ''}"><span class="al-t">${img(IMG[t] ? t : 'ballon', 'mini-ic')}${TYPES[t].nom}</span>${RAR_ORDRE.map(r => `<i class="al-c r-${r} ${A[cleAlbum(t, r)] ? 'on' : ''}" title="${TYPES[t].nom} ${RARETES[r].nom}">${A[cleAlbum(t, r)] ? '✓' : ''}</i>`).join('')}</div>`;
+  return `<div class="album"><div class="al-tete"><b class="lil">Album</b><span>${n} / ${tot}</span></div><div class="xp large"><i style="transform:scaleX(${n / tot})"></i></div>
+    <div class="al-leg">${RAR_ORDRE.map(r => `<span><i class="al-c r-${r} on"></i>${RARETES[r].nom}</span>`).join('')}</div>
+    ${typesAction().map(ligne).join('')}
+    <div class="al-l cons"><span class="al-t">${img('tactique', 'mini-ic')}Consignes</span>${typesConsigne().map(t => `<i class="al-c r-rare ${A[t] ? 'on' : ''}" title="${TYPES[t].nom}">${A[t] ? '✓' : ''}</i>`).join('')}</div>
+    <small class="petit">Ligne complète : +30 pièces. Album complet : +200.</small></div>`;
+}
+
+// ---------- succès ----------
+const aTrophee = k => (C.trophees || []).some(t => t.k === k);
+const SUCCES = [
+  ['v1', 'Premier succès', 'Gagner un match', () => (C.victoires || 0) >= 1, 10],
+  ['v25', 'Habitué de la gagne', '25 victoires', () => (C.victoires || 0) >= 25, 20],
+  ['v100', 'Centurion', '100 victoires', () => (C.victoires || 0) >= 100, 50],
+  ['montee', 'Ça monte !', 'Obtenir une montée', () => (C.palmares || []).some(p => p.issue === 'montee'), 20],
+  ['grenier', 'De la cave au grenier', 'Passer de la 3e à la 1re division', () => (C.palmares || []).some(p => p.div === 3) && (C.div === 1 || (C.palmares || []).some(p => p.div === 1)), 40],
+  ['titre', 'Champion', 'Gagner un championnat', () => aTrophee('titre'), 30],
+  ['roi', 'Roi du pays', 'Être champion de 1re division', () => (C.palmares || []).some(p => p.div === 1 && p.rang === 1), 60],
+  ['coupe', 'Coupe en main', 'Gagner la coupe nationale', () => aTrophee('nat'), 30],
+  ['voyage', 'Voyage européen', 'Jouer une coupe d’Europe', () => !!(C.coupes && C.coupes.eur) || (C.palmares || []).some(p => (p.coupes || []).some(c => /Europe|Champions/.test(c.nom))), 20],
+  ['c3', 'Conquérant', 'Gagner la Coupe d’Europe', () => aTrophee('c3'), 50],
+  ['c1', 'Roi d’Europe', 'Gagner la Coupe des Champions', () => aTrophee('c1'), 80],
+  ['double', 'Doublé', 'Deux trophées majeurs la même saison', () => aTrophee('double'), 50],
+  ['chelem', 'Grand Chelem', 'Championnat, coupe et Coupe des Champions', () => aTrophee('chelem'), 150],
+  ['monde', 'Champion du monde', 'Gagner la Coupe du monde', () => aTrophee('cdm'), 80],
+  ['euro', 'Champion d’Europe des nations', 'Gagner l’Euro', () => aTrophee('euro'), 60],
+  ['ballonor', 'Ballon d’or', 'Un de tes joueurs reçoit le Ballon d’or', () => aTrophee('ballonor'), 60],
+  ['serie', 'Invincibles', '10 matchs sans défaite', () => Math.max(C.serieMax || 0, C.serie || 0) >= 10, 30],
+  ['elite', 'Pilier de l’élite', '5 saisons en 1re division', () => (C.ansD1 || 0) >= 5, 40],
+  ['legende', 'Légende', 'Un joueur entre dans les légendes', () => (C.legendes || []).length > 0, 30],
+  ['buteur', 'Machine à buts', 'Un joueur à 50 buts', () => C.effectif.some(j => (j.buts || 0) >= 50), 30],
+  ['legendaire', 'Pièce rare', 'Avoir une carte légendaire', () => C.cartes.some(c => c.r === 'legendaire'), 20],
+  ['epiques', 'Collectionneur', '10 cartes épiques ou mieux', () => C.cartes.filter(c => c.r === 'epique' || c.r === 'legendaire').length >= 10, 30],
+  ['album50', 'Album à moitié', 'Remplir la moitié de l’album', () => Object.keys(C.album || {}).length * 2 >= totalAlbum(), 30],
+  ['album', 'Album complet', 'Remplir tout l’album', () => Object.keys(C.album || {}).length >= totalAlbum(), 150],
+  ['fiche', 'Maître tactique', 'Une fiche tactique au niveau 5', () => Object.values(C.niveaux || {}).some(n => n >= 5), 30],
+  ['stade', 'Chaudron', 'Tribunes au niveau 3', () => ((C.infras || {})[C.club] || {}).tribunes >= 3, 30],
+  ['stars', 'Galactiques', '5 stars au club', () => (C.stars || []).length >= 5, 30],
+  ['tournee', 'Globe-trotter', 'Gagner La Tournée', () => (C.tourneesGagnees || 0) >= 1, 30],
+  ['survie', 'Survivant', '10 victoires d’affilée en Survie', () => ((C.survie || {}).record || 0) >= 10, 40],
+  ['scenario', 'Scénariste', 'Réussir un scénario', () => (C.scenariosOk || []).length >= 1, 20],
+  ['scenarios', 'Toutes les histoires', 'Réussir tous les scénarios', () => (C.scenariosOk || []).length >= Object.keys(SCENARIOS).length, 80],
+  ['cartons', 'Carton plein !', 'Réussir 25 Cartons pleins', () => ((C.carnet || {}).cartons || 0) >= 25, 30],
+  ['ct', 'Tête chercheuse', 'Jouer 50 Centres-têtes', () => (((C.carnet || {}).combos || {}).ct || 0) >= 50, 20]
+].map(([id, nom, txt, ok, prime]) => ({ id, nom, txt, ok, prime }));
+// Au premier passage, ce qui est déjà acquis est coché sans prime ; ensuite chaque nouveau succès paie
+function verifierSucces() {
+  if (!C || SCEN || COOP || C.temp) return;
+  majAlbum();
+  const premier = !C.succes; C.succes = C.succes || {};
+  const nouveaux = [];
+  SUCCES.forEach(s => { if (C.succes[s.id]) return; let ok = false; try { ok = s.ok(); } catch (e) { } if (ok) { C.succes[s.id] = C.saison || 1; if (!premier) { C.pieces += s.prime; nouveaux.push(s); } } });
+  const albumGains = premier ? (primesAlbumSilencieux(), []) : primesAlbum();
+  if (premier) { sauver(); const n = Object.keys(C.succes).length; if (n) setTimeout(() => toast(`${n} succès déjà débloqués !`), 800); return; }
+  if (nouveaux.length || albumGains.length) {
+    sauver();
+    nouveaux.forEach((s, i) => setTimeout(() => { Son.piece(); toast(`Succès : ${s.nom} (+${s.prime} pièces)`); publier(`débloque le succès « ${s.nom} »`, 'saison'); }, 700 + i * 2200));
+    albumGains.forEach((g, i) => setTimeout(() => toast(g), 700 + (nouveaux.length + i) * 2200));
+  }
+}
+// à la première ouverture, les lignes déjà complètes sont notées sans payer
+function primesAlbumSilencieux() { const av = C.pieces; primesAlbum(); C.pieces = av; }
+function succesHTML() {
+  const S0 = C.succes || {}, n = SUCCES.filter(s => S0[s.id]).length;
+  return `<div class="succes"><div class="al-tete"><b class="lil">Succès</b><span>${n} / ${SUCCES.length}</span></div>
+    ${SUCCES.map(s => `<div class="su ${S0[s.id] ? 'on' : ''}">${img(S0[s.id] ? 'medaille' : 'sablier', 'mini-ic')}<span><b>${s.nom}</b><small>${s.txt}</small></span><i class="lil">${S0[s.id] ? '✓' : `+${s.prime}`}</i></div>`).join('')}</div>`;
 }
 
 document.documentElement.style.setProperty('--feu', `url(${IMG.feu})`);

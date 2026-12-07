@@ -9,8 +9,12 @@ let TUTO_EN_COURS = false;
 // carrière coop : C est alors le club partagé, rangé à part (jamais à la place de la carrière solo)
 let COOP = null, COOP_CREATION = null;
 const cleCoop = id => 'carton-plein-coop-' + id;
+// scénario en cours : C est alors une copie de ton équipe, rangée à part et jamais envoyée dans le cloud
+let SCEN = null; const CLE_SCEN = 'carton-plein-scenario';
 function sauver() {
   if (!C || C.temp || TUTO_EN_COURS || COOP_CREATION) return; C.maj = Date.now();
+  if (SCEN) { try { localStorage.setItem(CLE_SCEN, JSON.stringify(C)); } catch (e) { } return; }
+  if (typeof majAlbum === 'function') majAlbum();
   try { localStorage.setItem(COOP ? cleCoop(COOP) : CLE, JSON.stringify(C)); } catch (e) { }
   if (COOP) { if (typeof coopPlanifier === 'function') coopPlanifier(); } else if (typeof syncPlanifier === 'function') syncPlanifier();
 }
@@ -253,7 +257,7 @@ function bilanMatch(tab) {
   if (objQualif) ajoute(avancerObjectif('europe', 1));
   if (comp === 'ligue' && opp === C.rival && gp > gc) ajoute(avancerObjectif('derby', 1));
   if (S.stats.cartons) ajoute(avancerObjectif('cartons', S.stats.cartons));
-  C.serie = gp >= gc ? (C.serie || 0) + 1 : 0; ajoute(avancerObjectif('serie', C.serie, true));
+  C.serie = gp >= gc ? (C.serie || 0) + 1 : 0; C.serieMax = Math.max(C.serieMax || 0, C.serie); ajoute(avancerObjectif('serie', C.serie, true));
   if (comp === 'nat' && C.coupes.nat && (C.coupes.nat.tour >= 2 || C.coupes.nat.gagne)) ajoute(avancerObjectif('coupe', 1));
   const recettes = recettesMatch(S.dom); gain += recettes;
   if (revanche) gain += 12; // battre un rival de ton histoire rapporte un peu plus
@@ -323,6 +327,7 @@ function finSaison() {
   const objRang = avancerObjectif('rang', rang <= ((C.objectifs || []).find(o => o.id === 'rang') || { cible: 0 }).cible ? 99 : 0, true);
   const objectifsSaison = (C.objectifs || []).map(o => ({ txt: OBJ_SAISON[o.id].txt(o), fait: o.fait, prime: OBJ_SAISON[o.id].prime }));
   C.palmares.push({ s: C.saison, div: C.div, pays: C.pays, club: C.club, rang, nb, issue: issueS, coupes: coupesSaison });
+  const distinctions = distinctionsSaison(rang);
   const retraites = vieillir(); initSaga();
   const legendes = ajouterLegendes(retraites), verdict = verdictPresident();
   Object.values(C.rivalites || {}).forEach(R => (R.a = Math.round(R.a * 0.7 * 10) / 10)); // les rancœurs s'apaisent un peu chaque été
@@ -358,7 +363,7 @@ function finSaison() {
   nouvelleSaison();
   const nouveaux = arriveeJeunes();
   sauver();
-  return { exploit, retraites, legendes, verdict, objectifsSaison, rang, nb, issue: issueS, avant, apres: C.div, qualif: C.qualifEurope || (C.coupes.eur && C.coupes.eur.k), nouveaux, offres: C.offres, coupes: coupesSaison };
+  return { distinctions, exploit, retraites, legendes, verdict, objectifsSaison, rang, nb, issue: issueS, avant, apres: C.div, qualif: C.qualifEurope || (C.coupes.eur && C.coupes.eur.k), nouveaux, offres: C.offres, coupes: coupesSaison };
 }
 function accepterOffre(id) {
   const o = (C.offres || []).find(x => x.id === id); if (!o) return;

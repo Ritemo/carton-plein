@@ -65,6 +65,17 @@ Il faut la sauvegarde automatique. Chaque joueur a un **code ami** (le même que
 
 Ces matchs ne touchent pas la carrière (seulement quelques pièces).
 
+## Hors carrière (tuiles du vestiaire)
+
+- **La Tournée** : 7 étapes de la semaine, 3 cœurs, un boss.
+- **Coupe du monde et Euro** : les saisons paires, ta sélection nationale (tes 6 meilleurs joueurs et 2 renforts). Un groupe de 4, puis quart, demie et finale.
+- **Survie et scénarios** :
+  - *Survie* : des matchs à la suite, de plus en plus durs, 3 cœurs, un bonus tous les 3 succès. Le record (victoires d'affilée) est partagé entre amis.
+  - *Scénarios* : ton équipe copiée dans une autre situation (sauvetage, invincibles, montée express, Mission Europe). La copie est rangée à part sur le téléphone et n'est jamais envoyée dans le cloud ; la prime arrive à ta vraie carrière.
+- **Album et succès** (Effectif, Album) : chaque carte dans chaque rareté, et 33 succès qui rapportent des pièces.
+
+Depuis la v61, le script Google garde le classement de la Survie sans limite de durée : pense à le mettre à jour (voir « Gestes courants »).
+
 ## Carrière coop
 
 Un club pour deux entraîneurs, à côté de la carrière solo (qui n'est jamais touchée). Accueil ou menu : **Carrière coop**.

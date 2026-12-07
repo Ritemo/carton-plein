@@ -81,6 +81,7 @@ function ficheJoueur(i) {
   modal(`<div class="fj-haut">${portraitSVG(j, 74)}<div><h1 class="lil">${j.nom}</h1><p class="petit">${j.p}${j.age ? ` · ${j.age} ans` : ''} · note +${j.note || 0}${car !== 'normal' ? ` · ${CARACTERES[car].nom.toLowerCase()}` : ''}</p>
       <div class="fj-stats"><span><b class="lil">${j.matchs || 0}</b>matchs</span><span><b class="lil">${j.buts || 0}</b>buts</span><span><b class="lil">${cs.length}</b>cartes</span>${j.jaunes ? `<span><b class="lil">${j.jaunes}/3</b>jaunes</span>` : ''}</div></div></div>
     ${j.note < NOTE_MAX ? `<div class="xp large" title="Expérience"><i style="transform:scaleX(${Math.min(1, (j.xp || 0) / seuilXP(j.note))})"></i></div><p class="petit centre">Expérience vers la note +${(j.note || 0) + 1}</p>` : ''}
+    ${(j.distinctions || []).length || j.sel ? `<div class="fj-dist">${(j.distinctions || []).map(d => `<span class="chip or">${img(DISTINCTIONS[d.k].ic)}${DISTINCTIONS[d.k].nom} · saison ${d.s}</span>`).join('')}${j.sel ? `<span class="chip">${img('globe')}${j.sel} sélection${j.sel > 1 ? 's' : ''}${j.butsSel ? `, ${j.butsSel} but${j.butsSel > 1 ? 's' : ''}` : ''}</span>` : ''}</div>` : ''}
     <h2 class="lil">Ses cartes</h2><div class="fj-cartes">${cs.map(c => carteHTML(c, { portrait: false, tag: 'button', cls: 'fj-c' })).join('') || '<p class="petit">Aucune carte.</p>'}</div>
     <p class="petit centre">Touche une carte pour l’entraîner (+2 points par niveau).</p>
     <div class="btns"><button class="btn sec" id="fjOk">Fermer</button></div>`, () => {
@@ -173,6 +174,7 @@ function ecranSauvegarde() {
 }
 function accueil() {
   if (COOP) quitterCoop();
+  if (SCEN) sortirScenario();
   Son.tension(0); document.body.className = 'menu'; Musique.entrer();
   syncVerifier(j => modal(`${img('bouclier', 'grande-ic')}<h1 class="lil">Sauvegarde plus récente</h1><p>Le cloud a une carrière plus récente (${new Date(j.maj).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}). La reprendre sur ce téléphone ?</p><div class="btns"><button class="btn" id="mOui">Reprendre</button><button class="btn sec" id="mNon">Garder celle-ci</button></div>`, () => { $('#mOui').onclick = () => { C = migrer(j.data); sauver(); fermerModal(); accueil(); }; $('#mNon').onclick = fermerModal; }));
   const sv = charger();
@@ -289,9 +291,10 @@ function regles() {
 let NAV_PREC = null;
 function hub(onglet) {
   ONGLET = onglet || ONGLET; document.body.className = 'hub'; Son.tension(0); Musique.entrer();
+  verifierSucces();
   barreHaut();
   const cl = clubPar(C.club);
-  $('#bMenu').onclick = () => { Son.clic(); modal(`<h1 class="lil">Menu</h1><div class="btns col"><button class="btn sec" id="mReg">Comment jouer</button><button class="btn sec" id="mSon">${Son.on ? 'Couper le son' : 'Activer le son'}</button><button class="btn sec" id="mMus">${Musique.active() ? 'Couper la musique des menus' : 'Activer la musique des menus'}</button><button class="btn sec" id="mRgl">Réglages</button><button class="btn sec" id="mSauv">Sauvegarde</button><button class="btn sec" id="mTut">Refaire l'entraînement</button><button class="btn sec" id="mAcc">Écran d'accueil</button>${COOP ? '<button class="btn sec" id="mSolo">Revenir à ma carrière solo</button>' : '<button class="btn sec" id="mCoop">Carrière coop</button><button class="btn sec" id="mNew">Recommencer ma carrière</button>'}<button class="btn" id="mFer">Fermer</button></div>`, () => { $('#mReg').onclick = regles; $('#mSon').onclick = () => { Son.on = !Son.on; if (!Son.on) Musique.stop(true); fermerModal(); }; $('#mMus').onclick = () => { const oui = !Musique.active(); Musique.regler(oui); fermerModal(); if (oui) { Son.init(); Musique.finA = 0; Musique.entrer(); } }; $('#mAcc').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; accueil(); }; $('#mFer').onclick = fermerModal; $('#mTut').onclick = () => { fermerModal(); lancerTuto(1); }; $('#mSauv').onclick = ecranSauvegarde; $('#mRgl').onclick = ecranReglages; on('mSolo', () => { fermerModal(); quitterCoop(); C ? hub('vestiaire') : accueil(); }); on('mCoop', () => { fermerModal(); ecranCoop(); }); if ($('#mNew')) $('#mNew').onclick = () => modal(`<h1 class="lil">Recommencer ?</h1><p>Ta carrière avec ${clubPar(C.club).nom} sera effacée, sur ce téléphone et dans la sauvegarde automatique. Tes amis et ton code restent.</p><div class="btns"><button class="btn" id="mOui">Recommencer</button><button class="btn sec" id="mNon">Annuler</button></div>`, () => { $('#mOui').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; demarrerNouvelle(); }; $('#mNon').onclick = fermerModal; }); }); };
+  $('#bMenu').onclick = () => { Son.clic(); modal(`<h1 class="lil">Menu</h1><div class="btns col"><button class="btn sec" id="mReg">Comment jouer</button><button class="btn sec" id="mSon">${Son.on ? 'Couper le son' : 'Activer le son'}</button><button class="btn sec" id="mMus">${Musique.active() ? 'Couper la musique des menus' : 'Activer la musique des menus'}</button><button class="btn sec" id="mRgl">Réglages</button><button class="btn sec" id="mSauv">Sauvegarde</button><button class="btn sec" id="mTut">Refaire l'entraînement</button><button class="btn sec" id="mAcc">Écran d'accueil</button>${COOP ? '<button class="btn sec" id="mSolo">Revenir à ma carrière solo</button>' : SCEN ? '' : '<button class="btn sec" id="mCoop">Carrière coop</button><button class="btn sec" id="mNew">Recommencer ma carrière</button>'}<button class="btn" id="mFer">Fermer</button></div>`, () => { $('#mReg').onclick = regles; $('#mSon').onclick = () => { Son.on = !Son.on; if (!Son.on) Musique.stop(true); fermerModal(); }; $('#mMus').onclick = () => { const oui = !Musique.active(); Musique.regler(oui); fermerModal(); if (oui) { Son.init(); Musique.finA = 0; Musique.entrer(); } }; $('#mAcc').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; accueil(); }; $('#mFer').onclick = fermerModal; $('#mTut').onclick = () => { fermerModal(); lancerTuto(1); }; $('#mSauv').onclick = ecranSauvegarde; $('#mRgl').onclick = ecranReglages; on('mSolo', () => { fermerModal(); quitterCoop(); C ? hub('vestiaire') : accueil(); }); on('mCoop', () => { fermerModal(); ecranCoop(); }); if ($('#mNew')) $('#mNew').onclick = () => modal(`<h1 class="lil">Recommencer ?</h1><p>Ta carrière avec ${clubPar(C.club).nom} sera effacée, sur ce téléphone et dans la sauvegarde automatique. Tes amis et ton code restent.</p><div class="btns"><button class="btn" id="mOui">Recommencer</button><button class="btn sec" id="mNon">Annuler</button></div>`, () => { $('#mOui').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; demarrerNouvelle(); }; $('#mNon').onclick = fermerModal; }); }); };
   if (ONGLET === 'classement' || ONGLET === 'journal') ONGLET = 'competitions';
   const pret = C.formation.jeunes.some(j => j.prog >= 100);
   const tabs = [['vestiaire', 'stade', 'Vestiaire'], ['effectif', 'maillot', 'Effectif'], ['formation', 'chantier', 'Club'], ['boutique', 'boutique', 'Boutique'], ['competitions', 'classement', 'Compét.'], ['amis', 'poignee', 'Amis']];
@@ -320,6 +323,7 @@ function vestiaire() {
   initSaga(); reequilibrerInfras();
   if (C.infraMsg) { C.infraMsg = false; sauver(); setTimeout(() => modal(`${img('chantier', 'grande-ic')}<h1 class="lil">Bonne nouvelle !</h1><p>Le prix des installations a baissé, et elles rapportent plus. Le club te rembourse la différence sur ce que tu as déjà construit : <b>+${C.infraReeq} pièces</b>.</p><div class="btns"><button class="btn" id="rbOk">Merci !</button></div>`, () => ($('#rbOk').onclick = () => { Son.piece(); fermerModal(); maj(); })), 300); }
   const m = prochainMatch();
+  if (SCEN) { const v = verdictScenario(m); if (v) return finScenario(v.ok, false, v.txt); }
   if (!m) return finDeSaison();
   const dl = dilemmeDuJour();
   if (dl) return dilemme(dl);
@@ -347,8 +351,8 @@ function vestiaire() {
   const sousOpp = ligue ? `${rangDe(opp.id)}e · ${C.classement[opp.id].pts} pts` : opp.pays !== C.pays ? `${drapeau(opp.pays, 16)} ${nomDiv(C.divisions[opp.id] || opp.div, opp.pays)}` : nomDiv(C.divisions[opp.id]);
   const rep = C.ansD1 ? `<span class="chip">${img('etoile')}Réputation ${C.ansD1}</span>` : '';
   // à faire aujourd'hui : petites tuiles côte à côte sous le match
-  const aFaire = [pressePrete() && !COOP ? `<button class="coupe-ligne presse" id="bPresse" data-merc="1">${img('journal')}<b class="lil">Presse</b><small>Les journalistes t’attendent</small></button>` : '', carteEntrainement(), carteTourneeHTML(), carteSelectionHTML()].filter(Boolean);
-  vue(`<div class="page">${bandeauCoop()}
+  const aFaire = [pressePrete() && !COOP && !SCEN ? `<button class="coupe-ligne presse" id="bPresse" data-merc="1">${img('journal')}<b class="lil">Presse</b><small>Les journalistes t’attendent</small></button>` : '', carteEntrainement(), carteTourneeHTML(), carteSelectionHTML(), carteModesHTML()].filter(Boolean);
+  vue(`<div class="page">${bandeauCoop()}${bandeauScenario()}
     <div class="prochain ${derby ? 'derby' : ''} ${rv ? 'rivalite' : ''} ${finale ? 'finale' : ''} ${!ligue ? 'coupe ' + (m.comp === 'eur' ? 'europe' : '') : ''}">
       ${finale ? `<div class="pm-ruban lil">${img('trophee')} Finale</div>` : ''}
       <div class="pm-haut lil">${rv && !derby ? `${img('feu')} RIVALITÉ · ` : ''}${entete}</div>
@@ -374,12 +378,13 @@ function vestiaire() {
   </div>`);
   if (C.migre || C.nouveautesV10 || C.nouveautesV16 || C.nouveautesV17 || C.nouveautesV18 || C.nouveautesV60) { C.migre = false; C.nouveautesV10 = false; C.nouveautesV16 = false; C.nouveautesV17 = false; C.nouveautesV18 = false; C.nouveautesV60 = false; sauver(); }
   $('#bJouer').onclick = () => { Son.init(); Son.clic(); COOP ? lancerMatchCoop() : lancerMatch(); };
-  brancherBandeauCoop();
+  brancherBandeauCoop(); brancherBandeauScenario();
   proposerFacile();
   on('bOffres', () => { Son.clic(); choixOffres(); });
   on('bEntr', () => { Son.clic(); ecranEntrainement(); });
   on('bTournee', () => { Son.clic(); ecranTournee(); });
   on('bSelection', () => { Son.clic(); ecranSelection(); });
+  on('bModes', () => { Son.clic(); ecranModes(); });
   on('bPresse', () => {
     Son.clic(); const qi = hacher(`${C.saison}-${C.journee}-${C.club}`) % PRESSE.length, Q = PRESSE[qi];
     modal(`${img('journal', 'grande-ic')}<h1 class="lil">Conférence de presse</h1><p><b>${Q.q}</b></p><div class="rgl">${Q.r.map((r, i) => `<button class="choix-rgl" data-rep="${i}"><b>${r.t}</b></button>`).join('')}</div>`, () => {
@@ -449,10 +454,11 @@ function dilemme(o) {
 let FILTRE = 'tout';
 let SEG_EFF = 'cartes';
 function effectif() {
-  const segs = `<div class="segments">${[['cartes', 'Cartes'], ['joueurs', 'Joueurs'], ['mercato', 'Mercato']].map(([k, n]) => `<button class="seg ${SEG_EFF === k ? 'on' : ''}" data-ge="${k}">${n}${k === 'mercato' && fenetreMercato() ? ' •' : ''}</button>`).join('')}</div>`;
+  const segs = `<div class="segments">${[['cartes', 'Cartes'], ['joueurs', 'Joueurs'], ['mercato', 'Mercato'], ['album', 'Album']].map(([k, n]) => `<button class="seg ${SEG_EFF === k ? 'on' : ''}" data-ge="${k}">${n}${k === 'mercato' && fenetreMercato() ? ' •' : ''}</button>`).join('')}</div>`;
   const brancher = () => document.querySelectorAll('[data-ge]').forEach(b => (b.onclick = () => { Son.clic(); SEG_EFF = b.dataset.ge; effectif(); }));
   if (SEG_EFF === 'joueurs') { joueurs(segs); return brancher(); }
   if (SEG_EFF === 'mercato') { mercato(segs); return brancher(); }
+  if (SEG_EFF === 'album') { vue(`<div class="page">${segs}${albumHTML()}${succesHTML()}</div>`); return brancher(); }
   const cartes = C.cartes.map(c => ({ ...c, val: valeurCarte(c) }))
     .filter(c => FILTRE === 'tout' || (FILTRE === 'att' ? TYPES[c.t].att === true : FILTRE === 'cons' ? !!TYPES[c.t].consigne : TYPES[c.t].att === false))
     .sort((a, b) => ((TYPES[b.t].att === true) - (TYPES[a.t].att === true)) || ((TYPES[a.t].consigne ? 1 : 0) - (TYPES[b.t].consigne ? 1 : 0)) || a.t.localeCompare(b.t) || b.val - a.val);
@@ -664,6 +670,7 @@ function tropheeSVG(k, w = 64) {
     <linearGradient id="trAr" x1="0" x2="1"><stop offset="0" stop-color="#8d96a8"/><stop offset=".4" stop-color="#f4f7ff"/><stop offset=".7" stop-color="#c9d1e3"/><stop offset="1" stop-color="#7d8698"/></linearGradient></defs>`;
   const socle = `<rect x="22" y="70" width="36" height="9" rx="2" fill="#3a2a1a"/><rect x="18" y="78" width="44" height="8" rx="2" fill="#2a1d12"/>`;
   if (k === 'chelem') return `<svg viewBox="0 0 80 88" width="${w}" height="${Math.round(w * 1.1)}" class="trophee-svg">${defs}<path d="M22 12 h36 v8 c0 18 -7 28 -18 32 c-11 -4 -18 -14 -18 -32z" fill="${or}" stroke="#7a5600" stroke-width="1.2"/><path d="M22 16 c-15 -4 -19 18 -4 24 M58 16 c15 -4 19 18 4 24" fill="none" stroke="${or}" stroke-width="5" stroke-linecap="round"/><path d="M40 20 l3 6.4 7 .9 -5.1 4.8 1.3 6.9 -6.2-3.4 -6.2 3.4 1.3-6.9 -5.1-4.8 7-.9z" fill="#fff" opacity=".9"/><path d="M37 52 h6 v8 l6 6 h-18 l6 -6z" fill="${or}"/>${socle}</svg>`;
+  if (k === 'ballonor') return `<svg viewBox="0 0 80 88" width="${w}" height="${Math.round(w * 1.1)}" class="trophee-svg">${defs}<circle cx="40" cy="36" r="24" fill="${or}" stroke="#7a5600" stroke-width="1.4"/><path d="M40 26 l9 6.5 -3.4 10.5 h-11.2 l-3.4-10.5z" fill="#7a5600" opacity=".55"/><path d="M40 12 v14 M49 32.5 l13 -5 M45.6 43 l8 11 M34.4 43 l-8 11 M31 32.5 l-13 -5" stroke="#7a5600" stroke-opacity=".45" stroke-width="1.4"/><path d="M28 24 q6 -8 16 -9" stroke="#fff" stroke-opacity=".7" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="34" y="60" width="12" height="10" fill="${or}"/>${socle}</svg>`;
   if (k === 'monde') return `<svg viewBox="0 0 80 88" width="${w}" height="${Math.round(w * 1.1)}" class="trophee-svg">${defs}<circle cx="40" cy="22" r="15" fill="${or}" stroke="#7a5600" stroke-width="1.2"/><path d="M25 22 h30 M40 7 c-8 8 -8 22 0 30 c8 -8 8 -22 0 -30" fill="none" stroke="#7a5600" stroke-opacity=".6" stroke-width="1.4"/><path d="M30 34 c-6 10 0 18 4 24 c2 4 0 8 -3 12 h18 c-3 -4 -5 -8 -3 -12 c4 -6 10 -14 4 -24 c-4 6 -14 6 -20 0z" fill="${or}" stroke="#7a5600" stroke-width="1.2"/><path d="M34 40 q2 10 6 16" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none"/>${socle}</svg>`;
   const corps = k === 'titre'
     ? `<ellipse cx="40" cy="38" rx="27" ry="27" fill="${ar}" stroke="#5d6577" stroke-width="1.5"/><ellipse cx="40" cy="38" rx="19" ry="19" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><path d="M40 26 l3.5 7.5 8 1 -6 5.5 1.6 8 -7.1-4 -7.1 4 1.6-8 -6-5.5 8-1z" fill="${or}"/><rect x="36" y="64" width="8" height="7" fill="${ar}"/>`
@@ -675,7 +682,7 @@ function tropheeSVG(k, w = 64) {
 function segPalmares() {
   initSaga();
   const tr = C.trophees || [], leg = C.legendes || [];
-  const vitrine = tr.length ? `<div class="vitrine2">${tr.map((t, i) => `<div class="tv-item" style="--i:${i}">${tropheeSVG(t.k === 'nat' ? 'nat' : t.k === 'titre' || t.k === 'double' ? 'titre' : t.k === 'chelem' ? 'chelem' : t.k === 'cdm' || t.k === 'euro' ? 'monde' : 'eur')}<small>${t.nom}<br><span>saison ${t.s}</span></small></div>`).join('')}<div class="etagere"></div></div>`
+  const vitrine = tr.length ? `<div class="vitrine2">${tr.map((t, i) => `<div class="tv-item" style="--i:${i}">${tropheeSVG(t.k === 'nat' ? 'nat' : t.k === 'titre' || t.k === 'double' ? 'titre' : t.k === 'chelem' ? 'chelem' : t.k === 'ballonor' ? 'ballonor' : t.k === 'cdm' || t.k === 'euro' ? 'monde' : 'eur')}<small>${t.nom}<br><span>saison ${t.s}</span></small></div>`).join('')}<div class="etagere"></div></div>`
     : bulle('dede', 'La vitrine du club est vide. J’ai pourtant fait de la place à côté de la machine à café.');
   const champ = tr.filter(t => t.k === 'titre').length, nbCoupes = tr.length - champ;
   // records du club, tirés du journal et des confrontations
