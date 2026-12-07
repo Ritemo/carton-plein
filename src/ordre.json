@@ -33,6 +33,7 @@
     "ecrans/direct.js",
     "ecrans/coop.js",
     "ecrans/entrainement.js",
-    "ecrans/tournee.js"
+    "ecrans/tournee.js",
+    "ecrans/selection.js"
   ]
 }

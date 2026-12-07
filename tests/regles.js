@@ -64,6 +64,15 @@ verif('aide combos renvoie une liste', Array.isArray(p));
 // Coup franc : son mur suit la difficulté moins vite (jamais impossible en Ligue 1)
 { nouveauMatch(prochainMatch(), true); const f = facteurAdversaire(S.opp);
   verif('mur du coup franc adouci quand le facteur grimpe', Math.pow(5, 0.65) * 0.85 < 5 * 0.85 && Math.abs(Math.pow(1, 0.65) - 1) < 1e-9); S = null; }
+// Europe : phase de groupes (4 équipes, 3 journées, 2 qualifiés) et vrais derbies
+{ nouvelleCarriere('lyon'); C.div = 1; C.qualifEurope = 'c1'; nouvelleSaison(); const cp = C.coupes.eur;
+  verif('groupe européen tiré (3 adversaires, 3 au tableau final)', cp.g && cp.g.adv.length === 3 && cp.adv.length === 3 && !cp.adv.some(id => cp.g.adv.includes(id)));
+  verif('vrai derby : Lyon contre Saint-Étienne si même division', C.divisions.asse !== 1 || C.rival === 'asse');
+  journeeGroupe(cp.g, cp.g.adv[0], 2, 0, C.club); journeeGroupe(cp.g, cp.g.adv[1], 1, 0, C.club); const r = journeeGroupe(cp.g, cp.g.adv[2], 1, 1, C.club);
+  verif('groupe terminé après 3 journées, 7 points : qualifié', cp.g.fini && r <= 2 && cp.g.t[C.club].pts === 7);
+  verif('chaque équipe a joué 3 matchs', Object.values(cp.g.t).every(l => l.j === 3));
+  C.coupes.nat.gagne = true; verif('doublé championnat et coupe', exploitSaison(1) && exploitSaison(1).k === 'double');
+  cp.gagne = true; verif('Grand Chelem', exploitSaison(1).k === 'chelem'); }
 verif('ligues réelles complètes', CLUBS.filter(c => c.pays === 'fr' && c.div === 1).length === 18);
 `);
 const html = fs.existsSync(__dirname + '/../docs/index.html') ? fs.readFileSync(__dirname + '/../docs/index.html', 'utf8') : '';

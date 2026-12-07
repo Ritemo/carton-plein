@@ -56,6 +56,12 @@ function migrer(c) { // sauvegardes de la v7 et de la v8
     });
     c.pieces += rendu; c.nouveautesV18 = rendu || true;
   }
+  // v60 : vrais derbies, et un mot de Dédé sur les nouveautés (Europe, tournoi international, ambitions)
+  if (!c.derbyV60 && c.club && c.divisions) {
+    const av3 = C; C = c;
+    try { const d = derbyNaturel(); if (d && d !== c.rival) { c.rival = d; c.coachRival = null; } } catch (e) { }
+    C = av3; c.derbyV60 = true; c.nouveautesV60 = true;
+  }
   C = av;
   c.v = 10; return c;
 }
@@ -92,7 +98,24 @@ function clubsDiv(div, tous) {
   const g = C.groupes[C.club];
   return CLUBS.filter(cl => cl.pays === C.pays && C.divisions[cl.id] === div && (tous || div !== C.div || !aGroupes(C.pays, div) || C.groupes[cl.id] === g)).map(cl => cl.id);
 }
-function choisirRival() { const l = clubsDiv(C.div).filter(id => id !== C.club); return l.length ? pick(l) : null; }
+// Les vrais derbies d'abord (même ville ou même région), sinon un rival au hasard dans ta division
+const DERBIES = {
+  lyon: ['asse'], asse: ['lyon'], psg: ['om'], om: ['psg', 'nice'], lens: ['lille'], lille: ['lens'], nice: ['monaco', 'om'], monaco: ['nice'],
+  rennes: ['nantes', 'brest', 'lorient'], nantes: ['rennes', 'angers'], brest: ['lorient', 'rennes', 'guingamp'], lorient: ['brest', 'rennes', 'guingamp'], guingamp: ['brest', 'lorient'],
+  strasbourg: ['metz'], metz: ['nancy', 'strasbourg'], nancy: ['metz'], parisfc: ['redstar', 'psg'], redstar: ['parisfc'], toulouse: ['montpellier'], montpellier: ['toulouse'],
+  lehavre: ['caen', 'rouen'], caen: ['lehavre'], rouen: ['quevilly', 'lehavre'], quevilly: ['rouen'], reims: ['troyes'], troyes: ['reims'], auxerre: ['dijon'], dijon: ['auxerre'], sochaux: ['besancon'],
+  bastia: ['aubagne'], annecy: ['grenoble'], grenoble: ['annecy'], angers: ['nantes', 'lemans'], lemans: ['angers'], cannes: ['nice'], amiens: ['valenciennes'], valenciennes: ['amiens', 'lens'],
+  'en-arsenal': ['en-tottenham'], 'en-tottenham': ['en-arsenal'], 'en-liverpool': ['en-everton', 'en-manutd'], 'en-everton': ['en-liverpool'], 'en-mancity': ['en-manutd'], 'en-manutd': ['en-mancity', 'en-liverpool'],
+  'en-chelsea': ['en-arsenal', 'en-tottenham'], 'en-newcastle': ['en-sunderland'], 'en-sunderland': ['en-newcastle'], 'en-villa': ['en-birmingham'], 'en-birmingham': ['en-villa'], 'en-westham': ['en-millwall', 'en-tottenham'], 'en-millwall': ['en-westham'],
+  'en-forest': ['en-derby'], 'en-derby': ['en-forest'], 'en-sheffield': ['en-sheffwed'], 'en-sheffwed': ['en-sheffield'], 'en-brighton': ['en-palace'], 'en-palace': ['en-brighton'],
+  'es-real': ['es-barca', 'es-atletico'], 'es-barca': ['es-real', 'es-espanyol'], 'es-atletico': ['es-real'], 'es-espanyol': ['es-barca'], 'es-sevilla': ['es-betis'], 'es-betis': ['es-sevilla'],
+  'es-athletic': ['es-sociedad'], 'es-sociedad': ['es-athletic'], 'es-valencia': ['es-villarreal', 'es-levante'], 'es-villarreal': ['es-valencia'], 'es-levante': ['es-valencia'], 'es-celta': ['es-depor'], 'es-depor': ['es-celta'], 'es-getafe': ['es-rayo', 'es-leganes'], 'es-rayo': ['es-getafe'],
+  'it-inter': ['it-milan', 'it-juve'], 'it-milan': ['it-inter'], 'it-juve': ['it-torino', 'it-inter'], 'it-torino': ['it-juve'], 'it-roma': ['it-lazio'], 'it-lazio': ['it-roma'], 'it-genoa': ['it-samp'], 'it-samp': ['it-genoa'], 'it-napoli': ['it-roma', 'it-juve'], 'it-fiorentina': ['it-bologna'], 'it-bologna': ['it-fiorentina'], 'it-atalanta': ['it-brescia'], 'it-brescia': ['it-atalanta'], 'it-verona': ['it-vicenza'],
+  'de-dortmund': ['de-schalke', 'de-bayern'], 'de-schalke': ['de-dortmund'], 'de-bayern': ['de-dortmund', 'de-m1860'], 'de-koln': ['de-gladbach'], 'de-gladbach': ['de-koln'], 'de-hamburg': ['de-pauli', 'de-bremen'], 'de-pauli': ['de-hamburg'], 'de-bremen': ['de-hamburg'],
+  'de-union': ['de-hertha'], 'de-hertha': ['de-union'], 'de-stuttgart': ['de-karlsruhe'], 'de-karlsruhe': ['de-stuttgart'], 'de-frankfurt': ['de-mainz', 'de-darmstadt'], 'de-mainz': ['de-frankfurt'], 'de-leverkusen': ['de-koln'], 'de-nurnberg': ['de-furth'], 'de-furth': ['de-nurnberg']
+};
+function derbyNaturel() { const l = clubsDiv(C.div); return (DERBIES[C.club] || []).find(id => l.includes(id) && (!aGroupes(C.pays, C.div) || C.groupes[id] === C.groupes[C.club])) || null; }
+function choisirRival() { const d = derbyNaturel(); if (d) return d; const l = clubsDiv(C.div).filter(id => id !== C.club); return l.length ? pick(l) : null; }
 // combien montent depuis le tableau du joueur, combien descendent
 function quotas(div) {
   const P = PAYS[C.pays];
@@ -185,7 +208,7 @@ function facteurBrut(id) {
   if (S && S.facteurFixe) return S.facteurFixe;
   let base = DIFF[C.div];
   // coupe nationale : un club d'élite reste plus fort, mais pas hors d'atteinte (au plus +30 % sur ta division)
-  if (S && S.cup) { const K = COUPES[S.cup.k]; base = S.cup.k === 'nat' ? Math.min(DIFF[C.divisions[id]], DIFF[C.div] * 1.3) * K.diff[S.cup.tour] : K.diff[S.cup.tour]; }
+  if (S && S.cup) { const K = COUPES[S.cup.k]; base = S.cup.k === 'nat' ? Math.min(DIFF[C.divisions[id]], DIFF[C.div] * 1.3) * K.diff[S.cup.tour] : K.diff[S.cup.tour] * (S.cup.groupe ? GROUPE_DIFF : 1); }
   return base * (0.88 + 0.3 * clubPar(id).force) * (1 + DIFF.j * C.journee * 9 / Math.max(9, C.calendrier.length)) * (1 + DIFF.s * Math.max(0, C.saison - 1)) * bonusReputation(C.ansD1 || 0);
 }
 
@@ -194,7 +217,7 @@ function bilanMatch(tab) {
   const opp = S.opp, gp = S.score.p, gc = S.score.ia, comp = S.comp || 'ligue';
   verserCarnet(gp, gc); initSaga();
   const rivalite = rivaliteAvec(opp), revanche = !!(rivalite && gp > gc);
-  let gain, coupe = null;
+  let gain, coupe = null, objQualif = false;
   let rivalTxt = null;
   if (comp === 'ligue') {
     enregistrer(C.club, opp, gp, gc);
@@ -202,6 +225,15 @@ function bilanMatch(tab) {
     simulerJournee();
     if (avR != null && opp !== C.rival && C.classement[C.rival].j > avJ) { const d = C.classement[C.rival].pts - avR, nr = clubPar(C.rival).nom; rivalTxt = d === 3 ? `${nr}, le rival, a gagné de son côté.` : d === 1 ? `${nr}, le rival, a fait match nul.` : `${nr}, le rival, a perdu !`; }
     gain = (gp > gc ? 22 : gp === gc ? 12 : 8) + 3 * gp;
+  } else if (S.cup && S.cup.groupe) {
+    // phase de groupes européenne : le nul compte, pas de tirs au but
+    const cp = C.coupes[comp], K = COUPES[cp.k], G = cp.g, jour = G.j + 1;
+    const rang = journeeGroupe(G, opp, gp, gc, C.club);
+    const qualifie = G.fini && rang <= 2, elimine = G.fini && rang > 2;
+    if (elimine) { cp.elim = true; cp.elimGroupe = true; }
+    if (qualifie) objQualif = true;
+    gain = (gp > gc ? K.gain : gp === gc ? Math.round(K.gain * 0.6) : Math.round(K.gain / 2)) + 3 * gp + (qualifie ? 40 : 0);
+    coupe = { nom: nomCoupe(cp.k), k: cp.k, groupe: true, rang, jour, tourJoue: `phase de groupes`, qualifie, elimine, gagne: false, suivant: qualifie ? TOURS[0] : null, prime: 0 };
   } else {
     const cp = C.coupes[comp], K = COUPES[cp.k], tourJoue = TOURS[cp.tour];
     const qualifie = gp > gc || (gp === gc && !!(tab && tab.gagne));
@@ -218,13 +250,14 @@ function bilanMatch(tab) {
   const objFaits = [];
   const ajoute = o => o && objFaits.push(o);
   if (comp === 'ligue') ajoute(avancerObjectif('buts', gp));
+  if (objQualif) ajoute(avancerObjectif('europe', 1));
   if (comp === 'ligue' && opp === C.rival && gp > gc) ajoute(avancerObjectif('derby', 1));
   if (S.stats.cartons) ajoute(avancerObjectif('cartons', S.stats.cartons));
   C.serie = gp >= gc ? (C.serie || 0) + 1 : 0; ajoute(avancerObjectif('serie', C.serie, true));
   if (comp === 'nat' && C.coupes.nat && (C.coupes.nat.tour >= 2 || C.coupes.nat.gagne)) ajoute(avancerObjectif('coupe', 1));
   const recettes = recettesMatch(S.dom); gain += recettes;
   if (revanche) gain += 12; // battre un rival de ton histoire rapporte un peu plus
-  noterConfrontation(opp, gp, gc, comp !== 'ligue', !!tab, C.saison, coupe && coupe.nom);
+  noterConfrontation(opp, gp, gc, comp !== 'ligue' && !(coupe && coupe.groupe && !coupe.elimine), !!tab, C.saison, coupe && coupe.nom);
   const confiance = { d: confianceApresMatch(comp, gp, gc, coupe, objFaits, revanche), c: C.confiance };
   if (C.pari) { if (gp < gc) gain -= 15; C.pari = false; }
   if (opp === C.rival && coachRival()) { const cr = C.coachRival; if (gp > gc) cr.defaites++; else if (gp < gc) cr.victoires++; }
@@ -235,7 +268,7 @@ function bilanMatch(tab) {
   const une = titreJournal(gp, gc, coupe, tab);
   const sc = `${clubPar(C.club).court} ${gp} - ${gc} ${clubPar(opp).court}` + (tab ? ` (t.a.b. ${tab.p}-${tab.ia})` : '');
   const hd = typeof hommeDuMatch === 'function' ? hommeDuMatch() : null;
-  const entree = { rival: rivalTxt, s: C.saison, j: C.journee + 1, div: C.div, pays: C.pays, comp: coupe ? `${coupe.nom} · ${coupe.tourJoue}` : null, txt: une, score: sc, opp };
+  const entree = { rival: rivalTxt, s: C.saison, j: C.journee + 1, div: C.div, pays: C.pays, comp: coupe ? `${coupe.nom} · ${coupe.groupe ? `groupe, J${coupe.jour}` : coupe.tourJoue}` : null, txt: une, score: sc, opp };
   enrichirJournal(entree, gp, gc, hd && C.effectif[hd.ji] ? C.effectif[hd.ji].nom : null); if (revanche) entree.revanche = true;
   C.journal.unshift(entree);
   if (C.journal.length > 60) C.journal.length = 60;
@@ -251,6 +284,13 @@ function bilanMatch(tab) {
 function titreJournal(gp, gc, coupe, tab) {
   const moi = clubPar(C.club).nom, eux = clubPar(S.opp).nom;
   const b = S.buteurs.length ? C.effectif[S.buteurs[S.buteurs.length - 1]].nom : null;
+  if (coupe && coupe.groupe) {
+    if (coupe.qualifie) return pick([`${moi} sort des groupes : direction les quarts !`, `${coupe.nom} : ${moi} file en quart de finale`]);
+    if (coupe.elimine) return pick([`${moi} ne passe pas les groupes`, `${coupe.nom} : l'aventure s'arrête en poules pour ${moi}`]);
+    if (gp > gc) return pick([`Soirée européenne : ${moi} fait tomber ${eux}`, `${coupe.nom} : ${moi} s'offre ${eux}`]);
+    if (gp === gc) return `${coupe.nom} : ${moi} et ${eux} se neutralisent`;
+    return pick([`${eux} refroidit ${moi} en ${coupe.nom}`, `Nuit difficile en Europe pour ${moi}`]);
+  }
   if (coupe) {
     if (coupe.gagne) return pick([`${moi} soulève la ${coupe.nom} !`, `${coupe.nom} : ${moi} entre dans l'histoire`, `Nuit de folie : ${moi} remporte la ${coupe.nom}`]);
     if (coupe.qualifie) return (tab ? `${moi} passe aux tirs au but face à ${eux}` : pick([`${moi} sort ${eux} et file en ${coupe.suivant.toLowerCase()}`, `${coupe.nom} : ${moi} élimine ${eux}`])) ;
@@ -261,6 +301,14 @@ function titreJournal(gp, gc, coupe, tab) {
   if (gp > gc) return pick([`${b} offre la victoire à ${moi}`, `${moi} s'impose face à ${eux}`, `${b}, l'homme du match`]) + (derby ? ' dans le derby' : '');
   if (gp === gc) return pick([`${moi} et ${eux} dos à dos`, `Partage des points entre ${moi} et ${eux}`, `${moi} accroché par ${eux}`]);
   return pick([`${moi} chute face à ${eux}`, `Soirée difficile pour ${moi}`, `${eux} fait tomber ${moi}`]) + (derby ? ' : le derby perdu' : '');
+}
+// Doublé et Grand Chelem : le titre en 1re division, la coupe nationale, la Coupe des Champions la même saison
+function exploitSaison(rang) {
+  const titre = rang === 1 && C.div === 1, nat = !!(C.coupes.nat && C.coupes.nat.gagne), eur = C.coupes.eur && C.coupes.eur.gagne, c1 = eur && C.coupes.eur.k === 'c1';
+  if (titre && nat && c1) return { k: 'chelem', nom: 'Grand Chelem', prime: 300, txt: `Championnat, ${nomCoupe('nat')} et Coupe des Champions la même saison. Personne n'avait jamais fait ça ici.` };
+  if (titre && nat) return { k: 'double', nom: 'Doublé', prime: 100, txt: `Le championnat et la ${nomCoupe('nat')} la même saison.` };
+  if ((titre || nat) && eur) return { k: 'double', nom: 'Doublé européen', prime: 120, txt: `${titre ? 'Le championnat' : `La ${nomCoupe('nat')}`} et la ${nomCoupe(C.coupes.eur.k)} la même saison.` };
+  return null;
 }
 function finSaison() {
   const tri = classementTrie().map(l => l.id), nb = tri.length, rang = tri.indexOf(C.club) + 1, P = PAYS[C.pays];
@@ -279,6 +327,8 @@ function finSaison() {
   const legendes = ajouterLegendes(retraites), verdict = verdictPresident();
   Object.values(C.rivalites || {}).forEach(R => (R.a = Math.round(R.a * 0.7 * 10) / 10)); // les rancœurs s'apaisent un peu chaque été
   if (rang === 1) C.trophees.push({ s: C.saison, k: 'titre', nom: `Champion de ${nomDiv(C.div)}` });
+  const exploit = exploitSaison(rang);
+  if (exploit) { C.trophees.push({ s: C.saison, k: exploit.k, nom: exploit.nom }); C.pieces += exploit.prime; }
   // montées et descentes dans tout le pays
   const bruit = {}; CLUBS.forEach(cl => { if (cl.pays === C.pays) bruit[cl.id] = cl.force + hasard() * 0.25; });
   const mouv = [];
@@ -301,14 +351,14 @@ function finSaison() {
   const avant = C.div;
   if (avant === 1) C.ansD1 = (C.ansD1 || 0) + 1;
   C.div = C.divisions[C.club];
-  if (C.divisions[C.rival] !== C.div || (aGroupes(C.pays, C.div) && C.groupes[C.rival] !== C.groupes[C.club])) C.rival = choisirRival();
+  if (C.divisions[C.rival] !== C.div || (aGroupes(C.pays, C.div) && C.groupes[C.rival] !== C.groupes[C.club]) || (derbyNaturel() && derbyNaturel() !== C.rival)) C.rival = choisirRival();
   C.saison++;
   C.pieces += { montee: 80, champion: 150, europe: 100, maintien: 40, descente: 30 }[issueS];
   C.offres = genOffres(issueS, rang, nb, avant);
   nouvelleSaison();
   const nouveaux = arriveeJeunes();
   sauver();
-  return { retraites, legendes, verdict, objectifsSaison, rang, nb, issue: issueS, avant, apres: C.div, qualif: C.qualifEurope || (C.coupes.eur && C.coupes.eur.k), nouveaux, offres: C.offres, coupes: coupesSaison };
+  return { exploit, retraites, legendes, verdict, objectifsSaison, rang, nb, issue: issueS, avant, apres: C.div, qualif: C.qualifEurope || (C.coupes.eur && C.coupes.eur.k), nouveaux, offres: C.offres, coupes: coupesSaison };
 }
 function accepterOffre(id) {
   const o = (C.offres || []).find(x => x.id === id); if (!o) return;

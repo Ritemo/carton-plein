@@ -61,7 +61,8 @@ function confianceApresMatch(comp, gp, gc, coupe, objFaits, rivaliteGagnee) {
     const o = (C.objectifs || []).find(x => x.id === 'rang');
     if (o && C.classement[C.club]) { const r = rangDe(C.club); d += r <= o.cible ? 1 : -1; }
     if (S.opp === C.rival) d += gp > gc ? 4 : gp < gc ? -4 : 0;
-  } else if (coupe) d += coupe.gagne ? 10 : coupe.qualifie ? 3 : -3;
+  } else if (coupe && coupe.groupe) d += coupe.qualifie ? 6 : coupe.elimine ? -6 : gp > gc ? 2 : gp < gc ? -1 : 0;
+  else if (coupe) d += coupe.gagne ? 10 : coupe.qualifie ? 3 : -3;
   if (rivaliteGagnee) d += 3;
   d += 5 * (objFaits || []).length;
   return majConfiance(d);

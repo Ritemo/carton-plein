@@ -1244,3 +1244,36 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .fin-match .gain{flex-wrap:nowrap;font-size:20px}
 .fin-match .gain span{display:inline;text-align:left}
 .fin-match .gain small{font-size:13px;opacity:.8;white-space:nowrap}
+/* v60 : soirées européennes, phase de groupes, course à l'Europe */
+.euro-intro{position:relative;display:flex;flex-direction:column;align-items:center;margin:-4px 0 8px;padding:10px 0 4px}
+.ei-etoiles{width:118px;height:118px;fill:#ffe680;filter:drop-shadow(0 0 6px rgba(255,230,128,.55));animation:eiTourne 18s linear infinite}
+.ei-t{position:absolute;top:46px;font-size:19px;color:#fff;-webkit-text-stroke:1.5px #0b1640;paint-order:stroke;text-align:center;width:100%}
+.euro-intro small{opacity:.85;margin-top:2px}
+@keyframes eiTourne{to{transform:rotate(360deg)}}
+.boite.modal-euro{background:radial-gradient(circle at 50% 0,#27408f,#0b1640 70%);border-color:#ffe680}
+@media (prefers-reduced-motion: reduce){.ei-etoiles{animation:none}}
+.groupe{margin:6px 0 10px;padding:8px;border-radius:12px;background:rgba(0,0,0,.22);border:2px solid rgba(255,255,255,.12)}
+.gr-t{font-size:14px;margin-bottom:6px;color:var(--jaune)}
+.gr-l{display:grid;grid-template-columns:22px 24px 1fr auto 28px;align-items:center;gap:6px;padding:4px 4px;border-radius:8px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.gr-l.q{background:rgba(255,230,128,.10)}
+.gr-l.moi{outline:2px solid var(--jaune);outline-offset:-2px}
+.gr-l .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gr-l .st{opacity:.7;font-size:12px}
+.gr-l .pt{text-align:right}
+.gr-next{font-style:normal;font-size:11px;padding:1px 6px;border-radius:8px;background:#ffe680;color:#1c1240;margin-left:4px}
+.gr-pied{display:block;margin-top:4px;opacity:.7;font-size:12px}
+.course-eu.c1{border-color:#ffe680}
+.course-eu.c1 b{color:#ffe680}
+.ligne.europe.c1 .rg{background:#ffe680;color:#1c1240}
+.pastille.europe.c1{background:#ffe680}
+/* v60 : tournoi international */
+.coupe-ligne.selection{border-color:#ffe680;background:linear-gradient(135deg,#1d3c8f,#0b1640)}
+.selection-page .sel-tete{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sel-tete>div{flex:1;min-width:0}.sel-tete h1{margin:0;font-size:26px;color:#ffe680}.sel-tete small{opacity:.8}
+.sel-bloc{margin:6px 0 10px}
+.sel-appeles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.sel-j{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:10px;background:rgba(0,0,0,.22);text-align:center;min-width:0}
+.sel-j b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sel-j small{font-size:11px;opacity:.75}
+.ei-t2{font-size:20px;color:#ffe680;-webkit-text-stroke:1.5px #0b1640;paint-order:stroke;margin-top:2px}
+.palm.exploit{color:#ffe680}
+.gr-l .nm{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;overflow-wrap:anywhere}

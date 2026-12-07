@@ -14,7 +14,7 @@ const STYLES = {
 const CLUBS = []; // rempli par monde/clubs.js
 const nomDiv = (d, p) => PAYS[p || (C && C.pays) || 'fr'].divs[d];
 let CLUB_MAP = null;
-const clubPar = id => (CLUB_MAP || (CLUB_MAP = new Map(CLUBS.map(c => [c.id, c])))).get(id);
+const clubPar = id => (CLUB_MAP || (CLUB_MAP = new Map(CLUBS.map(c => [c.id, c])))).get(id) || (typeof NATIONS_MAP !== 'undefined' ? NATIONS_MAP[id] : undefined);
 
 // ---------- Cartes ----------
 const TYPES = {

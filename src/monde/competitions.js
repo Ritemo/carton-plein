@@ -24,9 +24,46 @@ const PAYS = {
 const TOURS = ['Quart de finale', 'Demi-finale', 'Finale'];
 const COUPES = {
   nat: { slots: [0.15, 0.45, 0.75], ic: 'trophee', diff: [1, 1.08, 1.16], gain: 20, prime: 80 },
-  c1: { nom: 'Coupe des Champions', slots: [0.25, 0.55, 0.85], ic: 'globe', diff: [3.0, 3.3, 3.6], gain: 35, prime: 160 },
-  c3: { nom: 'Coupe d’Europe', slots: [0.25, 0.55, 0.85], ic: 'globe', diff: [2.75, 2.95, 3.15], gain: 30, prime: 120 }
+  c1: { nom: 'Coupe des Champions', slots: [0.55, 0.72, 0.9], groupe: [0.12, 0.24, 0.38], ic: 'globe', diff: [3.0, 3.3, 3.6], gain: 35, prime: 160 },
+  c3: { nom: 'Coupe d’Europe', slots: [0.55, 0.72, 0.9], groupe: [0.12, 0.24, 0.38], ic: 'globe', diff: [2.75, 2.95, 3.15], gain: 30, prime: 120 }
 };
+// Phase de groupes européenne : 4 équipes, 3 matchs (un contre chaque adversaire), les 2 premiers passent en quart.
+// Les deux autres équipes du groupe jouent entre elles à chaque journée (score simulé selon leur force).
+const GROUPE_DIFF = 0.92; // un cran sous le quart de finale
+const slotGroupe = (k, j) => Math.max(1, Math.round(COUPES[k].groupe[j] * C.calendrier.length));
+function scoreSimule(fa, fb) {
+  const buts = f => { let n = 0; for (let i = 0; i < 5; i++) if (hasard() < 0.12 + 0.22 * f) n++; return n; };
+  return [buts(fa), buts(fb)];
+}
+function tableGroupe(G) {
+  return Object.entries(G.t).map(([id, l]) => ({ id, ...l })).sort((a, b) => b.pts - a.pts || (b.bp - b.bc) - (a.bp - a.bc) || b.bp - a.bp || (a.id === (G.moi || C.club) ? -1 : b.id === (G.moi || C.club) ? 1 : 0));
+}
+function noterGroupe(G, a, b, ga, gb) {
+  [[a, ga, gb], [b, gb, ga]].forEach(([id, p, c]) => { const l = G.t[id]; l.j++; l.bp += p; l.bc += c; l.pts += p > c ? 3 : p === c ? 1 : 0; });
+}
+// joue ta journée de groupe : ton résultat + l'autre match du groupe. Renvoie ton rang.
+function journeeGroupe(G, opp, gp, gc, moi) {
+  const autres = G.adv.filter(id => id !== opp);
+  noterGroupe(G, moi, opp, gp, gc);
+  const [x, y] = autres, F = id => (clubPar(id) || { force: 0.7 }).force, [a, b] = scoreSimule(F(x), F(y));
+  noterGroupe(G, x, y, a, b);
+  G.res = (G.res || []).concat([[x, y, a, b]]);
+  G.j++;
+  if (G.j >= 3) G.fini = true;
+  return tableGroupe(G).findIndex(l => l.id === moi) + 1;
+}
+function nouveauGroupe(adv, moi) {
+  const t = {}; [moi, ...adv].forEach(id => (t[id] = { pts: 0, j: 0, bp: 0, bc: 0 }));
+  return { adv, moi, j: 0, t, fini: false, res: [] };
+}
+function tirerEurope(k) {
+  const pool = CLUBS.filter(c => c.pays !== C.pays && c.div === 1).sort((a, b) => b.force - a.force);
+  const zone = k === 'c1' ? pool.slice(0, 16) : pool.slice(8, 32);
+  const tir = melanger(zone.slice()).slice(0, 6);
+  const groupe = tir.slice(0, 3).sort((a, b) => b.force - a.force).map(c => c.id);
+  const ko = tir.slice(3).sort((a, b) => a.force - b.force).map(c => c.id);
+  return { groupe, ko };
+}
 const slotCoupe = (k, t) => Math.max(1, Math.round(COUPES[k].slots[t] * C.calendrier.length));
 const nomCoupe = k => (k === 'nat' ? PAYS[C.pays].coupe : COUPES[k].nom);
 function tirerAdversairesCoupe(k) {
@@ -44,7 +81,7 @@ function tirerAdversairesCoupe(k) {
 }
 function initCoupes() {
   C.coupes = { nat: { k: 'nat', tour: 0, elim: false, gagne: false, adv: tirerAdversairesCoupe('nat') } };
-  if (C.qualifEurope && C.div === 1) C.coupes.eur = { k: C.qualifEurope, tour: 0, elim: false, gagne: false, adv: tirerAdversairesCoupe(C.qualifEurope) };
+  if (C.qualifEurope && C.div === 1) { const T = tirerEurope(C.qualifEurope); C.coupes.eur = { k: C.qualifEurope, tour: 0, elim: false, gagne: false, adv: T.ko, g: nouveauGroupe(T.groupe, C.club) }; }
   C.qualifEurope = null;
 }
 // Prochain match : coupe si un tour est prévu à cette journée, sinon championnat
@@ -52,6 +89,7 @@ function prochainMatch() {
   for (const cle of ['nat', 'eur']) {
     const cp = C.coupes && C.coupes[cle];
     if (!cp || cp.elim || cp.gagne || cp.tour >= 3) continue;
+    if (cp.g && !cp.g.fini) { if (C.journee >= slotGroupe(cp.k, cp.g.j)) return { comp: cle, k: cp.k, opp: cp.g.adv[cp.g.j], dom: cp.g.j % 2 === 0, tour: `Groupe, J${cp.g.j + 1}`, nom: nomCoupe(cp.k), groupe: true }; continue; }
     if (C.journee >= slotCoupe(cp.k, cp.tour)) return { comp: cle, k: cp.k, opp: cp.adv[cp.tour], dom: cp.tour % 2 === 0, tour: TOURS[cp.tour], nom: nomCoupe(cp.k) };
   }
   if (C.journee >= C.calendrier.length) return null;

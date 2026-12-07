@@ -55,6 +55,8 @@ with sync_playwright() as p:
     ecran('boutique', "()=>hub('boutique')")
     for k in ['ligue','coupes','palmares','une']: ecran('compet_'+k, f"()=>{{SEG='{k}'; hub('competitions')}}")
     ecran('journal', "()=>pageJournal(0)")
+    ecran('selection', "()=>{C.saison=6; C.selection=null; ecranSelection()}")
+    ecran('coupes_europe', "()=>{const d=C.div; C.div=1; C.qualifEurope='c1'; initCoupes(); C.div=d; SEG='coupes'; hub('competitions')}")
     ecran('amis', "()=>{fermerModal(); hub('amis')}")
     ecran('menu', "()=>{hub('vestiaire'); document.querySelector('#bMenu').click()}")
     ecran('fiche_carte', "()=>{fermerModal(); hub('effectif'); const c=document.querySelector('.grille-cartes .carte'); c&&c.click()}")

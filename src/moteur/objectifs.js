@@ -2,7 +2,8 @@
 // OBJECTIFS : du président (saison) et défi du match
 // =====================================================================
 const OBJ_SAISON = {
-  rang: { txt: o => `Finir dans les ${o.cible} premiers`, prime: 120 },
+  rang: { txt: o => (o.cible === 1 ? 'Être champion' : `Finir dans les ${o.cible} premiers`), prime: 120 },
+  europe: { txt: () => `Sortir de la phase de groupes en ${C.coupes && C.coupes.eur ? nomCoupe(C.coupes.eur.k) : 'Europe'}`, prime: 120 },
   buts: { txt: o => `Marquer ${o.cible} buts en championnat`, prime: 80 },
   jeune: { txt: () => 'Lancer un jeune du centre en pro', prime: 80 },
   coupe: { txt: () => `Atteindre la demi-finale de la ${nomCoupe('nat')}`, prime: 100 },
@@ -10,10 +11,17 @@ const OBJ_SAISON = {
   cartons: { txt: o => `Réussir ${o.cible} Cartons pleins`, prime: 90 },
   serie: { txt: o => `Rester invaincu ${o.cible} matchs d'affilée`, prime: 80 }
 };
+// Les ambitions montent avec le club : un grand d'Europe vise le titre, un bon club l'Europe, les autres le haut de tableau.
+// La réputation (années en élite) compte aussi : après 5 saisons en 1re division, on attend un cran de plus.
+function ambitionD1() {
+  const f = (clubPar(C.club) || { force: 0.6 }).force + ((C.ansD1 || 0) >= 5 ? 0.1 : 0);
+  return f >= 0.9 ? 1 : f >= 0.78 ? 4 : 6;
+}
 function nouveauxObjectifs() {
   const n = C.calendrier.length, Q = quotas(C.div), nb = Object.keys(C.classement).length;
   const cand = [
-    { id: 'rang', cible: Math.min(nb - 2, C.div > 1 ? Q.up + 2 : 6) },
+    { id: 'rang', cible: Math.min(nb - 2, C.div > 1 ? Q.up + 2 : ambitionD1()) },
+    ...(C.coupes && C.coupes.eur && C.coupes.eur.g ? [{ id: 'europe', cible: 1 }] : []),
     { id: 'buts', cible: Math.round(n * 1.5) },
     { id: 'jeune', cible: 1 }, { id: 'coupe', cible: 1 },
     ...(C.rival ? [{ id: 'derby', cible: 1 }] : []),
