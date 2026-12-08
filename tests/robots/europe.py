@@ -63,5 +63,6 @@ with sync_playwright() as p:
     print('vitrine', pg.evaluate("()=>C.trophees.slice(-2)"))
     pg.evaluate("()=>{document.querySelectorAll('.cb-fond').forEach(x=>x.parentElement.remove()); ecranSelection()}"); pg.wait_for_timeout(300)
     pg.screenshot(path='/tmp/v60/selection_fin.png', full_page=True)
+    print('tirages avec doublon (doit être 0)', pg.evaluate("()=>{let bad=0; for(const pays of ['fr','en','es','it','de']) for(let i=0;i<200;i++){C.pays=pays; C.selection=null; C.saison=[6,8][i%2]; const T=etatSelection(); const all=[...T.g.adv,...T.ko,maNation().id]; if(new Set(all).size!==7||all.some(x=>!x)) bad++;} return bad}"))
     print('erreurs', errs)
     b.close()

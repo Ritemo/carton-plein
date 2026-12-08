@@ -41,20 +41,34 @@ const tournoiDeSaison = s => (s >= 2 && s % 2 === 0 ? ((s / 2) % 2 === 1 ? 'cdm'
 function etatSelection() {
   if (!C || COOP || SCEN) return null;
   const k = tournoiDeSaison(C.saison); if (!k) return null;
-  if (C.selection && C.selection.ed === C.saison) return C.selection;
+  if (C.selection && C.selection.ed === C.saison) return reparerTableau(C.selection);
   const moi = maNation();
   const pool = NATIONS.filter(n => n.id !== moi.id && (k === 'cdm' || n.eu)).sort((a, b) => b.force - a.force);
   // groupe : une tête de série, un outsider, un petit ; tableau final : des grosses nations
-  const tete = melanger(pool.slice(0, 6))[0], milieu = melanger(pool.slice(6, 16).filter(n => n !== tete))[0], petit = melanger(pool.slice(16).filter(n => n !== tete && n !== milieu))[0] || pool[pool.length - 1];
+  const tete = melanger(pool.slice(0, 6))[0], milieu = melanger(pool.slice(6, 16).filter(n => n !== tete))[0], petit = melanger(pool.slice(Math.min(16, pool.length - 4)).filter(n => n !== tete && n !== milieu))[0];
   const groupe = [petit, milieu, tete].map(n => n.id);
   const reste = pool.filter(n => !groupe.includes(n.id));
-  const ko = [melanger(reste.slice(4, 14))[0], ...melanger(reste.slice(0, 6)).slice(0, 2)].filter(Boolean).sort((a, b) => a.force - b.force).map(n => n.id);
+  // quart : une nation solide ; demie et finale : deux grosses nations, toutes différentes
+  const gros = melanger(reste.slice(0, 6)).slice(0, 2), quart = melanger(reste.slice(6, 16).filter(n => !gros.includes(n)))[0];
+  const ko = [quart, ...gros].filter(Boolean).sort((a, b) => a.force - b.force).map(n => n.id);
   const appeles = appelerJoueurs();
   appeles.forEach(ji => (C.effectif[ji].sel = (C.effectif[ji].sel || 0) + 1));
   const renforts = ['frappe', 'tacle'].map(t => nouvelleCarte(t, jiPourType(t), 'epique'));
   C.selection = { ed: C.saison, k, g: nouveauGroupe(groupe, moi.id), ko, tour: 0, elim: false, gagne: false, appeles, renforts, pts: 0 };
   sauver();
   return C.selection;
+}
+// v62 : un ancien tirage pouvait mettre deux fois la même nation au tableau final ;
+// on remplace les doublons encore à jouer par une nation de force voisine, jamais croisée
+function reparerTableau(T) {
+  const moi = maNation().id, vus = new Set([moi, ...T.g.adv]); let change = false;
+  T.ko.forEach((id, i) => {
+    if (!vus.has(id) || i < T.tour) { vus.add(id); return; }
+    const f = clubPar(id).force, libre = NATIONS.filter(n => !vus.has(n.id) && !T.ko.includes(n.id) && (T.k === 'cdm' || n.eu)).sort((a, b) => Math.abs(a.force - f) - Math.abs(b.force - f))[0];
+    if (libre) { T.ko[i] = libre.id; vus.add(libre.id); change = true; }
+  });
+  if (change) sauver();
+  return T;
 }
 // les 6 joueurs dont les cartes valent le plus
 function appelerJoueurs() {
