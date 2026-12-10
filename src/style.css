@@ -1313,3 +1313,8 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .su{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.07);opacity:.6}
 .su.on{opacity:1}.su span{display:flex;flex-direction:column;min-width:0}.su b{font-size:14px}.su small{font-size:12px;opacity:.8}.su i{font-style:normal;color:var(--jaune)}
 .toast{white-space:normal;width:max-content;max-width:calc(100vw - 28px);text-align:center;line-height:1.2}
+/* v63 : jauge lisible, la zone d'occasion est teintée et une ligne dit ce que vaut le total */
+.jauge .z-occ{position:absolute;top:0;bottom:0;background:rgba(255,179,0,.16);pointer-events:none}
+.jauge .rempli{z-index:1}.jauge .bande,.jauge .repere{z-index:2}
+.jauge-etat{min-height:17px;margin:-4px 0 4px;text-align:center;font-size:12.5px;line-height:1.3;color:rgba(255,255,255,.85)}
+.jauge-etat b{font-weight:700}.jauge-etat .ok{color:#7dff9a}.jauge-etat .peut{color:#ffd23f}.jauge-etat .occ{color:#ffb84d}

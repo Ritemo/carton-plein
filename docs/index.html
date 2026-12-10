@@ -1324,6 +1324,11 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .su{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.07);opacity:.6}
 .su.on{opacity:1}.su span{display:flex;flex-direction:column;min-width:0}.su b{font-size:14px}.su small{font-size:12px;opacity:.8}.su i{font-style:normal;color:var(--jaune)}
 .toast{white-space:normal;width:max-content;max-width:calc(100vw - 28px);text-align:center;line-height:1.2}
+/* v63 : jauge lisible, la zone d'occasion est teintée et une ligne dit ce que vaut le total */
+.jauge .z-occ{position:absolute;top:0;bottom:0;background:rgba(255,179,0,.16);pointer-events:none}
+.jauge .rempli{z-index:1}.jauge .bande,.jauge .repere{z-index:2}
+.jauge-etat{min-height:17px;margin:-4px 0 4px;text-align:center;font-size:12.5px;line-height:1.3;color:rgba(255,255,255,.85)}
+.jauge-etat b{font-weight:700}.jauge-etat .ok{color:#7dff9a}.jauge-etat .peut{color:#ffd23f}.jauge-etat .occ{color:#ffb84d}
 
 </style>
 </head>
@@ -4958,7 +4963,8 @@ function zoneAction() {
     const sb = seuilBut();
     ac.innerHTML = `<div class="ruban lil ${vide ? 'vide' : ''}">${vide ? (S.modeChange ? 'Échange : touche les cartes à remplacer' : `${att ? 'Ton attaque' : 'Ta défense'} : jusqu'à ${maxJouees()} carte${maxJouees() > 1 ? 's' : ''}${S.main.some(c => estConsigne(c.t)) ? ' + 1 consigne' : ''}`) : r.combo.nom + (r.niv > 1 ? ` <small>niv. ${r.niv}</small>` : '')}</div>
       <div class="calcul"><div class="boite-pts"><span class="n lil">${vide ? 0 : pts}</span><small>points</small></div><div class="fois lil">×</div><div class="boite-mult"><span class="n lil">${vide ? 1 : fmt(mult)}</span><small>combo</small></div><div class="fois lil">=</div><div class="total"><span class="n lil">${vide ? 0 : tot}</span></div></div>
-      <div class="jauge"><div class="rempli"></div>${S.fourchette ? (() => { const R = refCible(), s = att ? sb : 1, a = S.fourchette[0] * s / R / 1.3 * 100, b = S.fourchette[1] * s / R / 1.3 * 100; return `<span class="repere occ" data-l="occasion" style="left:${0.7 * S.fourchette[0] / R / 1.3 * 100}%"></span><span class="bande" style="left:${a}%;width:${b - a}%"></span>`; })() : `<span class="repere occ" data-l="occasion" style="left:${70 / 1.3}%"></span>`}<span class="repere but" data-l="${att ? 'but' : 'stoppé'}" style="left:${(S.fourchette ? (att ? sb : 1) * S.fourchette[1] / refCible() : (att ? sb : 1)) * 100 / 1.3}%">${img(att ? 'ballon' : 'bouclier')}</span></div>
+      <div class="jauge"><div class="rempli"></div>${S.fourchette ? (() => { const R = refCible(), s = att ? sb : 1, a = S.fourchette[0] * s / R / 1.3 * 100, b = S.fourchette[1] * s / R / 1.3 * 100; const o = 0.7 * S.fourchette[0] / R / 1.3 * 100; return `<span class="z-occ" style="left:${o}%;width:${Math.max(0, a - o)}%"></span><span class="repere occ" data-l="${att ? 'occasion' : 'tir'}" style="left:${o}%"></span><span class="bande" style="left:${a}%;width:${b - a}%"></span>`; })() : `<span class="z-occ" style="left:${70 / 1.3}%;width:${((att ? sb : 1) - 0.7) * 100 / 1.3}%"></span><span class="repere occ" data-l="${att ? 'occasion' : 'tir'}" style="left:${70 / 1.3}%"></span>`}<span class="repere but" data-l="${S.fourchette ? (att ? 'but sûr' : 'arrêt sûr') : att ? 'but' : 'stoppé'}" style="left:${(S.fourchette ? (att ? sb : 1) * S.fourchette[1] / refCible() : (att ? sb : 1)) * 100 / 1.3}%">${img(att ? 'ballon' : 'bouclier')}</span></div>
+      <div class="jauge-etat"></div>
       <div class="detail">${vide ? '' : detailCalcul(r)}</div>
       ${!vide && r.futur && r.futur.length ? `<div class="futur">${img('sablier', 'mini-ic')} Au prochain temps fort : ${r.futur.map(t => TYPES[t].txt.replace('Ton prochain temps fort ', '').replace(' au prochain temps fort', '').replace('Prochain objectif adverse', 'objectif adverse')).join(' · ')}</div>` : ''}`;
     majJauge(enCalc ? (S.anim.total == null ? 0 : S.anim.total) : (vide ? 0 : r.total));
@@ -5059,7 +5065,26 @@ function detailCalcul(r) {
   return `<div class="dc-ligne">${pts}</div>${notes.length ? `<div class="dc-ligne">${[...new Set(notes)].map(t => `<span class="dc note">${t}</span>`).join('')}</div>` : ''}<div class="dc-ligne"><span class="dc base">${r.combo.nom} ×${fmt(r.combo.mult)}</span>${mult.map(b => `<span class="dc ${/^(Trio|Carton plein)/.test(b) ? 'coul' : ''}" ${coul(b)}>${b}</span>`).join('')}<span class="dc egal">= ×${fmt(r.mult)}</span></div>`
     + (total.length ? `<div class="dc-ligne">${total.map(b => `<span class="dc tot">${b} sur le total</span>`).join('')}</div>` : '');
 }
+// ce que vaut le total du moment, en clair (la zone hachurée = là où se cache le mur)
+function etatJauge(total) {
+  if (!total || (S.comp === 'direct' && !S.duelAdv)) return '';
+  const att = enAttaque(), sb = att ? seuilBut() : 1, F = S.fourchette || [S.cible, S.cible];
+  const o0 = Math.ceil(0.7 * F[0]), o1 = Math.ceil(0.7 * F[1]), b0 = Math.ceil(sb * F[0]), b1 = Math.ceil(sb * F[1]);
+  if (att) {
+    if (total >= b1) return '<b class="ok">But assuré</b>';
+    if (total >= b0) return '<b class="peut">But possible</b> (zone hachurée), sinon occasion';
+    if (total >= o1) return `<b class="occ">Occasion assurée</b> · but ${F[0] === F[1] ? '' : 'possible '}dès ${b0}`;
+    if (total >= o0) return `<b class="occ">Occasion possible</b> · assurée dès ${o1}`;
+    return `Pas d’occasion · il faut ${o0}${o0 === o1 ? '' : ' environ'}`;
+  }
+  if (total >= b1) return '<b class="ok">Action stoppée</b> à coup sûr';
+  if (total >= b0) return '<b class="peut">Arrêt possible</b> (zone hachurée), sinon tir à arrêter';
+  if (total >= o1) return `<b class="occ">Tir à arrêter</b> · stoppée ${F[0] === F[1] ? '' : 'peut-être '}dès ${b0}`;
+  if (total >= o0) return `<b class="occ">Tir à arrêter</b> ou but encaissé`;
+  return `But encaissé · il faut ${o0}${o0 === o1 ? '' : ' environ'} pour un tir à arrêter`;
+}
 function majJauge(total) {
+  const e = document.querySelector('.jauge-etat'); if (e) e.innerHTML = etatJauge(total);
   const g = document.querySelector('.jauge .rempli'); if (!g) return;
   const pct = Math.min(100, total / (refCible() * 1.3) * 100);
   g.style.transform = `scaleX(${pct / 100})`;
