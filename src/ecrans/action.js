@@ -299,7 +299,7 @@ function creerScene(r) {
   const ancien = $('#actionPlein'); if (ancien) ancien.remove();
   const ov = document.createElement('div'); ov.id = 'actionPlein';
   const R = refCible(), sb = att ? seuilBut() : 1, F = S.fourchette;
-  const reperes = S.comp === 'direct' ? '' : F ? `<span class="ap-bande" style="left:${F[0] * sb / R / 1.3 * 100}%;width:${(F[1] - F[0]) * sb / R / 1.3 * 100}%"></span>` : `<span class="ap-rep" style="left:${sb * 100 / 1.3}%"></span><span class="ap-rep occ" style="left:${70 / 1.3}%"></span>`;
+  const reperes = S.comp === 'direct' ? '' : F ? `<span class="ap-bande occ" style="left:${0.7 * F[0] / R / 1.3 * 100}%;width:${0.7 * (F[1] - F[0]) / R / 1.3 * 100}%"></span><span class="ap-bande" style="left:${F[0] * sb / R / 1.3 * 100}%;width:${(F[1] - F[0]) * sb / R / 1.3 * 100}%"></span>` : `<span class="ap-rep" style="left:${sb * 100 / 1.3}%"></span><span class="ap-rep occ" style="left:${70 / 1.3}%"></span>`;
   const eqP = S.eq.p, eqA = S.eq.ia;
   ov.innerHTML = `<div class="ap-haut lil">${att ? 'Ton attaque' : 'Ta défense'} · ${r.combo.nom}</div>
     <div class="ap-terrain">

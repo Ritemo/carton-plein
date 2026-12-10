@@ -1329,6 +1329,9 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .jauge .rempli{z-index:1}.jauge .bande,.jauge .repere{z-index:2}
 .jauge-etat{min-height:17px;margin:-4px 0 4px;text-align:center;font-size:12.5px;line-height:1.3;color:rgba(255,255,255,.85)}
 .jauge-etat b{font-weight:700}.jauge-etat .ok{color:#7dff9a}.jauge-etat .peut{color:#ffd23f}.jauge-etat .occ{color:#ffb84d}
+/* v64 : le seuil d'occasion a aussi sa zone de flou (70 % du mur, qui est caché dans la fourchette) */
+.jauge .bande.occ,#actionPlein .ap-bande.occ{background:repeating-linear-gradient(135deg,rgba(255,159,64,.5) 0 5px,rgba(255,159,64,.12) 5px 10px);border-color:#ff9f40}
+.jauge .repere.flou{width:0;border:0;background:none;box-shadow:none}
 
 </style>
 </head>
@@ -4963,7 +4966,7 @@ function zoneAction() {
     const sb = seuilBut();
     ac.innerHTML = `<div class="ruban lil ${vide ? 'vide' : ''}">${vide ? (S.modeChange ? 'Échange : touche les cartes à remplacer' : `${att ? 'Ton attaque' : 'Ta défense'} : jusqu'à ${maxJouees()} carte${maxJouees() > 1 ? 's' : ''}${S.main.some(c => estConsigne(c.t)) ? ' + 1 consigne' : ''}`) : r.combo.nom + (r.niv > 1 ? ` <small>niv. ${r.niv}</small>` : '')}</div>
       <div class="calcul"><div class="boite-pts"><span class="n lil">${vide ? 0 : pts}</span><small>points</small></div><div class="fois lil">×</div><div class="boite-mult"><span class="n lil">${vide ? 1 : fmt(mult)}</span><small>combo</small></div><div class="fois lil">=</div><div class="total"><span class="n lil">${vide ? 0 : tot}</span></div></div>
-      <div class="jauge"><div class="rempli"></div>${S.fourchette ? (() => { const R = refCible(), s = att ? sb : 1, a = S.fourchette[0] * s / R / 1.3 * 100, b = S.fourchette[1] * s / R / 1.3 * 100; const o = 0.7 * S.fourchette[0] / R / 1.3 * 100; return `<span class="z-occ" style="left:${o}%;width:${Math.max(0, a - o)}%"></span><span class="repere occ" data-l="${att ? 'occasion' : 'tir'}" style="left:${o}%"></span><span class="bande" style="left:${a}%;width:${b - a}%"></span>`; })() : `<span class="z-occ" style="left:${70 / 1.3}%;width:${((att ? sb : 1) - 0.7) * 100 / 1.3}%"></span><span class="repere occ" data-l="${att ? 'occasion' : 'tir'}" style="left:${70 / 1.3}%"></span>`}<span class="repere but" data-l="${S.fourchette ? (att ? 'but sûr' : 'arrêt sûr') : att ? 'but' : 'stoppé'}" style="left:${(S.fourchette ? (att ? sb : 1) * S.fourchette[1] / refCible() : (att ? sb : 1)) * 100 / 1.3}%">${img(att ? 'ballon' : 'bouclier')}</span></div>
+      <div class="jauge"><div class="rempli"></div>${S.fourchette ? (() => { const R = refCible(), s = att ? sb : 1, a = S.fourchette[0] * s / R / 1.3 * 100, b = S.fourchette[1] * s / R / 1.3 * 100; const o = 0.7 * S.fourchette[0] / R / 1.3 * 100, o2 = 0.7 * S.fourchette[1] / R / 1.3 * 100; return `<span class="z-occ" style="left:${o2}%;width:${Math.max(0, a - o2)}%"></span><span class="bande occ" style="left:${o}%;width:${o2 - o}%"></span><span class="repere occ flou" data-l="${att ? 'occasion' : 'tir'}" style="left:${(o + o2) / 2}%"></span><span class="bande" style="left:${a}%;width:${b - a}%"></span>`; })() : `<span class="z-occ" style="left:${70 / 1.3}%;width:${((att ? sb : 1) - 0.7) * 100 / 1.3}%"></span><span class="repere occ" data-l="${att ? 'occasion' : 'tir'}" style="left:${70 / 1.3}%"></span>`}<span class="repere but" data-l="${S.fourchette ? (att ? 'but sûr' : 'arrêt sûr') : att ? 'but' : 'stoppé'}" style="left:${(S.fourchette ? (att ? sb : 1) * S.fourchette[1] / refCible() : (att ? sb : 1)) * 100 / 1.3}%">${img(att ? 'ballon' : 'bouclier')}</span></div>
       <div class="jauge-etat"></div>
       <div class="detail">${vide ? '' : detailCalcul(r)}</div>
       ${!vide && r.futur && r.futur.length ? `<div class="futur">${img('sablier', 'mini-ic')} Au prochain temps fort : ${r.futur.map(t => TYPES[t].txt.replace('Ton prochain temps fort ', '').replace(' au prochain temps fort', '').replace('Prochain objectif adverse', 'objectif adverse')).join(' · ')}</div>` : ''}`;
@@ -5934,7 +5937,7 @@ function creerScene(r) {
   const ancien = $('#actionPlein'); if (ancien) ancien.remove();
   const ov = document.createElement('div'); ov.id = 'actionPlein';
   const R = refCible(), sb = att ? seuilBut() : 1, F = S.fourchette;
-  const reperes = S.comp === 'direct' ? '' : F ? `<span class="ap-bande" style="left:${F[0] * sb / R / 1.3 * 100}%;width:${(F[1] - F[0]) * sb / R / 1.3 * 100}%"></span>` : `<span class="ap-rep" style="left:${sb * 100 / 1.3}%"></span><span class="ap-rep occ" style="left:${70 / 1.3}%"></span>`;
+  const reperes = S.comp === 'direct' ? '' : F ? `<span class="ap-bande occ" style="left:${0.7 * F[0] / R / 1.3 * 100}%;width:${0.7 * (F[1] - F[0]) / R / 1.3 * 100}%"></span><span class="ap-bande" style="left:${F[0] * sb / R / 1.3 * 100}%;width:${(F[1] - F[0]) * sb / R / 1.3 * 100}%"></span>` : `<span class="ap-rep" style="left:${sb * 100 / 1.3}%"></span><span class="ap-rep occ" style="left:${70 / 1.3}%"></span>`;
   const eqP = S.eq.p, eqA = S.eq.ia;
   ov.innerHTML = `<div class="ap-haut lil">${att ? 'Ton attaque' : 'Ta défense'} · ${r.combo.nom}</div>
     <div class="ap-terrain">
