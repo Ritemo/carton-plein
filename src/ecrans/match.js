@@ -45,7 +45,7 @@ function afficherMatch() {
   const explique = !!S.tuto || (!profil().experimente && (C.matchsCoach || 0) < 6);
   adv.classList.toggle('special', !!sp); adv.classList.remove('en-action'); adv.classList.toggle('compact', !explique && !sp);
   if (S.comp === 'direct') adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${echap(S.ami.pseudo)} ${att ? 'défend' : 'attaque'}</div><div class="sous">${att ? 'Il pose ses défenseurs en même temps que toi. Fais le plus gros total.' : 'Il prépare son attaque en même temps. Défends fort.'}</div></div><div class="cible ${att ? 'mur' : 'danger'} lil">${img(att ? 'mur' : 'feu', 'fond')}<span>?</span></div>`;
-  else if (att) adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${sp ? sp.nom + ' !' : S.eq.ia.nom + ' défend'}</div>${sp ? `<div class="sous">${sp.txt}</div>` : explique ? `<div class="sous">${S.fourchette ? 'Le mur est quelque part dans la fourchette. Au-dessus : <b>but</b>. Dès 70 % : <b>occasion</b>.' : 'Dépasse le mur : <b>but</b>. Dès 70 % : <b>occasion</b>.'}</div>` : ''}</div><div class="cible mur lil">${img('mur', 'fond')}${nb(S.cible)}</div>`;
+  else if (att) adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${sp ? sp.nom + ' !' : S.eq.ia.nom + ' défend'}</div>${sp ? `<div class="sous">${sp.txt}</div>` : explique ? `<div class="sous">${S.fourchette ? 'Le mur est quelque part dans la fourchette : la jauge passe en fondu là où ça peut basculer.' : 'Dépasse le mur : <b>but</b>. Dès 70 % : <b>occasion</b>.'}</div>` : ''}</div><div class="cible mur lil">${img('mur', 'fond')}${nb(S.cible)}</div>`;
   else if (S.type === 'penalty') adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">Penalty pour ${S.eq.ia.nom}</div><div class="sous">Faute dans la surface !</div></div><div class="cible danger lil">${img('filet', 'fond')}</div>`;
   else adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${S.eq.ia.nom} : ${comboPar(S.intention).nom}</div>${explique ? `<div class="sous">Atteins <b>${S.fourchette ? `${S.fourchette[0]} à ${S.fourchette[1]}` : S.cible}</b> avec tes défenseurs.</div>` : ''}</div><div class="cible danger lil">${img('feu', 'fond')}${nb(S.cible)}</div>`;
   zoneAction();
@@ -76,7 +76,7 @@ function zoneAction() {
     const sb = seuilBut();
     ac.innerHTML = `<div class="ruban lil ${vide ? 'vide' : ''}">${vide ? (S.modeChange ? 'Échange : touche les cartes à remplacer' : `${att ? 'Ton attaque' : 'Ta défense'} : jusqu'à ${maxJouees()} carte${maxJouees() > 1 ? 's' : ''}${S.main.some(c => estConsigne(c.t)) ? ' + 1 consigne' : ''}`) : r.combo.nom + (r.niv > 1 ? ` <small>niv. ${r.niv}</small>` : '')}</div>
       <div class="calcul"><div class="boite-pts"><span class="n lil">${vide ? 0 : pts}</span><small>points</small></div><div class="fois lil">×</div><div class="boite-mult"><span class="n lil">${vide ? 1 : fmt(mult)}</span><small>combo</small></div><div class="fois lil">=</div><div class="total"><span class="n lil">${vide ? 0 : tot}</span></div></div>
-      <div class="jauge"><div class="rempli"></div>${S.fourchette ? (() => { const R = refCible(), s = att ? sb : 1, a = S.fourchette[0] * s / R / 1.3 * 100, b = S.fourchette[1] * s / R / 1.3 * 100; const o = 0.7 * S.fourchette[0] / R / 1.3 * 100, o2 = 0.7 * S.fourchette[1] / R / 1.3 * 100; return `<span class="z-occ" style="left:${o2}%;width:${Math.max(0, a - o2)}%"></span><span class="bande occ" style="left:${o}%;width:${o2 - o}%"></span><span class="repere occ flou" data-l="${att ? 'occasion' : 'tir'}" style="left:${(o + o2) / 2}%"></span><span class="bande" style="left:${a}%;width:${b - a}%"></span>`; })() : `<span class="z-occ" style="left:${70 / 1.3}%;width:${((att ? sb : 1) - 0.7) * 100 / 1.3}%"></span><span class="repere occ" data-l="${att ? 'occasion' : 'tir'}" style="left:${70 / 1.3}%"></span>`}<span class="repere but" data-l="${S.fourchette ? (att ? 'but sûr' : 'arrêt sûr') : att ? 'but' : 'stoppé'}" style="left:${(S.fourchette ? (att ? sb : 1) * S.fourchette[1] / refCible() : (att ? sb : 1)) * 100 / 1.3}%">${img(att ? 'ballon' : 'bouclier')}</span></div>
+      ${jaugeHTML(att, sb)}
       <div class="jauge-etat"></div>
       <div class="detail">${vide ? '' : detailCalcul(r)}</div>
       ${!vide && r.futur && r.futur.length ? `<div class="futur">${img('sablier', 'mini-ic')} Au prochain temps fort : ${r.futur.map(t => TYPES[t].txt.replace('Ton prochain temps fort ', '').replace(' au prochain temps fort', '').replace('Prochain objectif adverse', 'objectif adverse')).join(' · ')}</div>` : ''}`;
@@ -178,20 +178,43 @@ function detailCalcul(r) {
   return `<div class="dc-ligne">${pts}</div>${notes.length ? `<div class="dc-ligne">${[...new Set(notes)].map(t => `<span class="dc note">${t}</span>`).join('')}</div>` : ''}<div class="dc-ligne"><span class="dc base">${r.combo.nom} ×${fmt(r.combo.mult)}</span>${mult.map(b => `<span class="dc ${/^(Trio|Carton plein)/.test(b) ? 'coul' : ''}" ${coul(b)}>${b}</span>`).join('')}<span class="dc egal">= ×${fmt(r.mult)}</span></div>`
     + (total.length ? `<div class="dc-ligne">${total.map(b => `<span class="dc tot">${b} sur le total</span>`).join('')}</div>` : '');
 }
-// ce que vaut le total du moment, en clair (la zone hachurée = là où se cache le mur)
+// =====================================================================
+// LA JAUGE THERMOMÈTRE
+// =====================================================================
+// La piste est colorée selon le résultat : gris (rien) ou rouge sombre (but encaissé), orange (occasion / tir à arrêter),
+// vert (but / action stoppée). Là où le mur est caché dans la fourchette, la couleur passe en fondu.
+// Le total avance comme un curseur ; la partie déjà atteinte est allumée, le reste reste en veilleuse.
+const COUL_JAUGE = { rien: '#4a4366', encaisse: '#8a2b3a', occ: '#ff9f2e', but: '#2fd16a' };
+function zonesJauge(att, sb) {
+  const R = refCible() * 1.3, F = S.fourchette || [S.cible, S.cible], s = att ? sb : 1, pc = v => Math.min(100, v / R * 100);
+  return { o0: pc(0.7 * F[0]), o1: pc(0.7 * F[1]), b0: pc(s * F[0]), b1: pc(s * F[1]) };
+}
+function degradeJauge(Z, att) {
+  const K = COUL_JAUGE, c0 = att ? K.rien : K.encaisse, f = n => n.toFixed(2) + '%';
+  return `linear-gradient(90deg,${c0} 0 ${f(Z.o0)},${K.occ} ${f(Z.o1)} ${f(Z.b0)},${K.but} ${f(Z.b1)} 100%)`;
+}
+function jaugeHTML(att, sb) {
+  if (S.comp === 'direct' && !S.duelAdv) return '<div class="jauge libre"><div class="rempli"></div><span class="curseur"></span></div>';
+  const Z = zonesJauge(att, sb), g = degradeJauge(Z, att), net = !S.fourchette;
+  return `<div class="jauge thermo" style="--piste:${g}"><div class="rempli" style="background:${g}"></div>
+    <span class="repere occ ${net ? '' : 'flou'}" data-l="${att ? 'occasion' : 'tir'}" style="left:${(Z.o0 + Z.o1) / 2}%"></span>
+    <span class="repere but ${net ? '' : 'flou'}" data-l="${att ? 'but' : 'arrêt'}" style="left:${(Z.b0 + Z.b1) / 2}%"></span>
+    <span class="curseur">${img(att ? 'ballon' : 'bouclier')}</span></div>`;
+}
+// ce que vaut le total du moment, en clair
 function etatJauge(total) {
   if (!total || (S.comp === 'direct' && !S.duelAdv)) return '';
   const att = enAttaque(), sb = att ? seuilBut() : 1, F = S.fourchette || [S.cible, S.cible];
   const o0 = Math.ceil(0.7 * F[0]), o1 = Math.ceil(0.7 * F[1]), b0 = Math.ceil(sb * F[0]), b1 = Math.ceil(sb * F[1]);
   if (att) {
     if (total >= b1) return '<b class="ok">But assuré</b>';
-    if (total >= b0) return '<b class="peut">But possible</b> (zone hachurée), sinon occasion';
+    if (total >= b0) return '<b class="peut">But possible</b> selon le mur, sinon occasion';
     if (total >= o1) return `<b class="occ">Occasion assurée</b> · but ${F[0] === F[1] ? '' : 'possible '}dès ${b0}`;
     if (total >= o0) return `<b class="occ">Occasion possible</b> · assurée dès ${o1}`;
     return `Pas d’occasion · il faut ${o0}${o0 === o1 ? '' : ' environ'}`;
   }
   if (total >= b1) return '<b class="ok">Action stoppée</b> à coup sûr';
-  if (total >= b0) return '<b class="peut">Arrêt possible</b> (zone hachurée), sinon tir à arrêter';
+  if (total >= b0) return '<b class="peut">Arrêt possible</b> selon leur attaque, sinon tir à arrêter';
   if (total >= o1) return `<b class="occ">Tir à arrêter</b> · stoppée ${F[0] === F[1] ? '' : 'peut-être '}dès ${b0}`;
   if (total >= o0) return `<b class="occ">Tir à arrêter</b> ou but encaissé`;
   return `But encaissé · il faut ${o0}${o0 === o1 ? '' : ' environ'} pour un tir à arrêter`;
@@ -200,7 +223,8 @@ function majJauge(total) {
   const e = document.querySelector('.jauge-etat'); if (e) e.innerHTML = etatJauge(total);
   const g = document.querySelector('.jauge .rempli'); if (!g) return;
   const pct = Math.min(100, total / (refCible() * 1.3) * 100);
-  g.style.transform = `scaleX(${pct / 100})`;
+  g.style.clipPath = `inset(0 ${(100 - pct).toFixed(2)}% 0 0)`;
+  const cu = document.querySelector('.jauge .curseur'); if (cu) { cu.style.left = pct + '%'; cu.classList.toggle('vide', !total); }
   const sb = enAttaque() ? seuilBut() : 1, F = S.fourchette;
   // avec une fourchette : vert seulement si c'est sûr, jaune rayé si ça peut passer
   g.className = 'rempli ' + (S.comp === 'direct' && !S.duelAdv ? '' : F ? (total >= sb * F[1] ? 'ok' : total >= sb * F[0] ? 'peut' : total >= 0.7 * F[0] ? 'presque' : '') : total >= sb * S.cible ? 'ok' : total >= 0.7 * S.cible ? 'presque' : '');

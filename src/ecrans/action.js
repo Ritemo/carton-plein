@@ -299,7 +299,7 @@ function creerScene(r) {
   const ancien = $('#actionPlein'); if (ancien) ancien.remove();
   const ov = document.createElement('div'); ov.id = 'actionPlein';
   const R = refCible(), sb = att ? seuilBut() : 1, F = S.fourchette;
-  const reperes = S.comp === 'direct' ? '' : F ? `<span class="ap-bande occ" style="left:${0.7 * F[0] / R / 1.3 * 100}%;width:${0.7 * (F[1] - F[0]) / R / 1.3 * 100}%"></span><span class="ap-bande" style="left:${F[0] * sb / R / 1.3 * 100}%;width:${(F[1] - F[0]) * sb / R / 1.3 * 100}%"></span>` : `<span class="ap-rep" style="left:${sb * 100 / 1.3}%"></span><span class="ap-rep occ" style="left:${70 / 1.3}%"></span>`;
+  const piste = S.comp === 'direct' ? '' : degradeJauge(zonesJauge(att, sb), att), reperes = '';
   const eqP = S.eq.p, eqA = S.eq.ia;
   ov.innerHTML = `<div class="ap-haut lil">${att ? 'Ton attaque' : 'Ta défense'} · ${r.combo.nom}</div>
     <div class="ap-terrain">
@@ -308,7 +308,7 @@ function creerScene(r) {
     </div>
     <div class="ap-cartes">${pts.map((p, i) => `<span class="ap-ch k-${couleurCarte(p.c)}" data-i="${i}"><span class="apc-face">${img(ICT[p.c.t] || 'ballon', 'mini-ic')}<b>+${p.v}</b><small>${C.effectif[p.c.ji] ? nomCourt(p.c.ji) : ''}</small></span><span class="apc-dos"></span></span>`).join('')}</div>
     <div class="ap-calc lil"><span id="apPts">0</span><small>points</small><b>×</b><span id="apMult">${fmt(r.combo.mult)}</span><small>combo</small><b>=</b><span id="apTot" class="tot">?</span></div>
-    <div class="ap-jauge"><i id="apFill"></i>${reperes}</div>
+    <div class="ap-jauge ${piste ? 'thermo' : ''}" style="${piste ? `--piste:${piste}` : ''}"><i id="apFill" style="${piste ? `background:${piste}` : ''}"></i>${reperes}</div>
     <div class="ap-cible">${S.comp === 'direct' ? 'Contre le choix de ton adversaire' : att ? `Mur : ${F ? `${F[0]} à ${F[1]}` : S.cible}` : `Leur attaque : ${F ? `${F[0]} à ${F[1]}` : S.cible}`}</div>
     <div class="ap-astuce">Touche l’écran pour accélérer</div>`;
   document.body.appendChild(ov);
@@ -785,7 +785,7 @@ function majActionPlein() {
   // la jauge monte à chaque carte : points × combo du moment ; le total exact arrive après le multiplicateur
   const prov = Math.round(a.pts * (a.mult == null ? a.r.combo.mult : a.mult)), tot = a.total == null ? prov : a.total;
   const T = q('#apTot'); T.textContent = a.total == null ? (a.pts ? '≈ ' + prov : '?') : a.total; T.classList.toggle('prov', a.total == null);
-  q('#apFill').style.transform = `scaleX(${Math.min(1, tot / (refCible() * 1.3))})`;
+  { const f = q('#apFill'), k = Math.min(1, tot / (refCible() * 1.3)); if (f.parentElement.classList.contains('thermo')) f.style.clipPath = `inset(0 ${((1 - k) * 100).toFixed(2)}% 0 0)`; else f.style.transform = `scaleX(${k})`; }
 }
 function fermerActionPlein() {
   finirAnims();
