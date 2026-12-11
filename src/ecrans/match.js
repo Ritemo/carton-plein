@@ -13,6 +13,7 @@ function lancerMatch() {
   const etoiles = n => `<svg class="ei-etoiles" viewBox="-50 -50 100 100" aria-hidden="true">${Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return `<path transform="translate(${(36 * Math.cos(a)).toFixed(1)} ${(36 * Math.sin(a)).toFixed(1)}) scale(.55)" d="M0-10l2.9 6 6.6 1-4.8 4.6 1.2 6.5L0 5l-5.9 3.1 1.2-6.5L-9.5-3l6.6-1z"/>`; }).join('')}</svg>`;
   modal(`${euro ? `<div class="euro-intro">${etoiles(12)}<div class="ei-t lil">Soirée européenne</div><small>${inf.nom} · ${inf.tour}</small></div>` : ''}${finale ? `<div class="finale-intro">${tropheeSVG(S.comp === 'eur' ? 'eur' : 'nat', 74)}<div class="fi-t lil">Finale</div><small>Un seul match pour entrer dans l’histoire du club</small></div>` : ''}${rv ? `<div class="pique rv-pique">${img('feu', 'mini-ic')}<span><b>Rivalité</b> : ${rv.raison}.</span></div>` : ''}${cr ? `<div class="pique">${img('journal', 'mini-ic')}<span><b>${cr.nom}</b>, coach de ${opp.nom} : « ${pick(PIQUES)} »</span></div>` : ''}<div class="comp-tag lil ${S.comp === 'eur' ? 'europe' : S.comp === 'nat' ? 'coupe' : ''}">${inf.comp === 'ligue' ? inf.nom : inf.nom + ' · ' + inf.tour}</div><div class="coup-envoi">${blason(S.eq.p, 56)}<span class="lil">VS</span>${blason(opp, 56)}</div><h1 class="lil centre">${S.eq.p.nom} - ${opp.nom}</h1>
     <div class="regles"><div>${img('tactique')}<span><b>${STYLES[opp.style].nom}</b> : ${STYLES[opp.style].txt}.</span></div><div>${img(met.ic)}<span><b>${met.nom}</b> : ${met.txt}.</span></div><div class="defi">${img('medaille')}<span><b>Défi du match</b> : ${DEFIS.find(x => x.id === S.defi).txt} (+${PRIME_DEFI} pièces)</span></div></div>
+    ${S.etude ? `<div class="etude">${img('ampoule')}<span><b>${opp.nom} t’a étudié</b> : ${[S.etude.att, S.etude.def].filter(Boolean).join(' et ')} ${S.etude.att && S.etude.def ? 'sont attendus' : 'est attendu'}. Varie tes combinaisons !</span></div>` : ''}
     <div class="btns"><button class="btn gros" id="mGo">Coup d'envoi</button></div>`, () => { if (finale) { const m = $('#ecran .boite'); if (m) m.classList.add('modal-finale'); Son.jingle(); } if (euro) { const m = $('#ecran .boite'); if (m) m.classList.add('modal-euro'); Son.init(); Son.hymne(); } $('#mGo').onclick = () => { Son.sifflet(false); fermerModal(); afficherMatch(); if (finale || euro || S.opp === C.rival || rv) setTimeout(() => chantSupporters(0.9), 900); }; });
 }
 function afficherMatch() {
@@ -35,6 +36,7 @@ function afficherMatch() {
     <div id="main"></div>
   </div>`, 'match');
   Son.tension(0.02 + 0.08 * (S.tf / NB_TF));
+  try { if (!localStorage.getItem('carton-plein-astuce-ic') && !S.tuto && document.querySelector('#stars .star')) { localStorage.setItem('carton-plein-astuce-ic', '1'); document.getElementById('stars').classList.add('astuce'); setTimeout(() => toast('Touche une icône en haut pour voir son effet. Appui long sur une carte : son détail.'), 1200); } } catch (e) { }
   document.querySelectorAll('#stars .star').forEach(el => (el.onclick = () => {
     if (el.classList.contains('meteo')) { const M = METEOS[S.meteo], mods = Object.entries(M.mod || {}).map(([t, v]) => `${TYPES[t].nom} ${v > 0 ? '+' : ''}${v}`).join(', '); return infoBulle(M.ic, M.nom, `${M.txt}.${mods ? ` ${mods}.` : ''}`); }
     const st = STARS.find(x => x.id === el.dataset.mot); if (st) infoBulle(IC_STAR[st.id], st.nom, st.txt);
@@ -96,7 +98,7 @@ function zoneAction() {
     ac.innerHTML = `<div class="ruban lil">${moi ? (T.zone ? 'Frappe au bon moment !' : 'Occasion ! Vise une zone') : T.col ? 'Plonge au bon moment !' : pen ? 'Penalty ! Choisis ton côté' : S.eq.ia.nom + ' frappe ! Choisis ton côté'}</div>
       ${sceneTir({ moi, choix: true, zone: T.zone, col: T.col, gardienEq: moi ? S.eq.ia : S.eq.p, elan: !moi && !T.col && S.tirPrevu ? S.tirPrevu : null })}
       ${moi ? (T.zone ? `${jauge(T.vert, T.jaune)}<div class="sous-cage"><b class="c-vert">Vert</b> : avantage au tireur. <b class="c-orange">Orange</b> : avantage au gardien. <b class="c-rouge">Rouge</b> : à côté.</div>`
-        : `<div class="sous-cage">${S.res.total} sur ${S.cible} : le gardien va plonger d'un côté. ${S.res.valides.some(c => c.t === 'frappe') ? 'Ta Frappe élargit la zone verte.' : ''}</div>`)
+        : `<div class="sous-cage">${S.res.total} sur ${S.cible} : le gardien va plonger d'un côté. ${S.res.valides.some(c => c.t === 'frappe') ? 'Ta Frappe élargit la zone verte.' : ''}${(() => { const LG = lectureGardien(); return LG && LG.pen >= 0.06 ? `<br><b class="c-orange">Le gardien t'a étudié</b> : tu tires souvent ${cote(LG.fav)}, il penche de ce côté.` : ''; })()}</div>`)
         : T.col ? `${jauge(T.vert, T.jaune)}<div class="sous-cage"><b class="c-vert">Vert</b> : arrêt assuré si tu es du bon côté. <b class="c-orange">Orange</b> : tu peux le toucher. <b class="c-rouge">Rouge</b> : plongeon raté.</div>`
         : S.comp === 'direct' ? `<div class="sous-cage">${echap(S.ami.pseudo)} vise en même temps que toi. À toi de deviner.</div>`
         : `<div class="sous-cage">${S.tirPrevu ? ficheHTML(S.tirPrevu) : ''}${pen && gk ? `<br><label class="sacrif"><input type="checkbox" id="sacr"> Sacrifier ton Gardien (${gk.val}) pour couvrir 2 côtés</label>` : ''}</div>`}`;
@@ -143,11 +145,16 @@ function zoneAction() {
     const sel = S.sel.some(x => x.id === c.id), utile = TYPES[c.t].att === att || !!TYPES[c.t].consigne;
     const jouee = sel && S.phase !== 'choix'; // validée : elle a quitté la main (posée sur le tapis), elle ne revient pas pendant l'animation
     const cls = (jouee ? 'jouee ' : '') + (sel ? 'sel ' : '') + (!visible || (!utile && !S.modeChange) ? 'off ' : '') + (S.modeChange && sel ? 'change ' : '') + (ph === 'choix' && !S.dejaVu ? 'distrib' : '');
-    return carteHTML(c, { cls, plus: visible && utile ? plusDe(c) : '', style: `--i:${i}`, disc: true, dos: cls.includes('distrib') });
+    // une seule valeur sur la carte : celle qu'elle vaut vraiment ici (verte si elle monte, rouge si elle baisse) ; le détail à l'appui long
+    const vm = visible && utile && !TYPES[c.t].consigne && TYPES[c.t].att === att ? valeurEnMatch(c, att, compteTypes([...S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), c])).v : null;
+    return carteHTML(c, { cls, final: vm != null && vm !== c.val ? vm : null, style: `--i:${i}`, disc: true, dos: cls.includes('distrib') });
   }).join('');
   if (!S.dejaVu && Son.carte && S.phase === 'choix') mn.querySelectorAll('.carte.distrib').forEach((e, k) => setTimeout(() => Son.carte(false), 90 + k * 70));
   S.dejaVu = true;
-  mn.querySelectorAll('.carte').forEach(el => (el.onclick = () => { const c = S.main.find(x => x.id === +el.dataset.id); if (c) choisirCarte(c); }));
+  mn.querySelectorAll('.carte').forEach(el => {
+    el.onclick = () => { if (el.dataset.lp) { delete el.dataset.lp; return; } const c = S.main.find(x => x.id === +el.dataset.id); if (c) choisirCarte(c); };
+    appuiLong(el, () => { const c = S.main.find(x => x.id === +el.dataset.id); if (c) { el.dataset.lp = '1'; detailCarteMatch(c); } });
+  });
   const on = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = f; };
   on('bJouer', jouer); on('bPasse', () => jouer(true)); on('bChg', changer); on('bAnn', () => { S.modeChange = false; S.sel = []; zoneAction(); }); on('bSuite', suiteTF); on('bAide2', aideCombos);
   ac.querySelectorAll('[data-z]').forEach(b => (b.onclick = () => choisirZone(b.dataset.z)));
@@ -460,7 +467,7 @@ async function frapper() {
     t.texte = t.horsCadre ? `Frappe ratée : le ballon passe ${z[0] === 'H' ? 'au-dessus' : 'à côté'}.` : !d.R.bonCote ? `Tir ${nomZone(z)}, ${nom} a plongé ${cote(g.col)}.` : d.R.marque ? `${nom} avait deviné, mais ta frappe passe !` : `${nom} a deviné et sorti le ballon.`;
     return resoudreTir(t);
   }
-  const { gk, devine, marque } = issueFrappe(z, qualite, S.ombre && S.ombre.plongeons ? pickPoids(S.ombre.plongeons) : null);
+  const LG = lectureGardien(), { gk, devine, marque } = issueFrappe(z, qualite, S.ombre && S.ombre.plongeons ? pickPoids(S.ombre.plongeons) : LG ? pickPoids(LG.p) : null);
   noterTir(true, qualite, { marque, col: z[1] });
   const t = { moiTire: true, zone: z, gk, marque, horsCadre: qualite === 'rouge', qualite, rebond: [POS_ZONE[z][0] + (z[1] === 'D' ? 12 : -12), Math.min(88, POS_ZONE[z][1] + 26)] };
   t.texte = t.horsCadre ? `Frappe ratée : le ballon passe ${z[0] === 'H' ? 'au-dessus' : 'à côté'}.` : marque ? (devine ? 'Le gardien était du bon côté, mais la frappe parfaite le bat !' : `Tir ${nomZone(z)}, le gardien plonge ${cote(gk)}.`) : devine ? `Le gardien a deviné : tir ${nomZone(z)}.` : 'Frappe trop molle : le gardien a le temps de revenir.';
@@ -736,6 +743,8 @@ function finDeSaison() {
   const jeunes = res.nouveaux && res.nouveaux.length ? `<div class="palm">${img('poussin', 'mini-ic')} ${res.nouveaux.length} jeune${res.nouveaux.length > 1 ? 's' : ''} au centre de formation : ${res.nouveaux.map(j => `${j.nom} (${'★'.repeat(j.pot)})`).join(', ')}</div>` : '';
   vue(`<div class="scene">${img(txt[1], 'scene-ic grosse')}<div class="fm-titre lil v">${txt[2]}</div>${bulle(res.issue === 'champion' ? 'president' : 'dede', txt[0])}
     ${res.verdict ? `<div class="verdict ${res.verdict.prime > 0 ? 'bon' : res.verdict.prime < 0 ? 'mauvais' : ''}">${img('president', 'mini-ic')}<div><b class="lil">Le président : ${res.verdict.humeur.toLowerCase()}</b><small>Confiance ${res.verdict.c}/100. ${res.verdict.txt}</small></div></div>` : ''}
+    ${res.salaires && res.salaires.total ? `<div class="palm salaires">${img('piece', 'mini-ic')} Salaires de la saison : −${res.salaires.paye} pièces${res.salaires.manque ? `. Il manquait ${res.salaires.manque} pièces : le président fait la grimace (confiance −10)` : ''}</div>` : ''}
+    ${(res.evolutions || []).map(e => `<div class="palm evol ${e.d > 0 ? 'up' : 'down'}">${e.d > 0 ? '▲' : '▼'} <b>${e.nom}</b>, ${e.txt}</div>`).join('')}
     ${(res.distinctions || []).map(d => `<div class="palm distinction ${d.k}">${img(d.k === 'podium' ? 'medaille2' : DISTINCTIONS[d.k].ic, 'mini-ic')} <b>${d.nom}</b> : ${d.k === 'podium' ? d.txt : `${DISTINCTIONS[d.k].nom} (${d.txt})`}</div>`).join('')}
     ${res.exploit ? `<div class="palm exploit">${img('trophee', 'mini-ic')} <b>${res.exploit.nom} !</b> ${res.exploit.txt} (+${res.exploit.prime})</div>` : ''}
     ${(res.legendes || []).map(l => `<div class="palm legende-n">${img('etoile', 'mini-ic')} <b>${l.nom}</b> entre dans les légendes du club (${l.buts} buts, ${l.matchs} matchs)</div>`).join('')}
@@ -768,4 +777,20 @@ function choixOffres() {
 
 // ---------- Démarrage ----------
 accueil();
+// appui long (450 ms) : ouvre une explication sans déclencher le clic qui suit
+function appuiLong(el, f) {
+  let t = null; const stop = () => { clearTimeout(t); t = null; };
+  el.addEventListener('pointerdown', () => { stop(); t = setTimeout(() => { t = null; f(); }, 450); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, stop));
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+function detailCarteMatch(c) {
+  const T = TYPES[c.t], j = C.effectif[c.ji];
+  if (T.consigne) return infoBulle(ICT[c.t], T.nom, T.txt + '.');
+  const att = enAttaque(), utile = T.att === att;
+  const { v, notes } = utile ? valeurEnMatch(c, att, compteTypes([...S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), c])) : { v: c.val, notes: [] };
+  const R = RARETES[c.r], base = `Base ${T.base}, ${j ? `${j.nom} +${j.note}${estCadre(j) ? ' (+1 cadre)' : ''}, ` : ''}${R.nom.toLowerCase()} +${R.bonus}${c.niv > 1 ? `, niveau ${c.niv} +${2 * (c.niv - 1)}` : ''}${c.sp && SPECIAUX[c.t].plus ? `, ${SPECIAUX[c.t].nom} +${SPECIAUX[c.t].plus}` : ''} = ${c.val}.`;
+  const ici = !utile ? `Ne sert pas ${att ? 'en attaque' : 'en défense'} : elle reste en main.` : v === c.val ? 'Ici, elle vaut sa valeur normale.' : `Ici, elle vaut <b>${v}</b>${notes && notes.length ? ` : ${notes.join(', ')}` : ''}.`;
+  infoBulle(ICT[c.t], `${T.nom}${c.sp ? ` · ${SPECIAUX[c.t].nom}` : ''}`, `${base}<br>${ici}`);
+}
 function infoBulle(ic, titre, txt) { Son.clic(); modal(`${img(ic, 'grande-ic')}<h1 class="lil">${titre}</h1><p>${txt}</p><div class="btns"><button class="btn" id="ibOk">OK</button></div>`, () => ($('#ibOk').onclick = fermerModal)); }

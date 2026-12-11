@@ -8,6 +8,22 @@ function issueFrappe(zone, qualite, gkChoix) {
   const marque = qualite === 'vert' ? (!devine || hasard() < (lucarne ? 0.5 : 0.3)) : qualite === 'jaune' ? (!devine && hasard() < 0.7) : false;
   return { gk, devine, marque, horsCadre: qualite === 'rouge' };
 }
+// Le gardien adverse lit TES tirs : sur au moins 6 tirs (carrière + 3× ce match), si un côté dépasse 42 %,
+// il penche de ce côté. Plus son équipe est forte, plus il penche. Rien en Facile, ni en direct, ni au tutoriel.
+function lectureGardien() {
+  if (!S || S.tuto || S.comp === 'direct' || S.ombre) return null;
+  const d = reglages().difficulte; if (d === 'facile' && S.comp !== 'defi') return null;
+  const K = (typeof C !== 'undefined' && C && C.carnet && C.carnet.tirsCol) || {}, M = { G: 0, C: 0, D: 0 };
+  ((S.carnet && S.carnet.tirs) || []).forEach(t => { if (t.col) M[t.col]++; });
+  const L = {}; ['G', 'C', 'D'].forEach(c => (L[c] = (K[c] || 0) + 3 * M[c]));
+  const n = L.G + L.C + L.D; if (n < 6) return null;
+  const fav = ['G', 'C', 'D'].reduce((a, b) => (L[b] > L[a] ? b : a)), part = L[fav] / n;
+  if (part <= 0.42) return null;
+  const f = S.eq && S.eq.ia && S.eq.ia.force != null ? S.eq.ia.force : 0.7;
+  const pen = Math.min(0.25, (part - 0.36) * 0.9) * (0.5 + 0.7 * f) * (d === 'difficile' ? 1.25 : 1);
+  const p = { G: 1 / 3, C: 1 / 3, D: 1 / 3 }; p[fav] += pen; ['G', 'C', 'D'].filter(c => c !== fav).forEach(c => (p[c] -= pen / 2));
+  return { fav, p, pen, part };
+}
 // ---------- Fiche du tireur ----------
 // Le côté du tir suit une vraie répartition, que le gardien peut lire :
 // - l'habitude du tireur (plus marquée dans les petits clubs, les grands sont plus équilibrés) ;

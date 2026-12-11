@@ -73,6 +73,14 @@ verif('aide combos renvoie une liste', Array.isArray(p));
   verif('chaque équipe a joué 3 matchs', Object.values(cp.g.t).every(l => l.j === 3));
   C.coupes.nat.gagne = true; verif('doublé championnat et coupe', exploitSaison(1) && exploitSaison(1).k === 'double');
   cp.gagne = true; verif('Grand Chelem', exploitSaison(1).k === 'chelem'); }
+// v66 : salaires, rivaux qui recrutent, vétérans
+{ nouvelleCarriere('lyon'); C.div = 1; nouvelleSaison();
+  C.cartes.slice(0, 3).forEach(c => (c.r = 'legendaire')); C.stars = ['chef'];
+  const M = masseSalariale(); verif('masse salariale : 3 légendaires et 1 star = 30 pièces', M.total === 3 * 5 + 15 + 2 * C.cartes.filter(c => c.r === 'epique').length);
+  C.pieces = 10; const P = payerSalaires(); verif('salaires impayés : pièces à 0 et confiance en baisse', C.pieces === 0 && P.manque > 0);
+  C.journee = Math.floor(C.calendrier.length / 2); C.confiance = 95; const a = recrutementRivaux();
+  verif('à la mi-saison, deux poursuivants recrutent', a && Object.keys(C.renforts).length === 2 && recrutementRivaux() === null);
+  const id = Object.keys(C.renforts)[0]; verif('le renfort compte dans la force du club', forceClub(id) > clubPar(id).force); }
 verif('ligues réelles complètes', CLUBS.filter(c => c.pays === 'fr' && c.div === 1).length === 18);
 `);
 const html = fs.existsSync(__dirname + '/../docs/index.html') ? fs.readFileSync(__dirname + '/../docs/index.html', 'utf8') : '';

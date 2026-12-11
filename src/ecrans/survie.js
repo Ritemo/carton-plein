@@ -31,16 +31,21 @@ function facteurSurvie(opp, n) {
 }
 
 // ---------- écran des modes : Survie et Scénarios ----------
+// Une seule tuile au vestiaire pour tout ce qui se joue hors carrière : Tournée, Coupe du monde ou Euro, Survie, scénarios
 function carteModesHTML() {
   if (!C || COOP || SCEN || (C.saison === 1 && C.journee < 3)) return '';
-  const R = C.survie && C.survie.run, enCours = R && !R.fini;
-  return `<button class="coupe-ligne modes" id="bModes" data-merc="1">${img('epees')}<b class="lil">Survie et scénarios</b><small>${enCours ? `Survie : ${R.v} victoire${R.v > 1 ? 's' : ''} · ${'♥'.repeat(R.coeurs)}` : `Record de survie : ${(C.survie && C.survie.record) || 0}`}</small></button>`;
+  const R = C.survie && C.survie.run, sv = R && !R.fini, T = etatSelection(), K = T ? TOURNOIS[T.k] : null;
+  const tr = (typeof etatTournee === 'function') ? etatTournee() : null, trEnCours = tr && tr.run && !tr.run.fini, trReste = tr ? TOURNEE_ESSAIS - tr.essais : 0;
+  const actus = [T && !selFinie(T) ? `${K.nom} en cours` : null, trEnCours ? 'Tournée en cours' : trReste > 0 ? 'Tournée de la semaine' : null, sv ? `Survie : ${R.v} victoire${R.v > 1 ? 's' : ''}` : null].filter(Boolean);
+  return `<button class="coupe-ligne modes ${actus.length ? 'actu' : ''}" id="bModes" data-merc="1">${img('epees')}<b class="lil">Jouer autrement</b><small>${actus.length ? actus.slice(0, 2).join(' · ') : 'Survie, scénarios, Tournée'}</small></button>`;
 }
 function ecranModes() {
   document.body.className = 'hub'; barreHaut(); $('#nav').innerHTML = '';
   const V = etatSurvie(), R = V.run, enCours = R && !R.fini;
   vue(`<div class="page modes-page">
-    <h1 class="lil centre">Survie et scénarios</h1>
+    <h1 class="lil centre">Jouer autrement</h1>
+    <p class="petit centre">Hors carrière : ni classement ni fatigue, des pièces pour ton club.</p>
+    ${(() => { const L = [carteSelectionHTML(), carteTourneeHTML()].filter(Boolean); return L.length ? `<div class="af-tuiles n${L.length}">${L.join('')}</div>` : ''; })()}
     <div class="mode-bloc survie">
       <div class="mb-t">${img('feu', 'mini-ic')}<b class="lil">La Survie</b><span class="mb-rec lil">Record : ${V.record}</span></div>
       <p class="petit">Des matchs à la suite, de plus en plus durs. ${SURVIE_COEURS} cœurs : une défaite en coûte un. Un bonus tous les ${SURVIE_PALIER} succès. Jusqu’où iras-tu ?</p>
@@ -55,6 +60,8 @@ function ecranModes() {
   </div>`);
   $('#mdSurvie').onclick = () => { Son.init(); Son.clic(); enCours ? ecranSurvie() : nouvelleSurvie(); };
   $('#mdRet').onclick = () => { Son.clic(); hub('vestiaire'); };
+  on('bTournee', () => { Son.clic(); ecranTournee(); });
+  on('bSelection', () => { Son.clic(); ecranSelection(); });
   brancherScenarios();
   classementSurvie('#svClass');
 }

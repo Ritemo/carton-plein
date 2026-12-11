@@ -99,7 +99,7 @@ function carteHTML(c, opts) {
   const st = `--k:${k};` + (opts.style || '');
   const et = opts.disc && !cons && typeof etatJoueur === 'function' ? etatJoueur(c.ji) : '';
   const badge = et ? `<span class="etat-j ${et}" title="${{ jaune: 'Déjà averti : un tacle raté = rouge', averti: 'À l’œil de l’arbitre', souffle: 'Essoufflé : risque de blessure s’il rejoue' }[et]}"></span>` : '';
-  return `<${tag} class="carte t-${c.t} r-${c.r} ${cons ? 'consigne' : `k-${(j && j.k) || 'bleu'}`} ${opts.cls || ''}" data-id="${c.id}" style="${st}">${badge}${opts.dos ? DOS_CARTE : ''}${!cons && j && (opts.portrait || /grande/.test(opts.cls || '')) ? `<span class="port">${portraitSVG(j, 24)}</span>` : ''}<span class="art">${img(ICT[c.t])}</span><span class="haut lil ${T.nom.length > 10 ? 'long' : ''}">${T.nom}</span>${sp}${cons ? '' : `<span class="piece lil">${v}</span>`}${opts.plus ? `<span class="plus lil">${opts.plus}</span>` : ''}<span class="nom">${j && !cons ? `<i class="lg lg-${j.l}" title="${NOM_LIGNE[j.l]}">${j.l[0]}</i>` : ''}${j ? j.nom.replace(/^[A-ZÉÈÀ]\.\s*/, '') : ''}</span>${pips}</${tag}>`;
+  return `<${tag} class="carte t-${c.t} r-${c.r} ${cons ? 'consigne' : `k-${(j && j.k) || 'bleu'}`} ${opts.cls || ''}" data-id="${c.id}" style="${st}">${badge}${opts.dos ? DOS_CARTE : ''}${!cons && j && (opts.portrait || /grande/.test(opts.cls || '')) ? `<span class="port">${portraitSVG(j, 24)}</span>` : ''}<span class="art">${img(ICT[c.t])}</span><span class="haut lil ${T.nom.length > 10 ? 'long' : ''}">${T.nom}</span>${sp}${cons ? '' : `<span class="piece lil ${opts.final != null ? (opts.final > v ? 'up' : opts.final < v ? 'down' : '') : ''}">${opts.final != null ? opts.final : v}</span>`}${opts.plus ? `<span class="plus lil">${opts.plus}</span>` : ''}<span class="nom">${j && !cons ? `<i class="lg lg-${j.l}" title="${NOM_LIGNE[j.l]}">${j.l[0]}</i>` : ''}${j ? j.nom.replace(/^[A-ZÉÈÀ]\.\s*/, '') : ''}</span>${pips}</${tag}>`;
 }
 function bulle(qui, txt) { return `<div class="bulle">${img(qui === 'president' ? 'president' : 'dede', 'portrait')}<div><b class="lil">${qui === 'president' ? 'Le président' : 'Dédé, l’intendant'}</b><p>${txt}</p></div></div>`; }
 // Célébrations : but (le buteur fait la roue) et arrêt (gants + ballon dévié)
@@ -351,7 +351,7 @@ function vestiaire() {
   const sousOpp = ligue ? `${rangDe(opp.id)}e · ${C.classement[opp.id].pts} pts` : opp.pays !== C.pays ? `${drapeau(opp.pays, 16)} ${nomDiv(C.divisions[opp.id] || opp.div, opp.pays)}` : nomDiv(C.divisions[opp.id]);
   const rep = C.ansD1 ? `<span class="chip">${img('etoile')}Réputation ${C.ansD1}</span>` : '';
   // à faire aujourd'hui : petites tuiles côte à côte sous le match
-  const aFaire = [pressePrete() && !COOP && !SCEN ? `<button class="coupe-ligne presse" id="bPresse" data-merc="1">${img('journal')}<b class="lil">Presse</b><small>Les journalistes t’attendent</small></button>` : '', carteEntrainement(), carteTourneeHTML(), carteSelectionHTML(), carteModesHTML()].filter(Boolean);
+  const aFaire = [pressePrete() && !COOP && !SCEN ? `<button class="coupe-ligne presse" id="bPresse" data-merc="1">${img('journal')}<b class="lil">Presse</b><small>Les journalistes t’attendent</small></button>` : '', carteEntrainement(), carteModesHTML()].filter(Boolean);
   vue(`<div class="page">${bandeauCoop()}${bandeauScenario()}
     <div class="prochain ${derby ? 'derby' : ''} ${rv ? 'rivalite' : ''} ${finale ? 'finale' : ''} ${!ligue ? 'coupe ' + (m.comp === 'eur' ? 'europe' : '') : ''}">
       ${finale ? `<div class="pm-ruban lil">${img('trophee')} Finale</div>` : ''}
@@ -367,6 +367,7 @@ function vestiaire() {
     ${bulle('dede', conseil)}
     ${C.offres && C.offres.length && C.journee === 0 && !COOP ? `<button class="coupe-ligne mercato" id="bOffres" data-merc="1">${img('poignee')}<b class="lil">${C.offres.length} club${C.offres.length > 1 ? 's' : ''} te ${C.offres.length > 1 ? 'veulent' : 'veut'}</b><small>Voir les offres avant le 1er match</small></button>` : ''}
     ${fenetreMercato() ? `<button class="coupe-ligne mercato" id="bMerc" data-merc="1">${img('poignee')}<b class="lil">Mercato ${fenetreMercato() === 'ete' ? 'd’été' : 'd’hiver'} ouvert</b><small>${C.mercato ? C.mercato.liste.length : 0} joueurs à recruter</small></button>` : ''}
+    ${C.annonce && C.annonce.s === C.saison && !C.annonce.vu ? `<div class="annonce-riv">${img('journal', 'mini-ic')}<span>${C.annonce.txt}</span></div>` : ''}
     ${coupesResume()}
     ${courseEuropeHTML()}
     ${confianceHTML(C.confiance)}
@@ -379,6 +380,7 @@ function vestiaire() {
   if (C.migre || C.nouveautesV10 || C.nouveautesV16 || C.nouveautesV17 || C.nouveautesV18 || C.nouveautesV60) { C.migre = false; C.nouveautesV10 = false; C.nouveautesV16 = false; C.nouveautesV17 = false; C.nouveautesV18 = false; C.nouveautesV60 = false; sauver(); }
   $('#bJouer').onclick = () => { Son.init(); Son.clic(); COOP ? lancerMatchCoop() : lancerMatch(); };
   brancherBandeauCoop(); brancherBandeauScenario();
+  if (C.annonce && !C.annonce.vu && document.querySelector('.annonce-riv')) { C.annonce.vu = true; sauver(); }
   proposerFacile();
   on('bOffres', () => { Son.clic(); choixOffres(); });
   on('bEntr', () => { Son.clic(); ecranEntrainement(); });
@@ -601,6 +603,7 @@ function boutique() {
   const offre = (k, ic, titre, sous, prix, deja, plein) => `<div class="offre ${deja ? 'vendu' : ''}">${img(ic, 'of-ic')}<div class="of-txt"><b class="lil">${titre}</b><small>${sous}</small></div><button class="btn prix" data-k="${k}" ${deja || plein || C.pieces < prix ? 'disabled' : ''}>${deja ? 'Acheté' : `${prix} ${img('piece', 'mini-piece')}`}</button></div>`;
   vue(`<div class="page">
     ${bulle('dede', 'Le stock change après chaque match. Les pièces se gagnent en jouant : victoire, buts, fin de saison.')}
+    ${(() => { const M = masseSalariale(); return M.total && !COOP ? `<div class="salaires-l">${img('piece', 'mini-ic')}<span><b>Salaires de l’été : ${M.total} pièces</b><small>${M.leg} légendaire${M.leg > 1 ? 's' : ''} × ${SALAIRES.legendaire}, ${M.epi} épique${M.epi > 1 ? 's' : ''} × ${SALAIRES.epique}, ${M.stars} star${M.stars > 1 ? 's' : ''} × ${SALAIRES.star}${reglages().difficulte === 'facile' ? ', moitié prix en Facile' : ''}. Prélevés en fin de saison.</small></span></div>` : ''; })()}
     <div class="offres">
       ${st ? offre('star', IC_STAR[st.id], st.nom, `<span class="rar r-${st.r}">${RARETES[st.r].nom}</span> ${st.txt}`, PRIX_STAR[st.r], b.achete.star, false) : ''}
       ${offre('fiche', 'tactique', 'Fiche tactique au choix', 'La combinaison de ton choix gagne +0,5 au multiplicateur et +5 points. Dès 60 pièces', 60, b.achete.fiche)}

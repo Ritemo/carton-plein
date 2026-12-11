@@ -19,6 +19,7 @@ function nouveauMatch(m, auto, opts) {
   S.meteo = C.meteoProchaine || pick(Object.keys(METEOS));
   if (opts) { Object.assign(S, opts); if (opts.style) S.style = opts.style; if (opts.meteo) S.meteo = opts.meteo; }
   if (!auto && !estAmical() && C.forme) { S.forme = C.forme; C.forme = 0; }
+  etudierAdversaire();
   initDiscipline();
   piocher();
   preparerTF();
@@ -34,7 +35,7 @@ function activerConsignes(sel) {
   sel.filter(c => estConsigne(c.t)).forEach(c => {
     const A = S.attente;
     if (c.t === 'contrepied') { A.mult *= 1.5; A.src.push('Contre-pied ×1,5'); }
-    if (c.t === 'pressing') { A.cible *= 0.8; A.src.push('Pressing haut −20 %'); }
+    if (c.t === 'pressing') { A.cible *= 0.75; A.src.push('Pressing haut −25 %'); S.pressingAnnule = true; }
     if (c.t === 'appel') { A.cartes += 1; A.src.push('Appel de balle +1 carte'); }
     if (c.t === 'relance') { for (let i = 0; i < 2; i++) { if (!S.pioche.length) { S.pioche = melanger(S.defausse); S.defausse = []; } if (S.pioche.length) S.main.push(S.pioche.pop()); } }
   });
@@ -56,6 +57,19 @@ function piocher(n, oriente) {
   }
 }
 const enAttaque = () => (S.tf % 2 === 0) !== !!S.inverse;
+// Les grosses équipes (force ≥ 0,85) arrivent en ayant étudié tes matchs : elles connaissent ta combinaison
+// d'attaque et ta défense favorites, et sortent la Lecture du jeu / le Jeu direct dès le début. Pas en Facile.
+function etudierAdversaire() {
+  S.etude = null;
+  if (S.tuto || S.auto || S.comp === 'direct' || S.ombre || !C.carnet || !C.carnet.combos) return;
+  if (reglages().difficulte === 'facile' && S.comp !== 'defi') return;
+  if ((S.eq.ia.force || 0) < 0.85) return;
+  const K = C.carnet.combos, top = L => L.filter(k => !k.repli && k.id !== 'cf' && (K[k.id] || 0) >= 10).sort((a, b) => (K[b.id] || 0) - (K[a.id] || 0))[0];
+  const a = top(COMBOS_ATT), d = top(COMBOS_DEF);
+  if (a) { S.favori = { id: a.id, n: 2 }; S.combos = { [a.id]: 2 }; }
+  if (d) { S.favoriDef = { id: d.id, n: 2 }; S.combosDef = { [d.id]: 2 }; }
+  if (a || d) S.etude = { att: a ? a.nom : null, def: d ? d.nom : null };
+}
 // =====================================================================
 // CARTES ADVERSES : l'ordinateur annonce ce qu'il joue avant ton choix
 // =====================================================================
@@ -86,6 +100,8 @@ function choisirCartesAdv() {
   let n = eur ? 2 : d === 1 ? (hasard() < 0.35 ? 2 : 1) : d === 2 ? 1 : (hasard() < 0.6 ? 1 : 0);
   if (S.type && S.type !== 'normal') n = Math.min(n, 1);
   if (S.tuto === 2) n = 1;
+  // Pressing haut : ils n'ont pas le temps de poser leur prochaine carte d'attaque
+  if (S.pressingAnnule && !att) { n = Math.max(0, n - 1); S.pressingAnnule = false; }
   const pool = Object.keys(CARTES_ADV).filter(k => CARTES_ADV[k].cote === cote && !['star', 'lecture', 'jeudirect'].includes(k));
   const prefs = (PREF_STYLE[S.style] || []).filter(k => CARTES_ADV[k].cote === cote);
   const out = [];
@@ -175,6 +191,9 @@ function calcul(cartes) {
   if (!att && advActif('surnombre') && valides.length) { mult = Math.max(1, mult - 0.5); bonusMult.push('Surnombre −0,5'); }
   if (S.feinteActive && S.adv && S.adv.length) bonusMult.push('Feinte : cartes adverses annulées');
   if (att && S.type === 'eclair') { mult += 1; bonusMult.push('Éclair +1'); }
+  // contre-pieds de style : le Tiki-taka use les équipes qui pressent, le Verrou étouffe les contres
+  if (att && combo.id === 'tiki' && ['pressing', 'possession', 'feu'].includes(S.style)) { mult += 1; bonusMult.push('Tiki-taka face au pressing +1'); }
+  if (!att && combo.id === 'verrou' && ['contre', 'feu', 'physique'].includes(S.style)) { mult += 1; bonusMult.push('Verrou face aux contres +1'); }
   if (att && S.type === 'cf' && valides.some(c => c.t === 'frappe')) { mult += 1; bonusMult.push('Tireur +1'); }
   let plus = 5 * (niv - 1);
   if (S.forme && S.tf <= 1 && valides.length) { plus += S.forme; bonusMult.push(`Forme +${S.forme}`); }

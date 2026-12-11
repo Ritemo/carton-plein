@@ -142,7 +142,7 @@ function nouvelleSaison() {
   nouvelleBoutique();
   C.mercato = null; majMercato();
 }
-const forceClub = id => { const b = clubPar(id).force; return id === C.club ? 0.5 : b; };
+const forceClub = id => { const b = clubPar(id).force + renfortRival(id); return id === C.club ? 0.5 : b; };
 function adversaire() { return C.calendrier[C.journee]; }
 function rangDe(id) { return classementTrie().findIndex(l => l.id === id) + 1; }
 function classementTrie() {
@@ -213,7 +213,7 @@ function facteurBrut(id) {
   let base = DIFF[C.div];
   // coupe nationale : un club d'élite reste plus fort, mais pas hors d'atteinte (au plus +30 % sur ta division)
   if (S && S.cup) { const K = COUPES[S.cup.k]; base = S.cup.k === 'nat' ? Math.min(DIFF[C.divisions[id]], DIFF[C.div] * 1.3) * K.diff[S.cup.tour] : K.diff[S.cup.tour] * (S.cup.groupe ? GROUPE_DIFF : 1); }
-  return base * (0.88 + 0.3 * clubPar(id).force) * (1 + DIFF.j * C.journee * 9 / Math.max(9, C.calendrier.length)) * (1 + DIFF.s * Math.max(0, C.saison - 1)) * bonusReputation(C.ansD1 || 0);
+  return base * (0.88 + 0.3 * (clubPar(id).force + renfortRival(id))) * (1 + DIFF.j * C.journee * 9 / Math.max(9, C.calendrier.length)) * (1 + DIFF.s * Math.max(0, C.saison - 1)) * bonusReputation(C.ansD1 || 0);
 }
 
 // ---------- Fin de match côté carrière ----------
@@ -276,7 +276,7 @@ function bilanMatch(tab) {
   enrichirJournal(entree, gp, gc, hd && C.effectif[hd.ji] ? C.effectif[hd.ji].nom : null); if (revanche) entree.revanche = true;
   C.journal.unshift(entree);
   if (C.journal.length > 60) C.journal.length = 60;
-  if (comp === 'ligue') { C.journee++; majMercato(); C.offres = null; C.courbe = (C.courbe || []).concat(classementTrie().findIndex(l => l.id === C.club) + 1); } // courbe : ta place après chaque journée // les offres de l'été expirent au 1er match
+  if (comp === 'ligue') { C.journee++; recrutementRivaux(); majMercato(); C.offres = null; C.courbe = (C.courbe || []).concat(classementTrie().findIndex(l => l.id === C.club) + 1); } // courbe : ta place après chaque journée // les offres de l'été expirent au 1er match
   progresserJeunes(comp === 'ligue' ? 1 : 0.6);
   // récompense au choix seulement après une victoire (ou une qualification)
   const recompenses = (gp > gc || (coupe && coupe.qualifie)) ? genRecompenses(comp === 'eur') : [];
@@ -313,6 +313,40 @@ function exploitSaison(rang) {
   if (titre && nat) return { k: 'double', nom: 'Doublé', prime: 100, txt: `Le championnat et la ${nomCoupe('nat')} la même saison.` };
   if ((titre || nat) && eur) return { k: 'double', nom: 'Doublé européen', prime: 120, txt: `${titre ? 'Le championnat' : `La ${nomCoupe('nat')}`} et la ${nomCoupe(C.coupes.eur.k)} la même saison.` };
   return null;
+}
+// =====================================================================
+// SALAIRES : un effectif de luxe se paie. Prélevés chaque été, après les primes de fin de saison.
+// Légendaire 5 pièces, épique 2, star 15. Moitié en Facile. S'il manque de l'argent, le président grince.
+// =====================================================================
+const SALAIRES = { legendaire: 5, epique: 2, star: 15 };
+function masseSalariale() {
+  if (!C || C.temp) return { total: 0, leg: 0, epi: 0, stars: 0 };
+  const leg = C.cartes.filter(c => c.r === 'legendaire').length, epi = C.cartes.filter(c => c.r === 'epique').length, stars = (C.stars || []).length;
+  const k = reglages().difficulte === 'facile' ? 0.5 : 1;
+  return { leg, epi, stars, total: Math.round(k * (leg * SALAIRES.legendaire + epi * SALAIRES.epique + stars * SALAIRES.star)) };
+}
+function payerSalaires() {
+  const M = masseSalariale(), paye = Math.min(C.pieces, M.total), manque = M.total - paye;
+  C.pieces -= paye;
+  if (manque > 0) C.confiance = Math.max(0, (C.confiance || 60) - 10);
+  return { ...M, paye, manque };
+}
+// =====================================================================
+// RIVAUX QUI RECRUTENT : quand tu domines la 1re division, les deux premiers poursuivants se renforcent
+// à la mi-saison (+0,06 de force, jusqu'à +0,12). L'été, ces renforts s'usent de moitié. Pas en Facile.
+// =====================================================================
+const renfortRival = id => ((C && C.renforts) || {})[id] || 0;
+function recrutementRivaux() {
+  if (C.div !== 1 || COOP || SCEN || reglages().difficulte === 'facile' || C.recrutS === C.saison) return null;
+  if (C.journee !== Math.floor(C.calendrier.length / 2)) return null;
+  const t = classementTrie(), r = t.findIndex(l => l.id === C.club) + 1;
+  if (r > 2 && (C.confiance || 0) < 90) return null;
+  C.recrutS = C.saison; C.renforts = C.renforts || {};
+  const qui = t.filter(l => l.id !== C.club).slice(0, 2).map(l => l.id);
+  qui.forEach(id => (C.renforts[id] = Math.min(0.12, (C.renforts[id] || 0) + 0.06)));
+  const noms = qui.map(id => clubPar(id).nom);
+  C.annonce = { s: C.saison, txt: `Mercato d’hiver : ${noms.join(' et ')} recrutent pour te rattraper. Leurs prochains matchs seront plus durs.` };
+  return C.annonce;
 }
 function finSaison() {
   const tri = classementTrie().map(l => l.id), nb = tri.length, rang = tri.indexOf(C.club) + 1, P = PAYS[C.pays];
@@ -359,11 +393,13 @@ function finSaison() {
   if (C.divisions[C.rival] !== C.div || (aGroupes(C.pays, C.div) && C.groupes[C.rival] !== C.groupes[C.club]) || (derbyNaturel() && derbyNaturel() !== C.rival)) C.rival = choisirRival();
   C.saison++;
   C.pieces += { montee: 80, champion: 150, europe: 100, maintien: 40, descente: 30 }[issueS];
+  const salaires = payerSalaires();
+  if (C.renforts) Object.keys(C.renforts).forEach(id => { C.renforts[id] = Math.round(C.renforts[id] * 50) / 100; if (C.renforts[id] < 0.02) delete C.renforts[id]; });
   C.offres = genOffres(issueS, rang, nb, avant);
   nouvelleSaison();
   const nouveaux = arriveeJeunes();
   sauver();
-  return { distinctions, exploit, retraites, legendes, verdict, objectifsSaison, rang, nb, issue: issueS, avant, apres: C.div, qualif: C.qualifEurope || (C.coupes.eur && C.coupes.eur.k), nouveaux, offres: C.offres, coupes: coupesSaison };
+  return { salaires, evolutions: retraites.evol || [], distinctions, exploit, retraites, legendes, verdict, objectifsSaison, rang, nb, issue: issueS, avant, apres: C.div, qualif: C.qualifEurope || (C.coupes.eur && C.coupes.eur.k), nouveaux, offres: C.offres, coupes: coupesSaison };
 }
 function accepterOffre(id) {
   const o = (C.offres || []).find(x => x.id === id); if (!o) return;

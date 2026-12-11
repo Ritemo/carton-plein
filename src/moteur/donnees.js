@@ -30,7 +30,7 @@ const TYPES = {
   gardien: { nom: 'Gardien', base: 14, att: false },
   // Consignes : 0 point, jouables en attaque comme en défense, elles prennent une place dans l'action
   contrepied: { nom: 'Contre-pied', base: 0, att: null, consigne: true, txt: 'Ton prochain temps fort ×1,5' },
-  pressing: { nom: 'Pressing haut', base: 0, att: null, consigne: true, txt: 'Prochain objectif adverse −20 %' },
+  pressing: { nom: 'Pressing haut', base: 0, att: null, consigne: true, txt: 'Leur attaque −25 %, sans carte' },
   appel: { nom: 'Appel de balle', base: 0, att: null, consigne: true, txt: '+1 carte au prochain temps fort' },
   relance: { nom: 'Relance rapide', base: 0, att: null, consigne: true, txt: 'Pioche 2 cartes tout de suite' },
   genie: { nom: 'Coup de génie', base: 0, att: null, consigne: true, txt: 'Ta meilleure carte compte double' },
@@ -77,7 +77,7 @@ const couleurCarte = c => (C.effectif[c.ji] && C.effectif[c.ji].k) || 'bleu';
 
 // ---------- Combinaisons ----------
 const COMBOS_ATT = [
-  { id: 'tiki', nom: 'Tiki-taka', mult: 4, req: { passe: 4 }, txt: '4 Passes', ics: ['passe', 'passe', 'passe', 'passe'] },
+  { id: 'tiki', nom: 'Tiki-taka', mult: 4, req: { passe: 4 }, txt: '4 Passes · +1 face au pressing', ics: ['passe', 'passe', 'passe', 'passe'] },
   { id: 'ct', nom: 'Centre-Tête', mult: 3, req: { centre: 1, tete: 1 }, txt: 'Centre + Tête', ics: ['centre', 'tete'] },
   { id: 'solo', nom: 'Solo', mult: 2.5, req: { dribble: 2, frappe: 1 }, txt: '2 Dribbles + Frappe', ics: ['dribble', 'dribble', 'frappe'] },
   { id: 'contre', nom: 'Contre-attaque', mult: 2, req: { passe: 1, course: 1, frappe: 1 }, txt: 'Passe + Course + Frappe', ics: ['passe', 'course', 'frappe'] },
@@ -90,7 +90,7 @@ const COMBOS_ATT = [
 // Bloc et Intervention sont les solutions de repli : elles ne s'améliorent pas.
 const COMBOS_DEF = [
   { id: 'muraille', nom: 'Muraille', mult: 2.25, req: { gardien: 1 }, autres: 3, txt: 'Gardien + 3 défenseurs', ics: ['gardien', 'tacle', 'marquage', 'interception'] },
-  { id: 'verrou', nom: 'Verrou', mult: 2.25, req: { marquage: 1, tacle: 1, interception: 1 }, txt: 'Marquage + Tacle + Interception', ics: ['marquage', 'tacle', 'interception'] },
+  { id: 'verrou', nom: 'Verrou', mult: 2.25, req: { marquage: 1, tacle: 1, interception: 1 }, txt: 'Marquage + Tacle + Interception · +1 face aux contres', ics: ['marquage', 'tacle', 'interception'] },
   { id: 'recup', nom: 'Récupération', mult: 1.75, req: { interception: 1, tacle: 1 }, txt: 'Interception + Tacle', ics: ['interception', 'tacle'] },
   { id: 'sortie', nom: 'Sortie du gardien', mult: 1.5, req: { gardien: 1, interception: 1 }, txt: 'Gardien + Interception', ics: ['gardien', 'interception'] },
   { id: 'serre', nom: 'Marquage serré', mult: 1.5, req: { marquage: 1, tacle: 1 }, txt: 'Marquage + Tacle', ics: ['marquage', 'tacle'] },
