@@ -3,10 +3,57 @@
 // =====================================================================
 // Jauge de frappe : vert = avantage au tireur, orange = avantage au gardien, rouge = raté.
 // Le gardien adverse choisit un côté au hasard.
-function issueFrappe(zone, qualite, gkChoix) {
-  const gk = gkChoix || pick(['G', 'C', 'D']), devine = zone[1] === gk, lucarne = zone === 'HG' || zone === 'HD';
-  const marque = qualite === 'vert' ? (!devine || hasard() < (lucarne ? 0.5 : 0.3)) : qualite === 'jaune' ? (!devine && hasard() < 0.7) : false;
+// geste : 'place' (zone verte large, moins sûr si le gardien devine), 'puissant' (zone étroite, passe souvent même deviné),
+// 'pique' (Panenka, au centre : rentre si le gardien plonge, ridicule s'il reste debout). Sans geste : règle d'origine.
+// faible : hauteur où le gardien est fragile ('H' ou 'B') ; s'il devine le côté mais que tu vises sa faiblesse, ça passe plus.
+const GESTES = {
+  place: { nom: 'Placé', vert: 1.15, txt: 'Zone verte large' },
+  puissant: { nom: 'Puissant', vert: 0.72, txt: 'Passe même s’il devine' },
+  pique: { nom: 'Piqué', vert: 0.75, txt: 'Au centre. S’il plonge : but' }
+};
+function issueFrappe(zone, qualite, gkChoix, o = {}) {
+  const gk = gkChoix || pick(['G', 'C', 'D']), devine = zone[1] === gk, lucarne = zone === 'HG' || zone === 'HD', g = o.geste;
+  const faible = devine && o.faible && zone[0] === o.faible ? 0.2 : 0;
+  let marque;
+  if (qualite === 'rouge') marque = false;
+  else if (g === 'pique') marque = gk !== 'C' ? (qualite === 'vert' || hasard() < 0.6) : hasard() < (qualite === 'vert' ? 0.05 : 0);
+  else if (g === 'puissant') marque = qualite === 'vert' ? (!devine || hasard() < (lucarne ? 0.62 : 0.48) + faible) : (!devine ? hasard() < 0.68 : hasard() < 0.12 + faible);
+  else if (g === 'place') marque = qualite === 'vert' ? (!devine || hasard() < (lucarne ? 0.42 : 0.22) + faible) : (!devine && hasard() < 0.66) || (devine && hasard() < faible);
+  else marque = qualite === 'vert' ? (!devine || hasard() < (lucarne ? 0.5 : 0.3)) : qualite === 'jaune' ? (!devine && hasard() < 0.7) : false;
   return { gk, devine, marque, horsCadre: qualite === 'rouge' };
+}
+// ---------- Fiche du gardien adverse ----------
+// Chaque club a son gardien, au profil fixe (tiré de son nom) : côté où il plonge le plus, hauteur faible,
+// envie de rester debout. Les grands gardiens sont plus équilibrés. Ta lecture de lui dépend de ton action.
+function profilGardien(id) {
+  let h = 2166136261; for (const ch of String(id)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const r = k => ((h >>> k) & 1023) / 1023, f = ((typeof clubPar === 'function' && clubPar(id)) || { force: 0.7 }).force;
+  const fav = r(0) < 0.42 ? 'G' : r(0) < 0.84 ? 'D' : 'C', reste = 0.14 + 0.22 * r(10), marque = (0.56 + 0.12 * r(20)) - 0.14 * f;
+  const p = { G: 0, C: reste, D: 0 };
+  if (fav === 'C') { p.C = Math.max(reste, 0.42); p.G = p.D = (1 - p.C) / 2; }
+  else { const autre = fav === 'G' ? 'D' : 'G'; p[fav] = (1 - reste) * marque; p[autre] = (1 - reste) * (1 - marque); }
+  return { fav, faible: r(5) < 0.5 ? 'H' : 'B', p };
+}
+// le choix final du gardien : son profil, mêlé à sa lecture de TES habitudes
+function choixGardienAdverse() {
+  const P = profilGardien(S.opp), LG = lectureGardien();
+  const m = {}; ['G', 'C', 'D'].forEach(c => (m[c] = LG ? (P.p[c] + LG.p[c]) / 2 : P.p[c]));
+  // une Panenka réussie dans le match, et il reste debout plus souvent : on ne la refait pas deux fois
+  const k = Math.min(0.3, 0.14 * (S.piques || 0));
+  if (k) { const reste = 1 - m.C, nc = m.C + k * reste; ['G', 'D'].forEach(c => (m[c] = m[c] * (1 - nc) / reste)); m.C = nc; }
+  return m;
+}
+// le tireur : sa note, une carte de frappe d'élite, la fatigue, la pression d'une fin de match serrée ou d'une finale
+function bonusTireur(ji) {
+  const j = C.effectif[ji]; if (!j) return { v: 0, notes: [] };
+  const notes = []; let v = 0;
+  const n = Math.round((j.note - 5) * 1.2); if (n) { v += n; notes.push(`note ${n > 0 ? '+' : ''}${n}`); }
+  if (C.cartes.some(c => c.ji === ji && c.t === 'frappe' && (c.r === 'epique' || c.r === 'legendaire'))) { v += 3; notes.push('tireur d’élite +3'); }
+  if (S.disc && (S.disc.charge[ji] || 0) >= CH_ALERTE) { v -= 4; notes.push('fatigué −4'); }
+  const serre = S.tf >= NB_TF - 2 && Math.abs(S.score.p - S.score.ia) <= 1, finale = S.info && S.info.tour === 'Finale';
+  if ((serre || finale) && !estCadre(j)) { v -= 3; notes.push(finale ? 'pression de la finale −3' : 'pression de la fin de match −3'); }
+  else if ((serre || finale) && estCadre(j)) notes.push('cadre : pas de pression');
+  return { v, notes };
 }
 // Le gardien adverse lit TES tirs : sur au moins 6 tirs (carrière + 3× ce match), si un côté dépasse 42 %,
 // il penche de ce côté. Plus son équipe est forte, plus il penche. Rien en Facile, ni en direct, ni au tutoriel.

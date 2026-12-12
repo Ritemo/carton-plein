@@ -81,6 +81,10 @@ verif('aide combos renvoie une liste', Array.isArray(p));
   C.journee = Math.floor(C.calendrier.length / 2); C.confiance = 95; const a = recrutementRivaux();
   verif('à la mi-saison, deux poursuivants recrutent', a && Object.keys(C.renforts).length === 2 && recrutementRivaux() === null);
   const id = Object.keys(C.renforts)[0]; verif('le renfort compte dans la force du club', forceClub(id) > clubPar(id).force); }
+// v68 : gestes de frappe et profil du gardien
+verif('Panenka : but si le gardien plonge, arrêt s’il reste debout', issueFrappe('HC', 'vert', 'G', { geste: 'pique' }).marque && !issueFrappe('BC', 'jaune', 'C', { geste: 'pique' }).marque);
+verif('profil du gardien stable et complet', JSON.stringify(profilGardien('psg')) === JSON.stringify(profilGardien('psg')) && Math.abs(Object.values(profilGardien('om').p).reduce((a, b) => a + b) - 1) < 1e-9);
+verif('frappe hors cadre jamais au fond', !issueFrappe('HD', 'rouge', 'G', { geste: 'puissant' }).marque);
 verif('ligues réelles complètes', CLUBS.filter(c => c.pays === 'fr' && c.div === 1).length === 18);
 `);
 const html = fs.existsSync(__dirname + '/../docs/index.html') ? fs.readFileSync(__dirname + '/../docs/index.html', 'utf8') : '';
