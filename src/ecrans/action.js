@@ -589,15 +589,15 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
       break;
     }
     case 'dribble': {
-      const v = meme ? 'crochet' : unDe(['crochet', 'petitPont', 'roulette']);
-      sc.dire(0, 0, phrase(meme ? 'double' : v === 'crochet' ? 'dribble' : v, nom));
-      // pas de texte : on MONTRE le geste (caméra serrée sur le duel, ralenti au moment du dribble)
-      const tz0 = sc.cam.tz; sc.cam.tz = Math.max(tz0, 1.75); sc.cam.focus = () => ecran(moi);
+      const v = window.DRIBBLE_TEST || (meme ? 'crochet' : unDe(['crochet', 'petitPont', 'roulette'])); // DRIBBLE_TEST : robots de capture
+      // pas de texte : le geste se voit en gros plan (vue TV), puis on revient au terrain
+      const tz0 = sc.cam.tz;
       const d = defDevant(sc, moi);
       const fx = Math.max(moi.x + 14, Math.min(d.x - 14, 246)), fy = d.y, my = moi.y + (fy - moi.y) * 0.6;
       await Promise.all([aller(d, fx + 8, fy, 380), aller(moi, fx - 8, my, 380), aller(B, fx - 3.5, my, 380)]);
       const cote = fy > 50 ? -1 : 1, px = avant(fx, 20, 262), py = borne(fy + cote * 16, 12, 88);
-      await contact(touche); ANIM.ralenti = 2.2;
+      await contact(touche);
+      if (!REDUIT) { await cameraDribble(sc, v, c.ji); sc.dire(0, 0, '\u00a0'); }
       if (v === 'petitPont') {
         membres(d, 2.6); // il écarte les jambes
         // le ballon passe entre ses jambes, le dribbleur fait le tour
@@ -609,7 +609,6 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
       } else {
         await Promise.all([courbe(moi, px, py, 440, cote * 4), aller(B, px + 4.5, py, 440), vaciller(d, 440)]);
       }
-      ANIM.ralenti = 1; sc.cam.focus = null;
       aller(d, d.x - 6, d.y, 320); sc.cam.tz = tz0;
       break;
     }

@@ -114,6 +114,61 @@ function tvTir(B, tx, ty, d, o = {}) {
   }).then(() => { if (o.onArrive && !fait) o.onArrive(); });
 }
 
+// ---------- Gros plan sur un dribble : on VOIT le geste (crochet, petit pont, roulette), sans texte ----------
+// Vue derrière le dribbleur, le défenseur face à nous. Le ballon passe derrière lui quand il est plus loin (tri par profondeur).
+async function cameraDribble(sc, v, ji) {
+  const zone = sc.ov && sc.ov.querySelector('.ap-terrain'); if (!zone) return;
+  const K = sc.coul || {};
+  const tv = document.createElement('div'); tv.className = 'ap-tv dribble';
+  tv.innerHTML = '<div class="tv-tag lil"><i></i>RALENTI</div>';
+  zone.appendChild(tv);
+  const svg = el('svg', { viewBox: '0 0 200 300', preserveAspectRatio: 'xMidYMid slice' }, tv), monde = el('g', {}, svg);
+  tvDecor(monde, K.euxC1 || '#c33');
+  const def = tvJoueur(monde, { c1: K.euxC1 || '#c33', c2: K.euxC2 || '#fff', peau: unDe(['#e8b48a', '#8d5a3b', '#c68e62']) });
+  const couche = el('g', {}, monde), ball = tvBallon(couche);
+  const moi = tvJoueur(monde, { c1: K.moiC1 || '#2f7de1', c2: K.moiC2 || '#fff', dos: true, num: ji + 1, nom: C.effectif[ji] ? nomCourt(ji) : '' });
+  el('rect', { x: 0, y: 0, width: 200, height: 300, fill: 'url(#tvVig)', 'pointer-events': 'none' }, svg);
+  const acteurs = [{ n: def.g, y: () => def.y }, { n: couche, y: () => ball.prof + 0.5 }, { n: moi.g, y: () => moi.y }];
+  let ordre = ''; const trier = () => { const t = acteurs.slice().sort((a, b) => a.y() - b.y()), k = t.map(a => acteurs.indexOf(a)).join(); if (k !== ordre) { ordre = k; t.forEach(a => monde.appendChild(a.n)); } };
+  ball.onPlace = trier; ANIM.continu.add(trier);
+  def.place(100, 228, 1.25); def.jambes(14, -14); def.bras(30, -30);
+  moi.place(104, 308, 2.0); ball.place(99, 290, 1.1); ball.sansTrace(); trier();
+  requestAnimationFrame(() => tv.classList.add('on'));
+  const sens = Math.random() < 0.5 ? 1 : -1;
+  // il arrive balle au pied, le défenseur se met sur ses appuis
+  await Promise.all([tvCourir(moi, 104, 308, 102, 278, 2.0, 1.8, 560, 2), tween(560, u => ball.place(99, 290 - 30 * doux(u), 1.1 - 0.12 * doux(u))), tween(560, u => { def.place(100, 228 + 6 * doux(u), 1.25 + 0.07 * doux(u)); def.jambes(16 + 6 * u, -16 - 6 * u); def.bras(34, -34); })]);
+  const dx = def.x, dy = def.y, ds = def.s;
+  if (v === 'petitPont') {
+    // il écarte les jambes pour fermer : le ballon file entre elles, le dribbleur fait le tour
+    await tween(200, u => { def.jambes(22 + 18 * u, -22 - 18 * u); def.place(dx, dy + 2 * u, ds); });
+    Son.touche();
+    await Promise.all([
+      tween(520, u => { const k = doux(u); ball.place(100, 260 - 56 * k, 0.98 - 0.3 * k, 0, 260 - 56 * k); }),
+      (async () => { await tvCourir(moi, 102, 278, 102 + sens * 30, 246, 1.8, 1.5, 300, 1.5); await tvCourir(moi, 102 + sens * 30, 246, 101, 214, 1.5, 1.28, 300, 1.5); })(),
+      tween(520, u => { def.place(dx + sens * 2 * u, dy, ds, -sens * 14 * Math.sin(u * Math.PI)); def.bras(34 + 30 * u, -34 - 30 * u); })]);
+  } else if (v === 'roulette') {
+    // il pose la semelle et tourne autour de lui, le ballon collé au pied
+    Son.touche();
+    const pts = [[102, 278], [102 + sens * 16, 258], [102 + sens * 24, 238], [102 + sens * 12, 218], [100, 206]];
+    await Promise.all([
+      tween(760, u => { const t = u * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(t)), f = t - i, x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f, s = 1.8 - 0.55 * u;
+        moi.place(x, y, s, sens * 22 * Math.sin(u * Math.PI * 2)); moi.bras(-60 * Math.sin(u * Math.PI * 2), 60 * Math.sin(u * Math.PI * 2)); moi.jambes(30 * Math.sin(u * 9), -30 * Math.sin(u * 9));
+        ball.place(x - sens * 6 * Math.cos(u * Math.PI * 2), y - 10 * s, s * 0.5, 0, y - 10 * s); }),
+      tween(760, u => { def.place(dx + sens * 6 * u, dy, ds, sens * 30 * doux(u)); def.jambes(20, -20); })]);
+  } else {
+    // crochet : feinte d'un côté, le défenseur s'y jette, il repique de l'autre
+    await Promise.all([tween(220, u => { moi.place(102 - sens * 8 * doux(u), 278, 1.8, -sens * 10 * doux(u)); moi.jambes(-20 * u, 20 * u); }), tween(240, u => { def.place(dx - sens * 16 * doux(u), dy, ds, -sens * 24 * doux(u)); def.jambes(30 * u, -10 * u); })]);
+    Son.touche();
+    await Promise.all([
+      tween(420, u => { const k = doux(u); ball.place(99 + sens * 40 * k, 260 - 22 * k, 0.98 - 0.16 * k, 0, 260 - 22 * k); }),
+      tvCourir(moi, 102 - sens * 8, 278, 100 + sens * 36, 242, 1.8, 1.5, 460, 2),
+      tween(460, u => { def.place(dx - sens * 16 - sens * 4 * u, dy + 2 * u, ds, -sens * (24 + 30 * doux(u))); def.bras(-sens * 60 * u, -sens * 40 * u); })]);
+  }
+  Son.oh && Son.oh();
+  await attendre(380);
+  tv.classList.remove('on'); await attendre(220);
+  ANIM.continu.delete(trier); tv.remove();
+}
 // ouvre la vue TV par-dessus le terrain vu du ciel
 async function cameraTV(sc, issue) {
   const zone = sc.ov && sc.ov.querySelector('.ap-terrain'); if (!zone) return false;
