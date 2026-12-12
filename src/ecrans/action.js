@@ -295,7 +295,10 @@ function creerScene(r) {
   const att = enAttaque();
   const X_POSTE = { 'Défenseur': 122, 'Latéral': 150, 'Milieu': 172, 'Meneur': 192, 'Ailier': 214, 'Buteur': 230, 'Gardien': 8 }, X_LIGNE = { DEF: 122, MIL: 172, ATT: 230 };
   const xDe = ji => { const j = C.effectif[ji] || {}; return X_POSTE[j.p] || X_LIGNE[j.l] || 172; };
-  const pts = [...r.pts].sort((a, b) => ((ORDRE_GESTE[a.c.t] ?? 2) - (ORDRE_GESTE[b.c.t] ?? 2)) || (enAttaque() ? xDe(a.c.ji) - xDe(b.c.ji) : 0));
+  // une Frappe enroulée qui sert de Centre (Centre-Tête sans carte Centre) s'anime comme un centre enroulé
+  const ctSansCentre = att => att && r.combo && r.combo.id === 'ct' && !r.valides.some(c => c.t === 'centre');
+  const rp = r.pts.map(p => (ctSansCentre(enAttaque()) && p.c.t === 'frappe' && p.c.sp ? { ...p, c: { ...p.c, t: 'centre', enroule: true } } : p));
+  const pts = [...rp].sort((a, b) => ((ORDRE_GESTE[a.c.t] ?? 2) - (ORDRE_GESTE[b.c.t] ?? 2)) || (enAttaque() ? xDe(a.c.ji) - xDe(b.c.ji) : 0));
   const buteur = att ? buteurDe(r) : null;
   if (att) { const k = pts.findIndex(p => (p.c.t === 'frappe' || p.c.t === 'tete') && p.c.ji === buteur); if (k >= 0) pts.push(pts.splice(k, 1)[0]); }
   const ancien = $('#actionPlein'); if (ancien) ancien.remove();
@@ -308,7 +311,7 @@ function creerScene(r) {
       <div class="ap-score"><b class="lil">${eqP.court}</b><span class="lil" id="apSc">${S.score.p} - ${S.score.ia}</span><b class="lil">${eqA.court}</b><i>${S.minute || 0}’</i></div>
       <div class="ap-comm" id="apLeg">&nbsp;</div>
     </div>
-    <div class="ap-cartes">${pts.map((p, i) => `<span class="ap-ch k-${couleurCarte(p.c)}" data-i="${i}"><span class="apc-face">${img(ICT[p.c.t] || 'ballon', 'mini-ic')}<b>+${p.v}</b><small>${C.effectif[p.c.ji] ? nomCourt(p.c.ji) : ''}</small></span><span class="apc-dos"></span></span>`).join('')}</div>
+    <div class="ap-cartes">${pts.map((p, i) => `<span class="ap-ch k-${couleurCarte(p.c.enroule ? { ...p.c, t: 'frappe' } : p.c)}" data-i="${i}"><span class="apc-face">${img(ICT[p.c.enroule ? 'frappe' : p.c.t] || 'ballon', 'mini-ic')}<b>+${p.v}</b><small>${C.effectif[p.c.ji] ? nomCourt(p.c.ji) : ''}</small></span><span class="apc-dos"></span></span>`).join('')}</div>
     <div class="ap-calc lil"><span id="apPts">0</span><small>points</small><b>×</b><span id="apMult">${fmt(r.combo.mult)}</span><small>combo</small><b>=</b><span id="apTot" class="tot">?</span></div>
     <div class="ap-jauge ${piste ? 'thermo' : ''}" style="${piste ? `--piste:${piste}` : ''}"><i id="apFill" style="${piste ? `background:${piste}` : ''}"></i>${reperes}</div>
     <div class="ap-cible">${S.comp === 'direct' ? 'Contre le choix de ton adversaire' : att ? `Mur : ${F ? `${F[0]} à ${F[1]}` : S.cible}` : `Leur attaque : ${F ? `${F[0]} à ${F[1]}` : S.cible}`}</div>
@@ -596,8 +599,8 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
       break;
     }
     case 'centre': {
-      const v = unDe(['haut', 'haut', 'tendu', 'retrait']), aile = moi.y < 50 ? 12 : 88, wx = v === 'retrait' ? Math.max(282, moi.x) : Math.max(moi.x + 6, borne(moi.x + 24, 200, 254));
-      sc.dire(0, 0, phrase(v === 'haut' ? 'centre' : v === 'tendu' ? 'centreTendu' : 'retrait', nom));
+      const v = c.enroule ? 'haut' : unDe(['haut', 'haut', 'tendu', 'retrait']), aile = moi.y < 50 ? 12 : 88, wx = v === 'retrait' ? Math.max(282, moi.x) : Math.max(moi.x + 6, borne(moi.x + 24, 200, 254));
+      sc.dire(0, 0, c.enroule ? `${nom} enroule un centre du pied` : phrase(v === 'haut' ? 'centre' : v === 'tendu' ? 'centreTendu' : 'retrait', nom)); if (c.enroule) banniere(sc, 'Centre enroulé !', 'geste');
       await Promise.all([courbe(moi, wx, aile, tempsCourse(moi, wx, aile, 0.09, 420, 700), aile < 50 ? 6 : -6), aller(B, wx + (v === 'retrait' ? 3 : 4.5), aile, tempsCourse(moi, wx, aile, 0.09, 420, 700))]);
       const recv = lui && lui !== moi ? lui : sc.partenaires[aile < 50 ? 1 : 0];
       const cx = v === 'retrait' ? 248 : 263, cy = v === 'retrait' ? (aile < 50 ? 40 : 60) : aile < 50 ? 56 : 44;

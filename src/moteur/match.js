@@ -330,7 +330,8 @@ function issue(r) {
 }
 function buteurDe(r) {
   const att = r.valides.filter(c => TYPES[c.t].att);
-  const pref = att.find(c => c.t === 'frappe' || c.t === 'tete') || att.sort((a, b) => b.val - a.val)[0];
+  // Centre-Tête : c'est la tête qui marque, même si le centre vient d'une Frappe enroulée
+  const pref = (r.combo && r.combo.id === 'ct' && att.find(c => c.t === 'tete')) || att.find(c => c.t === 'frappe' || c.t === 'tete') || att.sort((a, b) => b.val - a.val)[0];
   return pref ? pref.ji : 10;
 }
 function finTempsFort(type, r, tir) {
