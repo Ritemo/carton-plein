@@ -187,7 +187,7 @@ function accueil() {
     <button class="btn sec" id="bRegles">Comment jouer</button>
     ${urlCloud() ? '<button class="btn sec" id="bCoop">Carrière coop</button>' : ''}
     ${!sv && urlCloud() ? '<button class="lien" id="bRecup">J’ai déjà une carrière sur un autre téléphone</button>' : ''}
-    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés.</p>
+    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version __VERSION__.</p>
   </div>`, 'plein');
   const go = () => { Son.init(); Son.clic(); };
   on('bRecup', () => { go(); ecranRecup(); });
@@ -334,6 +334,7 @@ function vestiaire() {
   const conseil = !ligue ? (m.comp === 'eur' ? (m.groupe ? `${m.nom}, phase de groupes, match ${cp.g.j + 1} sur 3 contre ${opp.nom}. Les 2 premiers du groupe passent en quart. Ici, un nul compte : pas de tirs au but.` : `${m.nom}, ${m.tour.toLowerCase()} contre ${opp.nom}. Les grands clubs d'Europe ne font pas de cadeau. En cas d'égalité : tirs au but.`) : `${m.nom}, ${m.tour.toLowerCase()}. ${C.divisions[opp.id] < C.div ? `${opp.nom} joue au-dessus de nous : un exploit, ça se prépare.` : `Sur le papier on est favoris. Méfiance quand même.`} En cas d'égalité : tirs au but.`)
     : derby ? `Le derby contre ${opp.nom}. Toute la ville ne parle que de ça. Ne me fais pas honte.`
     : C.journee === 0 ? (C.saison > 1 && C.formation.jeunes.length ? `Nouvelle saison. Passe voir le centre de formation, des gamins viennent d'arriver.` : `Premier match de la saison. Lis bien le style de l'adversaire avant de jouer.`)
+      : C.nouveautesV69 ? 'Nouveau sur les occasions : avant de viser, lis la fiche de leur gardien et choisis ton geste, Placé, Puissant ou Piqué. Et ton tireur compte : sa note, la fatigue, la pression.'
       : C.nouveautesV60 ? `Grosses nouvelles ! En Europe, on joue maintenant une phase de groupes avant les quarts. Une saison sur deux, tu diriges aussi ta sélection nationale en Coupe du monde ou à l’Euro${C.saison % 2 === 0 ? ' : c’est cette saison, regarde la tuile du tournoi !' : '.'} Et ${derbyNaturel() ? `le vrai derby, c'est contre ${clubPar(C.rival).nom}` : 'les derbies sont désormais les vrais'}.`
       : C.nouveautesV18 ? `Grosse nouveauté en défense : comme en attaque, chaque combinaison demande ses cartes. Muraille (Gardien + 3), Verrou (Marquage + Tacle + Interception), Récupération, Marquage serré, Sortie du gardien. Bloc n'est plus qu'un repli et n'a plus de fiche${C.nouveautesV18 > 1 ? ` : on t'a remboursé ${C.nouveautesV18} pièces` : ''}. Les fiches s'arrêtent au niveau 5 et coûtent plus cher à chaque niveau.`
       : C.nouveautesV17 ? `Bonne nouvelle pour les consignes : tu peux en ajouter une à ton action, en plus de tes cartes. Plus besoin de sacrifier un temps fort pour préparer le suivant.`
@@ -377,7 +378,7 @@ function vestiaire() {
     <h2 class="lil">Tes stars <small>${C.stars.length}/${MAX_STARS}</small></h2>
     <div class="stars-ligne">${Array.from({ length: MAX_STARS }, (_, i) => { const id = C.stars[i]; if (!id) return `<div class="star-slot vide">${img('etoile')}<small>libre</small></div>`; const s = STARS.find(x => x.id === id); return `<button class="star-slot r-${s.r}" data-s="${id}">${img(IC_STAR[id])}<small>${s.nom.replace(/^(Le |La |Les |L’)/, '')}</small></button>`; }).join('')}</div>
   </div>`);
-  if (C.migre || C.nouveautesV10 || C.nouveautesV16 || C.nouveautesV17 || C.nouveautesV18 || C.nouveautesV60) { C.migre = false; C.nouveautesV10 = false; C.nouveautesV16 = false; C.nouveautesV17 = false; C.nouveautesV18 = false; C.nouveautesV60 = false; sauver(); }
+  if (C.migre || C.nouveautesV10 || C.nouveautesV16 || C.nouveautesV17 || C.nouveautesV18 || C.nouveautesV60 || C.nouveautesV69) { C.migre = false; C.nouveautesV10 = false; C.nouveautesV16 = false; C.nouveautesV17 = false; C.nouveautesV18 = false; C.nouveautesV60 = false; C.nouveautesV69 = false; sauver(); }
   $('#bJouer').onclick = () => { Son.init(); Son.clic(); COOP ? lancerMatchCoop() : lancerMatch(); };
   brancherBandeauCoop(); brancherBandeauScenario();
   if (C.annonce && !C.annonce.vu && document.querySelector('.annonce-riv')) { C.annonce.vu = true; sauver(); }

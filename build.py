@@ -6,7 +6,9 @@ src = lambda f: open(os.path.join(ICI, 'src', f), encoding='utf-8').read()
 ordre = json.loads(src('ordre.json'))
 page = src('page.html')
 jeu = '\n'.join(src(f) for f in ordre['moteur'])
-ecrans = '\n'.join(src(f) for f in ordre['ecrans']).replace('__IMG__', json.dumps(json.loads(src('images.json'))))
+import re as _re
+VERSION_JEU = _re.search(r"carton-plein-(v\d+)", open('pwa/sw.js').read()).group(1)
+ecrans = '\n'.join(src(f) for f in ordre['ecrans']).replace('__IMG__', json.dumps(json.loads(src('images.json')))).replace('__VERSION__', VERSION_JEU)
 html = page.replace('__CSS__', src('style.css')).replace('__JEU__', jeu).replace('__ECRANS__', ecrans)
 assert '—' not in html, 'tiret cadratin interdit'
 assert not re.search(r'__(CSS|JEU|ECRANS|IMG)__', html), 'marqueur non remplacé'

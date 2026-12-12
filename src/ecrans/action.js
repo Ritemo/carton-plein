@@ -41,12 +41,12 @@ const frappe = u => 1 - Math.pow(1 - u, 2.2);
 async function contact(fn) { fn(); const l = Son.latence() * 1000; if (l > 15) await sleep(l); }
 
 // ---------- objets du terrain ----------
-function poser(o, x, y) {
+function poser(o, x, y, pousse) {
   const dx = x - o.x, dy = y - o.y; o.x = x; o.y = y;
   const [sx, sy] = proj(x, y); o.g.setAttribute('transform', `translate(${sx.toFixed(1)},${sy.toFixed(1)})`);
   if (o.tag) o.tag.setAttribute('transform', `translate(${sx.toFixed(1)},${(sy - 16).toFixed(1)})`);
   const d = Math.hypot(dx, dy * 1.9);
-  if (o.joueur && d > 0.05) {
+  if (o.joueur && d > 0.05 && !pousse) {
     // il se tourne en douceur vers sa course, et ses jambes et ses bras battent la mesure
     const cible = Math.atan2(-dx, dy * 1.9) * 180 / Math.PI; let dA = ((cible - o.ang + 540) % 360) - 180;
     o.ang += dA * Math.min(1, 0.35 + d * 0.08); o.vit = (o.vit || 0) * 0.7 + d * 0.3;
@@ -293,7 +293,9 @@ function creerScene(r) {
   LENT = (() => { try { return localStorage.getItem('carton-plein-rapide') ? 0.2 : LENT_NORMAL; } catch (e) { return LENT_NORMAL; } })();
   finirAnims();
   const att = enAttaque();
-  const pts = [...r.pts].sort((a, b) => (ORDRE_GESTE[a.c.t] ?? 2) - (ORDRE_GESTE[b.c.t] ?? 2));
+  const X_POSTE = { 'Défenseur': 122, 'Latéral': 150, 'Milieu': 172, 'Meneur': 192, 'Ailier': 214, 'Buteur': 230, 'Gardien': 8 }, X_LIGNE = { DEF: 122, MIL: 172, ATT: 230 };
+  const xDe = ji => { const j = C.effectif[ji] || {}; return X_POSTE[j.p] || X_LIGNE[j.l] || 172; };
+  const pts = [...r.pts].sort((a, b) => ((ORDRE_GESTE[a.c.t] ?? 2) - (ORDRE_GESTE[b.c.t] ?? 2)) || (enAttaque() ? xDe(a.c.ji) - xDe(b.c.ji) : 0));
   const buteur = att ? buteurDe(r) : null;
   if (att) { const k = pts.findIndex(p => (p.c.t === 'frappe' || p.c.t === 'tete') && p.c.ji === buteur); if (k >= 0) pts.push(pts.splice(k, 1)[0]); }
   const ancien = $('#actionPlein'); if (ancien) ancien.remove();
@@ -417,11 +419,22 @@ function creerScene(r) {
   const tous = [...new Set([...bloc.lignes.flatMap(l => l.L), ...soutien, ...gks, ...(att ? [] : [sc.eux.porteur])])].filter(Boolean);
   ANIM.continu.add(dt => {
     const vmax = 0.0085 * dt, now = performance.now();
-    const viser = (o, tx, ty, v = vmax) => { const dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d < 0.25) return; const k = Math.min(1, v / d); poser(o, o.x + dx * k, o.y + dy * k); o.ancre.x = o.x; o.ancre.y = o.y; };
+    // chaque joueur a une vitesse : il accélère, file, puis freine en arrivant (plus de glissade d'un coup)
+    const viser = (o, tx, ty, v = vmax) => {
+      if (!(dt > 0)) return;
+      const dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy), vm = v / dt, voulu = d < 0.3 ? 0 : Math.min(vm, d / 260);
+      const k = 1 - Math.exp(-dt / 220); o.vx = (o.vx || 0) + ((d ? dx / d * voulu : 0) - (o.vx || 0)) * k; o.vy = (o.vy || 0) + ((d ? dy / d * voulu : 0) - (o.vy || 0)) * k;
+      if (Math.hypot(o.vx, o.vy) * dt < 0.02) return;
+      if (!isFinite(o.vx) || !isFinite(o.vy)) { o.vx = o.vy = 0; return; }
+      poser(o, o.x + o.vx * dt, o.y + o.vy * dt); o.ancre.x = o.x; o.ancre.y = o.y;
+    };
     const libre = o => o && !(o.occ > 0) && !o.plonge;
     // ligne de la défense : elle recule quand le ballon avance, et glisse vers le côté du ballon
     const ligneX = att ? borne(B.x + 30, 200, 264) : borne(B.x - 34, 26, 120), glisse = (B.y - 50) * 0.28;
-    const presseur = bloc.lignes[0].L.filter(libre).sort((a, b) => Math.abs(a.couloir - B.y) - Math.abs(b.couloir - B.y))[0];
+    // le presseur ne change pas à chaque image : un autre ne prend le relais que s'il est nettement mieux placé
+    const cands = bloc.lignes[0].L.filter(libre).sort((a, b) => Math.abs(a.couloir - B.y) - Math.abs(b.couloir - B.y));
+    if (!sc.presseur || !libre(sc.presseur) || (cands[0] && Math.abs(sc.presseur.couloir - B.y) - Math.abs(cands[0].couloir - B.y) > 14)) sc.presseur = cands[0];
+    const presseur = sc.presseur;
     bloc.lignes.forEach(l => l.L.forEach(o => {
       if (!libre(o) || o === sc.gardien) return;
       if (o === presseur) {
@@ -438,9 +451,9 @@ function creerScene(r) {
     for (let a = 0; a < tous.length; a++) for (let b = a + 1; b < tous.length; b++) {
       const p = tous[a], q = tous[b], dx = q.x - p.x, dy = (q.y - p.y) * 1.9, d = Math.hypot(dx, dy);
       if (d >= 11 || d < 0.01) continue;
-      const f = (11 - d) * 0.05, ux = dx / d, uy = dy / d / 1.9;
-      if (libre(p)) poser(p, p.x - ux * f, p.y - uy * f);
-      if (libre(q)) poser(q, q.x + ux * f, q.y + uy * f);
+      const f = (11 - d) * 0.025, ux = dx / d, uy = dy / d / 1.9;
+      if (libre(p)) poser(p, p.x - ux * f, p.y - uy * f, true);
+      if (libre(q)) poser(q, q.x + ux * f, q.y + uy * f, true);
     }
     // à l'arrêt, les jambes reviennent au repos
     tous.forEach(o => { if (!o.repos && o.membres && now - (o.tPose || 0) > 140) { o.repos = true; membres(o, 0); } });
@@ -498,7 +511,14 @@ async function gesteSuivant(sc, impact) {
 async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
   const B = sc.ballon;
   // le ballon n'est pas à lui : un coéquipier lui donne d'abord
-  if (sc.porteur !== c.ji) { await contact(() => Son.touche()); await passerA(sc, moi, tempsCourse(sc.ballon, moi.x, moi.y, 0.16, 260, 520)); sc.porteur = c.ji; }
+  if (sc.porteur !== c.ji) {
+    // s'il est loin derrière le ballon, il monte d'abord en soutien : la passe ne repart pas en arrière sur 50 mètres
+    if (moi.x < B.x - 16) {
+      const sx = B.x - 10, sy = borne(moi.y + (B.y - moi.y) * 0.45 + (moi.y < B.y ? -10 : 10), 10, 90);
+      await courbe(moi, sx, sy, tempsCourse(moi, sx, sy, 0.085, 380, 720), moi.y < 50 ? 4 : -4);
+    }
+    await contact(() => Son.touche()); await passerA(sc, moi, tempsCourse(sc.ballon, moi.x, moi.y, 0.16, 260, 520)); sc.porteur = c.ji;
+  }
   // le milieu adverse se replace un peu à chaque geste
   sc.eux.mil.forEach(m => { if (!(m.occ > 0)) aller(m, Math.max(m.x - 6, 170), m.y + (moi.y - m.y) * 0.06, 600); });
   switch (c.t) {
@@ -556,6 +576,7 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
     case 'dribble': {
       const v = meme ? 'crochet' : unDe(['crochet', 'petitPont', 'roulette']);
       sc.dire(0, 0, phrase(meme ? 'double' : v === 'crochet' ? 'dribble' : v, nom));
+      const tz0 = sc.cam.tz; sc.cam.tz = Math.max(tz0, 1.5); banniere(sc, { crochet: 'Crochet !', petitPont: 'Petit pont !', roulette: 'Roulette !' }[v], 'geste');
       const d = defDevant(sc, moi);
       const fx = Math.max(moi.x + 14, Math.min(d.x - 14, 246)), fy = d.y, my = moi.y + (fy - moi.y) * 0.6;
       await Promise.all([aller(d, fx + 8, fy, 380), aller(moi, fx - 8, my, 380), aller(B, fx - 3.5, my, 380)]);
@@ -571,7 +592,7 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
       } else {
         await Promise.all([courbe(moi, px, py, 440, cote * 4), aller(B, px + 4.5, py, 440), vaciller(d, 440)]);
       }
-      aller(d, d.x - 6, d.y, 320);
+      aller(d, d.x - 6, d.y, 320); sc.cam.tz = tz0;
       break;
     }
     case 'centre': {
@@ -597,8 +618,8 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
         sc.cam.tz = 1.55;
         const d = plusProche(sc.eux.def, { x: tx, y: ty }); aller(d, tx + 9, ty + (ty > 50 ? -6 : 6), 420);
         const apresCentre = (B.h || 0) > 0.5 || (sc.pts[sc.i - 2] && sc.pts[sc.i - 2].c.t === 'centre');
-        const v = c.t === 'tete' ? (Math.random() < 0.35 ? 'plongeante' : 'tete') : apresCentre && Math.random() < 0.5 ? 'volee' : Math.random() < 0.3 ? 'feinteTir' : 'frappe';
-        if (v !== 'tete' && v !== 'frappe') sc.dire(0, 0, phrase(v, nom));
+        const v = c.t === 'tete' ? (Math.random() < 0.35 ? 'plongeante' : 'tete') : apresCentre && Math.random() < 0.75 ? 'volee' : Math.random() < 0.3 ? 'feinteTir' : 'frappe';
+        if (v !== 'tete' && v !== 'frappe') { sc.dire(0, 0, phrase(v, nom)); banniere(sc, { plongeante: 'Tête plongeante !', volee: 'Reprise de volée !', feinteTir: 'Feinte de frappe !' }[v], 'geste'); }
         if (v === 'feinteTir') {
           // il arme, le défenseur se jette, il crochète et se remet en position
           await Promise.all([courbe(moi, tx - 10, ty, tempsCourse(moi, tx - 10, ty, 0.09, 300, 520), 3), aller(B, tx - 5.5, ty, tempsCourse(moi, tx - 10, ty, 0.09, 300, 520))]);
@@ -609,7 +630,7 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
           // il se jette à l'horizontale, le ballon arrive à hauteur de tête
           await Promise.all([courbe(moi, tx - 12, ty, tempsCourse(moi, tx - 12, ty, 0.09, 300, 520), unDe([-4, 4])), aller(B, tx - 3, ty, 300)]);
           moi.plonge = true; const a0 = moi.ang;
-          await Promise.all([aller(moi, tx - 4, ty, 220, frappe), tween(220, u => moi.corps.setAttribute('transform', `rotate(${a0.toFixed(0)}) scale(${(1 + 0.25 * u).toFixed(2)},${(1 - 0.2 * u).toFixed(2)})`))]);
+          await Promise.all([aller(moi, tx - 6.5, ty, 220, frappe), sauter(moi, 260), tween(220, u => moi.corps.setAttribute('transform', `rotate(${(a0 + (ty < 50 ? 1 : -1) * 70 * doux(u)).toFixed(0)}) scale(1,${(1 + 0.35 * u).toFixed(2)})`))]);
           setTimeout(() => { moi.plonge = false; }, 500 * LENT);
         } else if (v === 'volee') {
           // le ballon arrive en l'air : il pivote et frappe avant qu'il ne touche le sol
@@ -624,12 +645,13 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
         sc.tireur = { o: moi, t: c.t, ji: c.ji, geste: v }; sc.porteur = c.ji; // le ralenti reprendra le même geste
       } else {
         sc.dire(0, 0, phrase('contre', nom));
-        const d = plusProche(sc.eux.def, moi); await aller(d, moi.x + 14, moi.y, 300);
+        const d = plusProche(sc.eux.def, moi); await aller(d, moi.x + 15, moi.y + 1.5, 300);
+        await poseFrappe(moi, 160);
         await contact(() => { touche(); Son.frappe(); });
-        await aller(B, moi.x + 13, moi.y, 160, frappe); vaciller(d, 280);
+        await aller(B, d.x - 4.5, d.y, 150, frappe); poseGlissade(d, 220); vaciller(d, 280);
         const [sx, sy] = ecran(B); fxPoussiere(sc, sx, sy);
-        await passerA(sc, lui || moi, 320);
-        sc.porteur = (suivant || c).ji;
+        await aller(B, moi.x + 5.5, moi.y + (moi.y < 50 ? 3 : -3), 260, frappe); // le contre lui revient dans les pieds
+        sc.porteur = c.ji;
       }
       break;
     }
@@ -691,15 +713,16 @@ async function gesteDefense(sc, c, moi, nom, meme, touche) {
       await avance;
       if (v === 'glisse') {
         // tacle glissé : il part de loin, file au ras du sol
-        await aller(moi, P.x - 16, P.y + 8, 220);
+        await aller(moi, B.x - 16, B.y + 7, 220);
         moi.plonge = true; poseGlissade(moi, 320);
-        await allerSon(moi, P.x - 3, P.y + 2, 260, frappe, touche);
+        await allerSon(moi, B.x - 4.5, B.y + 0.5, 260, frappe, touche); // son pied (devant lui) touche le ballon
         setTimeout(() => { moi.plonge = false; }, 400 * LENT);
         const [sx, sy] = ecran(P); fxPoussiere(sc, sx, sy); fxPoussiere(sc, sx - 6, sy + 3);
       } else {
-        await allerSon(moi, P.x - 6, P.y + 4, 300, doux, touche);
+        await allerSon(moi, B.x - 5, B.y + 1.5, 300, doux, touche);
       }
-      await Promise.all([vaciller(P, 380), aller(B, P.x - 2, P.y + (v === 'glisse' ? 10 : -8), 220, frappe)]);
+      // le ballon part de SON pied, vers l'avant et de côté
+      await Promise.all([vaciller(P, 380), aller(B, moi.x + 10, moi.y + (moi.y < 50 ? 9 : -9), 240, frappe)]);
       await aller(B, pied(sc, P).x, P.y, 280);
       aller(moi, moi.x - 6, moi.y + 4, 280);
       break;

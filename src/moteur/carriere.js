@@ -66,6 +66,7 @@ function migrer(c) { // sauvegardes de la v7 et de la v8
     try { const d = derbyNaturel(); if (d && d !== c.rival) { c.rival = d; c.coachRival = null; } } catch (e) { }
     C = av3; c.derbyV60 = true; c.nouveautesV60 = true;
   }
+  if (!c.vuV69) { c.vuV69 = true; c.nouveautesV69 = true; }
   C = av;
   c.v = 10; return c;
 }
