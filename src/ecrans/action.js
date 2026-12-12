@@ -26,7 +26,7 @@ const hasardFx = (a, b) => a + Math.random() * (b - a);
 // ---------- horloge d'animation : une seule boucle, accélérable ----------
 const ANIM = { tw: new Set(), continu: new Set(), raf: 0, last: 0 };
 function boucleAnim(now) {
-  const brut = Math.min(50, now - ANIM.last), dt = brut / LENT; ANIM.last = now;
+  const brut = Math.min(50, now - ANIM.last), dt = brut / (LENT * (ANIM.ralenti || 1)); ANIM.last = now;
   ANIM.tw.forEach(tw => { tw.t += tw.reel ? brut : dt; const u = Math.min(1, tw.t / tw.d); tw.step(u); if (u >= 1) { ANIM.tw.delete(tw); tw.res(); } });
   ANIM.continu.forEach(f => f(dt, brut));
   ANIM.raf = ANIM.tw.size || ANIM.continu.size ? requestAnimationFrame(boucleAnim) : 0;
@@ -206,6 +206,13 @@ function fxConfettis(sc, sx, sy, cols) {
     const r = el('rect', { width: 2.4, height: 1.4, fill: cols[i % cols.length] }, sc.fx), vx = hasardFx(-38, 38), vy = hasardFx(-30, 8), rot = hasardFx(-720, 720);
     tween(1700, u => { const x = sx + vx * u, y = sy + vy * u + 70 * u * u; r.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(rot * u).toFixed(0)})`); r.setAttribute('opacity', (1 - u * u).toFixed(2)); }, true).then(() => r.remove());
   }
+}
+function fxDrapeau(sc, x, y) {
+  // le juge de touche, sur la ligne, lève son drapeau (rouge et jaune) au niveau du hors-jeu
+  const [sx, sy] = proj(x, y < 50 ? -3 : 103), g = el('g', { transform: `translate(${sx.toFixed(1)},${sy.toFixed(1)})` }, sc.fx);
+  el('circle', { r: 2.6, fill: '#222' }, g); el('line', { x1: 0, y1: 0, x2: 0, y2: -2, stroke: '#ddd', 'stroke-width': 0.8 }, g);
+  const dr = el('g', {}, g); el('rect', { x: 0, y: -11, width: 6, height: 4.4, fill: '#ffd23f' }, dr); el('rect', { x: 0, y: -11, width: 3, height: 2.2, fill: '#e53935' }, dr); el('rect', { x: 3, y: -8.8, width: 3, height: 2.2, fill: '#e53935' }, dr); el('line', { x1: 0, y1: 0, x2: 0, y2: -11, stroke: '#fff', 'stroke-width': 0.7 }, dr);
+  tween(260, u => dr.setAttribute('transform', `rotate(${(90 - 90 * u).toFixed(0)})`), true).then(() => tween(900, u => dr.setAttribute('transform', `rotate(${(Math.sin(u * Math.PI * 6) * 14).toFixed(0)})`), true)).then(() => setTimeout(() => g.remove(), 900));
 }
 function fxFilet(filet) { return tween(520, u => filet.setAttribute('transform', `scale(1,${(1 + 0.6 * Math.sin(Math.PI * Math.min(1, u * 1.6)) * (1 - u * 0.6)).toFixed(3)})`), true); }
 function fxFoule(sc) { return tween(1500, u => sc.foule.setAttribute('transform', `translate(0,${(-1.6 * Math.abs(Math.sin(u * Math.PI * 6)) * (1 - u)).toFixed(2)})`), true); }
@@ -571,6 +578,11 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
       await contact(touche);
       const d = defDevant(sc, { x: nx, y: ny }); aller(d, Math.max(nx + 10, d.x - 6), d.y + (ny - d.y) * 0.35, 640);
       const dur = tempsCourse(moi, nx, ny, 0.075, 520, 760), bend = v === 'diagonale' ? (moi.y < 50 ? 7 : -7) : 0;
+      if (advActif('horsjeu')) {
+        // ils ont joué le hors-jeu : il part trop tôt, le drapeau se lève, coup de sifflet
+        await courbe(moi, nx, ny, dur * 0.7, bend); fxDrapeau(sc, nx, ny); Son.sifflet(false); sc.dire(0, 0, `${nom} est hors-jeu`);
+        await attendre(700); await aller(B, moi.x + 4.5, moi.y, 120); break;
+      }
       // le ballon est poussé devant, par petites touches
       await Promise.all([courbe(moi, nx, ny, dur, bend), courbe(B, nx + 7, ny, dur * 0.97, bend, doux), attendre(dur * 0.45).then(() => Son.touche())]);
       await aller(B, nx + 4.5, ny, 120);
@@ -579,13 +591,15 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
     case 'dribble': {
       const v = meme ? 'crochet' : unDe(['crochet', 'petitPont', 'roulette']);
       sc.dire(0, 0, phrase(meme ? 'double' : v === 'crochet' ? 'dribble' : v, nom));
-      const tz0 = sc.cam.tz; sc.cam.tz = Math.max(tz0, 1.5); banniere(sc, { crochet: 'Crochet !', petitPont: 'Petit pont !', roulette: 'Roulette !' }[v], 'geste');
+      // pas de texte : on MONTRE le geste (caméra serrée sur le duel, ralenti au moment du dribble)
+      const tz0 = sc.cam.tz; sc.cam.tz = Math.max(tz0, 1.75); sc.cam.focus = () => ecran(moi);
       const d = defDevant(sc, moi);
       const fx = Math.max(moi.x + 14, Math.min(d.x - 14, 246)), fy = d.y, my = moi.y + (fy - moi.y) * 0.6;
       await Promise.all([aller(d, fx + 8, fy, 380), aller(moi, fx - 8, my, 380), aller(B, fx - 3.5, my, 380)]);
       const cote = fy > 50 ? -1 : 1, px = avant(fx, 20, 262), py = borne(fy + cote * 16, 12, 88);
-      await contact(touche);
+      await contact(touche); ANIM.ralenti = 2.2;
       if (v === 'petitPont') {
+        membres(d, 2.6); // il écarte les jambes
         // le ballon passe entre ses jambes, le dribbleur fait le tour
         await Promise.all([aller(B, fx + 22, fy, 320, frappe), courbe(moi, fx + 18, fy, 460, cote * 14), vaciller(d, 420)]);
         await aller(B, fx + 22.5, fy, 80);
@@ -595,12 +609,13 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
       } else {
         await Promise.all([courbe(moi, px, py, 440, cote * 4), aller(B, px + 4.5, py, 440), vaciller(d, 440)]);
       }
+      ANIM.ralenti = 1; sc.cam.focus = null;
       aller(d, d.x - 6, d.y, 320); sc.cam.tz = tz0;
       break;
     }
     case 'centre': {
       const v = c.enroule ? 'haut' : unDe(['haut', 'haut', 'tendu', 'retrait']), aile = moi.y < 50 ? 12 : 88, wx = v === 'retrait' ? Math.max(282, moi.x) : Math.max(moi.x + 6, borne(moi.x + 24, 200, 254));
-      sc.dire(0, 0, c.enroule ? `${nom} enroule un centre du pied` : phrase(v === 'haut' ? 'centre' : v === 'tendu' ? 'centreTendu' : 'retrait', nom)); if (c.enroule) banniere(sc, 'Centre enroulé !', 'geste');
+      sc.dire(0, 0, c.enroule ? `${nom} enroule un centre du pied` : phrase(v === 'haut' ? 'centre' : v === 'tendu' ? 'centreTendu' : 'retrait', nom));
       await Promise.all([courbe(moi, wx, aile, tempsCourse(moi, wx, aile, 0.09, 420, 700), aile < 50 ? 6 : -6), aller(B, wx + (v === 'retrait' ? 3 : 4.5), aile, tempsCourse(moi, wx, aile, 0.09, 420, 700))]);
       const recv = lui && lui !== moi ? lui : sc.partenaires[aile < 50 ? 1 : 0];
       const cx = v === 'retrait' ? 248 : 263, cy = v === 'retrait' ? (aile < 50 ? 40 : 60) : aile < 50 ? 56 : 44;
@@ -622,7 +637,7 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
         const d = plusProche(sc.eux.def, { x: tx, y: ty }); aller(d, tx + 9, ty + (ty > 50 ? -6 : 6), 420);
         const apresCentre = (B.h || 0) > 0.5 || (sc.pts[sc.i - 2] && sc.pts[sc.i - 2].c.t === 'centre');
         const v = c.t === 'tete' ? (Math.random() < 0.35 ? 'plongeante' : 'tete') : apresCentre && Math.random() < 0.75 ? 'volee' : Math.random() < 0.3 ? 'feinteTir' : 'frappe';
-        if (v !== 'tete' && v !== 'frappe') { sc.dire(0, 0, phrase(v, nom)); banniere(sc, { plongeante: 'Tête plongeante !', volee: 'Reprise de volée !', feinteTir: 'Feinte de frappe !' }[v], 'geste'); }
+        if (v !== 'tete' && v !== 'frappe') sc.dire(0, 0, phrase(v, nom));
         if (v === 'feinteTir') {
           // il arme, le défenseur se jette, il crochète et se remet en position
           await Promise.all([courbe(moi, tx - 10, ty, tempsCourse(moi, tx - 10, ty, 0.09, 300, 520), 3), aller(B, tx - 5.5, ty, tempsCourse(moi, tx - 10, ty, 0.09, 300, 520))]);
@@ -742,6 +757,20 @@ async function gesteDefense(sc, c, moi, nom, meme, touche) {
   }
 }
 
+// VAR : l'image se fige, la ligne de hors-jeu se trace, puis le verdict. Renvoie quand c'est fini.
+async function varVerif(sc, annule) {
+  if (!sc || !sc.ov) return;
+  const z = sc.ov.querySelector('.ap-terrain'), w = document.createElement('div'); w.className = 'ap-var';
+  w.innerHTML = `<div class="var-cadre"><b class="lil">VAR</b><span>Vérification…</span></div><div class="var-ligne"></div>`;
+  z.appendChild(w); Son.nappe && Son.nappe(0.9, 1400, 0.05, 0.5);
+  requestAnimationFrame(() => w.classList.add('on'));
+  await attendre(1900);
+  w.classList.add(annule ? 'non' : 'oui');
+  w.querySelector('span').textContent = annule ? 'Hors-jeu : but refusé' : 'But validé';
+  if (annule) { Son.sifflet(false); const e = sc.ov.querySelector('#apSc'); if (e) e.textContent = `${S.score.p} - ${S.score.ia}`; } else Son.but();
+  await attendre(1300);
+  w.remove();
+}
 // fin de l'action selon le résultat. Renvoie true si le son du résultat a été joué ici.
 async function finAction(sc, issue) {
   if (!sc) return false;

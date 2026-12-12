@@ -297,6 +297,12 @@ async function jouer(force) {
   else t = issue(r);
   if (t === 'but' || t === 'stoppe') { const tt = document.querySelector('.total'); if (tt) tt.classList.add('enfeu'); }
   const sonFait = SCENE ? await finAction(SCENE, t) : false;
+  // VAR : une fois sur dix environ, le but est vérifié ; parfois il est refusé (hors-jeu). Jamais en Facile contre toi.
+  if (SCENE && (t === 'but' || t === 'butAdverse') && !S.tuto && S.comp !== 'direct' && hasard() < 0.1) {
+    const annule = hasard() < 0.22 && !(t === 'but' && reglages().difficulte === 'facile');
+    await varVerif(SCENE, annule);
+    if (annule) { S.varAnnule = (S.varAnnule || 0) + 1; t = t === 'but' ? 'rate' : 'stoppe'; }
+  }
   await sleep(SCENE ? (sonFait && (t === 'but' || t === 'butAdverse') ? 500 : 450 + 350 * LENT) : 650);
   fermerActionPlein();
   document.querySelectorAll('#main .carte.sel').forEach(el => el.classList.add('part'));
