@@ -381,6 +381,19 @@ function tireurSVG(eq) {
 }
 const POS_ZONE = { HG: [19, 22], HC: [50, 22], HD: [81, 22], BG: [19, 60], BC: [50, 60], BD: [81, 60] };
 const POS_GK = { G: 'translate(-112%,10%) rotate(-75deg)', C: 'translate(0,-28%)', D: 'translate(112%,10%) rotate(75deg)' };
+// Le plongeon suit aussi la HAUTEUR : sur un arrêt, les gants vont au ballon (haut ou ras de terre) ;
+// quand il avait deviné le côté mais que ça rentre, il part à la mauvaise hauteur (le ballon passe dessus ou dessous).
+const POSES_GK = {
+  G: { H: 'translate(-104%,-38%) rotate(-56deg)', B: 'translate(-116%,30%) rotate(-88deg)' },
+  C: { H: 'translate(0,-46%) scale(1.04)', B: 'translate(0,18%) scale(1.08,.82)' },
+  D: { H: 'translate(104%,-38%) rotate(56deg)', B: 'translate(116%,30%) rotate(88deg)' }
+};
+function poseGardien(t) {
+  if (t.poseGk) return t.poseGk;
+  const devine = !!t.zone && t.zone[1] === t.gk && !t.horsCadre;
+  const haut = devine ? (t.marque ? t.zone[0] !== 'H' : t.zone[0] === 'H') : hasard() < 0.5;
+  return (t.poseGk = POSES_GK[t.gk][haut ? 'H' : 'B']);
+}
 // ---------- tir adverse : fiche du tireur et course d'élan ----------
 // Plus ta défense a approché leur total, mieux tu lis le tireur (niveau 1 à 3).
 function preparerTirAdverse(pen) {
@@ -425,7 +438,7 @@ function sceneTir(o) {
     : o.choix && !o.moi && o.col ? `<div class="zones3 fixe">${['G', 'C', 'D'].map(c => `<span class="z3 ${c === o.col ? 'vise' : ''}"></span>`).join('')}</div>`
     : o.choix && !o.moi ? `<div class="zones3">${['G', 'C', 'D'].map(c => `<button class="z3" data-col="${c}" aria-label="Plonger ${cote(c)}"><i class="gant-ic ${c}"></i><small>${{ G: 'Gauche', C: 'Centre', D: 'Droite' }[c]}</small></button>`).join('')}</div>`
     : o.zone ? `<div class="zones6 fixe">${ZONES.map(z => `<span class="z6 ${z === o.zone ? 'vise' : ''}">${z === o.zone ? '<i class="viseur"></i>' : ''}</span>`).join('')}</div>` : '';
-  const gkT = f ? POS_GK[f.gk] : 'none';
+  const gkT = f ? poseGardien(f) : 'none';
   const bp = f ? (f.horsCadre ? [POS_ZONE[f.zone][0], -6] : f.marque ? POS_ZONE[f.zone] : f.rebond) : [50, 92];
   return `<div class="scene-tir ${f && f.marque ? 'filet-bouge' : ''}">
     ${cageSVG()}
@@ -524,8 +537,9 @@ function resoudreTir(t, pen) {
   const cible = t.horsCadre ? [POS_ZONE[t.zone][0], -6] : POS_ZONE[t.zone];
   const W = sc.clientWidth, H = sc.clientHeight, dx = (cible[0] - 50) / 100 * W, dy = (cible[1] - 92) / 100 * H;
   // le gardien décolle en arc (plus haut au milieu du plongeon), bras tendus
-  const mi = t.gk === 'C' ? 'translate(0,-42%) scale(1.04)' : t.gk === 'G' ? 'translate(-64%,-26%) rotate(-42deg)' : 'translate(64%,-26%) rotate(42deg)';
-  gk.animate([{ transform: 'none' }, { transform: mi, offset: 0.45 }, { transform: POS_GK[t.gk] }], { duration: 470, delay: 110, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'forwards' });
+  const fin2 = poseGardien(t), bas = fin2 === POSES_GK[t.gk].B;
+  const mi = t.gk === 'C' ? (bas ? 'translate(0,4%) scale(1.04,.94)' : 'translate(0,-42%) scale(1.04)') : t.gk === 'G' ? (bas ? 'translate(-60%,-6%) rotate(-50deg)' : 'translate(-64%,-34%) rotate(-40deg)') : (bas ? 'translate(60%,-6%) rotate(50deg)' : 'translate(64%,-34%) rotate(40deg)');
+  gk.animate([{ transform: 'none' }, { transform: mi, offset: 0.45 }, { transform: fin2 }], { duration: 470, delay: 110, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'forwards' });
   // le ballon : arc, rotation, traînée et ombre au sol
   const kf = [{ transform: 'translate(-50%,-50%) scale(1) rotate(0)' }, { transform: `translate(calc(-50% + ${dx * 0.55}px), calc(-50% + ${dy * 0.6 - 30}px)) scale(.82) rotate(300deg)`, offset: 0.55 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.62) rotate(560deg)` }];
   const opt = { duration: 560, easing: 'cubic-bezier(.3,.1,.3,1)', fill: 'forwards' };
