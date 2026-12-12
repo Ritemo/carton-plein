@@ -1362,3 +1362,4 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .z6.off{opacity:.25;pointer-events:none}
 /* v69 : bannière de geste (petit pont, roulette, volée…) */
 .ap-ban.geste{top:30%;font-size:22px;padding:6px 14px;background:rgba(28,18,64,.82);border:2px solid var(--jaune);color:var(--jaune)}
+.sel-j b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;font-size:12.5px;overflow-wrap:anywhere}
