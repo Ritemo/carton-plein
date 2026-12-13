@@ -10,10 +10,52 @@ const METEOS = {
 const TF_SPECIAUX = {
   normal: null,
   cf: { nom: 'Coup franc', txt: '2 cartes maximum, combo ×3. Une Frappe dedans : +1 au combo.', max: 2 },
-  corner: { nom: 'Corner', txt: 'Les Centres et les Têtes valent double.' },
+  corner: { nom: 'Corner', txt: 'Choisis ta zone : les cartes qui y vont valent double.' },
   eclair: { nom: 'Contre éclair', txt: '3 cartes maximum, mais +1 au multiplicateur.', max: 3 },
   penalty: { nom: 'Penalty adverse', txt: 'Choisis ton côté. Sacrifie un Gardien pour couvrir deux côtés.' }
 };
+// ---------- Corners : tu choisis la zone, leur défense en couvre une ----------
+const ZONES_CORNER = {
+  premier: { nom: 'Premier poteau', ou: 'au premier poteau', txt: 'Centres et Courses ×2', types: ['centre', 'course'] },
+  penalty: { nom: 'Point de penalty', ou: 'au point de penalty', txt: 'Centres et Têtes ×2', types: ['centre', 'tete'] },
+  retrait: { nom: 'En retrait', ou: 'en retrait', txt: 'Passes et Frappes ×2', types: ['passe', 'frappe'] }
+};
+const zoneCorner = () => ZONES_CORNER[(S && S.cornerZone) || 'penalty'];
+// chaque club défend les corners à sa façon (profil fixe, tiré de son nom)
+function profilCorner(id) {
+  const h = hacher(String(id) + '·corner'), Z = Object.keys(ZONES_CORNER), fav = Z[h % 3], part = 0.45 + ((h >>> 4) % 16) / 100;
+  const p = {}; Z.forEach(z => (p[z] = z === fav ? part : (1 - part) / 2));
+  return { fav, p };
+}
+const cornerInteractif = () => !!(S && S.type === 'corner' && enAttaque() && !S.auto && !S.tuto && S.comp !== 'direct');
+function choisirZoneCorner(z) {
+  if (!ZONES_CORNER[z]) return;
+  const P = profilCorner(S.opp).p, x = hasard(); let a = 0, def = 'penalty';
+  for (const k of Object.keys(P)) { a += P[k]; if (x < a) { def = k; break; } }
+  S.cornerZone = z; S.cornerDef = def; S.cornerCouvert = def === z;
+}
+// ---------- Coups francs : un mur qui saute (ou pas), un gardien qui plonge ----------
+const GESTES_CF = {
+  enroule: { nom: 'Par-dessus', vert: 1.1, txt: 'En haut. Contré si le mur saute', zones: 'H' },
+  rase: { nom: 'Sous le mur', vert: 1, txt: 'À ras de terre. Passe si le mur saute', zones: 'B' },
+  puissant: { nom: 'Côté gardien', vert: 0.72, txt: 'Partout, en force. Le mur ne gêne pas' }
+};
+const profilMur = id => 0.3 + (hacher(String(id) + '·mur') % 46) / 100;
+function issueCoupFranc(zone, qualite, gkChoix, geste, saute, faible) {
+  const gk = gkChoix || pick(['G', 'C', 'D']), devine = zone[1] === gk;
+  if (qualite === 'rouge') return { gk, devine, marque: false, horsCadre: true, saute };
+  if (geste === 'rase') {
+    if (!saute && hasard() < 0.7) return { gk, devine, marque: false, contre: true, saute };
+    const marque = saute ? (qualite === 'vert' ? !devine || hasard() < 0.65 : !devine ? hasard() < 0.85 : hasard() < 0.2) : issueFrappe(zone, qualite, gk, { geste: 'place', faible }).marque;
+    return { gk, devine, marque, saute };
+  }
+  if (geste === 'enroule') {
+    if (saute && hasard() < 0.4) return { gk, devine, marque: false, contre: true, saute };
+    return { ...issueFrappe(zone, qualite, gk, { geste: 'place', faible }), saute };
+  }
+  if (hasard() < 0.22) return { gk, devine, marque: false, contre: true, saute };
+  return { ...issueFrappe(zone, qualite, gk, { geste: 'puissant', faible }), saute };
+}
 function tirerTypeTF(tf) {
   if (tf === 0 || (S && (S.tuto === 1 || S.comp === 'direct'))) return 'normal';
   if (tf % 2 === 0) { const x = rnd(100); return x < 58 ? 'normal' : x < 74 ? 'cf' : x < 90 ? 'corner' : 'eclair'; }

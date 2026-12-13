@@ -19,6 +19,7 @@ function lancerMatch() {
 function afficherMatch() {
   if (!S || S.auto) return;
   if (S.type === 'penalty' && S.phase === 'choix') S.phase = 'penalty';
+  if (cornerInteractif() && S.phase === 'choix' && !S.cornerZone) S.phase = 'corner';
   const att = enAttaque(), sp = TF_SPECIAUX[S.type];
   document.body.className = 'match' + (!att ? ' defense' : '') + (S.comp === 'direct' ? ' direct' : '') + ' ' + themeCompetition(S.comp);
   vue(`<div class="match-vue">
@@ -29,6 +30,7 @@ function afficherMatch() {
     ${S.advAnnulee ? `<div class="effets-actifs"><span class="chip on">${img('ampoule')}Le Stratège a lu : ${CARTES_ADV[S.advAnnulee].nom} annulé</span></div>` : ''}
     ${S.adv && S.adv.length ? `<div class="cartes-adv">${S.adv.map(k => { const A = CARTES_ADV[k]; const txt = k === 'lecture' && S.favori ? `${comboPar(S.favori.id).nom} : −1 au combo` : A.txt; return `<div class="carte-adv ${k === 'star' ? 'star' : ''}">${img(A.ic)}<div><b>${k === 'star' ? `Le numéro 10 de ${S.eq.ia.nom}` : A.nom}</b><small>${txt}</small></div></div>`; }).join('')}</div>` : ''}
     ${S.actif && S.actif.src.length ? `<div class="effets-actifs">${S.actif.src.map(t => `<span class="chip on">${img('etincelles')}${t}</span>`).join('')}</div>` : ''}
+    ${momentsDuCote(att).length || S.cornerZone ? `<div class="effets-actifs moments">${S.cornerZone ? `${S.cornerCouvert ? `<span class="chip rouge">${img('mur')}Ils t’attendaient ${ZONES_CORNER[S.cornerZone].ou} : −25 %</span>` : `<span class="chip vert">${img('ampoule')}Leur défense était ${ZONES_CORNER[S.cornerDef].ou}</span>`}` : ''}${momentsDuCote(att).map(m => `<button class="chip moment ${Object.values(m.types).some(b => b < 0) ? 'rouge' : ''}" data-moment="${m.id}">${img(m.ic)}${m.chip}</button>`).join('')}</div>` : ''}
     <div id="tuto-b"></div>
     <div id="action"></div>
     <div id="actions"></div>
@@ -41,13 +43,14 @@ function afficherMatch() {
     if (el.classList.contains('meteo')) { const M = METEOS[S.meteo], mods = Object.entries(M.mod || {}).map(([t, v]) => `${TYPES[t].nom} ${v > 0 ? '+' : ''}${v}`).join(', '); return infoBulle(M.ic, M.nom, `${M.txt}.${mods ? ` ${mods}.` : ''}`); }
     const st = STARS.find(x => x.id === el.dataset.mot); if (st) infoBulle(IC_STAR[st.id], st.nom, st.txt);
   }));
+  document.querySelectorAll('[data-moment]').forEach(el => (el.onclick = () => { const m = MOMENTS.find(x => x.id === el.dataset.moment); if (m) infoBulle(m.ic, m.txt.split(' : ')[0], `${m.txt.split(' : ')[1]} pendant ce temps fort. La valeur de tes cartes en tient déjà compte.`); }));
   const adv = $('#adv');
   const nb = n => S.fourchette ? `<span class="fourch">${S.fourchette[0]}<small>-</small>${S.fourchette[1]}</span>` : `<span class="${n >= 100 ? 'l3' : ''}">${n}</span>`;
   // l'explication de la règle ne sert qu'aux débuts ; ensuite, la jauge la montre (seuils « occasion » et « but »)
   const explique = !!S.tuto || (!profil().experimente && (C.matchsCoach || 0) < 6);
   adv.classList.toggle('special', !!sp); adv.classList.remove('en-action'); adv.classList.toggle('compact', !explique && !sp);
   if (S.comp === 'direct') adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${echap(S.ami.pseudo)} ${att ? 'défend' : 'attaque'}</div><div class="sous">${att ? 'Il pose ses défenseurs en même temps que toi. Fais le plus gros total.' : 'Il prépare son attaque en même temps. Défends fort.'}</div></div><div class="cible ${att ? 'mur' : 'danger'} lil">${img(att ? 'mur' : 'feu', 'fond')}<span>?</span></div>`;
-  else if (att) adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${sp ? sp.nom + ' !' : S.eq.ia.nom + ' défend'}</div>${sp ? `<div class="sous">${sp.txt}</div>` : explique ? `<div class="sous">${S.fourchette ? 'Le mur est quelque part dans la fourchette : la jauge passe en fondu là où ça peut basculer.' : 'Dépasse le mur : <b>but</b>. Dès 70 % : <b>occasion</b>.'}</div>` : ''}</div><div class="cible mur lil">${img('mur', 'fond')}${nb(S.cible)}</div>`;
+  else if (att) adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${sp ? sp.nom + ' !' : S.eq.ia.nom + ' défend'}</div>${sp ? `<div class="sous">${S.type === 'corner' && S.cornerZone ? `${zoneCorner().nom} : ${zoneCorner().txt}.` : sp.txt}</div>` : explique ? `<div class="sous">${S.fourchette ? 'Le mur est quelque part dans la fourchette : la jauge passe en fondu là où ça peut basculer.' : 'Dépasse le mur : <b>but</b>. Dès 70 % : <b>occasion</b>.'}</div>` : ''}</div><div class="cible mur lil">${img('mur', 'fond')}${nb(S.cible)}</div>`;
   else if (S.type === 'penalty') adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">Penalty pour ${S.eq.ia.nom}</div><div class="sous">Faute dans la surface !</div></div><div class="cible danger lil">${img('filet', 'fond')}</div>`;
   else adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${S.eq.ia.nom} : ${comboPar(S.intention).nom}</div>${explique ? `<div class="sous">Atteins <b>${S.fourchette ? `${S.fourchette[0]} à ${S.fourchette[1]}` : S.cible}</b> avec tes défenseurs.</div>` : ''}</div><div class="cible danger lil">${img('feu', 'fond')}${nb(S.cible)}</div>`;
   zoneAction();
@@ -89,13 +92,18 @@ function zoneAction() {
       else if (!S.sel.length && !S.changements && !S.main.some(c => TYPES[c.t].att === att || TYPES[c.t].consigne)) bt.innerHTML = `<button class="btn gros" id="bPasse">${att ? 'Pas de carte d’attaque : passer' : 'Pas de défenseur : subir'}</button>`;
       else bt.innerHTML = `<button class="btn gros" id="bJouer" ${S.sel.length ? '' : 'disabled'}>${att ? 'Attaquer' : 'Défendre'}</button><button class="btn sec" id="bChg" ${S.changements ? '' : 'disabled'} aria-label="Changer des cartes">🔄 ${S.changements}</button><button class="btn rond" id="bAide2" aria-label="Combinaisons">?</button>`;
     }
+  } else if (ph === 'corner') {
+    const P = profilCorner(S.opp), main = S.main.filter(c => TYPES[c.t].att);
+    ac.innerHTML = `<div class="ruban lil">Corner ! Où le tires-tu ?</div>
+      <div class="corner-zones">${Object.entries(ZONES_CORNER).map(([z, Z]) => { const n = main.filter(c => Z.types.includes(c.t)).length; return `<button class="cz" data-cz="${z}"><b class="lil">${Z.nom}</b><span class="cz-ics">${Z.types.map(t => img(ICT[t], 'mini-ic')).join('')}</span><small>${Z.txt}</small><small class="cz-main">${n ? `${n} carte${n > 1 ? 's' : ''} en main` : 'aucune carte en main'}</small><span class="cz-def"><i style="width:${Math.round(P.p[z] * 100)}%"></i></span><small class="cz-p">défendu ${Math.round(P.p[z] * 10) * 10} %</small></button>`; }).join('')}</div>
+      <div class="sous-cage">Leur défense se place sur une zone. Si c’est la tienne : −25 % sur ton action.</div>`;
   } else if (ph === 'occasion' || ph === 'tirAdverse' || ph === 'penalty') {
     const moi = ph === 'occasion', pen = ph === 'penalty', gk = S.main.find(c => c.t === 'gardien');
     if (!moi && !S.tendance) S.tendance = { col: (S.ombre && S.ombre.tirs && pickPoids(S.ombre.tirs)) || pick(['G', 'C', 'D']) };
     if (!moi && S.comp !== 'direct' && !S.tirPrevu) S.tirPrevu = preparerTirAdverse(pen);
     const T = S.tirEtat || (S.tirEtat = { zone: null, col: null });
     const jauge = (vert, jaune) => `<div class="jauge-tir" id="jt"><i class="z-rouge"></i><i class="z-jaune" style="left:${50 - jaune / 2}%;width:${jaune}%"></i><i class="z-vert" style="left:${50 - vert / 2}%;width:${vert}%"></i><b id="curseur"></b></div>`;
-    ac.innerHTML = `<div class="ruban lil">${moi ? (T.zone ? 'Frappe au bon moment !' : 'Occasion ! Vise une zone') : T.col ? 'Plonge au bon moment !' : pen ? 'Penalty ! Choisis ton côté' : S.eq.ia.nom + ' frappe ! Choisis ton côté'}</div>
+    ac.innerHTML = `<div class="ruban lil">${moi ? (T.zone ? 'Frappe au bon moment !' : S.type === 'cf' && S.comp !== 'direct' ? 'Coup franc ! Lis le mur' : 'Occasion ! Vise une zone') : T.col ? 'Plonge au bon moment !' : pen ? 'Penalty ! Choisis ton côté' : S.eq.ia.nom + ' frappe ! Choisis ton côté'}</div>
       ${sceneTir({ moi, choix: true, zone: T.zone, col: T.col, gardienEq: moi ? S.eq.ia : S.eq.p, elan: !moi && !T.col && S.tirPrevu ? S.tirPrevu : null })}
       ${moi ? (T.zone ? `${jauge(T.vert, T.jaune)}<div class="sous-cage"><b class="c-vert">Vert</b> : avantage au tireur. <b class="c-orange">Orange</b> : avantage au gardien. <b class="c-rouge">Rouge</b> : à côté.</div>`
         : S.comp === 'direct' ? `<div class="sous-cage">${S.res.total} sur ${S.cible} : le gardien va plonger d'un côté.</div>` : choixTirHTML())
@@ -110,7 +118,7 @@ function zoneAction() {
     bt.innerHTML = `<div class="attente-dir lil">${img('sablier', 'mini-ic')} ${echap(S.ami.pseudo)} ${moi ? 'plonge' : 'frappe'}…</div>`;
   } else if (ph === 'tirRes') {
     const t = S.tir;
-    const titre = t.moiTire ? (t.marque ? 'BUT !' : t.horsCadre ? 'À côté !' : 'Arrêté !') : (t.marque ? 'But adverse' : 'Arrêt !');
+    const titre = t.moiTire ? (t.marque ? 'BUT !' : t.horsCadre ? 'À côté !' : t.contre ? 'Contré !' : 'Arrêté !') : (t.marque ? 'But adverse' : 'Arrêt !');
     ac.innerHTML = `<div class="ruban lil ${t.marque === t.moiTire ? 'gagne' : 'perd'}">${titre}</div>
       ${sceneTir({ moi: t.moiTire, final: t, gardienEq: t.moiTire ? S.eq.ia : S.eq.p })}
       <div class="sous-cage">${t.texte}</div>`;
@@ -131,11 +139,11 @@ function zoneAction() {
     bt.innerHTML = `<button class="btn gros" id="bSuite">${S.tf === NB_TF - 1 ? 'Coup de sifflet final' : 'Temps fort suivant'}</button>`;
   }
   // main
-  const visible = ph === 'choix' || ph === 'calcul' || ph === 'attente';
+  const visible = ph === 'choix' || ph === 'calcul' || ph === 'attente' || ph === 'corner';
   // ce que la carte vaut vraiment ici (météo, stars, cartes adverses, lecture...) avant même de la choisir
   const plusDe = c => {
     if (TYPES[c.t].consigne || TYPES[c.t].att !== att) return '';
-    const autres = S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), { v, notes } = valeurEnMatch(c, att, compteTypes([...autres, c]));
+    const autres = S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), { v, notes } = valeurEnMatch(c, att, compteTypes([...autres, c]), [...autres, c]);
     if (v === c.val) return '';
     if (v === 0) return '0';
     if (v === c.val * 2) return '×2';
@@ -146,7 +154,7 @@ function zoneAction() {
     const jouee = sel && S.phase !== 'choix'; // validée : elle a quitté la main (posée sur le tapis), elle ne revient pas pendant l'animation
     const cls = (jouee ? 'jouee ' : '') + (sel ? 'sel ' : '') + (!visible || (!utile && !S.modeChange) ? 'off ' : '') + (S.modeChange && sel ? 'change ' : '') + (ph === 'choix' && !S.dejaVu ? 'distrib' : '');
     // une seule valeur sur la carte : celle qu'elle vaut vraiment ici (verte si elle monte, rouge si elle baisse) ; le détail à l'appui long
-    const vm = visible && utile && !TYPES[c.t].consigne && TYPES[c.t].att === att ? valeurEnMatch(c, att, compteTypes([...S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), c])).v : null;
+    const vm = visible && utile && !TYPES[c.t].consigne && TYPES[c.t].att === att ? (L => valeurEnMatch(c, att, compteTypes(L), L))([...S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), c]).v : null;
     return carteHTML(c, { cls, final: vm != null && vm !== c.val ? vm : null, style: `--i:${i}`, disc: true, dos: cls.includes('distrib') });
   }).join('');
   if (!S.dejaVu && Son.carte && S.phase === 'choix') mn.querySelectorAll('.carte.distrib').forEach((e, k) => setTimeout(() => Son.carte(false), 90 + k * 70));
@@ -157,9 +165,15 @@ function zoneAction() {
   });
   const on = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = f; };
   on('bJouer', jouer); on('bPasse', () => jouer(true)); on('bChg', changer); on('bAnn', () => { S.modeChange = false; S.sel = []; zoneAction(); }); on('bSuite', suiteTF); on('bAide2', aideCombos);
-  ac.querySelectorAll('[data-z]').forEach(b => (b.onclick = () => { if (S.geste === 'pique' && b.dataset.z[1] !== 'C') return toast('Le piqué se tire au centre'); choisirZone(b.dataset.z); }));
+  ac.querySelectorAll('[data-cz]').forEach(b => (b.onclick = () => {
+    Son.init(); Son.clic(); choisirZoneCorner(b.dataset.cz); S.phase = 'choix';
+    if (S.cornerCouvert) { Son.perdu(); toast(`Ils t’attendaient ${ZONES_CORNER[S.cornerZone].ou} : −25 %`); } else Son.mult();
+    afficherMatch();
+  }));
+  const zoneOk = z => { const g = gesteCourant(), Z = S.type === 'cf' && GESTES_CF[g] ? GESTES_CF[g].zones : null; return g === 'pique' ? z[1] === 'C' : Z ? z[0] === Z : true; };
+  ac.querySelectorAll('[data-z]').forEach(b => (b.onclick = () => { if (!zoneOk(b.dataset.z)) return toast(gesteCourant() === 'pique' ? 'Le piqué se tire au centre' : gesteCourant() === 'enroule' ? 'Par-dessus le mur : vise en haut' : 'Sous le mur : vise à ras de terre'); choisirZone(b.dataset.z); }));
   ac.querySelectorAll('[data-geste]').forEach(b => (b.onclick = () => { Son.clic(); S.geste = b.dataset.geste; zoneAction(); }));
-  if (S.geste === 'pique') ac.querySelectorAll('.z6[data-z]').forEach(b => b.classList.toggle('off', b.dataset.z[1] !== 'C'));
+  ac.querySelectorAll('.z6[data-z]').forEach(b => b.classList.toggle('off', !zoneOk(b.dataset.z)));
   ac.querySelectorAll('[data-col]').forEach(b => (b.onclick = () => plonger(b.dataset.col)));
   if ((ph === 'tirAdverse' || ph === 'penalty') && S.tirPrevu && !(S.tirEtat && S.tirEtat.col)) animerElan();
   const bf = $('#bFrappe'); if (bf) bf.onclick = frapper;
@@ -298,7 +312,7 @@ async function jouer(force) {
   Son.init();
   const r = calcul(S.sel);
   const t0 = performance.now(), att0 = enAttaque();
-  S.telemCour = { s: C.saison, j: C.journee, c: S.comp, o: S.opp, tf: S.tf, a: att0 ? 1 : 0, ty: S.type || 'normal', m: S.main.map(telemCarte), p: S.sel.map(telemCarte), to: r.total, ci: S.cible, f: S.fourchette ? S.fourchette.slice() : null, co: r.combo ? r.combo.id : '', acc: 1, h: Date.now() };
+  S.telemCour = { s: C.saison, j: C.journee, c: S.comp, o: S.opp, tf: S.tf, a: att0 ? 1 : 0, ty: S.type || 'normal', m: S.main.map(telemCarte), p: S.sel.map(telemCarte), to: r.total, ci: S.cible, f: S.fourchette ? S.fourchette.slice() : null, co: r.combo ? r.combo.id : '', acc: 1, h: Date.now(), mo: momentsActifs().map(m => m.id), cz: S.cornerZone || undefined, cc: S.cornerCouvert ? 1 : undefined };
   setTimeout(() => { try { if (S && S.telemCour) S.telemCour.be = meilleurTotal(S.telemCour.main || [], att0); } catch (e) { } }, 0);
   S.telemCour.main = S.main.slice();
   ACCEL = 1; ANIM.ralenti = 1;
@@ -487,20 +501,23 @@ function sceneTir(o) {
     : o.choix && !o.moi ? `<div class="zones3">${['G', 'C', 'D'].map(c => `<button class="z3" data-col="${c}" aria-label="Plonger ${cote(c)}"><i class="gant-ic ${c}"></i><small>${{ G: 'Gauche', C: 'Centre', D: 'Droite' }[c]}</small></button>`).join('')}</div>`
     : o.zone ? `<div class="zones6 fixe">${ZONES.map(z => `<span class="z6 ${z === o.zone ? 'vise' : ''}">${z === o.zone ? '<i class="viseur"></i>' : ''}</span>`).join('')}</div>` : '';
   const gkT = f ? poseGardien(f) : 'none';
-  const bp = f ? (f.horsCadre ? [POS_ZONE[f.zone][0], -6] : f.marque ? POS_ZONE[f.zone] : f.rebond) : [50, 92];
+  const bp = f ? (f.contre ? [50 + (POS_ZONE[f.zone][0] - 50) * 0.15, 70] : f.horsCadre ? [POS_ZONE[f.zone][0], -6] : f.marque ? POS_ZONE[f.zone] : f.rebond) : [50, 92];
   return `<div class="scene-tir ${f && f.marque ? 'filet-bouge' : ''}">
     ${cageSVG()}
     ${zonesHTML}
     <div class="gk" style="transform:${gkT}">${gardienSVG(o.gardienEq)}</div>
+    ${S && S.type === 'cf' && o.moi && S.comp !== 'direct' ? `<div class="mur-cf ${f && f.saute ? 'saute' : ''}" aria-hidden="true">${Array.from({ length: 4 }, (_, i) => `<span style="--i:${i}">${tireurSVG(o.gardienEq)}</span>`).join('')}</div>` : ''}
     ${o.elan ? `<div class="tireur-elan" id="tireurElan" aria-hidden="true">${tireurSVG(S.eq.ia)}</div>` : ''}
     <img class="balle-t" src="${IMG.ballon}" alt="" style="left:${bp[0]}%;top:${bp[1]}%">
   </div>`;
 }
 // avant de viser : la fiche du gardien (plus ton action était proche du mur, mieux tu le connais), ton geste, ton tireur
+const gesteCourant = () => (S.type === 'cf' && S.comp !== 'direct' ? (GESTES_CF[S.geste] ? S.geste : 'enroule') : GESTES[S.geste] ? S.geste : 'place');
 function choixTirHTML() {
   const r = S.res, ratio = r.total / S.cible, niv = ratio >= 0.95 ? 3 : ratio >= 0.82 ? 2 : 1;
+  if (S.type === 'cf') return choixCoupFrancHTML(niv);
   const PG = profilGardien(S.opp), p = choixGardienAdverse(), LG = lectureGardien(), pc = c => Math.round(p[c] * 100), arr = c => (niv >= 3 ? pc(c) : Math.round(pc(c) / 10) * 10);
-  const fav = ['G', 'C', 'D'].reduce((a, b) => (p[b] > p[a] ? b : a)), g = S.geste || 'place', B = bonusTireur(buteurDe(r)), j = C.effectif[buteurDe(r)];
+  const fav = ['G', 'C', 'D'].reduce((a, b) => (p[b] > p[a] ? b : a)), g = gesteCourant(), B = bonusTireur(buteurDe(r)), j = C.effectif[buteurDe(r)];
   return `<div class="fiche-tireur fiche-gk"><div class="ft-t lil">Fiche du gardien</div>
     ${niv === 1 ? `<div class="ft-flou">Il plonge plutôt <b>${cote(fav)}</b>.</div>` : `<div class="ft-barres">${['G', 'C', 'D'].map(c => `<div class="ft-b"><i style="height:${arr(c)}%"></i><span>${arr(c)} %</span><small>${{ G: 'Gauche', C: 'Debout', D: 'Droite' }[c]}</small></div>`).join('')}</div>`}
     ${niv >= 3 ? `<div class="ft-lit">${img('ampoule', 'mini-ic')} Point faible : les tirs ${PG.faible === 'H' ? 'hauts' : 'à ras de terre'}.</div>` : ''}
@@ -510,12 +527,23 @@ function choixTirHTML() {
     ${j ? `<div class="tireur-l">${img('ballon', 'mini-ic')} <b>${j.nom}</b> frappe${B.notes.length ? ` · ${B.notes.join(', ')}` : ''}</div>` : ''}
 `;
 }
+// coup franc : la fiche du mur (saute-t-il ?) et du gardien, puis trois façons de tirer
+function choixCoupFrancHTML(niv) {
+  const ps = profilMur(S.opp), p = choixGardienAdverse(), fav = ['G', 'C', 'D'].reduce((a, b) => (p[b] > p[a] ? b : a)), g = gesteCourant(), ji = buteurDe(S.res), j = C.effectif[ji], B = bonusTireur(ji);
+  const mur = niv >= 2 ? `Leur mur saute <b>${niv >= 3 ? Math.round(ps * 100) : Math.round(ps * 10) * 10} %</b> du temps.` : `Leur mur saute <b>${ps >= 0.5 ? 'souvent' : 'plutôt rarement'}</b>.`;
+  return `<div class="fiche-tireur fiche-gk"><div class="ft-t lil">Le mur et le gardien</div>
+    <div class="ft-flou">${mur} Le gardien plonge plutôt <b>${cote(fav)}</b>.</div>
+    <div class="ft-aide">${['', 'Lecture floue (action loin du mur).', 'Lecture correcte.', 'Lecture fine.'][niv]}</div></div>
+    <div class="gestes">${Object.entries(GESTES_CF).map(([k, G]) => `<button class="geste ${k === g ? 'on' : ''}" data-geste="${k}"><b>${G.nom}</b><small>${G.txt}</small></button>`).join('')}</div>
+    ${j ? `<div class="tireur-l">${img('ballon', 'mini-ic')} <b>${j.nom}</b> tire${B.notes.length ? ` · ${B.notes.join(', ')}` : ''}</div>` : ''}`;
+}
 function choisirZone(z) {
   Son.init(); Son.clic();
   const r = S.res, frappe = r.valides.some(c => c.t === 'frappe'), ratio = r.total / S.cible;
-  const g = S.comp === 'direct' ? null : (S.geste === 'pique' && z[1] !== 'C' ? 'place' : S.geste || 'place'), B = S.comp === 'direct' ? { v: 0 } : bonusTireur(buteurDe(r));
+  const g = S.comp === 'direct' ? null : gesteCourant(), B = S.comp === 'direct' ? { v: 0 } : bonusTireur(buteurDe(r));
   const base = Math.max(6, 16 + (frappe ? 8 : 0) + (ratio >= 0.9 ? 6 : 0) + (aStar('lucarne') ? 14 : 0) + B.v);
-  S.tirEtat = { zone: z, geste: g, vert: Math.round(base * (g ? GESTES[g].vert : 1) * (jaugeDure() ? 0.6 : 1)), jaune: jaugeDure() ? 50 : 62 };
+  const G = g ? (S.type === 'cf' ? GESTES_CF[g] : GESTES[g]) : null;
+  S.tirEtat = { zone: z, geste: g, vert: Math.round(base * (G ? G.vert : 1) * (jaugeDure() ? 0.6 : 1)), jaune: jaugeDure() ? 50 : 62 };
   zoneAction();
 }
 let JAUGE = null;
@@ -545,6 +573,16 @@ async function frapper() {
     return resoudreTir(t);
   }
   const PG = profilGardien(S.opp), geste = T.geste;
+  if (S.type === 'cf' && GESTES_CF[geste]) {
+    const saute = hasard() < profilMur(S.opp), R = issueCoupFranc(z, qualite, pickPoids(choixGardienAdverse()), geste, saute, PG.faible);
+    noterTir(true, qualite, { marque: R.marque, col: z[1] });
+    const t = { moiTire: true, zone: z, gk: R.gk, marque: R.marque, geste, cf: true, saute, contre: !!R.contre, horsCadre: !!R.horsCadre, qualite, rebond: [POS_ZONE[z][0] + (z[1] === 'D' ? 12 : -12), Math.min(88, POS_ZONE[z][1] + 26)] };
+    t.texte = t.horsCadre ? `Coup franc raté : ${z[0] === 'H' ? 'au-dessus' : 'à côté'}.`
+      : t.contre ? (saute ? 'Le mur a sauté et contré ton ballon.' : geste === 'rase' ? 'Le mur est resté au sol : contré.' : 'Ta frappe s’écrase sur le mur.')
+      : t.marque ? (geste === 'rase' && saute ? 'Le mur saute, ta frappe passe dessous !' : geste === 'enroule' ? 'Par-dessus le mur, en pleine lucarne !' : R.devine ? 'Il était du bon côté, mais quelle frappe !' : `Coup franc ${nomZone(z)}, le gardien part ${cote(R.gk)}.`)
+      : R.devine ? `Le gardien avait lu ton coup franc ${nomZone(z)}.` : 'Frappe trop molle : le gardien a le temps de revenir.';
+    return resoudreTir(t);
+  }
   const { gk, devine, marque } = issueFrappe(z, qualite, S.ombre && S.ombre.plongeons ? pickPoids(S.ombre.plongeons) : pickPoids(choixGardienAdverse()), { geste, faible: PG.faible });
   noterTir(true, qualite, { marque, col: z[1] });
   if (geste === 'pique') S.piques = (S.piques || 0) + 1;
@@ -557,9 +595,10 @@ function plonger(col) {
   if (S.phase !== 'tirAdverse' && S.phase !== 'penalty') return;
   Son.init(); Son.clic();
   const gant = (S.res && S.res.valides && S.res.valides.some(c => c.t === 'gardien')) || aStar('mur');
+  const gt = gardienTitulaire(), chat = gt && traitDe(gt.j) === 'chat' ? 1.25 : 1;
   // plonger tôt : zone verte large ; attendre la course d'élan : zone verte plus étroite
   const P = S.tirPrevu, attente = P ? Math.min(1, (performance.now() - P.t0) / P.duree) : 0; if (P) { cancelAnimationFrame(P.raf); P.attente = attente; }
-  S.tirEtat = { zone: null, col, sac: S.phase === 'penalty' && document.getElementById('sacr') && document.getElementById('sacr').checked, vert: Math.max(5, Math.round((18 + (gant ? 8 : 0)) * (jaugeDure() ? 0.6 : 1) * (1.3 - 0.7 * attente))), jaune: jaugeDure() ? 50 : 62 };
+  S.tirEtat = { zone: null, col, sac: S.phase === 'penalty' && document.getElementById('sacr') && document.getElementById('sacr').checked, vert: Math.max(5, Math.round((18 + (gant ? 8 : 0)) * chat * (jaugeDure() ? 0.6 : 1) * (1.3 - 0.7 * attente))), jaune: jaugeDure() ? 50 : 62 };
   zoneAction();
 }
 async function plongeon() {
@@ -589,7 +628,7 @@ function resoudreTir(t, pen) {
   Son.frappe();
   S.marque = t.moiTire ? finTempsFort('occasion', S.res, t) : finTempsFort('tirAdverse', pen ? null : S.res, t);
   // journal : le tir du mini-jeu (zone, geste, qualité, où le gardien est parti, but ou pas)
-  if (S.telemDernier && !pen) { S.telemDernier.tir = { z: t.zone, g: t.geste || null, q: t.qualite, gk: t.gk, m: t.marque ? 1 : 0 }; if (C.telem) sauver(); }
+  if (S.telemDernier && !pen) { S.telemDernier.tir = { z: t.zone, g: t.geste || null, q: t.qualite, gk: t.gk, m: t.marque ? 1 : 0, mu: t.cf ? (t.saute ? 1 : 0) : undefined, ct: t.contre ? 1 : undefined }; if (C.telem) sauver(); }
   S.tir = t; S.tirEtat = null; S.tendance = null; S.phase = 'tirAnim';
   // animation : le gardien plonge, le ballon file
   const sc = document.querySelector('.scene-tir'), gk = sc && sc.querySelector('.gk'), b = sc && sc.querySelector('.balle-t');
@@ -603,7 +642,8 @@ function resoudreTir(t, pen) {
   };
   if (!sc || REDUIT) return fin();
   sc.querySelectorAll('.z6,.z3').forEach(e => (e.style.pointerEvents = 'none'));
-  const cible = t.horsCadre ? [POS_ZONE[t.zone][0], -6] : POS_ZONE[t.zone];
+  const cible = t.contre ? [50 + (POS_ZONE[t.zone][0] - 50) * 0.15, 70] : t.horsCadre ? [POS_ZONE[t.zone][0], -6] : POS_ZONE[t.zone];
+  const mur = sc.querySelector('.mur-cf'); if (mur && t.saute) mur.animate([{ transform: 'translate(-50%,0)' }, { transform: 'translate(-50%,-26%)', offset: 0.45 }, { transform: 'translate(-50%,0)' }], { duration: 620, delay: 60, easing: 'cubic-bezier(.3,.6,.3,1)' });
   const W = sc.clientWidth, H = sc.clientHeight, dx = (cible[0] - 50) / 100 * W, dy = (cible[1] - 92) / 100 * H;
   // le gardien décolle en arc (plus haut au milieu du plongeon), bras tendus
   const fin2 = poseGardien(t), bas = fin2 === POSES_GK[t.gk].B;
@@ -650,8 +690,15 @@ function suiteDiscipline(go) {
 function aideCombos() {
   const l = (k) => { const n = C.niveaux[k.id] || 1; return `<div class="lcombo"><div class="ics">${k.ics.map(x => img(x)).join('')}</div><div class="lt"><b>${k.nom}</b><small>${k.txt}</small></div><div class="lm"><span class="lil">×${fmt(k.mult + 0.5 * (n - 1))}</span>${n > 1 ? `<small>niv. ${n}</small>` : ''}</div></div>`; };
   modal(`<h1 class="lil">Combinaisons</h1><h2 class="lil">Attaque</h2>${COMBOS_ATT.map(l).join('')}<h2 class="lil">Défense</h2>${COMBOS_DEF.map(l).join('')}
-    <div class="lcombo"><div class="ics">${img('interception')}${img('marquage')}${img('tacle')}</div><div class="lt"><b>Bonne lecture</b><small>Interception contre les actions à Passes, Marquage contre Centre-Tête et Débordement, Tacle contre Solo et Percée</small></div><div class="lm"><span class="lil">×2</span></div></div>
+    <div class="lcombo"><div class="ics">${img('interception')}${img('marquage')}${img('tacle')}</div><div class="lt"><b>Bonne lecture</b><small>Interception contre les actions à Passes (Tiki-taka, Une-deux, Contre-attaque, Jeu en profondeur, Jeu long), Marquage contre les centres (Centre-Tête, Débordement, Centre en retrait), Tacle contre Solo et Percée</small></div><div class="lm"><span class="lil">×2</span></div></div>
     <div class="lcombo"><div class="ics">${img('tacle')}${img('passe')}${img('frappe')}</div><div class="lt"><b>Jeu collectif</b><small>Des joueurs des 3 lignes dans la même action : lettre D, M ou A en bas de chaque carte</small></div><div class="lm"><span class="lil">+1</span></div></div>
+    <h2 class="lil">Moments du match</h2>
+    ${MOMENTS.map(m => `<div class="lcombo"><div class="ics">${img(m.ic)}</div><div class="lt"><b>${m.txt.split(' : ')[0]}</b><small>${m.txt.split(' : ')[1]}</small></div></div>`).join('')}
+    <h2 class="lil">Traits des joueurs</h2>
+    ${Object.values(TRAITS).map(T => `<div class="lcombo"><div class="ics">${img(T.ic)}</div><div class="lt"><b>${T.nom}</b><small>${T.txt}</small></div></div>`).join('')}
+    <h2 class="lil">Coups de pied arrêtés</h2>
+    <div class="lcombo"><div class="ics">${img('centre')}</div><div class="lt"><b>Corner</b><small>Choisis ta zone : ${Object.values(ZONES_CORNER).map(Z => `${Z.nom.toLowerCase()} (${Z.txt})`).join(', ')}. Si leur défense y est : −25 %.</small></div></div>
+    <div class="lcombo"><div class="ics">${img('mur')}</div><div class="lt"><b>Coup franc</b><small>Sur une occasion : par-dessus le mur (contré s’il saute), sous le mur (contré s’il reste au sol) ou côté gardien, en force.</small></div></div>
     <h2 class="lil">Cartons et blessures</h2>
     <div class="lcombo"><div class="ics"><span class="mc carton-j"></span></div><div class="lt"><b>Cartons</b><small>Seul un tacle en retard est une faute : tu tacles alors que ta défense est très loin du compte (sous 40 % de leur attaque ; 55 % pour un rugueux, 25 % pour un calme). Un message te prévient avant de jouer. Faute : jaune ; une 2e faute du même joueur : rouge. Un tacle simplement raté n’est pas une faute. 3 jaunes dans la saison : 1 match de suspension.</small></div></div>
     <div class="lcombo"><div class="ics"><span class="mc carton-b"></span></div><div class="lt"><b>Blessures</b><small>Un joueur utilisé à chaque temps fort s’essouffle (pastille orange). Le rejouer alors peut le blesser. Un temps fort sans lui et il récupère. L’infirmerie réduit le risque.</small></div></div>
@@ -872,7 +919,7 @@ function detailCarteMatch(c) {
   const T = TYPES[c.t], j = C.effectif[c.ji];
   if (T.consigne) return infoBulle(ICT[c.t], T.nom, T.txt + '.');
   const att = enAttaque(), utile = T.att === att;
-  const { v, notes } = utile ? valeurEnMatch(c, att, compteTypes([...S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), c])) : { v: c.val, notes: [] };
+  const L = [...S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), c], { v, notes } = utile ? valeurEnMatch(c, att, compteTypes(L), L) : { v: c.val, notes: [] };
   const R = RARETES[c.r], base = `Base ${T.base}, ${j ? `${j.nom} +${j.note}${estCadre(j) ? ' (+1 cadre)' : ''}, ` : ''}${R.nom.toLowerCase()} +${R.bonus}${c.niv > 1 ? `, niveau ${c.niv} +${2 * (c.niv - 1)}` : ''}${c.sp && SPECIAUX[c.t].plus ? `, ${SPECIAUX[c.t].nom} +${SPECIAUX[c.t].plus}` : ''} = ${c.val}.`;
   const ici = !utile ? `Ne sert pas ${att ? 'en attaque' : 'en défense'} : elle reste en main.` : v === c.val ? 'Ici, elle vaut sa valeur normale.' : `Ici, elle vaut <b>${v}</b>${notes && notes.length ? ` : ${notes.join(', ')}` : ''}.`;
   infoBulle(ICT[c.t], `${T.nom}${c.sp ? ` · ${SPECIAUX[c.t].nom}` : ''}`, `${base}<br>${ici}`);

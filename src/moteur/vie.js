@@ -51,3 +51,63 @@ function vieillir() {
   });
   return retraites;
 }
+// =====================================================================
+// TRAITS : à peu près un joueur sur deux a un trait qui change la valeur de ses cartes selon la situation.
+// Tiré une fois pour toutes de son nom (les anciennes sauvegardes en reçoivent aussi), affiché sur sa fiche.
+// =====================================================================
+const TRAITS = {
+  renard: { nom: 'Renard des surfaces', ic: 'renard', txt: 'Ses Têtes et Frappes +3 si l’action a un Centre', postes: ['Buteur', 'Dribbleur'] },
+  mule: { nom: 'Frappe de mule', ic: 'canonnier', txt: 'Ses Frappes +4 quand tu es mené', postes: ['Buteur', 'Meneur', 'Dribbleur'] },
+  cpa: { nom: 'Spécialiste des coups de pied arrêtés', court: 'Spécialiste CPA', ic: 'ballon', txt: 'Ses cartes +4 sur coup franc et corner. C’est lui qui tire les coups francs', postes: ['Meneur', 'Ailier', 'Latéral', 'Milieu'] },
+  fleche: { nom: 'Flèche', ic: 'fusee', txt: 'Ses Courses +4 en contre-attaque', postes: ['Ailier', 'Latéral', 'Dribbleur'] },
+  moteur: { nom: 'Moteur', ic: 'prepa', txt: 'Ses cartes +2 en 2e mi-temps', postes: ['Milieu', 'Latéral', 'Ailier'] },
+  metronome: { nom: 'Métronome', ic: 'meneur', txt: 'Ses Passes +3 si l’action compte au moins 2 Passes', postes: ['Milieu', 'Meneur'] },
+  patron: { nom: 'Patron de la défense', ic: 'capitaine', txt: '+2 aux autres cartes de défense jouées avec lui', postes: ['Défenseur'] },
+  chat: { nom: 'Chat', ic: 'gardien', txt: 'Zone verte plus large quand il plonge sur un tir adverse', postes: ['Gardien'] },
+  briscard: { nom: 'Vieux briscard', ic: 'medaille', txt: 'Ses cartes +3 dans les 2 derniers temps forts si l’écart est d’un but ou moins', postes: null }
+};
+function traitDe(j) {
+  if (!j) return null;
+  if (j.tr === undefined) {
+    const h = hacher((j.nom || '') + '·trait'), pool = Object.keys(TRAITS).filter(k => (TRAITS[k].postes ? TRAITS[k].postes.includes(j.p) : (j.age || 0) >= 30));
+    j.tr = h % 100 < 45 && pool.length ? pool[(h >>> 8) % pool.length] : null;
+  }
+  return j.tr;
+}
+const nomTrait = k => (TRAITS[k] ? TRAITS[k].court || TRAITS[k].nom : '');
+// bonus du trait d'un joueur sur une carte, dans le temps fort en cours
+function bonusTrait(c, att, n, cartes) {
+  const non = { b: 0 };
+  if (!S || S.tuto || S.comp === 'direct' || S.auto) return non;
+  const j = C.effectif[c.ji], k = traitDe(j);
+  const L = cartes || [];
+  // le patron : ses partenaires de défense en profitent (il faut qu'il soit dans l'action, pas sa propre carte)
+  if (!att && L.some(x => x !== c && x.ji !== c.ji && TYPES[x.t] && !TYPES[x.t].att && traitDe(C.effectif[x.ji]) === 'patron')) return { b: 2, note: 'patron +2' };
+  if (!k) return non;
+  const T = TRAITS[k], ecart = Math.abs(S.score.p - S.score.ia), N = n || {};
+  const b = k === 'renard' ? (att && (c.t === 'tete' || c.t === 'frappe') && (N.centre || 0) > 0 ? 3 : 0)
+    : k === 'mule' ? (c.t === 'frappe' && S.score.p < S.score.ia ? 4 : 0)
+    : k === 'cpa' ? (att && (S.type === 'cf' || S.type === 'corner') ? 4 : 0)
+    : k === 'fleche' ? (c.t === 'course' && att && S.contreDispo ? 4 : 0)
+    : k === 'moteur' ? (S.tf >= NB_TF / 2 ? 2 : 0)
+    : k === 'metronome' ? (c.t === 'passe' && (N.passe || 0) >= 2 ? 3 : 0)
+    : k === 'briscard' ? (S.tf >= NB_TF - 2 && ecart <= 1 ? 3 : 0) : 0;
+  return b ? { b, note: `${(T.court || T.nom).toLowerCase()} +${b}` } : non;
+}
+// le gardien titulaire (le mieux noté des gardiens disponibles)
+function gardienTitulaire() {
+  const L = (C.effectif || []).map((j, i) => ({ j, i })).filter(o => o.j.p === 'Gardien' && !o.j.parti && !o.j.vendu && !o.j.susp);
+  return L.sort((a, b) => (b.j.note || 0) - (a.j.note || 0))[0] || null;
+}
+// au moins 5 joueurs à trait dans l'effectif (nouvelle carrière, ancienne sauvegarde) : sinon la nouveauté passerait inaperçue
+function repartirTraits(effectif) {
+  const L = (effectif || []).filter(j => !j.parti && !j.vendu);
+  L.forEach(j => traitDe(j));
+  let n = L.filter(j => j.tr).length;
+  const sans = L.filter(j => !j.tr).map(j => ({ j, h: hacher((j.nom || '') + '·trait') })).sort((a, b) => a.h % 100 - b.h % 100);
+  for (const { j, h } of sans) {
+    if (n >= 5) break;
+    const pool = Object.keys(TRAITS).filter(k => (TRAITS[k].postes ? TRAITS[k].postes.includes(j.p) : (j.age || 0) >= 30));
+    if (pool.length) { j.tr = pool[(h >>> 8) % pool.length]; n++; }
+  }
+}

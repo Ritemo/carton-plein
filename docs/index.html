@@ -1398,6 +1398,30 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .pa-l>div{display:flex;flex-direction:column;gap:2px;min-width:0}.pa-l small{font-size:12px;opacity:.85}
 .pa-tr{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.pa-tr .chip{font-size:11px}
 .pa-adj{margin-top:6px;font-size:13px}
+/* v75 : moments du match, traits, corners, coups francs */
+.effets-actifs.moments .chip.moment{background:linear-gradient(#1f8a55,#0f5a37)}
+.effets-actifs.moments .chip.rouge{background:linear-gradient(#a33a3a,#6a1f24);color:#fff}
+.effets-actifs.moments .chip.vert{background:linear-gradient(#1f8a55,#0f5a37);color:#fff}
+.corner-zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0}
+.cz{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:2px solid #000;background:#2a1f5c;color:#fff;font:inherit;text-align:center;min-height:44px;transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+.cz:active{transform:scale(.97)}
+.cz b{font-size:14px;line-height:1.1}
+.cz small{font-size:11px;line-height:1.15;opacity:.9}
+.cz .cz-main{color:var(--jaune);opacity:1}
+.cz-ics{display:flex;gap:2px}.cz-ics img{width:22px;height:22px}
+.cz-def{display:block;width:86%;height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:3px}
+.cz-def i{display:block;height:100%;background:#ff6b5b}
+.cz .cz-p{opacity:.75}
+.mur-cf{position:absolute;z-index:2;left:50%;bottom:9%;width:54%;display:flex;justify-content:center;gap:0;transform:translate(-50%,0);pointer-events:none}
+.mur-cf span{width:27%;aspect-ratio:2/3;margin:0 -2.5%}
+.mur-cf span svg{width:100%;height:100%;overflow:visible}
+.fj-trait{display:flex;gap:8px;align-items:flex-start;background:rgba(255,216,77,.12);border:2px solid var(--jaune);border-radius:12px;padding:8px 10px;margin:8px 0;text-align:left;font-size:14px}
+.fj-trait img{width:26px;height:26px;flex-shrink:0}
+.tag.trait{background:rgba(255,216,77,.18);color:var(--jaune)}
+.trait-l{display:flex;align-items:center;gap:4px;color:var(--jaune);line-height:1.2}
+.trait-l img{width:16px;height:16px;flex-shrink:0}
+.effets-actifs.moments{gap:4px}
+.effets-actifs.moments .chip{font:inherit;font-size:11.5px;font-weight:700;padding:2px 8px 2px 3px;color:#fff}
 
 </style>
 </head>
@@ -1502,7 +1526,10 @@ const COMBOS_ATT = [
   { id: 'ct', nom: 'Centre-Tête', mult: 3, req: { centre: 1, tete: 1 }, txt: 'Centre + Tête', ics: ['centre', 'tete'] },
   { id: 'solo', nom: 'Solo', mult: 2.5, req: { dribble: 2, frappe: 1 }, txt: '2 Dribbles + Frappe', ics: ['dribble', 'dribble', 'frappe'] },
   { id: 'contre', nom: 'Contre-attaque', mult: 2, req: { passe: 1, course: 1, frappe: 1 }, txt: 'Passe + Course + Frappe', ics: ['passe', 'course', 'frappe'] },
+  { id: 'jeulong', nom: 'Jeu long', mult: 2.25, req: { passe: 1, course: 1, centre: 1 }, txt: 'Passe + Course + Centre', ics: ['passe', 'course', 'centre'] },
   { id: 'debord', nom: 'Débordement', mult: 2, req: { course: 1, centre: 1 }, txt: 'Course + Centre', ics: ['course', 'centre'] },
+  { id: 'retrait', nom: 'Centre en retrait', mult: 2, req: { centre: 1, frappe: 1 }, txt: 'Centre + Frappe', ics: ['centre', 'frappe'] },
+  { id: 'profondeur', nom: 'Jeu en profondeur', mult: 1.75, req: { passe: 1, course: 1 }, txt: 'Passe + Course', ics: ['passe', 'course'] },
   { id: 'percee', nom: 'Percée', mult: 1.75, req: { dribble: 1, frappe: 1 }, txt: 'Dribble + Frappe', ics: ['dribble', 'frappe'] },
   { id: 'unedeux', nom: 'Une-deux', mult: 1.5, req: { passe: 2 }, txt: '2 Passes', ics: ['passe', 'passe'] },
   { id: 'simple', nom: 'Action simple', mult: 1, req: {}, txt: 'N’importe quelles cartes', ics: ['ballon'] }
@@ -1515,6 +1542,8 @@ const COMBOS_DEF = [
   { id: 'recup', nom: 'Récupération', mult: 1.75, req: { interception: 1, tacle: 1 }, txt: 'Interception + Tacle', ics: ['interception', 'tacle'] },
   { id: 'sortie', nom: 'Sortie du gardien', mult: 1.5, req: { gardien: 1, interception: 1 }, txt: 'Gardien + Interception', ics: ['gardien', 'interception'] },
   { id: 'serre', nom: 'Marquage serré', mult: 1.5, req: { marquage: 1, tacle: 1 }, txt: 'Marquage + Tacle', ics: ['marquage', 'tacle'] },
+  { id: 'zone', nom: 'Défense de zone', mult: 1.5, req: { marquage: 1, interception: 1 }, txt: 'Marquage + Interception', ics: ['marquage', 'interception'] },
+  { id: 'adeux', nom: 'Prise à deux', mult: 1.5, req: { tacle: 2 }, txt: '2 Tacles', ics: ['tacle', 'tacle'] },
   { id: 'bloc', nom: 'Bloc', mult: 1.25, req: {}, min: 2, repli: true, txt: '2 cartes de défense quelconques', ics: ['tacle', 'interception'] },
   { id: 'intervention', nom: 'Intervention', mult: 1, req: {}, min: 1, repli: true, txt: '1 carte de défense', ics: ['tacle'] }
 ];
@@ -1534,7 +1563,7 @@ const ficheAmeliorable = k => !k.repli && k.id !== 'cf';
 const fichesOuvertes = () => tousCombos().filter(k => ficheAmeliorable(k) && ((C.niveaux[k.id] || 1) < NIV_MAX));
 function monterFiche(id) { const k = comboPar(id); if (!k || !ficheAmeliorable(k)) return false; const n = C.niveaux[id] || 1; if (n >= NIV_MAX) return false; C.niveaux[id] = n + 1; return true; }
 const multEffectif = k => k.mult + (ficheAmeliorable(k) ? 0.5 * (((typeof C !== 'undefined' && C && C.niveaux && C.niveaux[k.id]) || 1) - 1) : 0);
-const LECTURE = { interception: ['tiki', 'unedeux', 'contre'], marquage: ['ct', 'debord'], tacle: ['solo', 'percee'] };
+const LECTURE = { interception: ['tiki', 'unedeux', 'contre', 'profondeur', 'jeulong'], marquage: ['ct', 'debord', 'retrait'], tacle: ['solo', 'percee'] };
 const tousCombos = () => COMBOS_ATT.concat(COMBOS_DEF);
 const comboPar = id => tousCombos().find(k => k.id === id);
 
@@ -1651,6 +1680,8 @@ function migrer(c) { // sauvegardes de la v7 et de la v8
     C = av3; c.derbyV60 = true; c.nouveautesV60 = true;
   }
   if (!c.vuV69) { c.vuV69 = true; c.nouveautesV69 = true; }
+  if (!c.vuV75) { c.vuV75 = true; c.nouveautesV75 = true; }
+  if (!c.traitsV75) { c.traitsV75 = true; repartirTraits(c.effectif); }
   C = av;
   c.v = 10; return c;
 }
@@ -1690,9 +1721,10 @@ function nouvelleCarte(t, ji, r) {
 }
 function nouvelleCarriere(clubId) {
   const pays = clubPar(clubId).pays;
-  C = { v: 2, pays, club: clubId, saison: 1, div: 3, journee: 0, nid: 0, pieces: 40, stars: ['capitaine'], niveaux: {}, effectif: [], cartes: [], journal: [], palmares: [], trophees: [], vus: {}, rival: null, boutique: null, divisions: {}, coupes: {}, qualifEurope: null };
+  C = { v: 2, vuV69: true, vuV75: true, pays, club: clubId, saison: 1, div: 3, journee: 0, nid: 0, pieces: 40, stars: ['capitaine'], niveaux: {}, effectif: [], cartes: [], journal: [], palmares: [], trophees: [], vus: {}, rival: null, boutique: null, divisions: {}, coupes: {}, qualifEurope: null };
   GABARIT.forEach(g => C.effectif.push({ nom: nomJoueur(), p: g.p, l: g.l, k: g.k, note: rnd(3), buts: 0, matchs: 0 }));
   C.effectif.forEach((j, i) => initJoueur(j, i));
+  repartirTraits(C.effectif); C.traitsV75 = true;
   GABARIT.forEach((g, ji) => g.c.forEach(t => C.cartes.push(nouvelleCarte(t, ji, estConsigne(t) ? 'rare' : 'commune'))));
   // deux cartes rares pour démarrer
   melanger(C.cartes.filter(c => TYPES[c.t].att)).slice(0, 2).forEach(c => (c.r = 'rare'));
@@ -2150,6 +2182,7 @@ function preparerTF() {
   const i = Math.floor(S.tf / 2), f = facteurAdversaire(S.opp), st = S.style;
   S.minute = Math.round(8 + S.tf * 14 + rnd(6));
   S.type = tirerTypeTF(S.tf);
+  S.cornerZone = null; S.cornerDef = null; S.cornerCouvert = false; S.geste = null;
   if (enAttaque()) {
     // coup franc : 2 cartes et un combo fixe, il ne profite pas des fiches ni des grosses combinaisons ;
     // son mur suit donc la difficulté moins vite (f^0,65 au lieu de f : en Ligue 1, une vraie occasion, un but avec une bonne Frappe), sinon il devient impossible en Ligue 1
@@ -2157,12 +2190,15 @@ function preparerTF() {
     if (st === 'bloc') m *= 1.1; if (st === 'contre') m *= 0.9;
     S.cible = Math.round(m); S.intention = null;
   } else {
-    const pool = S.ombre && S.ombre.intentions ? [pickPoids(S.ombre.intentions)] : st === 'possession' ? ['tiki', 'unedeux', 'contre', 'unedeux', 'ct'] : st === 'aerien' ? ['ct', 'ct', 'debord', 'ct', 'contre'] : ['unedeux', 'contre', 'solo', 'ct', 'tiki', 'debord', 'percee'];
+    const pool = S.ombre && S.ombre.intentions ? [pickPoids(S.ombre.intentions)] : st === 'possession' ? ['tiki', 'unedeux', 'contre', 'unedeux', 'ct', 'profondeur'] : st === 'aerien' ? ['ct', 'ct', 'debord', 'ct', 'contre', 'jeulong'] : ['unedeux', 'contre', 'solo', 'ct', 'tiki', 'debord', 'percee', 'profondeur', 'retrait'];
     S.intention = pick(pool);
     let m = (100 - i * 10 + rnd(17) - 8) * f;
     if (st === 'feu') m *= 1.1; if (st === 'bloc') m *= 0.9; if (st === 'contre') m *= 1.15;
     S.cible = Math.round(m);
   }
+  // v75 : les moments du match, les traits et les nouvelles combinaisons rendent les cartes plus fortes quand on les joue bien ;
+  // en échange, murs et attaques adverses montent un peu (mesuré sur 300 matchs : on retrouve les taux de la v74)
+  if (!S.auto && !S.tuto && S.comp !== 'direct') S.cible = Math.round(S.cible * (enAttaque() ? 1.05 : 1.06));
   if (S.actif.cible !== 1) S.cible = Math.round(S.cible * S.actif.cible);
   if (S.rougeAdv) S.cible = Math.round(S.cible * 0.85);
   S.adv = S.type === 'penalty' || S.tuto === 1 || S.comp === 'direct' ? [] : choisirCartesAdv();
@@ -2174,16 +2210,36 @@ function preparerTF() {
   if (S.tf === NB_TF / 2) piocher();
   if (typeof afficherMatch === 'function' && !S.auto) afficherMatch();
 }
+// =====================================================================
+// MOMENTS DU MATCH : la même carte ne vaut pas pareil à la 8e et à la 85e minute.
+// Contre-attaque après une défense réussie, score en 2e mi-temps, gabarit et style adverses.
+// =====================================================================
+const MOMENTS = [
+  { id: 'debut', court: 'début', ic: 'sablier', txt: 'Début de match : Passes +2', chip: 'Début : Passes +2', types: { passe: 2 }, actif: () => S.tf === 0 },
+  { id: 'contre', court: 'contre', ic: 'eclair', txt: 'Contre-attaque : Courses +4', chip: 'Contre : Courses +4', types: { course: 4 }, actif: () => enAttaque() && !!S.contreDispo },
+  { id: 'mene', court: 'mené', ic: 'feu', txt: 'Mené en 2e mi-temps : Frappes +4', chip: 'Mené : Frappes +4', types: { frappe: 4 }, actif: () => S.tf >= NB_TF / 2 && S.score.p < S.score.ia },
+  { id: 'devant', court: 'on tient', ic: 'bouclier', txt: 'Devant en 2e mi-temps : Marquages +3', chip: 'Devant : Marquages +3', types: { marquage: 3 }, actif: () => S.tf >= NB_TF / 2 && S.score.p > S.score.ia },
+  { id: 'lourds', court: 'défense lourde', ic: 'dribble', txt: 'Défense lourde en face : Dribbles +3', chip: 'Lourds : Dribbles +3', types: { dribble: 3 }, actif: () => S.style === 'physique' },
+  { id: 'gabarit', court: 'petits gabarits', ic: 'tete', txt: 'Petits gabarits en face : Têtes +3', chip: 'Petits : Têtes +3', types: { tete: 3 }, actif: () => S.style === 'possession' },
+  { id: 'airs', court: 'jeu aérien', ic: 'tete', txt: 'Ils dominent dans les airs : Têtes −3', chip: 'Grands : Têtes −3', types: { tete: -3 }, actif: () => S.style === 'aerien' }
+];
+const momentsActifs = () => (S && !S.tuto && S.comp !== 'direct' && !S.auto ? MOMENTS.filter(m => m.actif()) : []);
+// ceux qui concernent le côté qui joue (attaque ou défense), pour les afficher
+const momentsDuCote = att => momentsActifs().filter(m => Object.keys(m.types).some(t => !!TYPES[t].att === att));
 function compteTypes(cartes) {
   const n = {};
   cartes.forEach(c => { const sp = c.sp && SPECIAUX[c.t].compte; if (sp) Object.entries(sp).forEach(([t, q]) => (n[t] = (n[t] || 0) + q)); else n[c.t] = (n[c.t] || 0) + 1; });
   return n;
 }
 // valeur d'une carte dans ce temps fort : météo, stars, cartes adverses, lecture...
-function valeurEnMatch(c, att, n) {
+function valeurEnMatch(c, att, n, cartes) {
     let v = c.val; const notes = [];
     const mm = METEOS[S.meteo].mod[c.t]; if (mm) { v += mm; notes.push((mm > 0 ? '+' : '') + mm + ' météo'); }
-    if (att && S.type === 'corner' && (c.t === 'centre' || c.t === 'tete')) { v *= 2; notes.push('corner ×2'); }
+    // le moment du match (contre-attaque, score, minute, gabarit adverse)
+    momentsActifs().forEach(m => { const b = m.types[c.t]; if (b) { v = Math.max(0, v + b); notes.push(`${m.court} ${b > 0 ? '+' : ''}${b}`); } });
+    // le trait du joueur (renard, flèche, métronome...)
+    const tr = bonusTrait(c, att, n, cartes); if (tr.b) { v = Math.max(0, v + tr.b); notes.push(tr.note); }
+    if (att && S.type === 'corner' && (S.cornerZone || !cornerInteractif()) && zoneCorner().types.includes(c.t)) { v *= 2; notes.push('corner ×2'); }
     if (c.t === 'tete' && aStar('renard')) { v += 8; notes.push('Renard +8'); }
     if (c.t === 'frappe' && aStar('canonnier')) { v += 5; notes.push('Canonnier +5'); }
     if (c.t === 'course' && aStar('ailier') && (n.centre || 0) > 0) { v += 10; notes.push('Ailier +10'); }
@@ -2211,7 +2267,7 @@ function calcul(cartes) {
   let combo;
   // la meilleure combinaison réalisée, fiche comprise
   combo = (att ? COMBOS_ATT : COMBOS_DEF).filter(k => comboRealise(k, n, valides.length)).sort((a, b) => multEffectif(b) - multEffectif(a))[0] || (att ? COMBOS_ATT[COMBOS_ATT.length - 1] : COMBOS_DEF[COMBOS_DEF.length - 1]);
-  const pts = valides.map(c => valeurEnMatch(c, att, n));
+  const pts = valides.map(c => valeurEnMatch(c, att, n, valides));
   if (att && S.type === 'cf') combo = { id: 'cf', nom: 'Coup franc', mult: 3 };
   const niv = ficheAmeliorable(combo) ? Math.min(NIV_MAX, C.niveaux[combo.id] || 1) : 1;
   let mult = combo.mult + 0.5 * (niv - 1); const bonusMult = [];
@@ -2249,6 +2305,7 @@ function calcul(cartes) {
   let total = valides.length ? Math.round(somme * mult) : 0;
   if (aStar('supporters') && S.dom && valides.length) { total = Math.round(total * 1.1); bonusMult.push('Supporters +10 %'); }
   if (S.actif && S.actif.mult !== 1 && valides.length) { total = Math.round(total * S.actif.mult); bonusMult.push(`Contre-pied ×${fmt(S.actif.mult)}`); }
+  if (att && S.type === 'corner' && S.cornerCouvert && valides.length) { total = Math.round(total * 0.75); bonusMult.push('Zone attendue −25 %'); }
   const futur = consignes.map(c => c.t).filter(t => ['contrepied', 'pressing', 'appel', 'relance'].includes(t));
   return { pts, combo, niv, plus, mult, bonusMult, somme, total, valides, couleur, consignes, futur };
 }
@@ -2361,7 +2418,9 @@ function issue(r) {
 function buteurDe(r) {
   const att = r.valides.filter(c => TYPES[c.t].att);
   // Centre-Tête : c'est la tête qui marque, même si le centre vient d'une Frappe enroulée
-  const pref = (r.combo && r.combo.id === 'ct' && att.find(c => c.t === 'tete')) || att.find(c => c.t === 'frappe' || c.t === 'tete') || att.sort((a, b) => b.val - a.val)[0];
+  // coup franc : le spécialiste des coups de pied arrêtés le tire, s'il est dans l'action
+  const cpa = S && S.type === 'cf' && att.find(c => traitDe(C.effectif[c.ji]) === 'cpa');
+  const pref = cpa || (r.combo && r.combo.id === 'ct' && att.find(c => c.t === 'tete')) || att.find(c => c.t === 'frappe' || c.t === 'tete') || att.sort((a, b) => b.val - a.val)[0];
   return pref ? pref.ji : 10;
 }
 function finTempsFort(type, r, tir) {
@@ -2375,6 +2434,8 @@ function finTempsFort(type, r, tir) {
     S.combosDef = S.combosDef || {}; S.combosDef[r.combo.id] = (S.combosDef[r.combo.id] || 0) + 1;
     const [id, n] = Object.entries(S.combosDef).sort((a, b) => b[1] - a[1])[0]; S.favoriDef = { id, n };
   }
+  // une défense réussie lance la contre-attaque : au temps fort suivant, les Courses valent plus
+  S.contreDispo = !enAttaque() && (type === 'stoppe' || (type === 'tirAdverse' && !!tir && !tir.marque));
   // statistiques pour le défi et les objectifs
   if (r && r.couleur) { S.stats.trios++; if (r.couleur.n === 4) S.stats.cartons++; }
   const reussi = type === 'but' || type === 'stoppe' || (type === 'occasion' && tir && tir.marque) || (type === 'tirAdverse' && tir && !tir.marque);
@@ -2404,10 +2465,52 @@ const METEOS = {
 const TF_SPECIAUX = {
   normal: null,
   cf: { nom: 'Coup franc', txt: '2 cartes maximum, combo ×3. Une Frappe dedans : +1 au combo.', max: 2 },
-  corner: { nom: 'Corner', txt: 'Les Centres et les Têtes valent double.' },
+  corner: { nom: 'Corner', txt: 'Choisis ta zone : les cartes qui y vont valent double.' },
   eclair: { nom: 'Contre éclair', txt: '3 cartes maximum, mais +1 au multiplicateur.', max: 3 },
   penalty: { nom: 'Penalty adverse', txt: 'Choisis ton côté. Sacrifie un Gardien pour couvrir deux côtés.' }
 };
+// ---------- Corners : tu choisis la zone, leur défense en couvre une ----------
+const ZONES_CORNER = {
+  premier: { nom: 'Premier poteau', ou: 'au premier poteau', txt: 'Centres et Courses ×2', types: ['centre', 'course'] },
+  penalty: { nom: 'Point de penalty', ou: 'au point de penalty', txt: 'Centres et Têtes ×2', types: ['centre', 'tete'] },
+  retrait: { nom: 'En retrait', ou: 'en retrait', txt: 'Passes et Frappes ×2', types: ['passe', 'frappe'] }
+};
+const zoneCorner = () => ZONES_CORNER[(S && S.cornerZone) || 'penalty'];
+// chaque club défend les corners à sa façon (profil fixe, tiré de son nom)
+function profilCorner(id) {
+  const h = hacher(String(id) + '·corner'), Z = Object.keys(ZONES_CORNER), fav = Z[h % 3], part = 0.45 + ((h >>> 4) % 16) / 100;
+  const p = {}; Z.forEach(z => (p[z] = z === fav ? part : (1 - part) / 2));
+  return { fav, p };
+}
+const cornerInteractif = () => !!(S && S.type === 'corner' && enAttaque() && !S.auto && !S.tuto && S.comp !== 'direct');
+function choisirZoneCorner(z) {
+  if (!ZONES_CORNER[z]) return;
+  const P = profilCorner(S.opp).p, x = hasard(); let a = 0, def = 'penalty';
+  for (const k of Object.keys(P)) { a += P[k]; if (x < a) { def = k; break; } }
+  S.cornerZone = z; S.cornerDef = def; S.cornerCouvert = def === z;
+}
+// ---------- Coups francs : un mur qui saute (ou pas), un gardien qui plonge ----------
+const GESTES_CF = {
+  enroule: { nom: 'Par-dessus', vert: 1.1, txt: 'En haut. Contré si le mur saute', zones: 'H' },
+  rase: { nom: 'Sous le mur', vert: 1, txt: 'À ras de terre. Passe si le mur saute', zones: 'B' },
+  puissant: { nom: 'Côté gardien', vert: 0.72, txt: 'Partout, en force. Le mur ne gêne pas' }
+};
+const profilMur = id => 0.3 + (hacher(String(id) + '·mur') % 46) / 100;
+function issueCoupFranc(zone, qualite, gkChoix, geste, saute, faible) {
+  const gk = gkChoix || pick(['G', 'C', 'D']), devine = zone[1] === gk;
+  if (qualite === 'rouge') return { gk, devine, marque: false, horsCadre: true, saute };
+  if (geste === 'rase') {
+    if (!saute && hasard() < 0.7) return { gk, devine, marque: false, contre: true, saute };
+    const marque = saute ? (qualite === 'vert' ? !devine || hasard() < 0.65 : !devine ? hasard() < 0.85 : hasard() < 0.2) : issueFrappe(zone, qualite, gk, { geste: 'place', faible }).marque;
+    return { gk, devine, marque, saute };
+  }
+  if (geste === 'enroule') {
+    if (saute && hasard() < 0.4) return { gk, devine, marque: false, contre: true, saute };
+    return { ...issueFrappe(zone, qualite, gk, { geste: 'place', faible }), saute };
+  }
+  if (hasard() < 0.22) return { gk, devine, marque: false, contre: true, saute };
+  return { ...issueFrappe(zone, qualite, gk, { geste: 'puissant', faible }), saute };
+}
 function tirerTypeTF(tf) {
   if (tf === 0 || (S && (S.tuto === 1 || S.comp === 'direct'))) return 'normal';
   if (tf % 2 === 0) { const x = rnd(100); return x < 58 ? 'normal' : x < 74 ? 'cf' : x < 90 ? 'corner' : 'eclair'; }
@@ -3074,7 +3177,7 @@ function recruter(id) {
   const o = M.liste.find(x => x.id === id); if (!o || C.pieces < o.prix) return null;
   C.pieces -= o.prix;
   const ji = C.effectif.length;
-  C.effectif.push({ nom: o.nom, p: o.p, l: o.l, k: o.k || pick(Object.keys(COULEURS)), note: o.q - 1, buts: 0, matchs: 0, recrue: true, pays: o.pays, age: o.age }); initJoueur(C.effectif[C.effectif.length - 1], C.effectif.length - 1);
+  C.effectif.push({ nom: o.nom, p: o.p, l: o.l, k: o.k || pick(Object.keys(COULEURS)), note: o.q - 1, buts: 0, matchs: 0, recrue: true, pays: o.pays, age: o.age, tr: traitDe(o) }); initJoueur(C.effectif[C.effectif.length - 1], C.effectif.length - 1);
   const r = RAR_POT[o.q], cartes = o.c.map(t => { const c = nouvelleCarte(t, ji, r); c.niv = Math.min(RARETES[r].max, o.q <= 2 ? 2 : 1); return c; });
   cartes.forEach(c => C.cartes.push(c));
   M.liste = M.liste.filter(x => x.id !== id);
@@ -3543,6 +3646,7 @@ function bonusTireur(ji) {
   const notes = []; let v = 0;
   const n = Math.round((j.note - 5) * 1.2); if (n) { v += n; notes.push(`note ${n > 0 ? '+' : ''}${n}`); }
   if (C.cartes.some(c => c.ji === ji && c.t === 'frappe' && (c.r === 'epique' || c.r === 'legendaire'))) { v += 3; notes.push('tireur d’élite +3'); }
+  if (S.type === 'cf' && traitDe(j) === 'cpa') { v += 6; notes.push('spécialiste des coups francs +6'); }
   if (S.disc && (S.disc.charge[ji] || 0) >= CH_ALERTE) { v -= 4; notes.push('fatigué −4'); }
   const serre = S.tf >= NB_TF - 2 && Math.abs(S.score.p - S.score.ia) <= 1, finale = S.info && S.info.tour === 'Finale';
   if ((serre || finale) && !estCadre(j)) { v -= 3; notes.push(finale ? 'pression de la finale −3' : 'pression de la fin de match −3'); }
@@ -3690,6 +3794,66 @@ function vieillir() {
     retraites.push({ ancien, nouveau: nv, p: j.p, buts: j.buts0 || 0, matchs: j.matchs0 || 0 });
   });
   return retraites;
+}
+// =====================================================================
+// TRAITS : à peu près un joueur sur deux a un trait qui change la valeur de ses cartes selon la situation.
+// Tiré une fois pour toutes de son nom (les anciennes sauvegardes en reçoivent aussi), affiché sur sa fiche.
+// =====================================================================
+const TRAITS = {
+  renard: { nom: 'Renard des surfaces', ic: 'renard', txt: 'Ses Têtes et Frappes +3 si l’action a un Centre', postes: ['Buteur', 'Dribbleur'] },
+  mule: { nom: 'Frappe de mule', ic: 'canonnier', txt: 'Ses Frappes +4 quand tu es mené', postes: ['Buteur', 'Meneur', 'Dribbleur'] },
+  cpa: { nom: 'Spécialiste des coups de pied arrêtés', court: 'Spécialiste CPA', ic: 'ballon', txt: 'Ses cartes +4 sur coup franc et corner. C’est lui qui tire les coups francs', postes: ['Meneur', 'Ailier', 'Latéral', 'Milieu'] },
+  fleche: { nom: 'Flèche', ic: 'fusee', txt: 'Ses Courses +4 en contre-attaque', postes: ['Ailier', 'Latéral', 'Dribbleur'] },
+  moteur: { nom: 'Moteur', ic: 'prepa', txt: 'Ses cartes +2 en 2e mi-temps', postes: ['Milieu', 'Latéral', 'Ailier'] },
+  metronome: { nom: 'Métronome', ic: 'meneur', txt: 'Ses Passes +3 si l’action compte au moins 2 Passes', postes: ['Milieu', 'Meneur'] },
+  patron: { nom: 'Patron de la défense', ic: 'capitaine', txt: '+2 aux autres cartes de défense jouées avec lui', postes: ['Défenseur'] },
+  chat: { nom: 'Chat', ic: 'gardien', txt: 'Zone verte plus large quand il plonge sur un tir adverse', postes: ['Gardien'] },
+  briscard: { nom: 'Vieux briscard', ic: 'medaille', txt: 'Ses cartes +3 dans les 2 derniers temps forts si l’écart est d’un but ou moins', postes: null }
+};
+function traitDe(j) {
+  if (!j) return null;
+  if (j.tr === undefined) {
+    const h = hacher((j.nom || '') + '·trait'), pool = Object.keys(TRAITS).filter(k => (TRAITS[k].postes ? TRAITS[k].postes.includes(j.p) : (j.age || 0) >= 30));
+    j.tr = h % 100 < 45 && pool.length ? pool[(h >>> 8) % pool.length] : null;
+  }
+  return j.tr;
+}
+const nomTrait = k => (TRAITS[k] ? TRAITS[k].court || TRAITS[k].nom : '');
+// bonus du trait d'un joueur sur une carte, dans le temps fort en cours
+function bonusTrait(c, att, n, cartes) {
+  const non = { b: 0 };
+  if (!S || S.tuto || S.comp === 'direct' || S.auto) return non;
+  const j = C.effectif[c.ji], k = traitDe(j);
+  const L = cartes || [];
+  // le patron : ses partenaires de défense en profitent (il faut qu'il soit dans l'action, pas sa propre carte)
+  if (!att && L.some(x => x !== c && x.ji !== c.ji && TYPES[x.t] && !TYPES[x.t].att && traitDe(C.effectif[x.ji]) === 'patron')) return { b: 2, note: 'patron +2' };
+  if (!k) return non;
+  const T = TRAITS[k], ecart = Math.abs(S.score.p - S.score.ia), N = n || {};
+  const b = k === 'renard' ? (att && (c.t === 'tete' || c.t === 'frappe') && (N.centre || 0) > 0 ? 3 : 0)
+    : k === 'mule' ? (c.t === 'frappe' && S.score.p < S.score.ia ? 4 : 0)
+    : k === 'cpa' ? (att && (S.type === 'cf' || S.type === 'corner') ? 4 : 0)
+    : k === 'fleche' ? (c.t === 'course' && att && S.contreDispo ? 4 : 0)
+    : k === 'moteur' ? (S.tf >= NB_TF / 2 ? 2 : 0)
+    : k === 'metronome' ? (c.t === 'passe' && (N.passe || 0) >= 2 ? 3 : 0)
+    : k === 'briscard' ? (S.tf >= NB_TF - 2 && ecart <= 1 ? 3 : 0) : 0;
+  return b ? { b, note: `${(T.court || T.nom).toLowerCase()} +${b}` } : non;
+}
+// le gardien titulaire (le mieux noté des gardiens disponibles)
+function gardienTitulaire() {
+  const L = (C.effectif || []).map((j, i) => ({ j, i })).filter(o => o.j.p === 'Gardien' && !o.j.parti && !o.j.vendu && !o.j.susp);
+  return L.sort((a, b) => (b.j.note || 0) - (a.j.note || 0))[0] || null;
+}
+// au moins 5 joueurs à trait dans l'effectif (nouvelle carrière, ancienne sauvegarde) : sinon la nouveauté passerait inaperçue
+function repartirTraits(effectif) {
+  const L = (effectif || []).filter(j => !j.parti && !j.vendu);
+  L.forEach(j => traitDe(j));
+  let n = L.filter(j => j.tr).length;
+  const sans = L.filter(j => !j.tr).map(j => ({ j, h: hacher((j.nom || '') + '·trait') })).sort((a, b) => a.h % 100 - b.h % 100);
+  for (const { j, h } of sans) {
+    if (n >= 5) break;
+    const pool = Object.keys(TRAITS).filter(k => (TRAITS[k].postes ? TRAITS[k].postes.includes(j.p) : (j.age || 0) >= 30));
+    if (pool.length) { j.tr = pool[(h >>> 8) % pool.length]; n++; }
+  }
 }
 
 // =====================================================================
@@ -4338,6 +4502,7 @@ function infirmerieHTML() {
 // caractère, jaunes, suspension, blessure : sous le nom du joueur dans l'effectif
 function etatSaison(j, i) {
   const car = caractere(j, i), t = [];
+  const tr = traitDe(j); if (tr) t.push(`<em class="tag trait">${nomTrait(tr)}</em>`);
   if (car !== 'normal') t.push(`<em class="tag car-${car}">${CARACTERES[car].nom}</em>`);
   if (j.jaunes) t.push(`<em class="tag jn"><span class="mc carton-j"></span>${j.jaunes}/3</em>`);
   if (j.susp) t.push(`<em class="tag rouge">${j.raison === 'blessé' ? 'blessé' : 'suspendu'} : prochain match</em>`);
@@ -4351,6 +4516,7 @@ function ficheJoueur(i) {
   const cs = C.cartes.filter(c => c.ji === i), car = caractere(j, i);
   modal(`<div class="fj-haut">${portraitSVG(j, 74)}<div><h1 class="lil">${j.nom}</h1><p class="petit">${j.p}${j.age ? ` · ${j.age} ans` : ''} · note +${j.note || 0}${car !== 'normal' ? ` · ${CARACTERES[car].nom.toLowerCase()}` : ''}</p>
       <div class="fj-stats"><span><b class="lil">${j.matchs || 0}</b>matchs</span><span><b class="lil">${j.buts || 0}</b>buts</span><span><b class="lil">${cs.length}</b>cartes</span>${j.jaunes ? `<span><b class="lil">${j.jaunes}/3</b>jaunes</span>` : ''}</div></div></div>
+    ${traitDe(j) ? `<div class="fj-trait">${img(TRAITS[j.tr].ic, 'mini-ic')}<span><b>${TRAITS[j.tr].nom}</b> : ${TRAITS[j.tr].txt}.</span></div>` : ''}
     ${j.note < NOTE_MAX ? `<div class="xp large" title="Expérience"><i style="transform:scaleX(${Math.min(1, (j.xp || 0) / seuilXP(j.note))})"></i></div><p class="petit centre">Expérience vers la note +${(j.note || 0) + 1}</p>` : ''}
     ${(j.distinctions || []).length || j.sel ? `<div class="fj-dist">${(j.distinctions || []).map(d => `<span class="chip or">${img(DISTINCTIONS[d.k].ic)}${DISTINCTIONS[d.k].nom} · saison ${d.s}</span>`).join('')}${j.sel ? `<span class="chip">${img('globe')}${j.sel} sélection${j.sel > 1 ? 's' : ''}${j.butsSel ? `, ${j.butsSel} but${j.butsSel > 1 ? 's' : ''}` : ''}</span>` : ''}</div>` : ''}
     <h2 class="lil">Ses cartes</h2><div class="fj-cartes">${cs.map(c => carteHTML(c, { portrait: false, tag: 'button', cls: 'fj-c' })).join('') || '<p class="petit">Aucune carte.</p>'}</div>
@@ -4458,7 +4624,7 @@ function accueil() {
     <button class="btn sec" id="bRegles">Comment jouer</button>
     ${urlCloud() ? '<button class="btn sec" id="bCoop">Carrière coop</button>' : ''}
     ${!sv && urlCloud() ? '<button class="lien" id="bRecup">J’ai déjà une carrière sur un autre téléphone</button>' : ''}
-    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v74.</p>
+    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v75.</p>
   </div>`, 'plein');
   const go = () => { Son.init(); Son.clic(); };
   on('bRecup', () => { go(); ecranRecup(); });
@@ -4606,6 +4772,7 @@ function vestiaire() {
   const conseil = !ligue ? (m.comp === 'eur' ? (m.groupe ? `${m.nom}, phase de groupes, match ${cp.g.j + 1} sur 3 contre ${opp.nom}. Les 2 premiers du groupe passent en quart. Ici, un nul compte : pas de tirs au but.` : `${m.nom}, ${m.tour.toLowerCase()} contre ${opp.nom}. Les grands clubs d'Europe ne font pas de cadeau. En cas d'égalité : tirs au but.`) : `${m.nom}, ${m.tour.toLowerCase()}. ${C.divisions[opp.id] < C.div ? `${opp.nom} joue au-dessus de nous : un exploit, ça se prépare.` : `Sur le papier on est favoris. Méfiance quand même.`} En cas d'égalité : tirs au but.`)
     : derby ? `Le derby contre ${opp.nom}. Toute la ville ne parle que de ça. Ne me fais pas honte.`
     : C.journee === 0 ? (C.saison > 1 && C.formation.jeunes.length ? `Nouvelle saison. Passe voir le centre de formation, des gamins viennent d'arriver.` : `Premier match de la saison. Lis bien le style de l'adversaire avant de jouer.`)
+      : C.nouveautesV75 ? `Gros changements sur le terrain ! Tes cartes valent plus ou moins selon le moment : contre-attaque, score, gabarit d’en face. Regarde les pastilles au-dessus de l’action. Certains joueurs ont un trait (Renard, Flèche, Patron...) : va voir leurs fiches. Cinq nouvelles combinaisons, et sur corner, c’est toi qui choisis la zone. Sur coup franc, lis le mur !`
       : C.nouveautesV69 ? 'Nouveau sur les occasions : avant de viser, lis la fiche de leur gardien et choisis ton geste, Placé, Puissant ou Piqué. Et ton tireur compte : sa note, la fatigue, la pression.'
       : C.nouveautesV60 ? `Grosses nouvelles ! En Europe, on joue maintenant une phase de groupes avant les quarts. Une saison sur deux, tu diriges aussi ta sélection nationale en Coupe du monde ou à l’Euro${C.saison % 2 === 0 ? ' : c’est cette saison, regarde la tuile du tournoi !' : '.'} Et ${derbyNaturel() ? `le vrai derby, c'est contre ${clubPar(C.rival).nom}` : 'les derbies sont désormais les vrais'}.`
       : C.nouveautesV18 ? `Grosse nouveauté en défense : comme en attaque, chaque combinaison demande ses cartes. Muraille (Gardien + 3), Verrou (Marquage + Tacle + Interception), Récupération, Marquage serré, Sortie du gardien. Bloc n'est plus qu'un repli et n'a plus de fiche${C.nouveautesV18 > 1 ? ` : on t'a remboursé ${C.nouveautesV18} pièces` : ''}. Les fiches s'arrêtent au niveau 5 et coûtent plus cher à chaque niveau.`
@@ -4650,7 +4817,7 @@ function vestiaire() {
     <h2 class="lil">Tes stars <small>${C.stars.length}/${MAX_STARS}</small></h2>
     <div class="stars-ligne">${Array.from({ length: MAX_STARS }, (_, i) => { const id = C.stars[i]; if (!id) return `<div class="star-slot vide">${img('etoile')}<small>libre</small></div>`; const s = STARS.find(x => x.id === id); return `<button class="star-slot r-${s.r}" data-s="${id}">${img(IC_STAR[id])}<small>${s.nom.replace(/^(Le |La |Les |L’)/, '')}</small></button>`; }).join('')}</div>
   </div>`);
-  if (C.migre || C.nouveautesV10 || C.nouveautesV16 || C.nouveautesV17 || C.nouveautesV18 || C.nouveautesV60 || C.nouveautesV69) { C.migre = false; C.nouveautesV10 = false; C.nouveautesV16 = false; C.nouveautesV17 = false; C.nouveautesV18 = false; C.nouveautesV60 = false; C.nouveautesV69 = false; sauver(); }
+  if (C.migre || C.nouveautesV10 || C.nouveautesV16 || C.nouveautesV17 || C.nouveautesV18 || C.nouveautesV60 || C.nouveautesV69 || C.nouveautesV75) { C.nouveautesV75 = false; C.migre = false; C.nouveautesV10 = false; C.nouveautesV16 = false; C.nouveautesV17 = false; C.nouveautesV18 = false; C.nouveautesV60 = false; C.nouveautesV69 = false; sauver(); }
   $('#bJouer').onclick = () => { Son.init(); Son.clic(); COOP ? lancerMatchCoop() : lancerMatch(); };
   brancherBandeauCoop(); brancherBandeauScenario();
   if (C.annonce && !C.annonce.vu && document.querySelector('.annonce-riv')) { C.annonce.vu = true; sauver(); }
@@ -4776,7 +4943,7 @@ function mercato(segs) {
   }
   vue(`<div class="page">${segs}
     ${bulle('president', f === 'ete' ? `Mercato d'été. J'ai débloqué un peu d'argent. Recrute malin : chaque joueur ajoute 2 cartes à ton paquet.` : `Mercato d'hiver : dernière chance de renforcer l'équipe pour la deuxième partie de saison.`)}
-    ${M.liste.length ? M.liste.map(o => { const r = RAR_POT[o.q], cl = clubPar(o.club); return `<div class="jeune recrue-c r-${r}"><div class="j-haut">${cl ? blason(cl, 40) : ''}<div class="j-id"><b class="lil">${pastilleK(o.k)} ${o.nom} ${o.pays !== C.pays ? drapeau(o.pays, 16) : ''}</b><small>${o.p} · ${o.k ? COULEURS[o.k].nom + ' · ' : ''}${o.age} ans · ${cl ? cl.nom : ''}</small>${etoilesQ(o.q)}</div><div class="j-cartes">${o.c.map(t => `<span class="mini-t r-${r}">${img(ICT[t])}</span>`).join('')}</div></div>
+    ${M.liste.length ? M.liste.map(o => { const r = RAR_POT[o.q], cl = clubPar(o.club); return `<div class="jeune recrue-c r-${r}"><div class="j-haut">${cl ? blason(cl, 40) : ''}<div class="j-id"><b class="lil">${pastilleK(o.k)} ${o.nom} ${o.pays !== C.pays ? drapeau(o.pays, 16) : ''}</b><small>${o.p} · ${o.k ? COULEURS[o.k].nom + ' · ' : ''}${o.age} ans · ${cl ? cl.nom : ''}</small>${traitDe(o) ? `<small class="trait-l">${img(TRAITS[o.tr].ic, 'mini-ic')}${nomTrait(o.tr)} : ${TRAITS[o.tr].txt.charAt(0).toLowerCase() + TRAITS[o.tr].txt.slice(1)}</small>` : ''}${etoilesQ(o.q)}</div><div class="j-cartes">${o.c.map(t => `<span class="mini-t r-${r}">${img(ICT[t])}</span>`).join('')}</div></div>
       <div class="j-btns"><span class="rar r-${r}">${RARETES[r].nom} · note +${o.q - 1}</span>${C.pieces < o.prix ? `<span class="manque">${o.prix} ${img('piece', 'mini-piece')} · il manque ${o.prix - C.pieces}</span>` : `<button class="btn petit" data-rec="${o.id}">Recruter ${o.prix} ${img('piece', 'mini-piece')}</button>`}</div></div>`; }).join('') : bulle('dede', 'Tu as fait le marché. Plus personne de disponible pour cette fenêtre.')}
     <p class="astuce">Les étoiles fixent la rareté des cartes et la note du joueur, qui s'ajoute à la valeur de chaque carte. Un paquet plus gros est moins régulier : vends ou retire les cartes faibles.</p>
   </div>`);
@@ -5155,6 +5322,7 @@ function lancerMatch() {
 function afficherMatch() {
   if (!S || S.auto) return;
   if (S.type === 'penalty' && S.phase === 'choix') S.phase = 'penalty';
+  if (cornerInteractif() && S.phase === 'choix' && !S.cornerZone) S.phase = 'corner';
   const att = enAttaque(), sp = TF_SPECIAUX[S.type];
   document.body.className = 'match' + (!att ? ' defense' : '') + (S.comp === 'direct' ? ' direct' : '') + ' ' + themeCompetition(S.comp);
   vue(`<div class="match-vue">
@@ -5165,6 +5333,7 @@ function afficherMatch() {
     ${S.advAnnulee ? `<div class="effets-actifs"><span class="chip on">${img('ampoule')}Le Stratège a lu : ${CARTES_ADV[S.advAnnulee].nom} annulé</span></div>` : ''}
     ${S.adv && S.adv.length ? `<div class="cartes-adv">${S.adv.map(k => { const A = CARTES_ADV[k]; const txt = k === 'lecture' && S.favori ? `${comboPar(S.favori.id).nom} : −1 au combo` : A.txt; return `<div class="carte-adv ${k === 'star' ? 'star' : ''}">${img(A.ic)}<div><b>${k === 'star' ? `Le numéro 10 de ${S.eq.ia.nom}` : A.nom}</b><small>${txt}</small></div></div>`; }).join('')}</div>` : ''}
     ${S.actif && S.actif.src.length ? `<div class="effets-actifs">${S.actif.src.map(t => `<span class="chip on">${img('etincelles')}${t}</span>`).join('')}</div>` : ''}
+    ${momentsDuCote(att).length || S.cornerZone ? `<div class="effets-actifs moments">${S.cornerZone ? `${S.cornerCouvert ? `<span class="chip rouge">${img('mur')}Ils t’attendaient ${ZONES_CORNER[S.cornerZone].ou} : −25 %</span>` : `<span class="chip vert">${img('ampoule')}Leur défense était ${ZONES_CORNER[S.cornerDef].ou}</span>`}` : ''}${momentsDuCote(att).map(m => `<button class="chip moment ${Object.values(m.types).some(b => b < 0) ? 'rouge' : ''}" data-moment="${m.id}">${img(m.ic)}${m.chip}</button>`).join('')}</div>` : ''}
     <div id="tuto-b"></div>
     <div id="action"></div>
     <div id="actions"></div>
@@ -5177,13 +5346,14 @@ function afficherMatch() {
     if (el.classList.contains('meteo')) { const M = METEOS[S.meteo], mods = Object.entries(M.mod || {}).map(([t, v]) => `${TYPES[t].nom} ${v > 0 ? '+' : ''}${v}`).join(', '); return infoBulle(M.ic, M.nom, `${M.txt}.${mods ? ` ${mods}.` : ''}`); }
     const st = STARS.find(x => x.id === el.dataset.mot); if (st) infoBulle(IC_STAR[st.id], st.nom, st.txt);
   }));
+  document.querySelectorAll('[data-moment]').forEach(el => (el.onclick = () => { const m = MOMENTS.find(x => x.id === el.dataset.moment); if (m) infoBulle(m.ic, m.txt.split(' : ')[0], `${m.txt.split(' : ')[1]} pendant ce temps fort. La valeur de tes cartes en tient déjà compte.`); }));
   const adv = $('#adv');
   const nb = n => S.fourchette ? `<span class="fourch">${S.fourchette[0]}<small>-</small>${S.fourchette[1]}</span>` : `<span class="${n >= 100 ? 'l3' : ''}">${n}</span>`;
   // l'explication de la règle ne sert qu'aux débuts ; ensuite, la jauge la montre (seuils « occasion » et « but »)
   const explique = !!S.tuto || (!profil().experimente && (C.matchsCoach || 0) < 6);
   adv.classList.toggle('special', !!sp); adv.classList.remove('en-action'); adv.classList.toggle('compact', !explique && !sp);
   if (S.comp === 'direct') adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${echap(S.ami.pseudo)} ${att ? 'défend' : 'attaque'}</div><div class="sous">${att ? 'Il pose ses défenseurs en même temps que toi. Fais le plus gros total.' : 'Il prépare son attaque en même temps. Défends fort.'}</div></div><div class="cible ${att ? 'mur' : 'danger'} lil">${img(att ? 'mur' : 'feu', 'fond')}<span>?</span></div>`;
-  else if (att) adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${sp ? sp.nom + ' !' : S.eq.ia.nom + ' défend'}</div>${sp ? `<div class="sous">${sp.txt}</div>` : explique ? `<div class="sous">${S.fourchette ? 'Le mur est quelque part dans la fourchette : la jauge passe en fondu là où ça peut basculer.' : 'Dépasse le mur : <b>but</b>. Dès 70 % : <b>occasion</b>.'}</div>` : ''}</div><div class="cible mur lil">${img('mur', 'fond')}${nb(S.cible)}</div>`;
+  else if (att) adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${sp ? sp.nom + ' !' : S.eq.ia.nom + ' défend'}</div>${sp ? `<div class="sous">${S.type === 'corner' && S.cornerZone ? `${zoneCorner().nom} : ${zoneCorner().txt}.` : sp.txt}</div>` : explique ? `<div class="sous">${S.fourchette ? 'Le mur est quelque part dans la fourchette : la jauge passe en fondu là où ça peut basculer.' : 'Dépasse le mur : <b>but</b>. Dès 70 % : <b>occasion</b>.'}</div>` : ''}</div><div class="cible mur lil">${img('mur', 'fond')}${nb(S.cible)}</div>`;
   else if (S.type === 'penalty') adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">Penalty pour ${S.eq.ia.nom}</div><div class="sous">Faute dans la surface !</div></div><div class="cible danger lil">${img('filet', 'fond')}</div>`;
   else adv.innerHTML = `${blason(S.eq.ia, 40)}<div class="txt"><div class="titre lil">${S.eq.ia.nom} : ${comboPar(S.intention).nom}</div>${explique ? `<div class="sous">Atteins <b>${S.fourchette ? `${S.fourchette[0]} à ${S.fourchette[1]}` : S.cible}</b> avec tes défenseurs.</div>` : ''}</div><div class="cible danger lil">${img('feu', 'fond')}${nb(S.cible)}</div>`;
   zoneAction();
@@ -5225,13 +5395,18 @@ function zoneAction() {
       else if (!S.sel.length && !S.changements && !S.main.some(c => TYPES[c.t].att === att || TYPES[c.t].consigne)) bt.innerHTML = `<button class="btn gros" id="bPasse">${att ? 'Pas de carte d’attaque : passer' : 'Pas de défenseur : subir'}</button>`;
       else bt.innerHTML = `<button class="btn gros" id="bJouer" ${S.sel.length ? '' : 'disabled'}>${att ? 'Attaquer' : 'Défendre'}</button><button class="btn sec" id="bChg" ${S.changements ? '' : 'disabled'} aria-label="Changer des cartes">🔄 ${S.changements}</button><button class="btn rond" id="bAide2" aria-label="Combinaisons">?</button>`;
     }
+  } else if (ph === 'corner') {
+    const P = profilCorner(S.opp), main = S.main.filter(c => TYPES[c.t].att);
+    ac.innerHTML = `<div class="ruban lil">Corner ! Où le tires-tu ?</div>
+      <div class="corner-zones">${Object.entries(ZONES_CORNER).map(([z, Z]) => { const n = main.filter(c => Z.types.includes(c.t)).length; return `<button class="cz" data-cz="${z}"><b class="lil">${Z.nom}</b><span class="cz-ics">${Z.types.map(t => img(ICT[t], 'mini-ic')).join('')}</span><small>${Z.txt}</small><small class="cz-main">${n ? `${n} carte${n > 1 ? 's' : ''} en main` : 'aucune carte en main'}</small><span class="cz-def"><i style="width:${Math.round(P.p[z] * 100)}%"></i></span><small class="cz-p">défendu ${Math.round(P.p[z] * 10) * 10} %</small></button>`; }).join('')}</div>
+      <div class="sous-cage">Leur défense se place sur une zone. Si c’est la tienne : −25 % sur ton action.</div>`;
   } else if (ph === 'occasion' || ph === 'tirAdverse' || ph === 'penalty') {
     const moi = ph === 'occasion', pen = ph === 'penalty', gk = S.main.find(c => c.t === 'gardien');
     if (!moi && !S.tendance) S.tendance = { col: (S.ombre && S.ombre.tirs && pickPoids(S.ombre.tirs)) || pick(['G', 'C', 'D']) };
     if (!moi && S.comp !== 'direct' && !S.tirPrevu) S.tirPrevu = preparerTirAdverse(pen);
     const T = S.tirEtat || (S.tirEtat = { zone: null, col: null });
     const jauge = (vert, jaune) => `<div class="jauge-tir" id="jt"><i class="z-rouge"></i><i class="z-jaune" style="left:${50 - jaune / 2}%;width:${jaune}%"></i><i class="z-vert" style="left:${50 - vert / 2}%;width:${vert}%"></i><b id="curseur"></b></div>`;
-    ac.innerHTML = `<div class="ruban lil">${moi ? (T.zone ? 'Frappe au bon moment !' : 'Occasion ! Vise une zone') : T.col ? 'Plonge au bon moment !' : pen ? 'Penalty ! Choisis ton côté' : S.eq.ia.nom + ' frappe ! Choisis ton côté'}</div>
+    ac.innerHTML = `<div class="ruban lil">${moi ? (T.zone ? 'Frappe au bon moment !' : S.type === 'cf' && S.comp !== 'direct' ? 'Coup franc ! Lis le mur' : 'Occasion ! Vise une zone') : T.col ? 'Plonge au bon moment !' : pen ? 'Penalty ! Choisis ton côté' : S.eq.ia.nom + ' frappe ! Choisis ton côté'}</div>
       ${sceneTir({ moi, choix: true, zone: T.zone, col: T.col, gardienEq: moi ? S.eq.ia : S.eq.p, elan: !moi && !T.col && S.tirPrevu ? S.tirPrevu : null })}
       ${moi ? (T.zone ? `${jauge(T.vert, T.jaune)}<div class="sous-cage"><b class="c-vert">Vert</b> : avantage au tireur. <b class="c-orange">Orange</b> : avantage au gardien. <b class="c-rouge">Rouge</b> : à côté.</div>`
         : S.comp === 'direct' ? `<div class="sous-cage">${S.res.total} sur ${S.cible} : le gardien va plonger d'un côté.</div>` : choixTirHTML())
@@ -5246,7 +5421,7 @@ function zoneAction() {
     bt.innerHTML = `<div class="attente-dir lil">${img('sablier', 'mini-ic')} ${echap(S.ami.pseudo)} ${moi ? 'plonge' : 'frappe'}…</div>`;
   } else if (ph === 'tirRes') {
     const t = S.tir;
-    const titre = t.moiTire ? (t.marque ? 'BUT !' : t.horsCadre ? 'À côté !' : 'Arrêté !') : (t.marque ? 'But adverse' : 'Arrêt !');
+    const titre = t.moiTire ? (t.marque ? 'BUT !' : t.horsCadre ? 'À côté !' : t.contre ? 'Contré !' : 'Arrêté !') : (t.marque ? 'But adverse' : 'Arrêt !');
     ac.innerHTML = `<div class="ruban lil ${t.marque === t.moiTire ? 'gagne' : 'perd'}">${titre}</div>
       ${sceneTir({ moi: t.moiTire, final: t, gardienEq: t.moiTire ? S.eq.ia : S.eq.p })}
       <div class="sous-cage">${t.texte}</div>`;
@@ -5267,11 +5442,11 @@ function zoneAction() {
     bt.innerHTML = `<button class="btn gros" id="bSuite">${S.tf === NB_TF - 1 ? 'Coup de sifflet final' : 'Temps fort suivant'}</button>`;
   }
   // main
-  const visible = ph === 'choix' || ph === 'calcul' || ph === 'attente';
+  const visible = ph === 'choix' || ph === 'calcul' || ph === 'attente' || ph === 'corner';
   // ce que la carte vaut vraiment ici (météo, stars, cartes adverses, lecture...) avant même de la choisir
   const plusDe = c => {
     if (TYPES[c.t].consigne || TYPES[c.t].att !== att) return '';
-    const autres = S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), { v, notes } = valeurEnMatch(c, att, compteTypes([...autres, c]));
+    const autres = S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), { v, notes } = valeurEnMatch(c, att, compteTypes([...autres, c]), [...autres, c]);
     if (v === c.val) return '';
     if (v === 0) return '0';
     if (v === c.val * 2) return '×2';
@@ -5282,7 +5457,7 @@ function zoneAction() {
     const jouee = sel && S.phase !== 'choix'; // validée : elle a quitté la main (posée sur le tapis), elle ne revient pas pendant l'animation
     const cls = (jouee ? 'jouee ' : '') + (sel ? 'sel ' : '') + (!visible || (!utile && !S.modeChange) ? 'off ' : '') + (S.modeChange && sel ? 'change ' : '') + (ph === 'choix' && !S.dejaVu ? 'distrib' : '');
     // une seule valeur sur la carte : celle qu'elle vaut vraiment ici (verte si elle monte, rouge si elle baisse) ; le détail à l'appui long
-    const vm = visible && utile && !TYPES[c.t].consigne && TYPES[c.t].att === att ? valeurEnMatch(c, att, compteTypes([...S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), c])).v : null;
+    const vm = visible && utile && !TYPES[c.t].consigne && TYPES[c.t].att === att ? (L => valeurEnMatch(c, att, compteTypes(L), L))([...S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), c]).v : null;
     return carteHTML(c, { cls, final: vm != null && vm !== c.val ? vm : null, style: `--i:${i}`, disc: true, dos: cls.includes('distrib') });
   }).join('');
   if (!S.dejaVu && Son.carte && S.phase === 'choix') mn.querySelectorAll('.carte.distrib').forEach((e, k) => setTimeout(() => Son.carte(false), 90 + k * 70));
@@ -5293,9 +5468,15 @@ function zoneAction() {
   });
   const on = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = f; };
   on('bJouer', jouer); on('bPasse', () => jouer(true)); on('bChg', changer); on('bAnn', () => { S.modeChange = false; S.sel = []; zoneAction(); }); on('bSuite', suiteTF); on('bAide2', aideCombos);
-  ac.querySelectorAll('[data-z]').forEach(b => (b.onclick = () => { if (S.geste === 'pique' && b.dataset.z[1] !== 'C') return toast('Le piqué se tire au centre'); choisirZone(b.dataset.z); }));
+  ac.querySelectorAll('[data-cz]').forEach(b => (b.onclick = () => {
+    Son.init(); Son.clic(); choisirZoneCorner(b.dataset.cz); S.phase = 'choix';
+    if (S.cornerCouvert) { Son.perdu(); toast(`Ils t’attendaient ${ZONES_CORNER[S.cornerZone].ou} : −25 %`); } else Son.mult();
+    afficherMatch();
+  }));
+  const zoneOk = z => { const g = gesteCourant(), Z = S.type === 'cf' && GESTES_CF[g] ? GESTES_CF[g].zones : null; return g === 'pique' ? z[1] === 'C' : Z ? z[0] === Z : true; };
+  ac.querySelectorAll('[data-z]').forEach(b => (b.onclick = () => { if (!zoneOk(b.dataset.z)) return toast(gesteCourant() === 'pique' ? 'Le piqué se tire au centre' : gesteCourant() === 'enroule' ? 'Par-dessus le mur : vise en haut' : 'Sous le mur : vise à ras de terre'); choisirZone(b.dataset.z); }));
   ac.querySelectorAll('[data-geste]').forEach(b => (b.onclick = () => { Son.clic(); S.geste = b.dataset.geste; zoneAction(); }));
-  if (S.geste === 'pique') ac.querySelectorAll('.z6[data-z]').forEach(b => b.classList.toggle('off', b.dataset.z[1] !== 'C'));
+  ac.querySelectorAll('.z6[data-z]').forEach(b => b.classList.toggle('off', !zoneOk(b.dataset.z)));
   ac.querySelectorAll('[data-col]').forEach(b => (b.onclick = () => plonger(b.dataset.col)));
   if ((ph === 'tirAdverse' || ph === 'penalty') && S.tirPrevu && !(S.tirEtat && S.tirEtat.col)) animerElan();
   const bf = $('#bFrappe'); if (bf) bf.onclick = frapper;
@@ -5434,7 +5615,7 @@ async function jouer(force) {
   Son.init();
   const r = calcul(S.sel);
   const t0 = performance.now(), att0 = enAttaque();
-  S.telemCour = { s: C.saison, j: C.journee, c: S.comp, o: S.opp, tf: S.tf, a: att0 ? 1 : 0, ty: S.type || 'normal', m: S.main.map(telemCarte), p: S.sel.map(telemCarte), to: r.total, ci: S.cible, f: S.fourchette ? S.fourchette.slice() : null, co: r.combo ? r.combo.id : '', acc: 1, h: Date.now() };
+  S.telemCour = { s: C.saison, j: C.journee, c: S.comp, o: S.opp, tf: S.tf, a: att0 ? 1 : 0, ty: S.type || 'normal', m: S.main.map(telemCarte), p: S.sel.map(telemCarte), to: r.total, ci: S.cible, f: S.fourchette ? S.fourchette.slice() : null, co: r.combo ? r.combo.id : '', acc: 1, h: Date.now(), mo: momentsActifs().map(m => m.id), cz: S.cornerZone || undefined, cc: S.cornerCouvert ? 1 : undefined };
   setTimeout(() => { try { if (S && S.telemCour) S.telemCour.be = meilleurTotal(S.telemCour.main || [], att0); } catch (e) { } }, 0);
   S.telemCour.main = S.main.slice();
   ACCEL = 1; ANIM.ralenti = 1;
@@ -5623,20 +5804,23 @@ function sceneTir(o) {
     : o.choix && !o.moi ? `<div class="zones3">${['G', 'C', 'D'].map(c => `<button class="z3" data-col="${c}" aria-label="Plonger ${cote(c)}"><i class="gant-ic ${c}"></i><small>${{ G: 'Gauche', C: 'Centre', D: 'Droite' }[c]}</small></button>`).join('')}</div>`
     : o.zone ? `<div class="zones6 fixe">${ZONES.map(z => `<span class="z6 ${z === o.zone ? 'vise' : ''}">${z === o.zone ? '<i class="viseur"></i>' : ''}</span>`).join('')}</div>` : '';
   const gkT = f ? poseGardien(f) : 'none';
-  const bp = f ? (f.horsCadre ? [POS_ZONE[f.zone][0], -6] : f.marque ? POS_ZONE[f.zone] : f.rebond) : [50, 92];
+  const bp = f ? (f.contre ? [50 + (POS_ZONE[f.zone][0] - 50) * 0.15, 70] : f.horsCadre ? [POS_ZONE[f.zone][0], -6] : f.marque ? POS_ZONE[f.zone] : f.rebond) : [50, 92];
   return `<div class="scene-tir ${f && f.marque ? 'filet-bouge' : ''}">
     ${cageSVG()}
     ${zonesHTML}
     <div class="gk" style="transform:${gkT}">${gardienSVG(o.gardienEq)}</div>
+    ${S && S.type === 'cf' && o.moi && S.comp !== 'direct' ? `<div class="mur-cf ${f && f.saute ? 'saute' : ''}" aria-hidden="true">${Array.from({ length: 4 }, (_, i) => `<span style="--i:${i}">${tireurSVG(o.gardienEq)}</span>`).join('')}</div>` : ''}
     ${o.elan ? `<div class="tireur-elan" id="tireurElan" aria-hidden="true">${tireurSVG(S.eq.ia)}</div>` : ''}
     <img class="balle-t" src="${IMG.ballon}" alt="" style="left:${bp[0]}%;top:${bp[1]}%">
   </div>`;
 }
 // avant de viser : la fiche du gardien (plus ton action était proche du mur, mieux tu le connais), ton geste, ton tireur
+const gesteCourant = () => (S.type === 'cf' && S.comp !== 'direct' ? (GESTES_CF[S.geste] ? S.geste : 'enroule') : GESTES[S.geste] ? S.geste : 'place');
 function choixTirHTML() {
   const r = S.res, ratio = r.total / S.cible, niv = ratio >= 0.95 ? 3 : ratio >= 0.82 ? 2 : 1;
+  if (S.type === 'cf') return choixCoupFrancHTML(niv);
   const PG = profilGardien(S.opp), p = choixGardienAdverse(), LG = lectureGardien(), pc = c => Math.round(p[c] * 100), arr = c => (niv >= 3 ? pc(c) : Math.round(pc(c) / 10) * 10);
-  const fav = ['G', 'C', 'D'].reduce((a, b) => (p[b] > p[a] ? b : a)), g = S.geste || 'place', B = bonusTireur(buteurDe(r)), j = C.effectif[buteurDe(r)];
+  const fav = ['G', 'C', 'D'].reduce((a, b) => (p[b] > p[a] ? b : a)), g = gesteCourant(), B = bonusTireur(buteurDe(r)), j = C.effectif[buteurDe(r)];
   return `<div class="fiche-tireur fiche-gk"><div class="ft-t lil">Fiche du gardien</div>
     ${niv === 1 ? `<div class="ft-flou">Il plonge plutôt <b>${cote(fav)}</b>.</div>` : `<div class="ft-barres">${['G', 'C', 'D'].map(c => `<div class="ft-b"><i style="height:${arr(c)}%"></i><span>${arr(c)} %</span><small>${{ G: 'Gauche', C: 'Debout', D: 'Droite' }[c]}</small></div>`).join('')}</div>`}
     ${niv >= 3 ? `<div class="ft-lit">${img('ampoule', 'mini-ic')} Point faible : les tirs ${PG.faible === 'H' ? 'hauts' : 'à ras de terre'}.</div>` : ''}
@@ -5646,12 +5830,23 @@ function choixTirHTML() {
     ${j ? `<div class="tireur-l">${img('ballon', 'mini-ic')} <b>${j.nom}</b> frappe${B.notes.length ? ` · ${B.notes.join(', ')}` : ''}</div>` : ''}
 `;
 }
+// coup franc : la fiche du mur (saute-t-il ?) et du gardien, puis trois façons de tirer
+function choixCoupFrancHTML(niv) {
+  const ps = profilMur(S.opp), p = choixGardienAdverse(), fav = ['G', 'C', 'D'].reduce((a, b) => (p[b] > p[a] ? b : a)), g = gesteCourant(), ji = buteurDe(S.res), j = C.effectif[ji], B = bonusTireur(ji);
+  const mur = niv >= 2 ? `Leur mur saute <b>${niv >= 3 ? Math.round(ps * 100) : Math.round(ps * 10) * 10} %</b> du temps.` : `Leur mur saute <b>${ps >= 0.5 ? 'souvent' : 'plutôt rarement'}</b>.`;
+  return `<div class="fiche-tireur fiche-gk"><div class="ft-t lil">Le mur et le gardien</div>
+    <div class="ft-flou">${mur} Le gardien plonge plutôt <b>${cote(fav)}</b>.</div>
+    <div class="ft-aide">${['', 'Lecture floue (action loin du mur).', 'Lecture correcte.', 'Lecture fine.'][niv]}</div></div>
+    <div class="gestes">${Object.entries(GESTES_CF).map(([k, G]) => `<button class="geste ${k === g ? 'on' : ''}" data-geste="${k}"><b>${G.nom}</b><small>${G.txt}</small></button>`).join('')}</div>
+    ${j ? `<div class="tireur-l">${img('ballon', 'mini-ic')} <b>${j.nom}</b> tire${B.notes.length ? ` · ${B.notes.join(', ')}` : ''}</div>` : ''}`;
+}
 function choisirZone(z) {
   Son.init(); Son.clic();
   const r = S.res, frappe = r.valides.some(c => c.t === 'frappe'), ratio = r.total / S.cible;
-  const g = S.comp === 'direct' ? null : (S.geste === 'pique' && z[1] !== 'C' ? 'place' : S.geste || 'place'), B = S.comp === 'direct' ? { v: 0 } : bonusTireur(buteurDe(r));
+  const g = S.comp === 'direct' ? null : gesteCourant(), B = S.comp === 'direct' ? { v: 0 } : bonusTireur(buteurDe(r));
   const base = Math.max(6, 16 + (frappe ? 8 : 0) + (ratio >= 0.9 ? 6 : 0) + (aStar('lucarne') ? 14 : 0) + B.v);
-  S.tirEtat = { zone: z, geste: g, vert: Math.round(base * (g ? GESTES[g].vert : 1) * (jaugeDure() ? 0.6 : 1)), jaune: jaugeDure() ? 50 : 62 };
+  const G = g ? (S.type === 'cf' ? GESTES_CF[g] : GESTES[g]) : null;
+  S.tirEtat = { zone: z, geste: g, vert: Math.round(base * (G ? G.vert : 1) * (jaugeDure() ? 0.6 : 1)), jaune: jaugeDure() ? 50 : 62 };
   zoneAction();
 }
 let JAUGE = null;
@@ -5681,6 +5876,16 @@ async function frapper() {
     return resoudreTir(t);
   }
   const PG = profilGardien(S.opp), geste = T.geste;
+  if (S.type === 'cf' && GESTES_CF[geste]) {
+    const saute = hasard() < profilMur(S.opp), R = issueCoupFranc(z, qualite, pickPoids(choixGardienAdverse()), geste, saute, PG.faible);
+    noterTir(true, qualite, { marque: R.marque, col: z[1] });
+    const t = { moiTire: true, zone: z, gk: R.gk, marque: R.marque, geste, cf: true, saute, contre: !!R.contre, horsCadre: !!R.horsCadre, qualite, rebond: [POS_ZONE[z][0] + (z[1] === 'D' ? 12 : -12), Math.min(88, POS_ZONE[z][1] + 26)] };
+    t.texte = t.horsCadre ? `Coup franc raté : ${z[0] === 'H' ? 'au-dessus' : 'à côté'}.`
+      : t.contre ? (saute ? 'Le mur a sauté et contré ton ballon.' : geste === 'rase' ? 'Le mur est resté au sol : contré.' : 'Ta frappe s’écrase sur le mur.')
+      : t.marque ? (geste === 'rase' && saute ? 'Le mur saute, ta frappe passe dessous !' : geste === 'enroule' ? 'Par-dessus le mur, en pleine lucarne !' : R.devine ? 'Il était du bon côté, mais quelle frappe !' : `Coup franc ${nomZone(z)}, le gardien part ${cote(R.gk)}.`)
+      : R.devine ? `Le gardien avait lu ton coup franc ${nomZone(z)}.` : 'Frappe trop molle : le gardien a le temps de revenir.';
+    return resoudreTir(t);
+  }
   const { gk, devine, marque } = issueFrappe(z, qualite, S.ombre && S.ombre.plongeons ? pickPoids(S.ombre.plongeons) : pickPoids(choixGardienAdverse()), { geste, faible: PG.faible });
   noterTir(true, qualite, { marque, col: z[1] });
   if (geste === 'pique') S.piques = (S.piques || 0) + 1;
@@ -5693,9 +5898,10 @@ function plonger(col) {
   if (S.phase !== 'tirAdverse' && S.phase !== 'penalty') return;
   Son.init(); Son.clic();
   const gant = (S.res && S.res.valides && S.res.valides.some(c => c.t === 'gardien')) || aStar('mur');
+  const gt = gardienTitulaire(), chat = gt && traitDe(gt.j) === 'chat' ? 1.25 : 1;
   // plonger tôt : zone verte large ; attendre la course d'élan : zone verte plus étroite
   const P = S.tirPrevu, attente = P ? Math.min(1, (performance.now() - P.t0) / P.duree) : 0; if (P) { cancelAnimationFrame(P.raf); P.attente = attente; }
-  S.tirEtat = { zone: null, col, sac: S.phase === 'penalty' && document.getElementById('sacr') && document.getElementById('sacr').checked, vert: Math.max(5, Math.round((18 + (gant ? 8 : 0)) * (jaugeDure() ? 0.6 : 1) * (1.3 - 0.7 * attente))), jaune: jaugeDure() ? 50 : 62 };
+  S.tirEtat = { zone: null, col, sac: S.phase === 'penalty' && document.getElementById('sacr') && document.getElementById('sacr').checked, vert: Math.max(5, Math.round((18 + (gant ? 8 : 0)) * chat * (jaugeDure() ? 0.6 : 1) * (1.3 - 0.7 * attente))), jaune: jaugeDure() ? 50 : 62 };
   zoneAction();
 }
 async function plongeon() {
@@ -5725,7 +5931,7 @@ function resoudreTir(t, pen) {
   Son.frappe();
   S.marque = t.moiTire ? finTempsFort('occasion', S.res, t) : finTempsFort('tirAdverse', pen ? null : S.res, t);
   // journal : le tir du mini-jeu (zone, geste, qualité, où le gardien est parti, but ou pas)
-  if (S.telemDernier && !pen) { S.telemDernier.tir = { z: t.zone, g: t.geste || null, q: t.qualite, gk: t.gk, m: t.marque ? 1 : 0 }; if (C.telem) sauver(); }
+  if (S.telemDernier && !pen) { S.telemDernier.tir = { z: t.zone, g: t.geste || null, q: t.qualite, gk: t.gk, m: t.marque ? 1 : 0, mu: t.cf ? (t.saute ? 1 : 0) : undefined, ct: t.contre ? 1 : undefined }; if (C.telem) sauver(); }
   S.tir = t; S.tirEtat = null; S.tendance = null; S.phase = 'tirAnim';
   // animation : le gardien plonge, le ballon file
   const sc = document.querySelector('.scene-tir'), gk = sc && sc.querySelector('.gk'), b = sc && sc.querySelector('.balle-t');
@@ -5739,7 +5945,8 @@ function resoudreTir(t, pen) {
   };
   if (!sc || REDUIT) return fin();
   sc.querySelectorAll('.z6,.z3').forEach(e => (e.style.pointerEvents = 'none'));
-  const cible = t.horsCadre ? [POS_ZONE[t.zone][0], -6] : POS_ZONE[t.zone];
+  const cible = t.contre ? [50 + (POS_ZONE[t.zone][0] - 50) * 0.15, 70] : t.horsCadre ? [POS_ZONE[t.zone][0], -6] : POS_ZONE[t.zone];
+  const mur = sc.querySelector('.mur-cf'); if (mur && t.saute) mur.animate([{ transform: 'translate(-50%,0)' }, { transform: 'translate(-50%,-26%)', offset: 0.45 }, { transform: 'translate(-50%,0)' }], { duration: 620, delay: 60, easing: 'cubic-bezier(.3,.6,.3,1)' });
   const W = sc.clientWidth, H = sc.clientHeight, dx = (cible[0] - 50) / 100 * W, dy = (cible[1] - 92) / 100 * H;
   // le gardien décolle en arc (plus haut au milieu du plongeon), bras tendus
   const fin2 = poseGardien(t), bas = fin2 === POSES_GK[t.gk].B;
@@ -5786,8 +5993,15 @@ function suiteDiscipline(go) {
 function aideCombos() {
   const l = (k) => { const n = C.niveaux[k.id] || 1; return `<div class="lcombo"><div class="ics">${k.ics.map(x => img(x)).join('')}</div><div class="lt"><b>${k.nom}</b><small>${k.txt}</small></div><div class="lm"><span class="lil">×${fmt(k.mult + 0.5 * (n - 1))}</span>${n > 1 ? `<small>niv. ${n}</small>` : ''}</div></div>`; };
   modal(`<h1 class="lil">Combinaisons</h1><h2 class="lil">Attaque</h2>${COMBOS_ATT.map(l).join('')}<h2 class="lil">Défense</h2>${COMBOS_DEF.map(l).join('')}
-    <div class="lcombo"><div class="ics">${img('interception')}${img('marquage')}${img('tacle')}</div><div class="lt"><b>Bonne lecture</b><small>Interception contre les actions à Passes, Marquage contre Centre-Tête et Débordement, Tacle contre Solo et Percée</small></div><div class="lm"><span class="lil">×2</span></div></div>
+    <div class="lcombo"><div class="ics">${img('interception')}${img('marquage')}${img('tacle')}</div><div class="lt"><b>Bonne lecture</b><small>Interception contre les actions à Passes (Tiki-taka, Une-deux, Contre-attaque, Jeu en profondeur, Jeu long), Marquage contre les centres (Centre-Tête, Débordement, Centre en retrait), Tacle contre Solo et Percée</small></div><div class="lm"><span class="lil">×2</span></div></div>
     <div class="lcombo"><div class="ics">${img('tacle')}${img('passe')}${img('frappe')}</div><div class="lt"><b>Jeu collectif</b><small>Des joueurs des 3 lignes dans la même action : lettre D, M ou A en bas de chaque carte</small></div><div class="lm"><span class="lil">+1</span></div></div>
+    <h2 class="lil">Moments du match</h2>
+    ${MOMENTS.map(m => `<div class="lcombo"><div class="ics">${img(m.ic)}</div><div class="lt"><b>${m.txt.split(' : ')[0]}</b><small>${m.txt.split(' : ')[1]}</small></div></div>`).join('')}
+    <h2 class="lil">Traits des joueurs</h2>
+    ${Object.values(TRAITS).map(T => `<div class="lcombo"><div class="ics">${img(T.ic)}</div><div class="lt"><b>${T.nom}</b><small>${T.txt}</small></div></div>`).join('')}
+    <h2 class="lil">Coups de pied arrêtés</h2>
+    <div class="lcombo"><div class="ics">${img('centre')}</div><div class="lt"><b>Corner</b><small>Choisis ta zone : ${Object.values(ZONES_CORNER).map(Z => `${Z.nom.toLowerCase()} (${Z.txt})`).join(', ')}. Si leur défense y est : −25 %.</small></div></div>
+    <div class="lcombo"><div class="ics">${img('mur')}</div><div class="lt"><b>Coup franc</b><small>Sur une occasion : par-dessus le mur (contré s’il saute), sous le mur (contré s’il reste au sol) ou côté gardien, en force.</small></div></div>
     <h2 class="lil">Cartons et blessures</h2>
     <div class="lcombo"><div class="ics"><span class="mc carton-j"></span></div><div class="lt"><b>Cartons</b><small>Seul un tacle en retard est une faute : tu tacles alors que ta défense est très loin du compte (sous 40 % de leur attaque ; 55 % pour un rugueux, 25 % pour un calme). Un message te prévient avant de jouer. Faute : jaune ; une 2e faute du même joueur : rouge. Un tacle simplement raté n’est pas une faute. 3 jaunes dans la saison : 1 match de suspension.</small></div></div>
     <div class="lcombo"><div class="ics"><span class="mc carton-b"></span></div><div class="lt"><b>Blessures</b><small>Un joueur utilisé à chaque temps fort s’essouffle (pastille orange). Le rejouer alors peut le blesser. Un temps fort sans lui et il récupère. L’infirmerie réduit le risque.</small></div></div>
@@ -6008,7 +6222,7 @@ function detailCarteMatch(c) {
   const T = TYPES[c.t], j = C.effectif[c.ji];
   if (T.consigne) return infoBulle(ICT[c.t], T.nom, T.txt + '.');
   const att = enAttaque(), utile = T.att === att;
-  const { v, notes } = utile ? valeurEnMatch(c, att, compteTypes([...S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), c])) : { v: c.val, notes: [] };
+  const L = [...S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), c], { v, notes } = utile ? valeurEnMatch(c, att, compteTypes(L), L) : { v: c.val, notes: [] };
   const R = RARETES[c.r], base = `Base ${T.base}, ${j ? `${j.nom} +${j.note}${estCadre(j) ? ' (+1 cadre)' : ''}, ` : ''}${R.nom.toLowerCase()} +${R.bonus}${c.niv > 1 ? `, niveau ${c.niv} +${2 * (c.niv - 1)}` : ''}${c.sp && SPECIAUX[c.t].plus ? `, ${SPECIAUX[c.t].nom} +${SPECIAUX[c.t].plus}` : ''} = ${c.val}.`;
   const ici = !utile ? `Ne sert pas ${att ? 'en attaque' : 'en défense'} : elle reste en main.` : v === c.val ? 'Ici, elle vaut sa valeur normale.' : `Ici, elle vaut <b>${v}</b>${notes && notes.length ? ` : ${notes.join(', ')}` : ''}.`;
   infoBulle(ICT[c.t], `${T.nom}${c.sp ? ` · ${SPECIAUX[c.t].nom}` : ''}`, `${base}<br>${ici}`);
@@ -6325,6 +6539,9 @@ function creerScene(r) {
   const pts = [...rp].sort((a, b) => ((ORDRE_GESTE[a.c.t] ?? 2) - (ORDRE_GESTE[b.c.t] ?? 2)) || (enAttaque() ? xDe(a.c.ji) - xDe(b.c.ji) : 0));
   const buteur = att ? buteurDe(r) : null;
   if (att) { const k = pts.findIndex(p => (p.c.t === 'frappe' || p.c.t === 'tete') && p.c.ji === buteur); if (k >= 0) pts.push(pts.splice(k, 1)[0]); }
+  // corner : celui qui a le Centre tire le corner, depuis le poteau de corner
+  const corner = att && S.type === 'corner' && S.cornerZone && pts.some(p => p.c.t === 'centre') ? S.cornerZone : null;
+  if (corner) { const k = pts.findIndex(p => p.c.t === 'centre'); if (k > 0) pts.unshift(pts.splice(k, 1)[0]); }
   const ancien = $('#actionPlein'); if (ancien) ancien.remove();
   const ov = document.createElement('div'); ov.id = 'actionPlein';
   const R = refCible(), sb = att ? seuilBut() : 1, F = S.fourchette;
@@ -6411,7 +6628,8 @@ function creerScene(r) {
   B.corps = el('g', {}, B.g); el('circle', { r: 2.9, fill: '#fff', stroke: '#111', 'stroke-width': 0.6 }, B.corps);
   B.motif = el('g', {}, B.corps); [[0, 0, 1], [1.8, -1.2, 0.6], [-1.7, 1.1, 0.6], [0.4, 2, 0.5]].forEach(([x, y, r]) => el('circle', { cx: x, cy: y, r, fill: '#111' }, B.motif));
   sc.ballon = B;
-  if (att) { sc.porteur = pts[0].c.ji; const p = sc.joueurs[sc.porteur]; poser(B, p.x + 4.5, p.y); }
+  if (att && corner && sc.joueurs[pts[0].c.ji]) { sc.corner = corner; sc.porteur = pts[0].c.ji; const p = sc.joueurs[sc.porteur], cy = p.y > 50 ? 97 : 3; poser(p, 297, cy); poser(B, 293.5, cy + (cy < 50 ? 1.5 : -1.5)); }
+  else if (att) { sc.porteur = pts[0].c.ji; const p = sc.joueurs[sc.porteur]; poser(B, p.x + 4.5, p.y); }
   else poser(B, sc.eux.porteur.x - 4.5, sc.eux.porteur.y);
 
   // caméra : suit le ballon avec un peu d'avance vers le but, se rapproche au moment du tir
@@ -6630,11 +6848,16 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
       break;
     }
     case 'centre': {
-      const v = c.enroule ? 'haut' : unDe(['haut', 'haut', 'tendu', 'retrait']), aile = moi.y < 50 ? 12 : 88, wx = v === 'retrait' ? Math.max(282, moi.x) : Math.max(moi.x + 6, borne(moi.x + 24, 200, 254));
-      sc.dire(0, 0, c.enroule ? `${nom} enroule un centre du pied` : phrase(v === 'haut' ? 'centre' : v === 'tendu' ? 'centreTendu' : 'retrait', nom));
-      await Promise.all([courbe(moi, wx, aile, tempsCourse(moi, wx, aile, 0.09, 420, 700), aile < 50 ? 6 : -6), aller(B, wx + (v === 'retrait' ? 3 : 4.5), aile, tempsCourse(moi, wx, aile, 0.09, 420, 700))]);
+      // le corner : pas de course, il frappe depuis le poteau de corner vers la zone choisie
+      const cz = sc.corner && !sc.cornerFait ? sc.corner : null; if (cz) sc.cornerFait = true;
+      const v = cz ? (cz === 'retrait' ? 'retrait' : 'haut') : c.enroule ? 'haut' : unDe(['haut', 'haut', 'tendu', 'retrait']), aile = cz ? moi.y : moi.y < 50 ? 12 : 88, wx = cz ? moi.x : v === 'retrait' ? Math.max(282, moi.x) : Math.max(moi.x + 6, borne(moi.x + 24, 200, 254));
+      if (cz) { sc.dire(0, 0, `${nom} tire le corner`); sc.cam.tz = 1.35; await attendre(520); }
+      else {
+        sc.dire(0, 0, c.enroule ? `${nom} enroule un centre du pied` : phrase(v === 'haut' ? 'centre' : v === 'tendu' ? 'centreTendu' : 'retrait', nom));
+        await Promise.all([courbe(moi, wx, aile, tempsCourse(moi, wx, aile, 0.09, 420, 700), aile < 50 ? 6 : -6), aller(B, wx + (v === 'retrait' ? 3 : 4.5), aile, tempsCourse(moi, wx, aile, 0.09, 420, 700))]);
+      }
       const recv = lui && lui !== moi ? lui : sc.partenaires[aile < 50 ? 1 : 0];
-      const cx = v === 'retrait' ? 248 : 263, cy = v === 'retrait' ? (aile < 50 ? 40 : 60) : aile < 50 ? 56 : 44;
+      const cx = cz === 'premier' ? 279 : cz === 'retrait' ? 244 : v === 'retrait' ? 248 : 263, cy = cz === 'premier' ? (aile < 50 ? 40 : 60) : cz === 'retrait' ? (aile < 50 ? 30 : 70) : cz ? 50 : v === 'retrait' ? (aile < 50 ? 40 : 60) : aile < 50 ? 56 : 44;
       courbe(recv, cx - 4.5, cy, 560, unDe([-6, 6])); aller(sc.eux.def[2], cx + 7, cy + (aile < 50 ? 9 : -9), 600);
       sc.cam.tz = 1.4;
       await attendre(100); await contact(touche);

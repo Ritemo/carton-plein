@@ -308,6 +308,9 @@ function creerScene(r) {
   const pts = [...rp].sort((a, b) => ((ORDRE_GESTE[a.c.t] ?? 2) - (ORDRE_GESTE[b.c.t] ?? 2)) || (enAttaque() ? xDe(a.c.ji) - xDe(b.c.ji) : 0));
   const buteur = att ? buteurDe(r) : null;
   if (att) { const k = pts.findIndex(p => (p.c.t === 'frappe' || p.c.t === 'tete') && p.c.ji === buteur); if (k >= 0) pts.push(pts.splice(k, 1)[0]); }
+  // corner : celui qui a le Centre tire le corner, depuis le poteau de corner
+  const corner = att && S.type === 'corner' && S.cornerZone && pts.some(p => p.c.t === 'centre') ? S.cornerZone : null;
+  if (corner) { const k = pts.findIndex(p => p.c.t === 'centre'); if (k > 0) pts.unshift(pts.splice(k, 1)[0]); }
   const ancien = $('#actionPlein'); if (ancien) ancien.remove();
   const ov = document.createElement('div'); ov.id = 'actionPlein';
   const R = refCible(), sb = att ? seuilBut() : 1, F = S.fourchette;
@@ -394,7 +397,8 @@ function creerScene(r) {
   B.corps = el('g', {}, B.g); el('circle', { r: 2.9, fill: '#fff', stroke: '#111', 'stroke-width': 0.6 }, B.corps);
   B.motif = el('g', {}, B.corps); [[0, 0, 1], [1.8, -1.2, 0.6], [-1.7, 1.1, 0.6], [0.4, 2, 0.5]].forEach(([x, y, r]) => el('circle', { cx: x, cy: y, r, fill: '#111' }, B.motif));
   sc.ballon = B;
-  if (att) { sc.porteur = pts[0].c.ji; const p = sc.joueurs[sc.porteur]; poser(B, p.x + 4.5, p.y); }
+  if (att && corner && sc.joueurs[pts[0].c.ji]) { sc.corner = corner; sc.porteur = pts[0].c.ji; const p = sc.joueurs[sc.porteur], cy = p.y > 50 ? 97 : 3; poser(p, 297, cy); poser(B, 293.5, cy + (cy < 50 ? 1.5 : -1.5)); }
+  else if (att) { sc.porteur = pts[0].c.ji; const p = sc.joueurs[sc.porteur]; poser(B, p.x + 4.5, p.y); }
   else poser(B, sc.eux.porteur.x - 4.5, sc.eux.porteur.y);
 
   // caméra : suit le ballon avec un peu d'avance vers le but, se rapproche au moment du tir
@@ -613,11 +617,16 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
       break;
     }
     case 'centre': {
-      const v = c.enroule ? 'haut' : unDe(['haut', 'haut', 'tendu', 'retrait']), aile = moi.y < 50 ? 12 : 88, wx = v === 'retrait' ? Math.max(282, moi.x) : Math.max(moi.x + 6, borne(moi.x + 24, 200, 254));
-      sc.dire(0, 0, c.enroule ? `${nom} enroule un centre du pied` : phrase(v === 'haut' ? 'centre' : v === 'tendu' ? 'centreTendu' : 'retrait', nom));
-      await Promise.all([courbe(moi, wx, aile, tempsCourse(moi, wx, aile, 0.09, 420, 700), aile < 50 ? 6 : -6), aller(B, wx + (v === 'retrait' ? 3 : 4.5), aile, tempsCourse(moi, wx, aile, 0.09, 420, 700))]);
+      // le corner : pas de course, il frappe depuis le poteau de corner vers la zone choisie
+      const cz = sc.corner && !sc.cornerFait ? sc.corner : null; if (cz) sc.cornerFait = true;
+      const v = cz ? (cz === 'retrait' ? 'retrait' : 'haut') : c.enroule ? 'haut' : unDe(['haut', 'haut', 'tendu', 'retrait']), aile = cz ? moi.y : moi.y < 50 ? 12 : 88, wx = cz ? moi.x : v === 'retrait' ? Math.max(282, moi.x) : Math.max(moi.x + 6, borne(moi.x + 24, 200, 254));
+      if (cz) { sc.dire(0, 0, `${nom} tire le corner`); sc.cam.tz = 1.35; await attendre(520); }
+      else {
+        sc.dire(0, 0, c.enroule ? `${nom} enroule un centre du pied` : phrase(v === 'haut' ? 'centre' : v === 'tendu' ? 'centreTendu' : 'retrait', nom));
+        await Promise.all([courbe(moi, wx, aile, tempsCourse(moi, wx, aile, 0.09, 420, 700), aile < 50 ? 6 : -6), aller(B, wx + (v === 'retrait' ? 3 : 4.5), aile, tempsCourse(moi, wx, aile, 0.09, 420, 700))]);
+      }
       const recv = lui && lui !== moi ? lui : sc.partenaires[aile < 50 ? 1 : 0];
-      const cx = v === 'retrait' ? 248 : 263, cy = v === 'retrait' ? (aile < 50 ? 40 : 60) : aile < 50 ? 56 : 44;
+      const cx = cz === 'premier' ? 279 : cz === 'retrait' ? 244 : v === 'retrait' ? 248 : 263, cy = cz === 'premier' ? (aile < 50 ? 40 : 60) : cz === 'retrait' ? (aile < 50 ? 30 : 70) : cz ? 50 : v === 'retrait' ? (aile < 50 ? 40 : 60) : aile < 50 ? 56 : 44;
       courbe(recv, cx - 4.5, cy, 560, unDe([-6, 6])); aller(sc.eux.def[2], cx + 7, cy + (aile < 50 ? 9 : -9), 600);
       sc.cam.tz = 1.4;
       await attendre(100); await contact(touche);

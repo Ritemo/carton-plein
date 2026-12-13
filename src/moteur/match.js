@@ -120,6 +120,7 @@ function preparerTF() {
   const i = Math.floor(S.tf / 2), f = facteurAdversaire(S.opp), st = S.style;
   S.minute = Math.round(8 + S.tf * 14 + rnd(6));
   S.type = tirerTypeTF(S.tf);
+  S.cornerZone = null; S.cornerDef = null; S.cornerCouvert = false; S.geste = null;
   if (enAttaque()) {
     // coup franc : 2 cartes et un combo fixe, il ne profite pas des fiches ni des grosses combinaisons ;
     // son mur suit donc la difficulté moins vite (f^0,65 au lieu de f : en Ligue 1, une vraie occasion, un but avec une bonne Frappe), sinon il devient impossible en Ligue 1
@@ -127,12 +128,15 @@ function preparerTF() {
     if (st === 'bloc') m *= 1.1; if (st === 'contre') m *= 0.9;
     S.cible = Math.round(m); S.intention = null;
   } else {
-    const pool = S.ombre && S.ombre.intentions ? [pickPoids(S.ombre.intentions)] : st === 'possession' ? ['tiki', 'unedeux', 'contre', 'unedeux', 'ct'] : st === 'aerien' ? ['ct', 'ct', 'debord', 'ct', 'contre'] : ['unedeux', 'contre', 'solo', 'ct', 'tiki', 'debord', 'percee'];
+    const pool = S.ombre && S.ombre.intentions ? [pickPoids(S.ombre.intentions)] : st === 'possession' ? ['tiki', 'unedeux', 'contre', 'unedeux', 'ct', 'profondeur'] : st === 'aerien' ? ['ct', 'ct', 'debord', 'ct', 'contre', 'jeulong'] : ['unedeux', 'contre', 'solo', 'ct', 'tiki', 'debord', 'percee', 'profondeur', 'retrait'];
     S.intention = pick(pool);
     let m = (100 - i * 10 + rnd(17) - 8) * f;
     if (st === 'feu') m *= 1.1; if (st === 'bloc') m *= 0.9; if (st === 'contre') m *= 1.15;
     S.cible = Math.round(m);
   }
+  // v75 : les moments du match, les traits et les nouvelles combinaisons rendent les cartes plus fortes quand on les joue bien ;
+  // en échange, murs et attaques adverses montent un peu (mesuré sur 300 matchs : on retrouve les taux de la v74)
+  if (!S.auto && !S.tuto && S.comp !== 'direct') S.cible = Math.round(S.cible * (enAttaque() ? 1.05 : 1.06));
   if (S.actif.cible !== 1) S.cible = Math.round(S.cible * S.actif.cible);
   if (S.rougeAdv) S.cible = Math.round(S.cible * 0.85);
   S.adv = S.type === 'penalty' || S.tuto === 1 || S.comp === 'direct' ? [] : choisirCartesAdv();
@@ -144,16 +148,36 @@ function preparerTF() {
   if (S.tf === NB_TF / 2) piocher();
   if (typeof afficherMatch === 'function' && !S.auto) afficherMatch();
 }
+// =====================================================================
+// MOMENTS DU MATCH : la même carte ne vaut pas pareil à la 8e et à la 85e minute.
+// Contre-attaque après une défense réussie, score en 2e mi-temps, gabarit et style adverses.
+// =====================================================================
+const MOMENTS = [
+  { id: 'debut', court: 'début', ic: 'sablier', txt: 'Début de match : Passes +2', chip: 'Début : Passes +2', types: { passe: 2 }, actif: () => S.tf === 0 },
+  { id: 'contre', court: 'contre', ic: 'eclair', txt: 'Contre-attaque : Courses +4', chip: 'Contre : Courses +4', types: { course: 4 }, actif: () => enAttaque() && !!S.contreDispo },
+  { id: 'mene', court: 'mené', ic: 'feu', txt: 'Mené en 2e mi-temps : Frappes +4', chip: 'Mené : Frappes +4', types: { frappe: 4 }, actif: () => S.tf >= NB_TF / 2 && S.score.p < S.score.ia },
+  { id: 'devant', court: 'on tient', ic: 'bouclier', txt: 'Devant en 2e mi-temps : Marquages +3', chip: 'Devant : Marquages +3', types: { marquage: 3 }, actif: () => S.tf >= NB_TF / 2 && S.score.p > S.score.ia },
+  { id: 'lourds', court: 'défense lourde', ic: 'dribble', txt: 'Défense lourde en face : Dribbles +3', chip: 'Lourds : Dribbles +3', types: { dribble: 3 }, actif: () => S.style === 'physique' },
+  { id: 'gabarit', court: 'petits gabarits', ic: 'tete', txt: 'Petits gabarits en face : Têtes +3', chip: 'Petits : Têtes +3', types: { tete: 3 }, actif: () => S.style === 'possession' },
+  { id: 'airs', court: 'jeu aérien', ic: 'tete', txt: 'Ils dominent dans les airs : Têtes −3', chip: 'Grands : Têtes −3', types: { tete: -3 }, actif: () => S.style === 'aerien' }
+];
+const momentsActifs = () => (S && !S.tuto && S.comp !== 'direct' && !S.auto ? MOMENTS.filter(m => m.actif()) : []);
+// ceux qui concernent le côté qui joue (attaque ou défense), pour les afficher
+const momentsDuCote = att => momentsActifs().filter(m => Object.keys(m.types).some(t => !!TYPES[t].att === att));
 function compteTypes(cartes) {
   const n = {};
   cartes.forEach(c => { const sp = c.sp && SPECIAUX[c.t].compte; if (sp) Object.entries(sp).forEach(([t, q]) => (n[t] = (n[t] || 0) + q)); else n[c.t] = (n[c.t] || 0) + 1; });
   return n;
 }
 // valeur d'une carte dans ce temps fort : météo, stars, cartes adverses, lecture...
-function valeurEnMatch(c, att, n) {
+function valeurEnMatch(c, att, n, cartes) {
     let v = c.val; const notes = [];
     const mm = METEOS[S.meteo].mod[c.t]; if (mm) { v += mm; notes.push((mm > 0 ? '+' : '') + mm + ' météo'); }
-    if (att && S.type === 'corner' && (c.t === 'centre' || c.t === 'tete')) { v *= 2; notes.push('corner ×2'); }
+    // le moment du match (contre-attaque, score, minute, gabarit adverse)
+    momentsActifs().forEach(m => { const b = m.types[c.t]; if (b) { v = Math.max(0, v + b); notes.push(`${m.court} ${b > 0 ? '+' : ''}${b}`); } });
+    // le trait du joueur (renard, flèche, métronome...)
+    const tr = bonusTrait(c, att, n, cartes); if (tr.b) { v = Math.max(0, v + tr.b); notes.push(tr.note); }
+    if (att && S.type === 'corner' && (S.cornerZone || !cornerInteractif()) && zoneCorner().types.includes(c.t)) { v *= 2; notes.push('corner ×2'); }
     if (c.t === 'tete' && aStar('renard')) { v += 8; notes.push('Renard +8'); }
     if (c.t === 'frappe' && aStar('canonnier')) { v += 5; notes.push('Canonnier +5'); }
     if (c.t === 'course' && aStar('ailier') && (n.centre || 0) > 0) { v += 10; notes.push('Ailier +10'); }
@@ -181,7 +205,7 @@ function calcul(cartes) {
   let combo;
   // la meilleure combinaison réalisée, fiche comprise
   combo = (att ? COMBOS_ATT : COMBOS_DEF).filter(k => comboRealise(k, n, valides.length)).sort((a, b) => multEffectif(b) - multEffectif(a))[0] || (att ? COMBOS_ATT[COMBOS_ATT.length - 1] : COMBOS_DEF[COMBOS_DEF.length - 1]);
-  const pts = valides.map(c => valeurEnMatch(c, att, n));
+  const pts = valides.map(c => valeurEnMatch(c, att, n, valides));
   if (att && S.type === 'cf') combo = { id: 'cf', nom: 'Coup franc', mult: 3 };
   const niv = ficheAmeliorable(combo) ? Math.min(NIV_MAX, C.niveaux[combo.id] || 1) : 1;
   let mult = combo.mult + 0.5 * (niv - 1); const bonusMult = [];
@@ -219,6 +243,7 @@ function calcul(cartes) {
   let total = valides.length ? Math.round(somme * mult) : 0;
   if (aStar('supporters') && S.dom && valides.length) { total = Math.round(total * 1.1); bonusMult.push('Supporters +10 %'); }
   if (S.actif && S.actif.mult !== 1 && valides.length) { total = Math.round(total * S.actif.mult); bonusMult.push(`Contre-pied ×${fmt(S.actif.mult)}`); }
+  if (att && S.type === 'corner' && S.cornerCouvert && valides.length) { total = Math.round(total * 0.75); bonusMult.push('Zone attendue −25 %'); }
   const futur = consignes.map(c => c.t).filter(t => ['contrepied', 'pressing', 'appel', 'relance'].includes(t));
   return { pts, combo, niv, plus, mult, bonusMult, somme, total, valides, couleur, consignes, futur };
 }
@@ -331,7 +356,9 @@ function issue(r) {
 function buteurDe(r) {
   const att = r.valides.filter(c => TYPES[c.t].att);
   // Centre-Tête : c'est la tête qui marque, même si le centre vient d'une Frappe enroulée
-  const pref = (r.combo && r.combo.id === 'ct' && att.find(c => c.t === 'tete')) || att.find(c => c.t === 'frappe' || c.t === 'tete') || att.sort((a, b) => b.val - a.val)[0];
+  // coup franc : le spécialiste des coups de pied arrêtés le tire, s'il est dans l'action
+  const cpa = S && S.type === 'cf' && att.find(c => traitDe(C.effectif[c.ji]) === 'cpa');
+  const pref = cpa || (r.combo && r.combo.id === 'ct' && att.find(c => c.t === 'tete')) || att.find(c => c.t === 'frappe' || c.t === 'tete') || att.sort((a, b) => b.val - a.val)[0];
   return pref ? pref.ji : 10;
 }
 function finTempsFort(type, r, tir) {
@@ -345,6 +372,8 @@ function finTempsFort(type, r, tir) {
     S.combosDef = S.combosDef || {}; S.combosDef[r.combo.id] = (S.combosDef[r.combo.id] || 0) + 1;
     const [id, n] = Object.entries(S.combosDef).sort((a, b) => b[1] - a[1])[0]; S.favoriDef = { id, n };
   }
+  // une défense réussie lance la contre-attaque : au temps fort suivant, les Courses valent plus
+  S.contreDispo = !enAttaque() && (type === 'stoppe' || (type === 'tirAdverse' && !!tir && !tir.marque));
   // statistiques pour le défi et les objectifs
   if (r && r.couleur) { S.stats.trios++; if (r.couleur.n === 4) S.stats.cartons++; }
   const reussi = type === 'but' || type === 'stoppe' || (type === 'occasion' && tir && tir.marque) || (type === 'tirAdverse' && tir && !tir.marque);

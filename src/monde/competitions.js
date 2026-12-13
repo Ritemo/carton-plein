@@ -212,7 +212,7 @@ function recruter(id) {
   const o = M.liste.find(x => x.id === id); if (!o || C.pieces < o.prix) return null;
   C.pieces -= o.prix;
   const ji = C.effectif.length;
-  C.effectif.push({ nom: o.nom, p: o.p, l: o.l, k: o.k || pick(Object.keys(COULEURS)), note: o.q - 1, buts: 0, matchs: 0, recrue: true, pays: o.pays, age: o.age }); initJoueur(C.effectif[C.effectif.length - 1], C.effectif.length - 1);
+  C.effectif.push({ nom: o.nom, p: o.p, l: o.l, k: o.k || pick(Object.keys(COULEURS)), note: o.q - 1, buts: 0, matchs: 0, recrue: true, pays: o.pays, age: o.age, tr: traitDe(o) }); initJoueur(C.effectif[C.effectif.length - 1], C.effectif.length - 1);
   const r = RAR_POT[o.q], cartes = o.c.map(t => { const c = nouvelleCarte(t, ji, r); c.niv = Math.min(RARETES[r].max, o.q <= 2 ? 2 : 1); return c; });
   cartes.forEach(c => C.cartes.push(c));
   M.liste = M.liste.filter(x => x.id !== id);

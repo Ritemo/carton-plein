@@ -9,6 +9,7 @@ with sync_playwright() as p:
     for typ,tf in [('cf',2),('corner',2),('eclair',2),('penalty',1)]:
         pg.evaluate(f"()=>{{ S.tf={tf}; S.type='{typ}'; S.phase='choix'; S.sel=[]; S.main=S.main.concat(S.pioche.splice(0,4)).slice(-8); const sv=tirerTypeTF; tirerTypeTF=()=>'{typ}'; preparerTF(); tirerTypeTF=sv; }}"); pg.wait_for_timeout(700)
         pg.screenshot(path=f'/tmp/v_{typ}_0.png')
+        if typ=='corner': pg.click('[data-cz="penalty"]'); pg.wait_for_timeout(500); pg.screenshot(path='/tmp/v_corner_zone.png')
         if typ!='penalty':
             pg.evaluate("()=>{ S.main.filter(c=>TYPES[c.t].att===true).sort((a,b)=>b.val-a.val).slice(0,maxJouees()).forEach(choisirCarte); }"); pg.wait_for_timeout(400)
             pg.screenshot(path=f'/tmp/v_{typ}_1.png')

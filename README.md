@@ -29,6 +29,15 @@ Google Apps Script (apps-script/Code.gs) : un fichier par joueur dans ton Drive
 | `tests/` | Vérifications automatiques et robots de test |
 | `apps-script/` | Le petit serveur gratuit de sauvegarde cloud |
 
+## Profondeur des cartes (v75)
+
+- **Moments du match** (`src/moteur/match.js`, `MOMENTS`) : une même carte vaut plus ou moins selon la situation. Contre-attaque après une défense réussie, début de match, mené ou devant en 2e mi-temps, gabarit et style de l'adversaire. Les pastilles vertes au-dessus de l'action disent ce qui joue ; la valeur des cartes en main en tient déjà compte.
+- **Traits des joueurs** (`src/moteur/vie.js`, `TRAITS`) : environ un joueur sur deux (au moins 5 par effectif) a un trait tiré de son nom : Renard des surfaces, Frappe de mule, Spécialiste des coups de pied arrêtés, Flèche, Moteur, Métronome, Patron de la défense, Chat, Vieux briscard. Visible sur sa fiche, dans l'effectif et au mercato.
+- **Combinaisons** : en plus des anciennes, Jeu en profondeur (Passe + Course), Centre en retrait (Centre + Frappe), Jeu long (Passe + Course + Centre), et en défense Défense de zone (Marquage + Interception) et Prise à deux (2 Tacles).
+- **Corners** : avant de jouer, tu choisis la zone (premier poteau, point de penalty, en retrait). Les cartes de cette zone valent double ; si leur défense y est, −25 %.
+- **Coups francs** : sur une occasion, une fiche du mur (saute-t-il souvent ?) et trois tirs : par-dessus, sous le mur, côté gardien.
+- Pour garder le même niveau de difficulté, murs et attaques adverses ont pris +5 % et +6 % (mesuré sur 300 matchs simulés).
+
 ## Mettre le jeu en ligne (une seule fois)
 
 1. Sur github.com (compte Ritemo) : **New repository**, nom `carton-plein`, **Public**.

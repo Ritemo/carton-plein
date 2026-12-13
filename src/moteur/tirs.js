@@ -49,6 +49,7 @@ function bonusTireur(ji) {
   const notes = []; let v = 0;
   const n = Math.round((j.note - 5) * 1.2); if (n) { v += n; notes.push(`note ${n > 0 ? '+' : ''}${n}`); }
   if (C.cartes.some(c => c.ji === ji && c.t === 'frappe' && (c.r === 'epique' || c.r === 'legendaire'))) { v += 3; notes.push('tireur d’élite +3'); }
+  if (S.type === 'cf' && traitDe(j) === 'cpa') { v += 6; notes.push('spécialiste des coups francs +6'); }
   if (S.disc && (S.disc.charge[ji] || 0) >= CH_ALERTE) { v -= 4; notes.push('fatigué −4'); }
   const serre = S.tf >= NB_TF - 2 && Math.abs(S.score.p - S.score.ia) <= 1, finale = S.info && S.info.tour === 'Finale';
   if ((serre || finale) && !estCadre(j)) { v -= 3; notes.push(finale ? 'pression de la finale −3' : 'pression de la fin de match −3'); }

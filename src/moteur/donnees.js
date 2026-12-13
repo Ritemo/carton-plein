@@ -81,7 +81,10 @@ const COMBOS_ATT = [
   { id: 'ct', nom: 'Centre-Tête', mult: 3, req: { centre: 1, tete: 1 }, txt: 'Centre + Tête', ics: ['centre', 'tete'] },
   { id: 'solo', nom: 'Solo', mult: 2.5, req: { dribble: 2, frappe: 1 }, txt: '2 Dribbles + Frappe', ics: ['dribble', 'dribble', 'frappe'] },
   { id: 'contre', nom: 'Contre-attaque', mult: 2, req: { passe: 1, course: 1, frappe: 1 }, txt: 'Passe + Course + Frappe', ics: ['passe', 'course', 'frappe'] },
+  { id: 'jeulong', nom: 'Jeu long', mult: 2.25, req: { passe: 1, course: 1, centre: 1 }, txt: 'Passe + Course + Centre', ics: ['passe', 'course', 'centre'] },
   { id: 'debord', nom: 'Débordement', mult: 2, req: { course: 1, centre: 1 }, txt: 'Course + Centre', ics: ['course', 'centre'] },
+  { id: 'retrait', nom: 'Centre en retrait', mult: 2, req: { centre: 1, frappe: 1 }, txt: 'Centre + Frappe', ics: ['centre', 'frappe'] },
+  { id: 'profondeur', nom: 'Jeu en profondeur', mult: 1.75, req: { passe: 1, course: 1 }, txt: 'Passe + Course', ics: ['passe', 'course'] },
   { id: 'percee', nom: 'Percée', mult: 1.75, req: { dribble: 1, frappe: 1 }, txt: 'Dribble + Frappe', ics: ['dribble', 'frappe'] },
   { id: 'unedeux', nom: 'Une-deux', mult: 1.5, req: { passe: 2 }, txt: '2 Passes', ics: ['passe', 'passe'] },
   { id: 'simple', nom: 'Action simple', mult: 1, req: {}, txt: 'N’importe quelles cartes', ics: ['ballon'] }
@@ -94,6 +97,8 @@ const COMBOS_DEF = [
   { id: 'recup', nom: 'Récupération', mult: 1.75, req: { interception: 1, tacle: 1 }, txt: 'Interception + Tacle', ics: ['interception', 'tacle'] },
   { id: 'sortie', nom: 'Sortie du gardien', mult: 1.5, req: { gardien: 1, interception: 1 }, txt: 'Gardien + Interception', ics: ['gardien', 'interception'] },
   { id: 'serre', nom: 'Marquage serré', mult: 1.5, req: { marquage: 1, tacle: 1 }, txt: 'Marquage + Tacle', ics: ['marquage', 'tacle'] },
+  { id: 'zone', nom: 'Défense de zone', mult: 1.5, req: { marquage: 1, interception: 1 }, txt: 'Marquage + Interception', ics: ['marquage', 'interception'] },
+  { id: 'adeux', nom: 'Prise à deux', mult: 1.5, req: { tacle: 2 }, txt: '2 Tacles', ics: ['tacle', 'tacle'] },
   { id: 'bloc', nom: 'Bloc', mult: 1.25, req: {}, min: 2, repli: true, txt: '2 cartes de défense quelconques', ics: ['tacle', 'interception'] },
   { id: 'intervention', nom: 'Intervention', mult: 1, req: {}, min: 1, repli: true, txt: '1 carte de défense', ics: ['tacle'] }
 ];
@@ -113,7 +118,7 @@ const ficheAmeliorable = k => !k.repli && k.id !== 'cf';
 const fichesOuvertes = () => tousCombos().filter(k => ficheAmeliorable(k) && ((C.niveaux[k.id] || 1) < NIV_MAX));
 function monterFiche(id) { const k = comboPar(id); if (!k || !ficheAmeliorable(k)) return false; const n = C.niveaux[id] || 1; if (n >= NIV_MAX) return false; C.niveaux[id] = n + 1; return true; }
 const multEffectif = k => k.mult + (ficheAmeliorable(k) ? 0.5 * (((typeof C !== 'undefined' && C && C.niveaux && C.niveaux[k.id]) || 1) - 1) : 0);
-const LECTURE = { interception: ['tiki', 'unedeux', 'contre'], marquage: ['ct', 'debord'], tacle: ['solo', 'percee'] };
+const LECTURE = { interception: ['tiki', 'unedeux', 'contre', 'profondeur', 'jeulong'], marquage: ['ct', 'debord', 'retrait'], tacle: ['solo', 'percee'] };
 const tousCombos = () => COMBOS_ATT.concat(COMBOS_DEF);
 const comboPar = id => tousCombos().find(k => k.id === id);
 

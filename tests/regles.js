@@ -91,6 +91,26 @@ verif('frappe hors cadre jamais au fond', !issueFrappe('HD', 'rouge', 'G', { ges
   verif('héritage : album, succès et Panthéon gardés', C.album['frappe:commune'] && C.succes.v1 && C.heritage.carrieres.length === 1 && C.heritage.carrieres[0].club === 'lyon');
   const f = C.cartes.find(c => c.t === 'frappe'); verif('adjoint buteur : +2 sur les Frappes', f && bonusAdjoint('frappe') === 2 && bonusAdjoint('tacle') === 0);
   verif('génération 1 : adversaires +8 %', generation() === 1); }
+// v75 : moments du match, traits, nouvelles combinaisons, corners et coups francs
+{ nouvelleCarriere('amiens'); nouveauMatch(prochainMatch(), false);
+  S.tf = 0; S.type = 'normal'; S.meteo = 'soleil'; S.style = 'contre'; S.adv = []; S.dom = false;
+  const passe = C.cartes.find(c => c.t === 'passe'), pj = { ...passe, val: valeurCarte(passe) }, jp = C.effectif[pj.ji]; jp.tr = null;
+  verif('début de match : Passes +2', valeurEnMatch(pj, true, { passe: 1 }, [pj]).v === pj.val + 2);
+  S.tf = 4; S.score = { p: 0, ia: 1 }; const fr = C.cartes.find(c => c.t === 'frappe'), fj = { ...fr, val: valeurCarte(fr) }; C.effectif[fj.ji].tr = null;
+  const vMene = valeurEnMatch(fj, true, { frappe: 1 }, [fj]).v; S.score = { p: 1, ia: 1 };
+  verif('mené en 2e mi-temps : Frappes +4', vMene === valeurEnMatch(fj, true, { frappe: 1 }, [fj]).v + 4);
+  S.score = { p: 0, ia: 0 }; S.contreDispo = true; const co = C.cartes.find(c => c.t === 'course'), cj = { ...co, val: valeurCarte(co) }; C.effectif[cj.ji].tr = 'fleche';
+  verif('contre-attaque et Flèche : Course +8', valeurEnMatch(cj, true, { course: 1 }, [cj]).v === cj.val + 8);
+  S.contreDispo = false; S.tf = 1; finTempsFort('stoppe', { valides: [], combo: null }); verif('défense réussie : la contre-attaque suit', S.contreDispo === true);
+  S.tf = 2; const n2 = compteTypes([pj, cj]); verif('Jeu en profondeur : Passe + Course', comboRealise(comboPar('profondeur'), n2, 2) && comboPar('retrait') && comboPar('jeulong') && comboPar('zone') && comboPar('adeux'));
+  const tr = C.effectif.map(j => traitDe(j)); verif('traits tirés une fois pour toutes', tr.join() === C.effectif.map(j => traitDe(j)).join() && TRAITS.patron);
+  verif('corner : profil de défense complet', Math.abs(Object.values(profilCorner('psg').p).reduce((a, b) => a + b) - 1) < 1e-9);
+  S.adv = []; S.type = 'corner'; S.cornerZone = 'retrait'; S.cornerCouvert = false; C.effectif[fj.ji].tr = null; S.score = { p: 0, ia: 0 }; S.tf = 2;
+  const vC = valeurEnMatch(fj, true, { frappe: 1 }, [fj]).v; S.type = 'normal'; const vN = valeurEnMatch(fj, true, { frappe: 1 }, [fj]).v; S.type = 'corner';
+  verif('corner en retrait : Frappes ×2 (' + vC + ' / ' + vN + ')', vC === vN * 2);
+  S.cornerCouvert = true; verif('zone attendue : −25 %', calcul([fj]).bonusMult.includes('Zone attendue −25 %'));
+  let cRase = 0, cEnr = 0; for (let i = 0; i < 3000; i++) { if (issueCoupFranc('BG', 'vert', 'D', 'rase', false).contre) cRase++; if (issueCoupFranc('HG', 'vert', 'D', 'enroule', true).contre) cEnr++; }
+  verif('coup franc : le mur contre au sol la frappe rasante, en l’air l’enroulée', cRase / 3000 > 0.6 && cEnr / 3000 > 0.3 && !issueCoupFranc('HG', 'rouge', 'D', 'puissant', true).marque); }
 verif('ligues réelles complètes', CLUBS.filter(c => c.pays === 'fr' && c.div === 1).length === 18);
 `);
 const html = fs.existsSync(__dirname + '/../docs/index.html') ? fs.readFileSync(__dirname + '/../docs/index.html', 'utf8') : '';

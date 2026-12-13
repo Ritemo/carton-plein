@@ -67,6 +67,7 @@ function infirmerieHTML() {
 // caractère, jaunes, suspension, blessure : sous le nom du joueur dans l'effectif
 function etatSaison(j, i) {
   const car = caractere(j, i), t = [];
+  const tr = traitDe(j); if (tr) t.push(`<em class="tag trait">${nomTrait(tr)}</em>`);
   if (car !== 'normal') t.push(`<em class="tag car-${car}">${CARACTERES[car].nom}</em>`);
   if (j.jaunes) t.push(`<em class="tag jn"><span class="mc carton-j"></span>${j.jaunes}/3</em>`);
   if (j.susp) t.push(`<em class="tag rouge">${j.raison === 'blessé' ? 'blessé' : 'suspendu'} : prochain match</em>`);
@@ -80,6 +81,7 @@ function ficheJoueur(i) {
   const cs = C.cartes.filter(c => c.ji === i), car = caractere(j, i);
   modal(`<div class="fj-haut">${portraitSVG(j, 74)}<div><h1 class="lil">${j.nom}</h1><p class="petit">${j.p}${j.age ? ` · ${j.age} ans` : ''} · note +${j.note || 0}${car !== 'normal' ? ` · ${CARACTERES[car].nom.toLowerCase()}` : ''}</p>
       <div class="fj-stats"><span><b class="lil">${j.matchs || 0}</b>matchs</span><span><b class="lil">${j.buts || 0}</b>buts</span><span><b class="lil">${cs.length}</b>cartes</span>${j.jaunes ? `<span><b class="lil">${j.jaunes}/3</b>jaunes</span>` : ''}</div></div></div>
+    ${traitDe(j) ? `<div class="fj-trait">${img(TRAITS[j.tr].ic, 'mini-ic')}<span><b>${TRAITS[j.tr].nom}</b> : ${TRAITS[j.tr].txt}.</span></div>` : ''}
     ${j.note < NOTE_MAX ? `<div class="xp large" title="Expérience"><i style="transform:scaleX(${Math.min(1, (j.xp || 0) / seuilXP(j.note))})"></i></div><p class="petit centre">Expérience vers la note +${(j.note || 0) + 1}</p>` : ''}
     ${(j.distinctions || []).length || j.sel ? `<div class="fj-dist">${(j.distinctions || []).map(d => `<span class="chip or">${img(DISTINCTIONS[d.k].ic)}${DISTINCTIONS[d.k].nom} · saison ${d.s}</span>`).join('')}${j.sel ? `<span class="chip">${img('globe')}${j.sel} sélection${j.sel > 1 ? 's' : ''}${j.butsSel ? `, ${j.butsSel} but${j.butsSel > 1 ? 's' : ''}` : ''}</span>` : ''}</div>` : ''}
     <h2 class="lil">Ses cartes</h2><div class="fj-cartes">${cs.map(c => carteHTML(c, { portrait: false, tag: 'button', cls: 'fj-c' })).join('') || '<p class="petit">Aucune carte.</p>'}</div>
@@ -335,6 +337,7 @@ function vestiaire() {
   const conseil = !ligue ? (m.comp === 'eur' ? (m.groupe ? `${m.nom}, phase de groupes, match ${cp.g.j + 1} sur 3 contre ${opp.nom}. Les 2 premiers du groupe passent en quart. Ici, un nul compte : pas de tirs au but.` : `${m.nom}, ${m.tour.toLowerCase()} contre ${opp.nom}. Les grands clubs d'Europe ne font pas de cadeau. En cas d'égalité : tirs au but.`) : `${m.nom}, ${m.tour.toLowerCase()}. ${C.divisions[opp.id] < C.div ? `${opp.nom} joue au-dessus de nous : un exploit, ça se prépare.` : `Sur le papier on est favoris. Méfiance quand même.`} En cas d'égalité : tirs au but.`)
     : derby ? `Le derby contre ${opp.nom}. Toute la ville ne parle que de ça. Ne me fais pas honte.`
     : C.journee === 0 ? (C.saison > 1 && C.formation.jeunes.length ? `Nouvelle saison. Passe voir le centre de formation, des gamins viennent d'arriver.` : `Premier match de la saison. Lis bien le style de l'adversaire avant de jouer.`)
+      : C.nouveautesV75 ? `Gros changements sur le terrain ! Tes cartes valent plus ou moins selon le moment : contre-attaque, score, gabarit d’en face. Regarde les pastilles au-dessus de l’action. Certains joueurs ont un trait (Renard, Flèche, Patron...) : va voir leurs fiches. Cinq nouvelles combinaisons, et sur corner, c’est toi qui choisis la zone. Sur coup franc, lis le mur !`
       : C.nouveautesV69 ? 'Nouveau sur les occasions : avant de viser, lis la fiche de leur gardien et choisis ton geste, Placé, Puissant ou Piqué. Et ton tireur compte : sa note, la fatigue, la pression.'
       : C.nouveautesV60 ? `Grosses nouvelles ! En Europe, on joue maintenant une phase de groupes avant les quarts. Une saison sur deux, tu diriges aussi ta sélection nationale en Coupe du monde ou à l’Euro${C.saison % 2 === 0 ? ' : c’est cette saison, regarde la tuile du tournoi !' : '.'} Et ${derbyNaturel() ? `le vrai derby, c'est contre ${clubPar(C.rival).nom}` : 'les derbies sont désormais les vrais'}.`
       : C.nouveautesV18 ? `Grosse nouveauté en défense : comme en attaque, chaque combinaison demande ses cartes. Muraille (Gardien + 3), Verrou (Marquage + Tacle + Interception), Récupération, Marquage serré, Sortie du gardien. Bloc n'est plus qu'un repli et n'a plus de fiche${C.nouveautesV18 > 1 ? ` : on t'a remboursé ${C.nouveautesV18} pièces` : ''}. Les fiches s'arrêtent au niveau 5 et coûtent plus cher à chaque niveau.`
@@ -379,7 +382,7 @@ function vestiaire() {
     <h2 class="lil">Tes stars <small>${C.stars.length}/${MAX_STARS}</small></h2>
     <div class="stars-ligne">${Array.from({ length: MAX_STARS }, (_, i) => { const id = C.stars[i]; if (!id) return `<div class="star-slot vide">${img('etoile')}<small>libre</small></div>`; const s = STARS.find(x => x.id === id); return `<button class="star-slot r-${s.r}" data-s="${id}">${img(IC_STAR[id])}<small>${s.nom.replace(/^(Le |La |Les |L’)/, '')}</small></button>`; }).join('')}</div>
   </div>`);
-  if (C.migre || C.nouveautesV10 || C.nouveautesV16 || C.nouveautesV17 || C.nouveautesV18 || C.nouveautesV60 || C.nouveautesV69) { C.migre = false; C.nouveautesV10 = false; C.nouveautesV16 = false; C.nouveautesV17 = false; C.nouveautesV18 = false; C.nouveautesV60 = false; C.nouveautesV69 = false; sauver(); }
+  if (C.migre || C.nouveautesV10 || C.nouveautesV16 || C.nouveautesV17 || C.nouveautesV18 || C.nouveautesV60 || C.nouveautesV69 || C.nouveautesV75) { C.nouveautesV75 = false; C.migre = false; C.nouveautesV10 = false; C.nouveautesV16 = false; C.nouveautesV17 = false; C.nouveautesV18 = false; C.nouveautesV60 = false; C.nouveautesV69 = false; sauver(); }
   $('#bJouer').onclick = () => { Son.init(); Son.clic(); COOP ? lancerMatchCoop() : lancerMatch(); };
   brancherBandeauCoop(); brancherBandeauScenario();
   if (C.annonce && !C.annonce.vu && document.querySelector('.annonce-riv')) { C.annonce.vu = true; sauver(); }
@@ -505,7 +508,7 @@ function mercato(segs) {
   }
   vue(`<div class="page">${segs}
     ${bulle('president', f === 'ete' ? `Mercato d'été. J'ai débloqué un peu d'argent. Recrute malin : chaque joueur ajoute 2 cartes à ton paquet.` : `Mercato d'hiver : dernière chance de renforcer l'équipe pour la deuxième partie de saison.`)}
-    ${M.liste.length ? M.liste.map(o => { const r = RAR_POT[o.q], cl = clubPar(o.club); return `<div class="jeune recrue-c r-${r}"><div class="j-haut">${cl ? blason(cl, 40) : ''}<div class="j-id"><b class="lil">${pastilleK(o.k)} ${o.nom} ${o.pays !== C.pays ? drapeau(o.pays, 16) : ''}</b><small>${o.p} · ${o.k ? COULEURS[o.k].nom + ' · ' : ''}${o.age} ans · ${cl ? cl.nom : ''}</small>${etoilesQ(o.q)}</div><div class="j-cartes">${o.c.map(t => `<span class="mini-t r-${r}">${img(ICT[t])}</span>`).join('')}</div></div>
+    ${M.liste.length ? M.liste.map(o => { const r = RAR_POT[o.q], cl = clubPar(o.club); return `<div class="jeune recrue-c r-${r}"><div class="j-haut">${cl ? blason(cl, 40) : ''}<div class="j-id"><b class="lil">${pastilleK(o.k)} ${o.nom} ${o.pays !== C.pays ? drapeau(o.pays, 16) : ''}</b><small>${o.p} · ${o.k ? COULEURS[o.k].nom + ' · ' : ''}${o.age} ans · ${cl ? cl.nom : ''}</small>${traitDe(o) ? `<small class="trait-l">${img(TRAITS[o.tr].ic, 'mini-ic')}${nomTrait(o.tr)} : ${TRAITS[o.tr].txt.charAt(0).toLowerCase() + TRAITS[o.tr].txt.slice(1)}</small>` : ''}${etoilesQ(o.q)}</div><div class="j-cartes">${o.c.map(t => `<span class="mini-t r-${r}">${img(ICT[t])}</span>`).join('')}</div></div>
       <div class="j-btns"><span class="rar r-${r}">${RARETES[r].nom} · note +${o.q - 1}</span>${C.pieces < o.prix ? `<span class="manque">${o.prix} ${img('piece', 'mini-piece')} · il manque ${o.prix - C.pieces}</span>` : `<button class="btn petit" data-rec="${o.id}">Recruter ${o.prix} ${img('piece', 'mini-piece')}</button>`}</div></div>`; }).join('') : bulle('dede', 'Tu as fait le marché. Plus personne de disponible pour cette fenêtre.')}
     <p class="astuce">Les étoiles fixent la rareté des cartes et la note du joueur, qui s'ajoute à la valeur de chaque carte. Un paquet plus gros est moins régulier : vends ou retire les cartes faibles.</p>
   </div>`);
