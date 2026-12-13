@@ -72,6 +72,7 @@ Ces matchs ne touchent pas la carrière (seulement quelques pièces).
 - **Survie et scénarios** :
   - *Survie* : des matchs à la suite, de plus en plus durs, 3 cœurs, un bonus tous les 3 succès. Le record (victoires d'affilée) est partagé entre amis.
   - *Scénarios* : ton équipe copiée dans une autre situation (sauvetage, invincibles, montée express, Mission Europe). La copie est rangée à part sur le téléphone et n'est jamais envoyée dans le cloud ; la prime arrive à ta vraie carrière.
+- **Nouvelle carrière avec héritage** (menu ≡, à partir de la saison 3) : on repart en 3e division avec un nouveau club, en gardant l'album, les succès, le record de Survie et un Panthéon de l'ancienne carrière. Un ancien joueur devient adjoint (+2 sur les cartes de son poste). Chaque nouvelle carrière rend les adversaires 8 % plus forts (jusqu'à +24 %). L'ancienne carrière est archivée sur le téléphone.
 - **Album et succès** (Effectif, Album) : chaque carte dans chaque rareté, et 33 succès qui rapportent des pièces.
 
 Depuis la v61, le script Google garde le classement de la Survie sans limite de durée : pense à le mettre à jour (voir « Gestes courants »).

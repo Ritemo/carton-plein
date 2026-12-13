@@ -66,6 +66,9 @@ const SUCCES = [
   ['scenario', 'Scénariste', 'Réussir un scénario', () => (C.scenariosOk || []).length >= 1, 20],
   ['scenarios', 'Toutes les histoires', 'Réussir tous les scénarios', () => (C.scenariosOk || []).length >= Object.keys(SCENARIOS).length, 80],
   ['cartons', 'Carton plein !', 'Réussir 25 Cartons pleins', () => ((C.carnet || {}).cartons || 0) >= 25, 30],
+  ['heritage', 'Nouvelle aventure', 'Commencer une 2e carrière', () => ((C.heritage || {}).carrieres || []).length >= 1, 30],
+  ['deuxpays', 'Globe-coach', 'Champion de 1re division dans deux pays', () => { const P = new Set(((C.heritage || {}).carrieres || []).filter(k => k.trophees.some(t => t.k === 'titre' && Object.values(PAYS).some(P => t.nom.endsWith(P.divs[1])))).map(k => k.pays)); if ((C.palmares || []).some(p => p.div === 1 && p.rang === 1)) P.add(C.pays); return P.size >= 2; }, 80],
+  ['c1deux', 'Roi d’Europe, bis', 'Gagner la Coupe des Champions avec deux clubs', () => { const N = ((C.heritage || {}).carrieres || []).filter(k => k.trophees.some(t => t.k === 'c1')).length + (aTrophee('c1') ? 1 : 0); return N >= 2; }, 100],
   ['ct', 'Tête chercheuse', 'Jouer 50 Centres-têtes', () => (((C.carnet || {}).combos || {}).ct || 0) >= 50, 20]
 ].map(([id, nom, txt, ok, prime]) => ({ id, nom, txt, ok, prime }));
 // Au premier passage, ce qui est déjà acquis est coché sans prime ; ensuite chaque nouveau succès paie

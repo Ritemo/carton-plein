@@ -1389,6 +1389,15 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 @media (prefers-reduced-motion: reduce){.var-ligne{animation:none;transform:none}}
 /* v73 : action accélérée au toucher */
 #actionPlein.accel::after{content:attr(data-accel);position:absolute;top:8px;right:10px;z-index:9;padding:2px 8px;border-radius:10px;background:rgba(0,0,0,.55);color:#ffd84d;font-size:13px;pointer-events:none}
+/* v74 : héritage et Panthéon */
+.adj-liste{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.adj{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 10px;border-radius:12px;border:2px solid #000;background:#2a1f5c;color:#fff;font:inherit;text-align:left}
+.adj b{font-size:15px}.adj small{font-size:12px;opacity:.85;line-height:1.25}
+.pantheon{margin:10px 0;padding:10px;border-radius:14px;background:rgba(0,0,0,.22);border:2px solid rgba(255,216,77,.35)}
+.pa-l{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.pa-l>div{display:flex;flex-direction:column;gap:2px;min-width:0}.pa-l small{font-size:12px;opacity:.85}
+.pa-tr{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.pa-tr .chip{font-size:11px}
+.pa-adj{margin-top:6px;font-size:13px}
 
 </style>
 </head>
@@ -1650,7 +1659,29 @@ function effacer() { try { localStorage.removeItem(CLE); } catch (e) { } }
 function valeurCarte(c) {
   if (estConsigne(c.t)) return 0;
   const j = C.effectif[c.ji], R = RARETES[c.r];
-  return TYPES[c.t].base + (j ? j.note + (estCadre(j) ? 1 : 0) : 0) + R.bonus + 2 * (c.niv - 1) + (c.sp && SPECIAUX[c.t].plus ? SPECIAUX[c.t].plus : 0);
+  return TYPES[c.t].base + (j ? j.note + (estCadre(j) ? 1 : 0) : 0) + R.bonus + 2 * (c.niv - 1) + (c.sp && SPECIAUX[c.t].plus ? SPECIAUX[c.t].plus : 0) + bonusAdjoint(c.t);
+}
+// =====================================================================
+// HÉRITAGE : une nouvelle carrière garde l'album, les succès, un Panthéon des carrières passées,
+// et une ancienne légende devient ton adjoint (+2 sur les cartes de son poste).
+// Chaque carrière de plus rend les adversaires un peu plus forts (+8 %, jusqu'à +24 %).
+// =====================================================================
+const TYPES_ADJOINT = { Buteur: ['frappe', 'tete'], Ailier: ['centre', 'dribble'], Dribbleur: ['dribble', 'course'], Meneur: ['passe', 'centre'], Milieu: ['passe', 'course'], 'Latéral': ['course', 'interception'], 'Défenseur': ['tacle', 'marquage'], Gardien: ['gardien'] };
+const bonusAdjoint = t => { const a = C && C.heritage && C.heritage.adjoint; return a && (TYPES_ADJOINT[a.p] || []).includes(t) ? 2 : 0; };
+const generation = () => Math.min(3, ((C && C.heritage && C.heritage.carrieres) || []).length);
+let HERITAGE_EN_ATTENTE = null;
+function resumeCarriere(c) {
+  return { club: c.club, pays: c.pays, saisons: c.saison, div: c.div, trophees: (c.trophees || []).map(t => ({ s: t.s, k: t.k, nom: t.nom })), legendes: (c.legendes || []).map(l => l.nom || l), fin: Date.now() };
+}
+// candidats adjoint : les légendes d'abord, puis les meilleurs buteurs et les plus capés
+function candidatsAdjoint(c) {
+  const L = (c.effectif || []).map(j => ({ nom: j.nom, p: j.p, buts: j.buts || 0, matchs: j.matchs || 0, leg: (c.legendes || []).some(l => (l.nom || l) === j.nom), ballon: (j.distinctions || []).some(d => d.k === 'ballonor') }));
+  return L.sort((a, b) => (b.ballon - a.ballon) || (b.leg - a.leg) || (b.buts + b.matchs / 3) - (a.buts + a.matchs / 3)).slice(0, 4);
+}
+function preparerHeritage(c, adjoint) {
+  const H = c.heritage || {};
+  try { localStorage.setItem('carton-plein-carriere-archive', JSON.stringify(c)); } catch (e) { }
+  HERITAGE_EN_ATTENTE = { carrieres: (H.carrieres || []).concat(resumeCarriere(c)), album: c.album || {}, albumPrimes: c.albumPrimes || {}, succes: c.succes || {}, scenariosOk: c.scenariosOk || [], adjoint, survieRecord: (c.survie && c.survie.record) || 0 };
 }
 function nouvelleCarte(t, ji, r) {
   const c = { id: C.nid++, t, ji, r: r || 'commune', niv: 1 };
@@ -1669,6 +1700,13 @@ function nouvelleCarriere(clubId) {
   CLUBS.forEach(cl => { C.divisions[cl.id] = cl.div; C.groupes[cl.id] = cl.g; });
   C.rival = choisirRival();
   initFormation();
+  if (HERITAGE_EN_ATTENTE) {
+    const H = HERITAGE_EN_ATTENTE; HERITAGE_EN_ATTENTE = null;
+    C.heritage = { carrieres: H.carrieres, adjoint: H.adjoint };
+    C.album = H.album; C.albumPrimes = H.albumPrimes; C.succes = H.succes; C.scenariosOk = H.scenariosOk;
+    C.survie = { run: null, record: H.survieRecord, meilleurPts: 0, parties: 0 };
+    C.cartes.forEach(c => (c.val = valeurCarte(c)));
+  }
   nouvelleSaison();
   sauver();
 }
@@ -1789,7 +1827,7 @@ function facteurBrut(id) {
   let base = DIFF[C.div];
   // coupe nationale : un club d'élite reste plus fort, mais pas hors d'atteinte (au plus +30 % sur ta division)
   if (S && S.cup) { const K = COUPES[S.cup.k]; base = S.cup.k === 'nat' ? Math.min(DIFF[C.divisions[id]], DIFF[C.div] * 1.3) * K.diff[S.cup.tour] : K.diff[S.cup.tour] * (S.cup.groupe ? GROUPE_DIFF : 1); }
-  return base * (0.88 + 0.3 * (clubPar(id).force + renfortRival(id))) * (1 + DIFF.j * C.journee * 9 / Math.max(9, C.calendrier.length)) * (1 + DIFF.s * Math.max(0, C.saison - 1)) * bonusReputation(C.ansD1 || 0);
+  return base * (0.88 + 0.3 * (clubPar(id).force + renfortRival(id))) * (1 + DIFF.j * C.journee * 9 / Math.max(9, C.calendrier.length)) * (1 + DIFF.s * Math.max(0, C.saison - 1)) * bonusReputation(C.ansD1 || 0) * (1 + 0.08 * generation());
 }
 
 // ---------- Fin de match côté carrière ----------
@@ -4420,7 +4458,7 @@ function accueil() {
     <button class="btn sec" id="bRegles">Comment jouer</button>
     ${urlCloud() ? '<button class="btn sec" id="bCoop">Carrière coop</button>' : ''}
     ${!sv && urlCloud() ? '<button class="lien" id="bRecup">J’ai déjà une carrière sur un autre téléphone</button>' : ''}
-    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v73.</p>
+    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v74.</p>
   </div>`, 'plein');
   const go = () => { Son.init(); Son.clic(); };
   on('bRecup', () => { go(); ecranRecup(); });
@@ -4461,6 +4499,7 @@ function intro() {
     { qui: 'president', ic: 'stade', txt: `${cl.nom} est tombé bien bas. Tribunes à moitié vides, sponsors partis. Je n'ai plus qu'une carte à jouer : toi. Ramène ce club en ${nomDiv(1)}.` },
     { qui: 'dede', ic: 'maillot', txt: `Bienvenue, coach. Moi c'est Dédé, l'intendant depuis 41 ans. J'ai lavé les maillots de toutes les légendes de ce club. Tes joueurs sont jeunes, mais il y a du talent.` },
     { qui: 'dede', ic: 'etoile', txt: `Ici, on gagne avec des combinaisons. Une-deux, Contre-attaque, Centre-Tête : plus l'action est belle, plus elle pèse. Et méfie-toi de ${riv.nom}, notre rival de toujours.` },
+    ...(C.heritage && C.heritage.adjoint ? [{ qui: 'dede', ic: 'trophee', txt: `On parle de toi jusqu'ici, coach. Et tu n'arrives pas seul : ${C.heritage.adjoint.nom}, ton ancien joueur à ${(clubPar(C.heritage.adjoint.club) || { nom: 'ton ancien club' }).nom}, sera ton adjoint. Il fera progresser nos ${(TYPES_ADJOINT[C.heritage.adjoint.p] || []).map(t => TYPES[t].nom).join(' et ')}.` }] : []),
     { qui: 'dede', ic: 'capitaine', txt: `Je t'ai trouvé un Capitaine. Quand on est mené, il double tout. Et passe voir les gamins du centre de formation : l'avenir du club, c'est eux.`, bouton: 'Au vestiaire' }
   ], () => hub('vestiaire'));
 }
@@ -4527,7 +4566,7 @@ function hub(onglet) {
   verifierSucces();
   barreHaut();
   const cl = clubPar(C.club);
-  $('#bMenu').onclick = () => { Son.clic(); modal(`<h1 class="lil">Menu</h1><div class="btns col"><button class="btn sec" id="mReg">Comment jouer</button><button class="btn sec" id="mSon">${Son.on ? 'Couper le son' : 'Activer le son'}</button><button class="btn sec" id="mMus">${Musique.active() ? 'Couper la musique des menus' : 'Activer la musique des menus'}</button><button class="btn sec" id="mRgl">Réglages</button><button class="btn sec" id="mSauv">Sauvegarde</button><button class="btn sec" id="mTut">Refaire l'entraînement</button><button class="btn sec" id="mAcc">Écran d'accueil</button>${COOP ? '<button class="btn sec" id="mSolo">Revenir à ma carrière solo</button>' : SCEN ? '' : '<button class="btn sec" id="mCoop">Carrière coop</button><button class="btn sec" id="mNew">Recommencer ma carrière</button>'}<button class="btn" id="mFer">Fermer</button></div>`, () => { $('#mReg').onclick = regles; $('#mSon').onclick = () => { Son.on = !Son.on; if (!Son.on) Musique.stop(true); fermerModal(); }; $('#mMus').onclick = () => { const oui = !Musique.active(); Musique.regler(oui); fermerModal(); if (oui) { Son.init(); Musique.finA = 0; Musique.entrer(); } }; $('#mAcc').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; accueil(); }; $('#mFer').onclick = fermerModal; $('#mTut').onclick = () => { fermerModal(); lancerTuto(1); }; $('#mSauv').onclick = ecranSauvegarde; $('#mRgl').onclick = ecranReglages; on('mSolo', () => { fermerModal(); quitterCoop(); C ? hub('vestiaire') : accueil(); }); on('mCoop', () => { fermerModal(); ecranCoop(); }); if ($('#mNew')) $('#mNew').onclick = () => modal(`<h1 class="lil">Recommencer ?</h1><p>Ta carrière avec ${clubPar(C.club).nom} sera effacée, sur ce téléphone et dans la sauvegarde automatique. Tes amis et ton code restent.</p><div class="btns"><button class="btn" id="mOui">Recommencer</button><button class="btn sec" id="mNon">Annuler</button></div>`, () => { $('#mOui').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; demarrerNouvelle(); }; $('#mNon').onclick = fermerModal; }); }); };
+  $('#bMenu').onclick = () => { Son.clic(); modal(`<h1 class="lil">Menu</h1><div class="btns col"><button class="btn sec" id="mReg">Comment jouer</button><button class="btn sec" id="mSon">${Son.on ? 'Couper le son' : 'Activer le son'}</button><button class="btn sec" id="mMus">${Musique.active() ? 'Couper la musique des menus' : 'Activer la musique des menus'}</button><button class="btn sec" id="mRgl">Réglages</button><button class="btn sec" id="mSauv">Sauvegarde</button><button class="btn sec" id="mTut">Refaire l'entraînement</button><button class="btn sec" id="mAcc">Écran d'accueil</button>${COOP ? '<button class="btn sec" id="mSolo">Revenir à ma carrière solo</button>' : SCEN ? '' : '<button class="btn sec" id="mCoop">Carrière coop</button>' + (C.saison >= 3 ? '<button class="btn sec" id="mHer">Nouvelle carrière avec héritage</button>' : '') + '<button class="btn sec" id="mNew">Recommencer ma carrière</button>'}<button class="btn" id="mFer">Fermer</button></div>`, () => { $('#mReg').onclick = regles; $('#mSon').onclick = () => { Son.on = !Son.on; if (!Son.on) Musique.stop(true); fermerModal(); }; $('#mMus').onclick = () => { const oui = !Musique.active(); Musique.regler(oui); fermerModal(); if (oui) { Son.init(); Musique.finA = 0; Musique.entrer(); } }; $('#mAcc').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; accueil(); }; $('#mFer').onclick = fermerModal; $('#mTut').onclick = () => { fermerModal(); lancerTuto(1); }; $('#mSauv').onclick = ecranSauvegarde; $('#mRgl').onclick = ecranReglages; on('mSolo', () => { fermerModal(); quitterCoop(); C ? hub('vestiaire') : accueil(); }); on('mCoop', () => { fermerModal(); ecranCoop(); }); on('mHer', () => { fermerModal(); proposerHeritage(); }); if ($('#mNew')) $('#mNew').onclick = () => modal(`<h1 class="lil">Recommencer ?</h1><p>Ta carrière avec ${clubPar(C.club).nom} sera effacée, sur ce téléphone et dans la sauvegarde automatique. Tes amis et ton code restent.</p><div class="btns"><button class="btn" id="mOui">Recommencer</button><button class="btn sec" id="mNon">Annuler</button></div>`, () => { $('#mOui').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; demarrerNouvelle(); }; $('#mNon').onclick = fermerModal; }); }); };
   if (ONGLET === 'classement' || ONGLET === 'journal') ONGLET = 'competitions';
   const pret = C.formation.jeunes.some(j => j.prog >= 100);
   const tabs = [['vestiaire', 'stade', 'Vestiaire'], ['effectif', 'maillot', 'Effectif'], ['formation', 'chantier', 'Club'], ['boutique', 'boutique', 'Boutique'], ['competitions', 'classement', 'Compét.'], ['amis', 'poignee', 'Amis']];
@@ -4916,6 +4955,26 @@ function tropheeSVG(k, w = 64) {
       : `<path d="M26 12 h28 l-2 22 c-1 9 -6 14 -12 16 c-6 -2 -11 -7 -12 -16z" fill="${or}" stroke="#7a5600" stroke-width="1.2"/><path d="M26 16 c-10 0 -10 14 2 16 M54 16 c10 0 10 14 -2 16" fill="none" stroke="${or}" stroke-width="3.5"/><path d="M37 50 h6 v10 l7 6 h-20 l7 -6z" fill="${or}"/><path d="M31 15 q2 14 8 24" stroke="#fff" stroke-opacity=".7" stroke-width="2" fill="none"/>`;
   return `<svg viewBox="0 0 80 88" width="${w}" height="${Math.round(w * 1.1)}" class="trophee-svg">${defs}${corps}${socle}</svg>`;
 }
+// Nouvelle carrière avec héritage : on choisit l'adjoint parmi ses anciens joueurs, puis pays et club comme d'habitude
+function proposerHeritage() {
+  const cands = candidatsAdjoint(C), g = generation() + 1;
+  modal(`${img('trophee', 'grande-ic')}<h1 class="lil">Une nouvelle aventure</h1>
+    <p>Tu repars de la 3e division, avec un nouveau club. <b>Tu gardes</b> ton album, tes succès, ton record de Survie, et un Panthéon de ta carrière à ${clubPar(C.club).nom}. Les adversaires seront un peu plus coriaces (+${8 * Math.min(3, g)} %).</p>
+    <p class="petit">Ta carrière actuelle est mise de côté sur ce téléphone. Choisis l’ancien joueur qui te suit comme adjoint (+2 sur les cartes de son poste) :</p>
+    <div class="adj-liste">${cands.map((a, i) => `<button class="adj" data-adj="${i}"><b>${a.nom}</b><small>${a.p}${a.ballon ? ' · Ballon d’or' : a.leg ? ' · Légende' : ''} · ${a.buts} buts · +2 ${(TYPES_ADJOINT[a.p] || []).map(t => TYPES[t].nom).join(', ')}</small></button>`).join('')}</div>
+    <div class="btns"><button class="btn sec" id="hAnn">Annuler</button></div>`, () => {
+    document.querySelectorAll('[data-adj]').forEach(b => (b.onclick = () => { Son.clic(); const a = cands[+b.dataset.adj]; preparerHeritage(C, { nom: a.nom, p: a.p, buts: a.buts, club: C.club }); fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; choixPays(); }));
+    $('#hAnn').onclick = fermerModal;
+  });
+}
+// le Panthéon : les carrières passées, leurs trophées et leurs légendes
+function pantheonHTML() {
+  const H = C.heritage; if (!H || !H.carrieres || !H.carrieres.length) return '';
+  return `<div class="pantheon"><div class="af-t lil">${img('trophee', 'mini-ic')} Panthéon</div>
+    ${H.carrieres.map(k => { const cl = clubPar(k.club) || { nom: k.club }; return `<div class="pa-l">${blason(cl, 34)}<div><b class="lil">${cl.nom}</b><small>${PAYS[k.pays] ? PAYS[k.pays].nom : ''} · ${k.saisons} saisons${k.legendes.length ? ` · légendes : ${k.legendes.slice(0, 3).join(', ')}` : ''}</small>
+      <div class="pa-tr">${k.trophees.map(t => `<span class="chip or">${t.nom}</span>`).join('') || '<small>Pas de trophée</small>'}</div></div></div>`; }).join('')}
+    ${H.adjoint ? `<div class="pa-adj">${img('capitaine', 'mini-ic')} Ton adjoint : <b>${H.adjoint.nom}</b> (+2 ${(TYPES_ADJOINT[H.adjoint.p] || []).map(t => TYPES[t].nom).join(', ')})</div>` : ''}</div>`;
+}
 function segPalmares() {
   initSaga();
   const tr = C.trophees || [], leg = C.legendes || [];
@@ -4933,7 +4992,7 @@ function segPalmares() {
   </div>`;
   const legendes = leg.length ? `<h2 class="lil">Légendes du club</h2><div class="legendes">${leg.slice().reverse().map(l => `<div class="legende"><div class="lg-etoile">${img('etoile')}</div><div><b class="lil">${l.nom}</b><small>${l.p || ''} · ${l.buts} buts · ${l.matchs} matchs · retraite saison ${l.s}</small></div></div>`).join('')}</div>`
     : `<p class="astuce">${img('etoile', 'mini-ic')} Un joueur qui part à la retraite avec 25 buts ou 70 matchs entre dans les légendes du club.</p>`;
-  return `<h1 class="lil titre-page">${img('trophee', 'titre-ic')}Vitrine</h1>${vitrine}
+  return `<h1 class="lil titre-page">${img('trophee', 'titre-ic')}Vitrine</h1>${vitrine}${pantheonHTML()}
     <div class="stats-car"><div><b class="lil">${C.saison}</b><small>saison${C.saison > 1 ? 's' : ''}</small></div><div><b class="lil">${champ}</b><small>titre${champ > 1 ? 's' : ''}</small></div><div><b class="lil">${nbCoupes}</b><small>coupe${nbCoupes > 1 ? 's' : ''}</small></div><div><b class="lil">${leg.length}</b><small>légende${leg.length > 1 ? 's' : ''}</small></div></div>
     ${records}${legendes}
     ${C.palmares.length ? `<h2 class="lil">Saison par saison</h2>${C.palmares.slice().reverse().map(p => `<div class="palm">${drapeau(p.pays || 'fr', 16)} Saison ${p.s}${p.club && clubPar(p.club) ? ' · ' + clubPar(p.club).nom : ''} · ${nomDiv(p.div, p.pays)} · ${p.rang}e ${{ montee: '· montée', champion: '· champion !', europe: '· Europe', descente: '· descente', maintien: '' }[p.issue] || ''}</div>`).join('')}` : ''}`;
@@ -8995,6 +9054,9 @@ const SUCCES = [
   ['scenario', 'Scénariste', 'Réussir un scénario', () => (C.scenariosOk || []).length >= 1, 20],
   ['scenarios', 'Toutes les histoires', 'Réussir tous les scénarios', () => (C.scenariosOk || []).length >= Object.keys(SCENARIOS).length, 80],
   ['cartons', 'Carton plein !', 'Réussir 25 Cartons pleins', () => ((C.carnet || {}).cartons || 0) >= 25, 30],
+  ['heritage', 'Nouvelle aventure', 'Commencer une 2e carrière', () => ((C.heritage || {}).carrieres || []).length >= 1, 30],
+  ['deuxpays', 'Globe-coach', 'Champion de 1re division dans deux pays', () => { const P = new Set(((C.heritage || {}).carrieres || []).filter(k => k.trophees.some(t => t.k === 'titre' && Object.values(PAYS).some(P => t.nom.endsWith(P.divs[1])))).map(k => k.pays)); if ((C.palmares || []).some(p => p.div === 1 && p.rang === 1)) P.add(C.pays); return P.size >= 2; }, 80],
+  ['c1deux', 'Roi d’Europe, bis', 'Gagner la Coupe des Champions avec deux clubs', () => { const N = ((C.heritage || {}).carrieres || []).filter(k => k.trophees.some(t => t.k === 'c1')).length + (aTrophee('c1') ? 1 : 0); return N >= 2; }, 100],
   ['ct', 'Tête chercheuse', 'Jouer 50 Centres-têtes', () => (((C.carnet || {}).combos || {}).ct || 0) >= 50, 20]
 ].map(([id, nom, txt, ok, prime]) => ({ id, nom, txt, ok, prime }));
 // Au premier passage, ce qui est déjà acquis est coché sans prime ; ensuite chaque nouveau succès paie

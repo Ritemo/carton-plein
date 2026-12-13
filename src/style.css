@@ -1378,3 +1378,12 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 @media (prefers-reduced-motion: reduce){.var-ligne{animation:none;transform:none}}
 /* v73 : action accélérée au toucher */
 #actionPlein.accel::after{content:attr(data-accel);position:absolute;top:8px;right:10px;z-index:9;padding:2px 8px;border-radius:10px;background:rgba(0,0,0,.55);color:#ffd84d;font-size:13px;pointer-events:none}
+/* v74 : héritage et Panthéon */
+.adj-liste{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.adj{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 10px;border-radius:12px;border:2px solid #000;background:#2a1f5c;color:#fff;font:inherit;text-align:left}
+.adj b{font-size:15px}.adj small{font-size:12px;opacity:.85;line-height:1.25}
+.pantheon{margin:10px 0;padding:10px;border-radius:14px;background:rgba(0,0,0,.22);border:2px solid rgba(255,216,77,.35)}
+.pa-l{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.pa-l>div{display:flex;flex-direction:column;gap:2px;min-width:0}.pa-l small{font-size:12px;opacity:.85}
+.pa-tr{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.pa-tr .chip{font-size:11px}
+.pa-adj{margin-top:6px;font-size:13px}

@@ -85,6 +85,12 @@ verif('aide combos renvoie une liste', Array.isArray(p));
 verif('Panenka : but si le gardien plonge, arrêt s’il reste debout', issueFrappe('HC', 'vert', 'G', { geste: 'pique' }).marque && !issueFrappe('BC', 'jaune', 'C', { geste: 'pique' }).marque);
 verif('profil du gardien stable et complet', JSON.stringify(profilGardien('psg')) === JSON.stringify(profilGardien('psg')) && Math.abs(Object.values(profilGardien('om').p).reduce((a, b) => a + b) - 1) < 1e-9);
 verif('frappe hors cadre jamais au fond', !issueFrappe('HD', 'rouge', 'G', { geste: 'puissant' }).marque);
+// v74 : héritage
+{ nouvelleCarriere('lyon'); C.album = { 'frappe:commune': 1 }; C.succes = { v1: 1 }; C.trophees = [{ s: 3, k: 'titre', nom: 'Champion de Ligue 1' }];
+  const ancien = C; preparerHeritage(ancien, { nom: ancien.effectif[0].nom, p: 'Buteur', buts: 50, club: 'lyon' }); nouvelleCarriere('en-leicester');
+  verif('héritage : album, succès et Panthéon gardés', C.album['frappe:commune'] && C.succes.v1 && C.heritage.carrieres.length === 1 && C.heritage.carrieres[0].club === 'lyon');
+  const f = C.cartes.find(c => c.t === 'frappe'); verif('adjoint buteur : +2 sur les Frappes', f && bonusAdjoint('frappe') === 2 && bonusAdjoint('tacle') === 0);
+  verif('génération 1 : adversaires +8 %', generation() === 1); }
 verif('ligues réelles complètes', CLUBS.filter(c => c.pays === 'fr' && c.div === 1).length === 18);
 `);
 const html = fs.existsSync(__dirname + '/../docs/index.html') ? fs.readFileSync(__dirname + '/../docs/index.html', 'utf8') : '';

@@ -75,7 +75,29 @@ function effacer() { try { localStorage.removeItem(CLE); } catch (e) { } }
 function valeurCarte(c) {
   if (estConsigne(c.t)) return 0;
   const j = C.effectif[c.ji], R = RARETES[c.r];
-  return TYPES[c.t].base + (j ? j.note + (estCadre(j) ? 1 : 0) : 0) + R.bonus + 2 * (c.niv - 1) + (c.sp && SPECIAUX[c.t].plus ? SPECIAUX[c.t].plus : 0);
+  return TYPES[c.t].base + (j ? j.note + (estCadre(j) ? 1 : 0) : 0) + R.bonus + 2 * (c.niv - 1) + (c.sp && SPECIAUX[c.t].plus ? SPECIAUX[c.t].plus : 0) + bonusAdjoint(c.t);
+}
+// =====================================================================
+// HÉRITAGE : une nouvelle carrière garde l'album, les succès, un Panthéon des carrières passées,
+// et une ancienne légende devient ton adjoint (+2 sur les cartes de son poste).
+// Chaque carrière de plus rend les adversaires un peu plus forts (+8 %, jusqu'à +24 %).
+// =====================================================================
+const TYPES_ADJOINT = { Buteur: ['frappe', 'tete'], Ailier: ['centre', 'dribble'], Dribbleur: ['dribble', 'course'], Meneur: ['passe', 'centre'], Milieu: ['passe', 'course'], 'Latéral': ['course', 'interception'], 'Défenseur': ['tacle', 'marquage'], Gardien: ['gardien'] };
+const bonusAdjoint = t => { const a = C && C.heritage && C.heritage.adjoint; return a && (TYPES_ADJOINT[a.p] || []).includes(t) ? 2 : 0; };
+const generation = () => Math.min(3, ((C && C.heritage && C.heritage.carrieres) || []).length);
+let HERITAGE_EN_ATTENTE = null;
+function resumeCarriere(c) {
+  return { club: c.club, pays: c.pays, saisons: c.saison, div: c.div, trophees: (c.trophees || []).map(t => ({ s: t.s, k: t.k, nom: t.nom })), legendes: (c.legendes || []).map(l => l.nom || l), fin: Date.now() };
+}
+// candidats adjoint : les légendes d'abord, puis les meilleurs buteurs et les plus capés
+function candidatsAdjoint(c) {
+  const L = (c.effectif || []).map(j => ({ nom: j.nom, p: j.p, buts: j.buts || 0, matchs: j.matchs || 0, leg: (c.legendes || []).some(l => (l.nom || l) === j.nom), ballon: (j.distinctions || []).some(d => d.k === 'ballonor') }));
+  return L.sort((a, b) => (b.ballon - a.ballon) || (b.leg - a.leg) || (b.buts + b.matchs / 3) - (a.buts + a.matchs / 3)).slice(0, 4);
+}
+function preparerHeritage(c, adjoint) {
+  const H = c.heritage || {};
+  try { localStorage.setItem('carton-plein-carriere-archive', JSON.stringify(c)); } catch (e) { }
+  HERITAGE_EN_ATTENTE = { carrieres: (H.carrieres || []).concat(resumeCarriere(c)), album: c.album || {}, albumPrimes: c.albumPrimes || {}, succes: c.succes || {}, scenariosOk: c.scenariosOk || [], adjoint, survieRecord: (c.survie && c.survie.record) || 0 };
 }
 function nouvelleCarte(t, ji, r) {
   const c = { id: C.nid++, t, ji, r: r || 'commune', niv: 1 };
@@ -94,6 +116,13 @@ function nouvelleCarriere(clubId) {
   CLUBS.forEach(cl => { C.divisions[cl.id] = cl.div; C.groupes[cl.id] = cl.g; });
   C.rival = choisirRival();
   initFormation();
+  if (HERITAGE_EN_ATTENTE) {
+    const H = HERITAGE_EN_ATTENTE; HERITAGE_EN_ATTENTE = null;
+    C.heritage = { carrieres: H.carrieres, adjoint: H.adjoint };
+    C.album = H.album; C.albumPrimes = H.albumPrimes; C.succes = H.succes; C.scenariosOk = H.scenariosOk;
+    C.survie = { run: null, record: H.survieRecord, meilleurPts: 0, parties: 0 };
+    C.cartes.forEach(c => (c.val = valeurCarte(c)));
+  }
   nouvelleSaison();
   sauver();
 }
@@ -214,7 +243,7 @@ function facteurBrut(id) {
   let base = DIFF[C.div];
   // coupe nationale : un club d'élite reste plus fort, mais pas hors d'atteinte (au plus +30 % sur ta division)
   if (S && S.cup) { const K = COUPES[S.cup.k]; base = S.cup.k === 'nat' ? Math.min(DIFF[C.divisions[id]], DIFF[C.div] * 1.3) * K.diff[S.cup.tour] : K.diff[S.cup.tour] * (S.cup.groupe ? GROUPE_DIFF : 1); }
-  return base * (0.88 + 0.3 * (clubPar(id).force + renfortRival(id))) * (1 + DIFF.j * C.journee * 9 / Math.max(9, C.calendrier.length)) * (1 + DIFF.s * Math.max(0, C.saison - 1)) * bonusReputation(C.ansD1 || 0);
+  return base * (0.88 + 0.3 * (clubPar(id).force + renfortRival(id))) * (1 + DIFF.j * C.journee * 9 / Math.max(9, C.calendrier.length)) * (1 + DIFF.s * Math.max(0, C.saison - 1)) * bonusReputation(C.ansD1 || 0) * (1 + 0.08 * generation());
 }
 
 // ---------- Fin de match côté carrière ----------
