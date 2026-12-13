@@ -597,7 +597,7 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
       await Promise.all([aller(d, fx + 8, fy, 380), aller(moi, fx - 8, my, 380), aller(B, fx - 3.5, my, 380)]);
       const cote = fy > 50 ? -1 : 1, px = avant(fx, 20, 262), py = borne(fy + cote * 16, 12, 88);
       await contact(touche);
-      if (!REDUIT) { await cameraDribble(sc, v, c.ji); sc.dire(0, 0, '\u00a0'); }
+      if (!REDUIT) { sc.nbDribbles = (sc.nbDribbles || 0) + 1; await cameraDribble(sc, v, c.ji); sc.dire(0, 0, '\u00a0'); }
       if (v === 'petitPont') {
         membres(d, 2.6); // il écarte les jambes
         // le ballon passe entre ses jambes, le dribbleur fait le tour

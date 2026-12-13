@@ -1376,3 +1376,5 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .ap-var.non .var-ligne{background:#ff5c5c;box-shadow:0 0 10px #ff5c5c}.ap-var.oui .var-ligne{background:#2fd16a;box-shadow:0 0 10px #2fd16a}
 @keyframes varLigne{to{transform:scaleX(1)}}
 @media (prefers-reduced-motion: reduce){.var-ligne{animation:none;transform:none}}
+/* v73 : action accélérée au toucher */
+#actionPlein.accel::after{content:attr(data-accel);position:absolute;top:8px;right:10px;z-index:9;padding:2px 8px;border-radius:10px;background:rgba(0,0,0,.55);color:#ffd84d;font-size:13px;pointer-events:none}

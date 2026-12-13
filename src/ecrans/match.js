@@ -264,16 +264,54 @@ function changer() {
   const n = S.sel.length; S.sel.forEach(c => { S.main = S.main.filter(x => x.id !== c.id); S.defausse.push(c); });
   S.changements--; S.sel = []; S.modeChange = false; S.dejaVu = false; piocher(n); zoneAction();
 }
+// =====================================================================
+// JOURNAL DE JEU (télémétrie locale, dans la sauvegarde) : chaque temps fort, en bref.
+// Sert à régler le jeu sur des faits : choix vs meilleur choix possible, durée des animations, gestes vus.
+// Les 150 derniers temps forts, quelques Ko. Rien n'est envoyé ailleurs que ta propre sauvegarde.
+// =====================================================================
+function meilleurTotal(main, att) {
+  // le plus gros total jouable avec cette main (sans consigne), pour savoir si le choix était évident
+  const L = main.filter(c => !estConsigne(c.t) && TYPES[c.t].att === att), max = Math.min(maxJouees(), L.length);
+  let best = 0;
+  const rec = (i, pris) => {
+    if (pris.length) { try { const t = calcul(pris).total; if (t > best) best = t; } catch (e) { } }
+    if (pris.length >= max) return;
+    for (let k = i; k < L.length; k++) { pris.push(L[k]); rec(k + 1, pris); pris.pop(); }
+  };
+  rec(0, []); return best;
+}
+function noterJeu(e) {
+  if (!C || C.temp || S.tuto || S.auto) return;
+  C.telem = (C.telem || []).concat(e).slice(-150);
+}
+const telemCarte = c => `${c.t}:${c.r[0]}${c.sp ? '*' : ''}:${c.val}`;
+// accélération au toucher pendant l'action : 1er toucher ×3, 2e toucher ×8
+let ACCEL = 1;
+function accelererAction() {
+  ACCEL = ACCEL === 1 ? 3 : 8; ANIM.ralenti = 1 / ACCEL;
+  const ov = SCENE && SCENE.ov; if (ov) { ov.classList.add('accel'); ov.dataset.accel = ACCEL === 3 ? '▶▶' : '▶▶▶'; }
+  if (S && S.telemCour) S.telemCour.acc = ACCEL;
+}
+const pause = ms => sleep(ms / ACCEL);
 async function jouer(force) {
   if (S.phase !== 'choix' || (!S.sel.length && force !== true)) return;
   Son.init();
   const r = calcul(S.sel);
+  const t0 = performance.now(), att0 = enAttaque();
+  S.telemCour = { s: C.saison, j: C.journee, c: S.comp, o: S.opp, tf: S.tf, a: att0 ? 1 : 0, ty: S.type || 'normal', m: S.main.map(telemCarte), p: S.sel.map(telemCarte), to: r.total, ci: S.cible, f: S.fourchette ? S.fourchette.slice() : null, co: r.combo ? r.combo.id : '', acc: 1, h: Date.now() };
+  setTimeout(() => { try { if (S && S.telemCour) S.telemCour.be = meilleurTotal(S.telemCour.main || [], att0); } catch (e) { } }, 0);
+  S.telemCour.main = S.main.slice();
+  ACCEL = 1; ANIM.ralenti = 1;
   noterChoix(r);
   S.phase = 'pose'; // plus de double appui pendant que les cartes se posent
   await poserCartes(S.sel);
   S.phase = 'calcul'; S.anim = { r, pts: 0, mult: null, total: null };
   zoneAction();
   SCENE = REDUIT ? null : creerScene(r);
+  if (SCENE && SCENE.ov) {
+    SCENE.ov.addEventListener('pointerdown', () => accelererAction());
+    try { if (!localStorage.getItem('carton-plein-astuce-accel')) { localStorage.setItem('carton-plein-astuce-accel', '1'); setTimeout(() => toast('Touche l’écran pour accélérer l’action'), 900); } } catch (e) { }
+  }
   const compterCarte = (p, i) => {
     S.anim.pts += p.v; Son.tick(i);
     const el = document.querySelector(`#main .carte[data-id="${p.c.id}"]`);
@@ -285,12 +323,12 @@ async function jouer(force) {
     // l'animation mène : les points et le son tombent au contact du ballon
     for (let i = 0; i < SCENE.pts.length; i++) await gesteSuivant(SCENE, () => compterCarte(SCENE.pts[i], i));
   } else for (let i = 0; i < r.pts.length; i++) { compterCarte(r.pts[i], i); await sleep(360); }
-  if (r.plus) { S.anim.pts += r.plus; flotterCentre('+' + r.plus + ' tactique'); majCalcul(); await sleep(300); }
+  if (r.plus) { S.anim.pts += r.plus; flotterCentre('+' + r.plus + ' tactique'); majCalcul(); await pause(300); }
   S.anim.mult = r.mult; Son.mult(); majCalcul();
   const mb = document.querySelector('.boite-mult'); if (mb) { mb.classList.remove('slam'); void mb.offsetWidth; mb.classList.add('slam'); }
   if (SCENE) frapperChiffre('#apMult'); else secouer();
   etoilesActives(r).forEach(allumer);
-  await sleep(320);
+  await pause(320);
   await compter(r.total);
   let t;
   if (S.comp === 'direct') { if (SCENE) SCENE.dire(0, 0, `${S.ami.pseudo} choisit ses cartes…`); try { t = await attendreDuel(r); } catch (e) { if (S) { toast(e.message === 'quitté' ? 'Match arrêté' : e.message); quitterDirect(); S = null; hub('amis'); } return; } }
@@ -303,7 +341,9 @@ async function jouer(force) {
     await varVerif(SCENE, annule);
     if (annule) { S.varAnnule = (S.varAnnule || 0) + 1; t = t === 'but' ? 'rate' : 'stoppe'; }
   }
-  await sleep(SCENE ? (sonFait && (t === 'but' || t === 'butAdverse') ? 500 : 450 + 350 * LENT) : 650);
+  await pause(SCENE ? (sonFait && (t === 'but' || t === 'butAdverse') ? 500 : 450 + 350 * LENT) : 650);
+  { const T = S.telemCour; if (T) { T.is = t; T.du = Math.round(performance.now() - t0); T.g = SCENE && SCENE.tireur ? SCENE.tireur.geste : null; T.dr = SCENE ? SCENE.nbDribbles || 0 : 0; delete T.main; noterJeu(T); S.telemCour = null; S.telemDernier = T; } }
+  ACCEL = 1; ANIM.ralenti = 1;
   fermerActionPlein();
   document.querySelectorAll('#main .carte.sel').forEach(el => el.classList.add('part'));
   await sleep(250);
@@ -548,6 +588,8 @@ async function plongeon() {
 function resoudreTir(t, pen) {
   Son.frappe();
   S.marque = t.moiTire ? finTempsFort('occasion', S.res, t) : finTempsFort('tirAdverse', pen ? null : S.res, t);
+  // journal : le tir du mini-jeu (zone, geste, qualité, où le gardien est parti, but ou pas)
+  if (S.telemDernier && !pen) { S.telemDernier.tir = { z: t.zone, g: t.geste || null, q: t.qualite, gk: t.gk, m: t.marque ? 1 : 0 }; if (C.telem) sauver(); }
   S.tir = t; S.tirEtat = null; S.tendance = null; S.phase = 'tirAnim';
   // animation : le gardien plonge, le ballon file
   const sc = document.querySelector('.scene-tir'), gk = sc && sc.querySelector('.gk'), b = sc && sc.querySelector('.balle-t');
