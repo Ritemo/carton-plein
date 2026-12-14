@@ -338,6 +338,7 @@ function vestiaire() {
   const conseil = !ligue ? (m.comp === 'eur' ? (m.groupe ? `${m.nom}, phase de groupes, match ${cp.g.j + 1} sur 3 contre ${opp.nom}. Les 2 premiers du groupe passent en quart. Ici, un nul compte : pas de tirs au but.` : `${m.nom}, ${m.tour.toLowerCase()} contre ${opp.nom}. Les grands clubs d'Europe ne font pas de cadeau. En cas d'égalité : tirs au but.`) : `${m.nom}, ${m.tour.toLowerCase()}. ${C.divisions[opp.id] < C.div ? `${opp.nom} joue au-dessus de nous : un exploit, ça se prépare.` : `Sur le papier on est favoris. Méfiance quand même.`} En cas d'égalité : tirs au but.`)
     : derby ? `Le derby contre ${opp.nom}. Toute la ville ne parle que de ça. Ne me fais pas honte.`
     : C.journee === 0 ? (C.saison > 1 && C.formation.jeunes.length ? `Nouvelle saison. Passe voir le centre de formation, des gamins viennent d'arriver.` : `Premier match de la saison. Lis bien le style de l'adversaire avant de jouer.`)
+      : C.nouveautesV77 ? `Du nouveau au centre d’entraînement : quatre ateliers de plus (Jeu de tête, Tacle glissé, Fractionné, Toro), des niveaux qui montent quand tu décroches l’or, et tu peux suivre un joueur de près pour le faire progresser trois fois plus vite. Et la presse a enfin une vraie salle, avec micros et flashs.`
       : C.nouveautesV75 ? `Gros changements sur le terrain ! Tes cartes valent plus ou moins selon le moment : contre-attaque, score, gabarit d’en face. Regarde les pastilles au-dessus de l’action. Certains joueurs ont un trait (Renard, Flèche, Patron...) : va voir leurs fiches. Cinq nouvelles combinaisons, et sur corner, c’est toi qui choisis la zone. Sur coup franc, lis le mur !`
       : C.nouveautesV69 ? 'Nouveau sur les occasions : avant de viser, lis la fiche de leur gardien et choisis ton geste, Placé, Puissant ou Piqué. Et ton tireur compte : sa note, la fatigue, la pression.'
       : C.nouveautesV60 ? `Grosses nouvelles ! En Europe, on joue maintenant une phase de groupes avant les quarts. Une saison sur deux, tu diriges aussi ta sélection nationale en Coupe du monde ou à l’Euro${C.saison % 2 === 0 ? ' : c’est cette saison, regarde la tuile du tournoi !' : '.'} Et ${derbyNaturel() ? `le vrai derby, c'est contre ${clubPar(C.rival).nom}` : 'les derbies sont désormais les vrais'}.`
@@ -383,7 +384,7 @@ function vestiaire() {
     <h2 class="lil">Tes stars <small>${C.stars.length}/${MAX_STARS}</small></h2>
     <div class="stars-ligne">${Array.from({ length: MAX_STARS }, (_, i) => { const id = C.stars[i]; if (!id) return `<div class="star-slot vide">${img('etoile')}<small>libre</small></div>`; const s = STARS.find(x => x.id === id); return `<button class="star-slot r-${s.r}" data-s="${id}">${img(IC_STAR[id])}<small>${s.nom.replace(/^(Le |La |Les |L’)/, '')}</small></button>`; }).join('')}</div>
   </div>`);
-  if (C.migre || C.nouveautesV10 || C.nouveautesV16 || C.nouveautesV17 || C.nouveautesV18 || C.nouveautesV60 || C.nouveautesV69 || C.nouveautesV75) { C.nouveautesV75 = false; C.migre = false; C.nouveautesV10 = false; C.nouveautesV16 = false; C.nouveautesV17 = false; C.nouveautesV18 = false; C.nouveautesV60 = false; C.nouveautesV69 = false; sauver(); }
+  if (C.migre || C.nouveautesV10 || C.nouveautesV16 || C.nouveautesV17 || C.nouveautesV18 || C.nouveautesV60 || C.nouveautesV69 || C.nouveautesV75 || C.nouveautesV77) { C.nouveautesV75 = false; C.nouveautesV77 = false; C.migre = false; C.nouveautesV10 = false; C.nouveautesV16 = false; C.nouveautesV17 = false; C.nouveautesV18 = false; C.nouveautesV60 = false; C.nouveautesV69 = false; sauver(); }
   $('#bJouer').onclick = () => { Son.init(); Son.clic(); COOP ? lancerMatchCoop() : lancerMatch(); };
   brancherBandeauCoop(); brancherBandeauScenario();
   if (C.annonce && !C.annonce.vu && document.querySelector('.annonce-riv')) { C.annonce.vu = true; sauver(); }
@@ -393,12 +394,7 @@ function vestiaire() {
   on('bTournee', () => { Son.clic(); ecranTournee(); });
   on('bSelection', () => { Son.clic(); ecranSelection(); });
   on('bModes', () => { Son.clic(); ecranModes(); });
-  on('bPresse', () => {
-    Son.clic(); const qi = hacher(`${C.saison}-${C.journee}-${C.club}`) % PRESSE.length, Q = PRESSE[qi];
-    modal(`${img('journal', 'grande-ic')}<h1 class="lil">Conférence de presse</h1><p><b>${Q.q}</b></p><div class="rgl">${Q.r.map((r, i) => `<button class="choix-rgl" data-rep="${i}"><b>${r.t}</b></button>`).join('')}</div>`, () => {
-      document.querySelectorAll('[data-rep]').forEach(b => (b.onclick = () => { const R = repondrePresse(qi, +b.dataset.rep); Son.clic(); modal(`${img('journal', 'grande-ic')}<h1 class="lil">C’est dans la boîte</h1><p>${R.d}</p><div class="btns"><button class="btn" id="pOk">Retour au vestiaire</button></div>`, () => ($('#pOk').onclick = () => { fermerModal(); maj(); })); }));
-    });
-  });
+  on('bPresse', () => { Son.clic(); conferencePresse(); });
   const bm = $('#bMerc'); if (bm) bm.onclick = () => { Son.clic(); SEG_EFF = 'mercato'; hub('effectif'); };
   document.querySelectorAll('.coupe-ligne:not([data-merc])').forEach(b => (b.onclick = () => { Son.clic(); SEG = b.dataset.cl ? 'ligue' : 'coupes'; hub('competitions'); }));
   document.querySelectorAll('.star-slot[data-s]').forEach(b => (b.onclick = () => { Son.clic(); ficheStar(b.dataset.s); }));
@@ -450,6 +446,7 @@ function dilemme(o) {
   vue(`<div class="page dilemme">
     <div class="dl-titre lil">${img('dede', 'dl-ic')}Au vestiaire</div>
     <h1 class="lil titre-page">${d.titre}</h1>
+    ${d.id === 'tele' ? sallePresseHTML(clubPar(C.club), true) : ''}
     ${bulle('dede', d.txt)}
     <button class="choix-dl" id="dA"><b class="lil">${d.a.lib}</b><small>${d.a.eff}</small></button>
     <button class="choix-dl" id="dB"><b class="lil">${d.b.lib}</b><small>${d.b.eff}</small></button>

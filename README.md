@@ -42,6 +42,11 @@ Google Apps Script (apps-script/Code.gs) : un fichier par joueur dans ton Drive
 
 `src/ecrans/film.js` : une minute et demie façon « stories », jouée au début de chaque carrière (y compris avec héritage) et revue par le menu ≡, « Revoir la présentation ». Elle utilise les vraies cartes et le vrai club du joueur. Toucher à droite : suivant ; à gauche : précédent ; doigt appuyé : pause ; « Passer » ferme. Les robots de test ne la voient pas (`navigator.webdriver`), sauf avec `window.FILM_TEST = true`.
 
+## Entraînement et interviews (v77)
+
+- **Centre d'entraînement** (`src/ecrans/ateliers2.js`) : page illustrée, onze ateliers dont quatre nouveaux (Jeu de tête, Tacle glissé, Fractionné, Toro). Chaque atelier a un niveau (1 à 5) qui monte à chaque médaille d'or : plus rapide, mieux payé. Le **joueur suivi de près** gagne le triple d'expérience. Le bilan montre les barres d'expérience qui se remplissent.
+- **Interviews** (`src/ecrans/presse.js`) : salle de presse (mur de sponsors aux couleurs du club, micros, flashs, journaliste), puis la une du journal avec ta réponse en titre. Le dilemme « Plateau télé » a son studio. Questions selon la situation (en tête, en bas du classement, Europe, héritage). Médias et sponsors inventés.
+
 ## Mettre le jeu en ligne (une seule fois)
 
 1. Sur github.com (compte Ritemo) : **New repository**, nom `carton-plein`, **Public**.

@@ -38,6 +38,8 @@
     "ecrans/survie.js",
     "ecrans/scenarios.js",
     "ecrans/album.js",
-    "ecrans/film.js"
+    "ecrans/film.js",
+    "ecrans/ateliers2.js",
+    "ecrans/presse.js"
   ]
 }

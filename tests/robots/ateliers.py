@@ -12,7 +12,7 @@ with sync_playwright() as p:
     assert pg.query_selector('#bEntr'), 'carte entraînement absente'
     pg.click('#bEntr'); pg.wait_for_timeout(300); pg.screenshot(path='/tmp/at_menu.png')
     pg.evaluate("()=>fermerModal()")
-    for k in ['cf','jongles','passe','penaltys','slalom','lecture','reflexes']:
+    for k in ['cf','jongles','passe','penaltys','slalom','lecture','reflexes','tete','tacle','sprint','rondo']:
         pg.evaluate(f"()=>{{C.entrainement=null; lancerAtelier('{k}')}}"); pg.wait_for_timeout(300); pg.click('#atGo')
         for t in range(160):
             if pg.query_selector('#atFin'): break
@@ -25,6 +25,12 @@ with sync_playwright() as p:
             elif k=='penaltys':
                 z=pg.query_selector_all('.pen-z')
                 if z: z[random.randrange(3)].dispatch_event('pointerdown')
+            elif k=='sprint':
+                for i in range(6):
+                    for pd in ['G','D']: pg.dispatch_event(f'.sp-pied[data-p="{pd}"]','pointerdown')
+            elif k=='rondo':
+                js=pg.query_selector_all('.ro-j')
+                if js: js[random.randrange(5)].dispatch_event('pointerdown')
             elif k=='reflexes':
                 on=pg.query_selector('.rf-c.on')
                 if on: on.dispatch_event('pointerdown')

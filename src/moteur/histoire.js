@@ -41,8 +41,46 @@ const PRESSE = [
   { q: 'Votre équipe joue beaucoup le même combo. Prévisible ?', r: [
     { t: 'On a d’autres cartes en main.', e: 'xp', n: 2, d: '+2 expérience pour tout le monde.' },
     { t: 'Si ça marche, pourquoi changer ?', e: 'forme', n: 4, d: 'Forme +4 au prochain match.' },
-    { t: 'Secret professionnel.', e: 'pieces', n: 10, d: '+10 pièces.' }] }
+    { t: 'Secret professionnel.', e: 'pieces', n: 10, d: '+10 pièces.' }] },
+  // v77 : des questions qui dépendent de la situation du club
+  { si: () => rangDe(C.club) === 1 && C.journee >= 5, q: 'Vous êtes en tête. Le titre, vous y pensez en vous rasant ?', r: [
+    { t: 'On n’a encore rien gagné.', e: 'xp', n: 2, d: '+2 expérience pour tout le monde : personne ne s’enflamme.' },
+    { t: 'Oui. Et on va le chercher.', e: 'pari', d: 'Forme +6 au prochain match. Une défaite et le président retient 15 pièces.' },
+    { t: 'Je me laisse pousser la barbe.', e: 'pieces', n: 12, d: '+12 pièces : la séquence passe en boucle à la télé.' }] },
+  { si: () => rangDe(C.club) >= 15 && C.journee >= 5, q: 'Le club est dans le dur. Vous sentez votre siège trembler ?', r: [
+    { t: 'Je suis là pour me battre.', e: 'forme', n: 6, d: 'Forme +6 au prochain match.' },
+    { t: 'Le président me soutient.', e: 'pieces', n: 10, d: '+10 pièces : il vient de le confirmer.' },
+    { t: 'Je fais confiance aux jeunes.', e: 'xpJeunes', n: 5, d: '+5 expérience pour les 3 plus jeunes.' }] },
+  { si: () => !!(C.coupes && C.coupes.eur), q: 'L’Europe, c’est une autre planète. Vous êtes prêts ?', r: [
+    { t: 'On n’a peur de personne.', e: 'forme', n: 5, d: 'Forme +5 au prochain match.' },
+    { t: 'On va apprendre, match après match.', e: 'xp', n: 2, d: '+2 expérience pour tout le monde.' },
+    { t: 'Les droits télé vont nous aider.', e: 'pieces', n: 20, d: '+20 pièces.' }] },
+  { si: () => !!(C.heritage && C.heritage.adjoint), q: 'On dit que vous êtes revenu pour prouver quelque chose. C’est vrai ?', r: [
+    { t: 'Je n’ai rien à prouver.', e: 'pieces', n: 10, d: '+10 pièces.' },
+    { t: 'Tout recommencer, c’est ça le football.', e: 'xp', n: 2, d: '+2 expérience pour tout le monde.' },
+    { t: 'Demandez à mon adjoint.', e: 'forme', n: 4, d: 'Forme +4 au prochain match.' }] },
+  { q: 'Votre gardien a été critiqué cette semaine. Vous le soutenez ?', r: [
+    { t: 'C’est le meilleur du championnat.', e: 'xpPoste', p: 'Gardien', n: 8, d: 'Tes gardiens gagnent 8 expérience.' },
+    { t: 'Il doit se remettre en question.', e: 'forme', n: 3, d: 'Forme +3 au prochain match.' },
+    { t: 'Je ne parle pas des individus.', e: 'pieces', n: 8, d: '+8 pièces.' }] },
+  { q: 'Le mercato approche. Vous attendez des renforts ?', r: [
+    { t: 'L’effectif me suffit.', e: 'xp', n: 2, d: '+2 expérience pour tout le monde : le vestiaire apprécie.' },
+    { t: 'Un ou deux, pas plus.', e: 'pieces', n: 15, d: '+15 pièces : le président débloque un petit budget.' },
+    { t: 'Ça, c’est le président.', e: 'pieces', n: 5, d: '+5 pièces.' }] },
+  { q: 'Votre défense prend l’eau, disent les observateurs. Un problème ?', r: [
+    { t: 'On travaille les replis toute la semaine.', e: 'xpPoste', p: 'Défenseur', n: 6, d: 'Tes défenseurs gagnent 6 expérience.' },
+    { t: 'La meilleure défense, c’est l’attaque.', e: 'forme', n: 4, d: 'Forme +4 au prochain match.' },
+    { t: 'Je n’ai pas lu les journaux.', e: 'pieces', n: 8, d: '+8 pièces.' }] },
+  { q: 'Le petit nouveau du centre de formation fait parler. Il jouera ?', r: [
+    { t: 'Quand il sera prêt.', e: 'xpJeunes', n: 4, d: '+4 expérience pour les 3 plus jeunes.' },
+    { t: 'Il a déjà sa place.', e: 'xpJeunes', n: 7, d: '+7 expérience pour les 3 plus jeunes. Les anciens tiquent un peu.' },
+    { t: 'Laissez-le tranquille.', e: 'forme', n: 3, d: 'Forme +3 au prochain match.' }] }
 ];
+// la question du jour : parmi celles qui collent à la situation du club, tirée de la date
+function questionPresse() {
+  const L = PRESSE.map((q, i) => i).filter(i => !PRESSE[i].si || PRESSE[i].si());
+  return L[hacher(`${C.saison}-${C.journee}-${C.club}`) % L.length];
+}
 const pressePrete = () => C && !S && C.journee > 0 && C.journee % 4 === 1 && C.presse !== `${C.saison}-${C.journee}` && !!prochainMatch();
 function repondrePresse(qi, ri) {
   const R = PRESSE[qi].r[ri], j = C.effectif.map((x, i) => ({ x, i })).filter(o => !o.x.vendu && !o.x.parti);
@@ -51,6 +89,7 @@ function repondrePresse(qi, ri) {
   if (R.e === 'pari') { C.forme = (C.forme || 0) + 6; C.pari = true; }
   if (R.e === 'xp') j.forEach(o => (o.x.xp = (o.x.xp || 0) + R.n));
   if (R.e === 'xpJeunes') j.sort((a, b) => (a.x.age || 25) - (b.x.age || 25)).slice(0, 3).forEach(o => (o.x.xp = (o.x.xp || 0) + R.n));
+  if (R.e === 'xpPoste') j.filter(o => o.x.p === R.p).forEach(o => (o.x.xp = (o.x.xp || 0) + R.n));
   if (R.e === 'xpButeur') { const b = j.sort((a, b) => (b.x.buts || 0) - (a.x.buts || 0))[0]; if (b) b.x.xp = (b.x.xp || 0) + R.n; }
   C.presse = `${C.saison}-${C.journee}`; sauver();
   return R;

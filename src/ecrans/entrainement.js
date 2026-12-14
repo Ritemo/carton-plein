@@ -14,7 +14,11 @@ const ATELIERS = {
   penaltys: { nom: 'Arrêts de penalty', ic: 'gardien', txt: 'Lis la fiche du tireur et sa course d’élan, puis touche un côté du but. 5 tirs.', cible: ['gardien'], paliers: [1, 2, 3] },
   slalom: { nom: 'Slalom', ic: 'dribble', txt: 'Touche à gauche ou à droite pour changer de couloir et éviter les plots. 3 plots touchés : fini.', cible: ['dribble', 'course'], paliers: [12, 22, 32] },
   lecture: { nom: 'Lecture de jeu', ic: 'tactique', txt: 'Une main de cartes : trouve la meilleure attaque possible. 4 mains, 20 secondes chacune.', cible: [], paliers: [2, 3, 4] },
-  reflexes: { nom: 'Réflexes', ic: 'mains', txt: 'Touche les ballons dès qu’ils apparaissent dans le but. Une touche dans le vide coûte un point. 20 secondes.', cible: ['tacle', 'interception', 'gardien'], paliers: [14, 22, 30] }
+  reflexes: { nom: 'Réflexes', ic: 'mains', txt: 'Touche les ballons dès qu’ils apparaissent dans le but. Une touche dans le vide coûte un point. 20 secondes.', cible: ['tacle', 'interception', 'gardien'], paliers: [14, 22, 30] },
+  tete: { nom: 'Jeu de tête', ic: 'tete', txt: 'Touche quand l’anneau se referme sur la tête, du côté où tu veux viser. Lis le gardien. 6 centres.', cible: ['tete', 'centre'], paliers: [2, 4, 5] },
+  tacle: { nom: 'Tacle glissé', ic: 'tacle', txt: 'Tacle quand le ballon entre dans la zone verte. Trop tard : faute. Attention aux crochets. 8 attaquants.', cible: ['tacle', 'marquage'], paliers: [3, 5, 7] },
+  sprint: { nom: 'Fractionné', ic: 'course', txt: 'Alterne gauche et droite le plus vite possible : 60 mètres contre deux coéquipiers.', cible: ['course', 'dribble'], paliers: [28, 38, 46] },
+  rondo: { nom: 'Toro', ic: 'passe', txt: 'Cinq en cercle, deux au milieu : fais tourner le ballon sans te le faire prendre. Passe longue : 2 points. 25 secondes.', cible: ['passe', 'interception'], paliers: [14, 22, 30] }
 };
 // consignes du coach : une par atelier et par journée
 const CONSIGNES_COACH = {
@@ -24,7 +28,11 @@ const CONSIGNES_COACH = {
   penaltys: [{ id: 'malins', nom: 'Tireurs malins', txt: 'Leur course d’élan est moins fiable.' }, { id: 'rapides', nom: 'Élan court', txt: 'Les tireurs s’élancent plus vite.' }],
   slalom: [{ id: 'nuit', nom: 'Séance nocturne', txt: 'Seul ton couloir est éclairé.' }, { id: 'sprint', nom: 'Sprint', txt: 'Ça va plus vite, mais chaque plot évité vaut autant.' }],
   lecture: [{ id: 'sept', nom: 'Sept cartes', txt: 'Une carte de plus en main, plus de combinaisons à voir.' }, { id: 'eclair', nom: 'Lecture éclair', txt: '12 secondes par main.' }],
-  reflexes: [{ id: 'doubles', nom: 'Ballons doubles', txt: 'Parfois deux ballons à la fois.' }, { id: 'eclairs', nom: 'Éclairs', txt: 'Les ballons restent moins longtemps.' }]
+  reflexes: [{ id: 'doubles', nom: 'Ballons doubles', txt: 'Parfois deux ballons à la fois.' }, { id: 'eclairs', nom: 'Éclairs', txt: 'Les ballons restent moins longtemps.' }],
+  tete: [{ id: 'vifs', nom: 'Centres tendus', txt: 'Les centres arrivent plus vite.' }, { id: 'malin', nom: 'Gardien malin', txt: 'Il se trahit moins souvent.' }],
+  tacle: [{ id: 'feinte', nom: 'Crochets', txt: 'Tous les attaquants font un crochet.' }, { id: 'rapides', nom: 'Ailiers rapides', txt: 'Les attaquants vont plus vite.' }],
+  sprint: [{ id: 'cote', nom: 'En côte', txt: 'Les foulées sont plus courtes.' }, { id: 'rythme', nom: 'Rythme imposé', txt: 'Deux fois le même pied : tu trébuches.' }],
+  rondo: [{ id: 'trois', nom: 'Trois au milieu', txt: 'Un troisième défenseur entre dans le rond.' }, { id: 'une', nom: 'Une touche', txt: 'Les défenseurs arrivent plus vite.' }]
 };
 const cleEntrainement = () => `${C.saison}-${C.journee}`;
 const seancesMax = () => 1 + (niveauInfra('entrainement') >= 2 ? 1 : 0);
@@ -40,7 +48,8 @@ function ateliersDuJour() {
   return ids.map((k, i) => [k, ((g >>> (i * 3)) ^ (g * (i + 7))) & 1023]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(x => x[0]);
 }
 const consigneDuJour = k => { const L = CONSIGNES_COACH[k]; return L[hacher(`cons-${k}-${C.club}-${cleEntrainement()}`) % L.length]; };
-const vitesseDiv = () => 1 + 0.12 * (3 - Math.min(3, Math.max(1, C.div || 3))) * (reglages().difficulte === 'facile' ? 0.5 : 1);
+// la vitesse monte avec la division et avec le niveau de l'atelier (un or le fait monter d'un cran, jusqu'au niveau 5)
+const vitesseDiv = () => (1 + 0.12 * (3 - Math.min(3, Math.max(1, C.div || 3))) * (reglages().difficulte === 'facile' ? 0.5 : 1)) * (ATELIER ? 1 + 0.07 * (nivAtelier(ATELIER) - 1) : 1);
 let ATELIER = null, AT_MOD = null, AT_LIBRE = false;
 const mod = id => AT_MOD && AT_MOD.id === id;
 
@@ -104,21 +113,6 @@ function carteEntrainement() {
   return `<button class="coupe-ligne entrainement" id="bEntr" data-merc="1">${img('sablier')}<b class="lil">Entraînement</b><small>${ateliersDuJour().map(k => ATELIERS[k].nom).join(' · ')}${reste > 1 ? ' · 2 séances' : ''}</small></button>`;
 }
 const medailleHTML = k => { const r = (C.medaillesEntr || {})[k] || 0; return r ? `<i class="at-medaille r${r}" title="${['', 'Bronze', 'Argent', 'Or'][r]}"></i>` : ''; };
-function ecranEntrainement(libre) {
-  const R = C.recordsEntr || {}, dispo = entrainementDispo();
-  if (!dispo) libre = true;
-  const liste = libre ? Object.keys(ATELIERS) : ateliersDuJour();
-  modal(`<h1 class="lil">${libre ? 'Entraînement libre' : 'Entraînement'}</h1><p class="petit">${libre ? 'Pour t’exercer à volonté : pas d’expérience ni de pièces, pas de record.' : `Trois ateliers aujourd’hui, chacun avec la consigne du coach (+20 % de récompense). ${seancesMax() > 1 ? `Encore ${seancesMax() - seancesFaites()} séance${seancesMax() - seancesFaites() > 1 ? 's' : ''}.` : 'Une séance par journée (deux avec le centre d’entraînement niveau 2).'}`}</p>
-    <div class="rgl at-liste">${liste.map(k => {
-      const A = ATELIERS[k], M = libre ? null : consigneDuJour(k), qui = A.cible.length ? `Bonus : ${A.cible.map(t => TYPES[t].nom).join(', ')}` : 'Bonus : forme du match';
-      return `<button class="choix-rgl atelier" data-at="${k}">${img(A.ic, 'mini-ic')}<b>${A.nom} ${medailleHTML(k)}</b><small>${A.txt}</small>${M ? `<small class="at-cons">${img('ampoule', 'mini-ic')} ${M.nom} : ${M.txt}</small>` : ''}<small class="at-info">${libre ? '' : qui + ' · '}${R[k] != null ? `record ${R[k]}` : 'pas encore de record'}</small></button>`;
-    }).join('')}</div>
-    <div class="btns">${!libre ? '<button class="btn sec" id="eLibre">Entraînement libre</button>' : ''}<button class="btn sec" id="eAnn">Fermer</button></div>`, () => {
-    document.querySelectorAll('[data-at]').forEach(b => (b.onclick = () => { fermerModal(); lancerAtelier(b.dataset.at, libre); }));
-    on('eLibre', () => ecranEntrainement(true));
-    $('#eAnn').onclick = fermerModal;
-  });
-}
 function lancerAtelier(k, libre) {
   ATELIER = k; AT_LIBRE = !!libre; AT_MOD = libre ? null : consigneDuJour(k);
   document.body.className = 'match';
@@ -127,17 +121,18 @@ function lancerAtelier(k, libre) {
   vue(`<div class="page atelier-page"><div class="at-tete">${img(A.ic, 'mini-ic')}<b class="lil">${A.nom}</b><span id="atScore" class="lil">0</span></div>
     <div class="at-barre"><div class="at-jauge"><i id="atJauge"></i>${P.map((p, i) => `<span class="at-pal p${i + 1}" style="left:${p / max * 100}%"></span>`).join('')}</div><span id="atMed" class="at-med lil" data-r="0"></span></div>
     <p class="petit centre" id="atConsigne">${A.txt}</p>
+    <p class="at-niv">Niveau ${nivAtelier(k)}${nivAtelier(k) < 5 ? ' · un or le fait monter : plus rapide, mieux payé' : ' · niveau maximum'}</p>
     ${AT_MOD ? `<p class="at-mod">${img('ampoule', 'mini-ic')} <b>${AT_MOD.nom}</b> : ${AT_MOD.txt}</p>` : AT_LIBRE ? '<p class="at-mod libre">Entraînement libre : sans récompense</p>' : ''}
     <div id="atZone" class="at-zone"></div>
     <p class="petit centre at-rec">${rec != null ? `Record : ${rec} · ` : ''}Bronze ${P[0]} · Argent ${P[1]} · Or ${P[2]}</p>
     <button class="btn gros" id="atGo">C'est parti</button><button class="btn sec" id="atQuit">Retour</button></div>`, 'plein');
   // aperçu du terrain avant de commencer
-  ({ cf: () => atelierCF(null, true), jongles: () => atelierJongles(null, true), passe: () => atelierPasse(null, true), penaltys: () => atelierPenaltys(null, true), slalom: () => atelierSlalom(null, true), lecture: () => { $('#atZone').innerHTML = `<div class="at-apercu">${img('tactique', 'grande-ic')}</div>`; }, reflexes: () => atelierReflexes(null, true) })[k]();
-  $('#atQuit').onclick = () => { Son.clic(); hub('vestiaire'); };
+  ({ cf: () => atelierCF(null, true), jongles: () => atelierJongles(null, true), passe: () => atelierPasse(null, true), penaltys: () => atelierPenaltys(null, true), slalom: () => atelierSlalom(null, true), lecture: () => { $('#atZone').innerHTML = `<div class="at-apercu">${img('tactique', 'grande-ic')}</div>`; }, reflexes: () => atelierReflexes(null, true), tete: () => atelierTete(null, true), tacle: () => atelierTacle(null, true), sprint: () => atelierSprint(null, true), rondo: () => atelierRondo(null, true) })[k]();
+  $('#atQuit').onclick = () => { Son.clic(); ecranEntrainement(AT_LIBRE); };
   $('#atGo').onclick = async () => {
     $('#atGo').remove(); $('#atQuit').remove(); Son.clic();
     if (k !== 'lecture') await decompte();
-    ({ cf: atelierCF, jongles: atelierJongles, passe: atelierPasse, penaltys: atelierPenaltys, slalom: atelierSlalom, lecture: atelierLecture, reflexes: atelierReflexes })[k](score => finAtelier(k, score));
+    ({ cf: atelierCF, jongles: atelierJongles, passe: atelierPasse, penaltys: atelierPenaltys, slalom: atelierSlalom, lecture: atelierLecture, reflexes: atelierReflexes, tete: atelierTete, tacle: atelierTacle, sprint: atelierSprint, rondo: atelierRondo })[k](score => finAtelier(k, score));
   };
 }
 
@@ -488,15 +483,21 @@ function finAtelier(k, score) {
     $('#atFin').onclick = () => { Son.clic(); hub('vestiaire'); };
     return;
   }
-  const bonusMod = AT_MOD ? 1.2 : 1, mult = (1 + 0.25 * niveauInfra('entrainement')) * bonusMod;
+  const nv = nivAtelier(k), bonusMod = AT_MOD ? 1.2 : 1, mult = (1 + 0.25 * niveauInfra('entrainement')) * bonusMod * (1 + 0.1 * (nv - 1));
   const xp = Math.round([1, 2, 4, 6][rang] * mult), forme = [0, 3, 6, 10][rang] + (k === 'lecture' ? 2 * rang : 0), pieces = Math.round([0, 5, 10, 20][rang] * mult);
   const cibles = new Set(C.cartes.filter(c => A.cible.includes(c.t)).map(c => c.ji));
-  const progres = [];
+  const progres = [], lignes = [], suivi = AT_SUIVI != null && C.effectif[AT_SUIVI] && !C.effectif[AT_SUIVI].parti ? AT_SUIVI : null;
+  const pct = j => (j.note >= NOTE_MAX ? 100 : Math.min(100, Math.round(((j.xp || 0) / seuilXP(j.note)) * 100)));
   C.effectif.forEach((j, i) => {
     if (j.vendu || j.parti) return; initJoueur(j, i);
-    j.xp += cibles.has(i) ? xp * 2 : xp;
+    const gain = i === suivi ? xp * 3 : cibles.has(i) ? xp * 2 : xp, a = pct(j), n0 = j.note;
+    j.xp += gain;
     while (j.note < NOTE_MAX && j.xp >= seuilXP(j.note)) { j.xp -= seuilXP(j.note); j.note++; progres.push(`${j.nom} passe à +${j.note}`); }
+    if (i === suivi || cibles.has(i)) lignes.push({ j, gain, a: j.note > n0 ? 0 : a, b: pct(j), monte: j.note > n0 ? `${j.note - n0} note` : '', suivi: i === suivi, ordre: i === suivi ? 0 : 1 });
   });
+  lignes.sort((x, y) => x.ordre - y.ordre || y.gain - x.gain);
+  C.nivEntr = C.nivEntr || {};
+  const monteNiv = rang === 3 && nv < 5; if (monteNiv) C.nivEntr[k] = nv + 1;
   C.recordsEntr = C.recordsEntr || {}; C.medaillesEntr = C.medaillesEntr || {};
   const ancien = C.recordsEntr[k], record = ancien == null || score > ancien;
   if (record) C.recordsEntr[k] = score;
@@ -508,14 +509,15 @@ function finAtelier(k, score) {
   sauver();
   if (rang === 3 || bonusRecord) { Son.jingle(); confettis(); }
   const encore = entrainementDispo();
-  const ciblesNoms = [...cibles].filter(i => C.effectif[i] && !C.effectif[i].parti).map(i => C.effectif[i].nom.split(' ').slice(-1)[0]);
   vue(`<div class="scene">${img(rang ? 'medaille' : 'sablier', 'scene-ic grosse')}<div class="fm-titre lil ${rang ? 'v' : 'd'}">${med}</div>
     <div class="petit centre">${A.nom} : ${score}${record ? (ancien == null ? ' · premier record' : ` · nouveau record (avant : ${ancien})`) : ` · record ${ancien}`}${nouvelleMed && rang ? ` · première médaille ${med.toLowerCase()} ici` : ''}</div>
     ${bulle('dede', rang === 3 ? 'Impeccable. Les gars en redemandent.' : rang ? 'Bonne séance. On progresse.' : 'On fera mieux demain. Ça arrive.')}
-    <div class="bilan-saison"><div class="palm ok">${img('fusee', 'mini-ic')} +${xp} expérience pour chaque joueur${ciblesNoms.length ? `, +${xp * 2} pour ${ciblesNoms.slice(0, 4).join(', ')}${ciblesNoms.length > 4 ? '…' : ''}` : ''}</div>
+    ${bilanJoueursHTML(lignes.slice(0, 6))}
+    <div class="bilan-saison"><div class="palm ok">${img('fusee', 'mini-ic')} +${xp} expérience pour tout l’effectif${lignes.length ? ', plus pour ceux ci-dessus' : ''}</div>
+    ${monteNiv ? `<div class="palm ok">${img('etoile', 'mini-ic')} ${A.nom} passe au niveau ${nv + 1} : plus rapide, mieux payé</div>` : ''}
     ${forme ? `<div class="palm ok">${img('feu', 'mini-ic')} Forme : +${forme} points au début du prochain match</div>` : ''}
     ${AT_MOD ? `<div class="palm ok">${img('ampoule', 'mini-ic')} Consigne du coach « ${AT_MOD.nom} » : récompense +20 %</div>` : ''}
-    ${progres.map(p => `<div class="palm ok">${img('etoile', 'mini-ic')} ${p}</div>`).join('')}</div>
+    </div>
     ${pieces + bonusRecord ? `<div class="gain lil">${img('piece')} +${pieces + bonusRecord} pièces${bonusRecord ? ' (dont 10 pour le record)' : ''}</div>` : ''}
     ${encore ? `<button class="btn" id="atEncore">Deuxième séance</button>` : ''}
     <button class="btn gros" id="atFin">Retour au vestiaire</button></div>`, 'plein scene-fond');
