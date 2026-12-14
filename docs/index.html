@@ -1422,6 +1422,151 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .trait-l img{width:16px;height:16px;flex-shrink:0}
 .effets-actifs.moments{gap:4px}
 .effets-actifs.moments .chip{font:inherit;font-size:11.5px;font-weight:700;padding:2px 8px 2px 3px;color:#fff}
+/* v76 : film de présentation (façon stories) */
+.film{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 12px);background:radial-gradient(80% 50% at 50% 30%,#3b2a85,#140b33 75%);color:#fff;overflow:hidden;touch-action:none;animation:pf-fondu .3s var(--ease-out) both}
+.film.sortie{animation:pf-sortie .25s ease both}
+.film.pause *,.film.pause *::before,.film.pause *::after{animation-play-state:paused!important}
+@keyframes pf-fondu{from{opacity:0}}
+@keyframes pf-sortie{to{opacity:0;transform:scale(1.03)}}
+.pf-barres{display:flex;gap:4px}
+.pf-barres i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden}
+.pf-barres i b{display:block;height:100%;width:0;background:#fff}
+.pf-barres i.vu b{width:100%}
+.pf-barres i.en-cours b{animation:pf-barre var(--dur) linear both}
+@keyframes pf-barre{to{width:100%}}
+.pf-haut{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 4px}
+.pf-chap{font-size:17px;color:var(--jaune)}
+.pf-passer{padding:8px 14px;border-radius:20px;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.35);font-weight:700;font-size:14px;min-height:40px}
+.pf-scene{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.pf-legende{display:flex;gap:10px;align-items:flex-start;background:#fff;color:var(--fonce);border:3px solid #000;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #000;animation:pf-in .45s var(--ease-out) var(--d) both}
+.pf-legende p{margin:0;font-size:16px;line-height:1.3;font-weight:600}
+.pf-dede{width:48px;height:48px;flex-shrink:0}
+.pf-indice{text-align:center;font-size:12px;opacity:.55;margin-top:8px}
+.pf-go{margin-top:12px;animation:pf-pop .5s var(--ease-out) 1.4s both}
+/* briques communes */
+.pf-pop{animation:pf-pop .5s var(--ease-out) var(--d,0s) both}
+.pf-in{animation:pf-in .5s var(--ease-out) var(--d,0s) both}
+@keyframes pf-pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes pf-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.pf-titre{font-size:32px;text-align:center;line-height:1.05;text-shadow:0 3px 0 #000}
+.pf-sous{font-size:16px;opacity:.85;text-align:center}
+.pf-cw{width:min(26vw,104px);animation:pf-in .5s var(--ease-out) var(--d,0s) both}
+.pf-cw .carte{width:100%;pointer-events:none}
+.pf-tampon{position:absolute;left:50%;top:44%;display:flex;white-space:nowrap;align-items:center;gap:6px;font-size:52px;padding:4px 20px;border:4px solid #000;border-radius:18px;background:var(--jaune);color:var(--fonce);box-shadow:0 6px 0 #000;transform:translate(-50%,-50%) rotate(-6deg);animation:pf-tampon .55s var(--ease-out) var(--d) both;z-index:5}
+.pf-tampon.stop{background:var(--vert);font-size:40px}.pf-tampon img{width:44px;height:44px}
+@keyframes pf-tampon{0%{opacity:0;transform:translate(-50%,-50%) rotate(-6deg) scale(2.2)}60%{opacity:1;transform:translate(-50%,-50%) rotate(-6deg) scale(.92)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-6deg) scale(1)}}
+.pf-total{font-size:46px;color:var(--jaune);text-shadow:0 3px 0 #000}
+.pf-chips{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pf-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 14px 6px 6px;border-radius:20px;border:2px solid #000;background:linear-gradient(#1f8a55,#0f5a37);font-weight:700;font-size:16px}
+.pf-chip.rouge{background:linear-gradient(#a33a3a,#6a1f24)}
+.pf-chip img{width:26px;height:26px}
+/* intro */
+.pf-projo{position:absolute;top:-20%;width:60%;height:90%;background:linear-gradient(rgba(255,255,220,.35),transparent 80%);filter:blur(8px);transform-origin:top center;opacity:.8}
+.pf-projo.g{left:-10%;animation:pf-projo-g 3s ease-in-out infinite alternate}
+.pf-projo.d{right:-10%;animation:pf-projo-d 3.4s ease-in-out infinite alternate}
+@keyframes pf-projo-g{from{transform:rotate(-28deg)}to{transform:rotate(-8deg)}}
+@keyframes pf-projo-d{from{transform:rotate(28deg)}to{transform:rotate(8deg)}}
+.pf-blason .blason{filter:drop-shadow(0 6px 0 #000)}
+/* cartes en éventail */
+.pf-eventail{position:relative;width:100%;height:58%;max-height:300px}
+.pf-eventail .pf-cw{position:absolute;left:50%;bottom:0;animation:pf-eventail .6s var(--ease-out) var(--d) both;transform-origin:50% 120%}
+.pf-ev[data-n="0"]{--r:-24deg;--x:-118%}.pf-ev[data-n="1"]{--r:-12deg;--x:-84%}.pf-ev[data-n="2"]{--r:0deg;--x:-50%}.pf-ev[data-n="3"]{--r:12deg;--x:-16%}.pf-ev[data-n="4"]{--r:24deg;--x:18%}
+@keyframes pf-eventail{from{opacity:0;transform:translate(-50%,60%) rotate(0)}to{opacity:1;transform:translate(var(--x),0) rotate(var(--r))}}
+.pf-etiquette{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.35);padding:6px 12px;border-radius:14px;font-weight:700}
+/* match */
+.pf-score{display:flex;align-items:center;gap:14px;font-size:40px;background:var(--fonce);border:3px solid #000;border-radius:18px;padding:8px 16px;box-shadow:0 4px 0 #000}
+.pf-temps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pf-tf{width:58px;height:58px;border-radius:50%;border:3px solid #000;display:grid;place-items:center;background:#2a1f5c;animation:pf-tf .5s var(--ease-out) var(--d) both}
+.pf-tf img{width:34px;height:34px}
+.pf-tf.att{--on:#ffd23f}.pf-tf.def{--on:#3fa7f5}
+@keyframes pf-tf{0%{opacity:.3;transform:scale(.8)}60%{opacity:1;transform:scale(1.15);background:var(--on)}100%{opacity:1;transform:scale(1);background:var(--on)}}
+.pf-legende-tf{display:flex;gap:16px;font-weight:700}.pf-legende-tf span{display:flex;align-items:center;gap:4px}
+/* mur */
+.pf-mur,.pf-attaque{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.35);padding:6px 14px;border-radius:16px}
+.pf-mur img{width:48px;height:48px}.pf-mur b,.pf-attaque b{font-size:34px}.pf-mur small,.pf-attaque small{opacity:.8}
+.pf-duo{display:flex;align-items:center;gap:8px}
+.pf-glisse.g{animation:pf-glisse-g .55s var(--ease-out) var(--d) both}.pf-glisse.d{animation:pf-glisse-d .55s var(--ease-out) var(--d) both}
+@keyframes pf-glisse-g{from{opacity:0;transform:translate(-60%,40%) rotate(-12deg)}to{opacity:1;transform:none}}
+@keyframes pf-glisse-d{from{opacity:0;transform:translate(60%,40%) rotate(12deg)}to{opacity:1;transform:none}}
+.pf-plus{font-size:34px}
+.pf-combo{font-size:24px;background:var(--jaune);color:var(--fonce);padding:4px 14px;border-radius:14px;border:3px solid #000;box-shadow:0 4px 0 #000}
+.pf-jauge{position:relative;width:86%;height:16px;border-radius:8px;background:rgba(255,255,255,.15);border:2px solid #000}
+.pf-jauge i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#ffb300,#4cd964);width:0;animation:pf-jauge 1.2s var(--ease-io) 3.2s both}
+.pf-jauge em{position:absolute;top:-6px;bottom:-6px;width:4px;background:#fff;border-radius:2px;box-shadow:0 0 0 2px #000}
+@keyframes pf-jauge{to{width:var(--fin)}}
+/* combos */
+.pf-combos{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.pf-cb{display:flex;flex-direction:column;align-items:center;gap:4px;background:#2a1f5c;border:3px solid #000;border-radius:14px;padding:10px 6px;box-shadow:0 4px 0 #000;text-align:center}
+.pf-cb .ics{display:flex;gap:2px}.pf-cb .ics img{width:28px;height:28px}
+.pf-cb b{font-size:16px;line-height:1.1}.pf-cb em{font-style:normal;color:var(--jaune);font-size:22px}
+/* occasion */
+.pf-cage{position:relative;width:88%;aspect-ratio:2.1;border:6px solid #fff;border-bottom:0;border-radius:6px 6px 0 0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 2px,transparent 2px 12px),rgba(0,0,0,.2)}
+.pf-zones{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
+.pf-zones span{border:1px dashed rgba(255,255,255,.35);animation:pf-zone .5s ease var(--d) both}
+.pf-zones span.cible{animation:pf-zone .5s ease var(--d) both,pf-cible 1s ease 2s both}
+@keyframes pf-zone{0%{background:transparent}50%{background:rgba(255,210,63,.45)}100%{background:transparent}}
+@keyframes pf-cible{to{background:rgba(76,217,100,.45)}}
+.pf-gk{position:absolute;left:50%;bottom:0;width:24%;transform:translateX(-50%);transform-origin:50% 100%;animation:pf-plonge .5s var(--ease-out) 5s both}
+.pf-gk svg{width:100%;display:block}
+@keyframes pf-plonge{to{transform:translate(-150%,-10%) rotate(-70deg)}}
+.pf-balle{position:absolute;left:50%;top:150%;width:30px;transform:translate(-50%,-50%);animation:pf-tir .6s cubic-bezier(.3,.6,.3,1) 4.9s both}
+.pf-balle img{width:100%}
+@keyframes pf-tir{0%{left:50%;top:150%;width:34px}100%{left:84%;top:22%;width:20px}}
+.pf-curseur{position:relative;width:80%;height:18px;border-radius:9px;background:linear-gradient(90deg,#a33a3a,#ffb300 30%,#ffb300 70%,#a33a3a);border:2px solid #000}
+.pf-curseur .vert{position:absolute;left:42%;width:16%;top:0;bottom:0;background:#4cd964}
+.pf-curseur i{position:absolute;top:-5px;width:8px;height:24px;border-radius:4px;background:#fff;box-shadow:0 0 0 2px #000;animation:pf-curseur 1.6s ease-in-out 2.4s both}
+@keyframes pf-curseur{0%{left:2%}40%{left:92%}100%{left:48%}}
+.pf-gestes{display:flex;gap:8px}
+.pf-gestes span{padding:6px 12px;border-radius:12px;border:2px solid #000;background:#2a1f5c;font-weight:700}
+.pf-gestes span.on{background:var(--jaune);color:var(--fonce)}
+/* moments et traits */
+.pf-trait{display:flex;gap:10px;align-items:center;background:rgba(255,216,77,.12);border:2px solid var(--jaune);border-radius:16px;padding:10px 12px;width:100%}
+.pf-trait div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pf-trait b{font-size:20px}.pf-trait em{display:flex;align-items:center;gap:4px;font-style:normal;color:var(--jaune);font-weight:700}.pf-trait small{font-size:14px;opacity:.9}
+.pf-port{flex-shrink:0}
+.pf-trait-carte{width:min(24vw,92px)}
+.pf-trait-carte .carte{width:100%}
+/* corners et coups francs */
+.pf-surface{position:relative;width:100%;height:46%;border:3px solid rgba(255,255,255,.6);border-top:0;border-radius:0 0 10px 10px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 30px,transparent 30px 60px),#1f7a3a;animation:pf-cacher .4s ease 5.4s both}
+.pf-poteau{position:absolute;left:-2px;top:-2px;width:6px;height:30px;background:#fff}
+.pf-poteau::after{content:"";position:absolute;left:6px;top:0;border-left:16px solid var(--rouge);border-top:8px solid transparent;border-bottom:8px solid transparent}
+.pf-cz{position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 8px;border-radius:12px;background:rgba(0,0,0,.45);border:2px solid #fff;animation:pf-pop .5s var(--ease-out) var(--d) both}
+.pf-cz b{font-size:14px}.pf-cz small{font-size:11px;opacity:.9}
+.pf-cz.premier{left:12%;top:8%}.pf-cz.penalty{left:50%;top:38%;transform:translateX(-50%)}.pf-cz.retrait{right:6%;top:66%}
+.pf-cz.premier{animation:pf-pop .5s var(--ease-out) var(--d) both,pf-defendu .4s ease 2.2s both}
+@keyframes pf-defendu{to{background:rgba(163,58,58,.9);border-color:var(--rouge)}}
+.pf-cz.retrait{animation:pf-pop .5s var(--ease-out) var(--d) both,pf-choisi .4s ease 2.8s both}
+@keyframes pf-choisi{to{background:rgba(31,138,85,.95);border-color:var(--vert)}}
+.pf-centre-balle{position:absolute;left:0;top:0;width:26px;animation:pf-corner 1s cubic-bezier(.3,.6,.3,1) 3.4s both}
+.pf-centre-balle img{width:100%}
+@keyframes pf-corner{0%{left:0;top:0;opacity:1}100%{left:78%;top:78%;opacity:1}}
+@keyframes pf-cacher{to{opacity:0;height:0;margin:0;border-width:0}}
+.pf-cf{position:relative;width:88%;height:44%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;opacity:0;animation:pf-fondu-in .4s ease 5.6s both}
+@keyframes pf-fondu-in{to{opacity:1}}
+.pf-mur-j{display:flex;width:62%;margin-bottom:24px}
+.pf-mur-j span{flex:1;animation:pf-saute .7s cubic-bezier(.3,.6,.3,1) calc(6.3s + var(--i) * .04s) both}
+.pf-mur-j svg{width:100%;display:block}
+@keyframes pf-saute{0%,100%{transform:none}45%{transform:translateY(-38%)}}
+.pf-cf-balle{position:absolute;left:50%;bottom:2px;width:26px;animation:pf-sous .6s ease-in 6.45s both}
+.pf-cf-balle img{width:100%}
+@keyframes pf-sous{from{transform:translate(-50%,0)}to{transform:translate(-50%,-260%) scale(.7)}}
+.pf-cf small{position:absolute;bottom:-26px;font-weight:700;color:var(--jaune);white-space:nowrap}
+/* saison */
+.pf-escalier{position:relative;width:100%;height:46%;display:flex;align-items:flex-end;gap:6px}
+.pf-marche{flex:1;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;border:3px solid #000;border-radius:10px 10px 0 0;background:#2a1f5c;animation:pf-monte .5s var(--ease-out) var(--d) both;text-align:center;font-size:14px}
+.pf-marche.m0{height:30%}.pf-marche.m1{height:54%}.pf-marche.m2{height:78%;background:#4a3696}
+@keyframes pf-monte{from{transform:scaleY(0);transform-origin:bottom}to{transform:none}}
+.pf-grimpe{position:absolute;left:10%;bottom:30%;animation:pf-grimpe 2.4s var(--ease-io) 1.4s both}
+@keyframes pf-grimpe{0%{left:10%;bottom:30%}33%{left:10%;bottom:32%}55%{left:43%;bottom:55%}100%{left:76%;bottom:79%}}
+.pf-etoiles{position:relative;width:110px;height:110px;opacity:0;animation:pf-pop .6s var(--ease-out) 4s both}
+.pf-etoiles i{position:absolute;left:50%;top:50%;color:var(--jaune);font-style:normal;font-size:18px;transform:rotate(var(--a)) translateY(-52px) rotate(calc(-1 * var(--a)));margin:-10px 0 0 -6px}
+.pf-coupe{position:absolute;left:50%;top:50%;width:60px;height:60px;transform:translate(-50%,-50%)}
+.pf-outils{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.pf-outils span{display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:12px;background:rgba(0,0,0,.35);font-weight:700;font-size:14px}
+/* héritage */
+.pf-adjoint{display:flex;flex-direction:column;align-items:center;gap:2px}.pf-adjoint b{font-size:26px}
+.pf-pantheon{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--jaune)}
+@media (prefers-reduced-motion:reduce){.pf-projo{animation:none}.pf-tampon{animation-duration:.01s}}
 
 </style>
 </head>
@@ -4624,7 +4769,7 @@ function accueil() {
     <button class="btn sec" id="bRegles">Comment jouer</button>
     ${urlCloud() ? '<button class="btn sec" id="bCoop">Carrière coop</button>' : ''}
     ${!sv && urlCloud() ? '<button class="lien" id="bRecup">J’ai déjà une carrière sur un autre téléphone</button>' : ''}
-    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v75.</p>
+    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v76.</p>
   </div>`, 'plein');
   const go = () => { Son.init(); Son.clic(); };
   on('bRecup', () => { go(); ecranRecup(); });
@@ -4661,13 +4806,14 @@ async function scenes(liste, fin) {
 }
 function intro() {
   const cl = clubPar(C.club), riv = clubPar(C.rival);
-  scenes([
+  // d'abord le film de présentation (une minute et demie, on peut passer), puis le président et Dédé
+  filmPresentation(() => scenes([
     { qui: 'president', ic: 'stade', txt: `${cl.nom} est tombé bien bas. Tribunes à moitié vides, sponsors partis. Je n'ai plus qu'une carte à jouer : toi. Ramène ce club en ${nomDiv(1)}.` },
     { qui: 'dede', ic: 'maillot', txt: `Bienvenue, coach. Moi c'est Dédé, l'intendant depuis 41 ans. J'ai lavé les maillots de toutes les légendes de ce club. Tes joueurs sont jeunes, mais il y a du talent.` },
     { qui: 'dede', ic: 'etoile', txt: `Ici, on gagne avec des combinaisons. Une-deux, Contre-attaque, Centre-Tête : plus l'action est belle, plus elle pèse. Et méfie-toi de ${riv.nom}, notre rival de toujours.` },
     ...(C.heritage && C.heritage.adjoint ? [{ qui: 'dede', ic: 'trophee', txt: `On parle de toi jusqu'ici, coach. Et tu n'arrives pas seul : ${C.heritage.adjoint.nom}, ton ancien joueur à ${(clubPar(C.heritage.adjoint.club) || { nom: 'ton ancien club' }).nom}, sera ton adjoint. Il fera progresser nos ${(TYPES_ADJOINT[C.heritage.adjoint.p] || []).map(t => TYPES[t].nom).join(' et ')}.` }] : []),
     { qui: 'dede', ic: 'capitaine', txt: `Je t'ai trouvé un Capitaine. Quand on est mené, il double tout. Et passe voir les gamins du centre de formation : l'avenir du club, c'est eux.`, bouton: 'Au vestiaire' }
-  ], () => hub('vestiaire'));
+  ], () => hub('vestiaire')));
 }
 // au début d'une carrière : le niveau, une fois pour toutes (modifiable ensuite dans Réglages)
 function choisirNiveau(suite) {
@@ -4732,7 +4878,7 @@ function hub(onglet) {
   verifierSucces();
   barreHaut();
   const cl = clubPar(C.club);
-  $('#bMenu').onclick = () => { Son.clic(); modal(`<h1 class="lil">Menu</h1><div class="btns col"><button class="btn sec" id="mReg">Comment jouer</button><button class="btn sec" id="mSon">${Son.on ? 'Couper le son' : 'Activer le son'}</button><button class="btn sec" id="mMus">${Musique.active() ? 'Couper la musique des menus' : 'Activer la musique des menus'}</button><button class="btn sec" id="mRgl">Réglages</button><button class="btn sec" id="mSauv">Sauvegarde</button><button class="btn sec" id="mTut">Refaire l'entraînement</button><button class="btn sec" id="mAcc">Écran d'accueil</button>${COOP ? '<button class="btn sec" id="mSolo">Revenir à ma carrière solo</button>' : SCEN ? '' : '<button class="btn sec" id="mCoop">Carrière coop</button>' + (C.saison >= 3 ? '<button class="btn sec" id="mHer">Nouvelle carrière avec héritage</button>' : '') + '<button class="btn sec" id="mNew">Recommencer ma carrière</button>'}<button class="btn" id="mFer">Fermer</button></div>`, () => { $('#mReg').onclick = regles; $('#mSon').onclick = () => { Son.on = !Son.on; if (!Son.on) Musique.stop(true); fermerModal(); }; $('#mMus').onclick = () => { const oui = !Musique.active(); Musique.regler(oui); fermerModal(); if (oui) { Son.init(); Musique.finA = 0; Musique.entrer(); } }; $('#mAcc').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; accueil(); }; $('#mFer').onclick = fermerModal; $('#mTut').onclick = () => { fermerModal(); lancerTuto(1); }; $('#mSauv').onclick = ecranSauvegarde; $('#mRgl').onclick = ecranReglages; on('mSolo', () => { fermerModal(); quitterCoop(); C ? hub('vestiaire') : accueil(); }); on('mCoop', () => { fermerModal(); ecranCoop(); }); on('mHer', () => { fermerModal(); proposerHeritage(); }); if ($('#mNew')) $('#mNew').onclick = () => modal(`<h1 class="lil">Recommencer ?</h1><p>Ta carrière avec ${clubPar(C.club).nom} sera effacée, sur ce téléphone et dans la sauvegarde automatique. Tes amis et ton code restent.</p><div class="btns"><button class="btn" id="mOui">Recommencer</button><button class="btn sec" id="mNon">Annuler</button></div>`, () => { $('#mOui').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; demarrerNouvelle(); }; $('#mNon').onclick = fermerModal; }); }); };
+  $('#bMenu').onclick = () => { Son.clic(); modal(`<h1 class="lil">Menu</h1><div class="btns col"><button class="btn sec" id="mReg">Comment jouer</button><button class="btn sec" id="mFilm">Revoir la présentation</button><button class="btn sec" id="mSon">${Son.on ? 'Couper le son' : 'Activer le son'}</button><button class="btn sec" id="mMus">${Musique.active() ? 'Couper la musique des menus' : 'Activer la musique des menus'}</button><button class="btn sec" id="mRgl">Réglages</button><button class="btn sec" id="mSauv">Sauvegarde</button><button class="btn sec" id="mTut">Refaire l'entraînement</button><button class="btn sec" id="mAcc">Écran d'accueil</button>${COOP ? '<button class="btn sec" id="mSolo">Revenir à ma carrière solo</button>' : SCEN ? '' : '<button class="btn sec" id="mCoop">Carrière coop</button>' + (C.saison >= 3 ? '<button class="btn sec" id="mHer">Nouvelle carrière avec héritage</button>' : '') + '<button class="btn sec" id="mNew">Recommencer ma carrière</button>'}<button class="btn" id="mFer">Fermer</button></div>`, () => { $('#mReg').onclick = regles; $('#mFilm').onclick = () => { fermerModal(); filmPresentation(); }; $('#mSon').onclick = () => { Son.on = !Son.on; if (!Son.on) Musique.stop(true); fermerModal(); }; $('#mMus').onclick = () => { const oui = !Musique.active(); Musique.regler(oui); fermerModal(); if (oui) { Son.init(); Musique.finA = 0; Musique.entrer(); } }; $('#mAcc').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; accueil(); }; $('#mFer').onclick = fermerModal; $('#mTut').onclick = () => { fermerModal(); lancerTuto(1); }; $('#mSauv').onclick = ecranSauvegarde; $('#mRgl').onclick = ecranReglages; on('mSolo', () => { fermerModal(); quitterCoop(); C ? hub('vestiaire') : accueil(); }); on('mCoop', () => { fermerModal(); ecranCoop(); }); on('mHer', () => { fermerModal(); proposerHeritage(); }); if ($('#mNew')) $('#mNew').onclick = () => modal(`<h1 class="lil">Recommencer ?</h1><p>Ta carrière avec ${clubPar(C.club).nom} sera effacée, sur ce téléphone et dans la sauvegarde automatique. Tes amis et ton code restent.</p><div class="btns"><button class="btn" id="mOui">Recommencer</button><button class="btn sec" id="mNon">Annuler</button></div>`, () => { $('#mOui').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; demarrerNouvelle(); }; $('#mNon').onclick = fermerModal; }); }); };
   if (ONGLET === 'classement' || ONGLET === 'journal') ONGLET = 'competitions';
   const pret = C.formation.jeunes.some(j => j.prog >= 100);
   const tabs = [['vestiaire', 'stade', 'Vestiaire'], ['effectif', 'maillot', 'Effectif'], ['formation', 'chantier', 'Club'], ['boutique', 'boutique', 'Boutique'], ['competitions', 'classement', 'Compét.'], ['amis', 'poignee', 'Amis']];
@@ -9303,6 +9449,172 @@ function succesHTML() {
   const S0 = C.succes || {}, n = SUCCES.filter(s => S0[s.id]).length;
   return `<div class="succes"><div class="al-tete"><b class="lil">Succès</b><span>${n} / ${SUCCES.length}</span></div>
     ${SUCCES.map(s => `<div class="su ${S0[s.id] ? 'on' : ''}">${img(S0[s.id] ? 'medaille' : 'sablier', 'mini-ic')}<span><b>${s.nom}</b><small>${s.txt}</small></span><i class="lil">${S0[s.id] ? '✓' : `+${s.prime}`}</i></div>`).join('')}</div>`;
+}
+
+// =====================================================================
+// FILM DE PRÉSENTATION : une minute et demie, façon « stories » de téléphone.
+// Joué au début de chaque carrière (y compris avec héritage) et revu depuis le menu.
+// Tout est animé en CSS : un doigt appuyé fige aussi la barre de progression qui fait avancer les chapitres.
+// Toucher à droite : chapitre suivant. À gauche : précédent. « Passer » : on ferme.
+// =====================================================================
+function filmPresentation(fin) {
+  // les robots de test ne le voient pas (sauf demande explicite)
+  if (navigator.webdriver && !window.FILM_TEST) return fin && fin();
+  const chap = chapitresFilm();
+  let i = 0, fini = false;
+  const el = document.createElement('div');
+  el.id = 'film'; el.className = 'film';
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Présentation du jeu');
+  document.body.appendChild(el);
+  const quitter = () => {
+    if (fini) return; fini = true;
+    el.classList.add('sortie');
+    setTimeout(() => { el.remove(); if (fin) fin(); }, 260);
+  };
+  const montrer = k => {
+    i = Math.max(0, Math.min(k, chap.length - 1));
+    const c = chap[i], dernier = i === chap.length - 1;
+    el.innerHTML = `<div class="pf-barres">${chap.map((x, n) => `<i class="${n < i ? 'vu' : n === i ? 'en-cours' : ''}" style="--dur:${x.d}s"><b></b></i>`).join('')}</div>
+      <div class="pf-haut"><span class="pf-chap lil">${c.titre}</span><button class="pf-passer" id="pfPasser">Passer</button></div>
+      <div class="pf-scene pf-ch-${c.id}">${c.html}</div>
+      <div class="pf-legende" style="--d:.15s">${img('dede', 'pf-dede')}<p>${c.txt}</p></div>
+      ${dernier ? `<button class="btn gros pf-go" id="pfGo">${c.bouton || 'C’est parti'}</button>` : '<div class="pf-indice">Touche pour passer au suivant</div>'}`;
+    // bruitages synchronisés sur les animations (ils attendent aussi pendant une pause)
+    el.querySelectorAll('[data-son]').forEach(x => x.addEventListener('animationstart', () => { try { if (Son[x.dataset.son]) Son[x.dataset.son](); } catch (e) { /* son facultatif */ } }, { once: true }));
+    const barre = el.querySelector('.pf-barres .en-cours b');
+    barre.addEventListener('animationend', () => { if (!fini && !dernier) montrer(i + 1); }, { once: true });
+    $('#pfPasser').onclick = e => { e.stopPropagation(); Son.clic(); quitter(); };
+    const go = $('#pfGo'); if (go) go.onclick = e => { e.stopPropagation(); Son.clic(); quitter(); };
+  };
+  // gestes : appui court à droite ou à gauche, appui long = pause
+  let t0 = 0, tm = null;
+  el.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    t0 = Date.now(); clearTimeout(tm); tm = setTimeout(() => el.classList.add('pause'), 200);
+  });
+  el.addEventListener('pointerup', e => {
+    clearTimeout(tm);
+    const enPause = el.classList.contains('pause'); el.classList.remove('pause');
+    if (e.target.closest('button') || enPause || Date.now() - t0 > 400 || fini) return;
+    if (e.clientX < innerWidth * 0.3) montrer(i - 1);
+    else if (i < chap.length - 1) montrer(i + 1);
+  });
+  el.addEventListener('pointercancel', () => { clearTimeout(tm); el.classList.remove('pause'); });
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  Son.init();
+  montrer(0);
+}
+
+// les chapitres, construits avec les vraies cartes et le vrai club du joueur
+function chapitresFilm() {
+  const eq = (C && clubPar(C.club)) || { nom: 'ton club', court: 'CP', c1: '#3a2a6b', c2: '#ffd23f' };
+  const adv = { nom: 'Adversaire', court: 'ADV', c1: '#e8eef5', c2: '#3fa7f5' };
+  const cartes = (C && C.cartes) || [];
+  const meilleure = t => cartes.filter(c => c.t === t).sort((a, b) => valeurCarte(b) - valeurCarte(a))[0];
+  const carte = (c, cls, d, extra) => (c ? `<div class="pf-cw ${cls || ''}" style="--d:${d}s">${carteHTML(c, { tag: 'div', cls: 'pf-carte', ...(extra || {}) })}</div>` : '');
+  const v = c => (c ? valeurCarte(c) : 20);
+  const passe = meilleure('passe'), course = meilleure('course'), tacle = meilleure('tacle'), inter = meilleure('interception');
+  // 1. le temps fort : Passe + Course = Jeu en profondeur ×1,75, le mur cède
+  const P = comboPar('profondeur'), total = Math.round((v(passe) + v(course)) * P.mult), mur = Math.max(10, Math.round(total * 0.86));
+  // 2. la défense : leurs points contre les tiens
+  const def = Math.round((v(tacle) + v(inter)) * 1.75), leur = Math.max(10, Math.round(def * 0.88));
+  // un joueur à trait, pour le montrer
+  const jt = C && C.effectif ? C.effectif.find(j => !j.parti && traitDe(j)) : null;
+  const ct = jt ? cartes.find(c => C.effectif[c.ji] === jt && !TYPES[c.t].consigne) : null;
+  const nbCombos = COMBOS_ATT.length + COMBOS_DEF.length;
+  const her = C && C.heritage && C.heritage.adjoint;
+  const fan = ['frappe', 'passe', 'dribble', 'centre', 'tete'].map(meilleure).filter(Boolean);
+  const L = [
+    {
+      id: 'intro', titre: 'Carton Plein', d: 6,
+      html: `<div class="pf-projo g"></div><div class="pf-projo d"></div>
+        <div class="pf-blason pf-pop" style="--d:.5s" data-son="sifflet">${blason(eq, 120)}</div>
+        <div class="pf-titre lil pf-in" style="--d:1.2s">${eq.nom}</div>
+        <div class="pf-sous pf-in" style="--d:1.6s">Le foot, en cartes</div>`,
+      txt: `Bienvenue, coach. Je t’explique tout en une minute et demie. Touche l’écran pour aller plus vite.`
+    },
+    {
+      id: 'cartes', titre: 'Tes joueurs', d: 7,
+      html: `<div class="pf-eventail">${fan.map((c, n) => carte(c, 'pf-ev', 0.3 + n * 0.25, {}).replace('class="pf-cw pf-ev', `data-n="${n}" class="pf-cw pf-ev`)).join('')}</div>
+        <div class="pf-etiquette pf-pop" style="--d:2s">${img('etoile', 'mini-ic')} Le chiffre, c’est la force de la carte</div>`,
+      txt: `Chaque joueur te donne des cartes : Frappe, Passe, Dribble… Plus il progresse, plus ses cartes valent de points.`
+    },
+    {
+      id: 'match', titre: 'Le match', d: 7,
+      html: `<div class="pf-score lil pf-pop" style="--d:.2s">${blason(eq, 40)}<span>0 - 0</span>${blason(adv, 40)}</div>
+        <div class="pf-temps">${Array.from({ length: NB_TF }, (_, n) => `<span class="pf-tf ${n % 2 ? 'def' : 'att'}" style="--d:${0.6 + n * 0.45}s">${img(n % 2 ? 'bouclier' : 'epees')}</span>`).join('')}</div>
+        <div class="pf-legende-tf pf-in" style="--d:4.4s"><span>${img('epees', 'mini-ic')} tu attaques</span><span>${img('bouclier', 'mini-ic')} tu défends</span></div>`,
+      txt: `Un match, c’est ${NB_TF} temps forts. Un coup tu attaques, un coup tu défends.`
+    },
+    {
+      id: 'mur', titre: 'Battre le mur', d: 9,
+      html: `<div class="pf-mur pf-pop" style="--d:.2s">${img('mur')}<b class="lil">${mur}</b><small>le mur</small></div>
+        <div class="pf-duo">${carte(passe, 'pf-glisse g', 0.8)}<span class="pf-plus lil pf-pop" style="--d:1.6s">+</span>${carte(course, 'pf-glisse d', 1.1)}</div>
+        <div class="pf-combo lil pf-pop" style="--d:2.6s" data-son="mult">${P.nom} ×${fmt(P.mult)}</div>
+        <div class="pf-jauge"><i style="--fin:${Math.min(100, Math.round((total / (mur * 1.25)) * 100))}%"></i><em style="left:${Math.round((mur / (mur * 1.25)) * 100)}%"></em></div>
+        <div class="pf-total lil pf-pop" style="--d:4.4s">${total}</div>
+        <div class="pf-tampon but lil" style="--d:5.4s" data-son="but">BUT !</div>`,
+      txt: `Pose tes cartes, elles s’additionnent. Trouve la combinaison qui multiplie : si tu dépasses le mur, c’est but !`
+    },
+    {
+      id: 'combos', titre: 'Les combinaisons', d: 7,
+      html: `<div class="pf-combos">${['ct', 'contre', 'tiki', 'solo', 'debord', 'retrait'].map(comboPar).filter(Boolean).map((k, n) => `<div class="pf-cb pf-pop" style="--d:${0.3 + n * 0.35}s"><span class="ics">${k.ics.map(t => img(t)).join('')}</span><b class="lil">${k.nom}</b><em class="lil">×${fmt(k.mult)}</em></div>`).join('')}</div>`,
+      txt: `Centre-Tête, Contre-attaque, Tiki-taka… ${nbCombos} combinaisons en tout. Plus l’action est belle, plus elle pèse.`
+    },
+    {
+      id: 'occasion', titre: 'L’occasion', d: 9,
+      html: `<div class="pf-cage"><div class="pf-zones">${['HG', 'HC', 'HD', 'BG', 'BC', 'BD'].map((z, n) => `<span class="${z === 'HD' ? 'cible' : ''}" style="--d:${0.4 + n * 0.12}s"></span>`).join('')}</div>
+          <div class="pf-gk">${gardienSVG(adv)}</div><div class="pf-balle">${img('ballon')}</div></div>
+        <div class="pf-curseur"><span class="vert"></span><i></i></div>
+        <div class="pf-gestes">${['Placé', 'Puissant', 'Piqué'].map((g, n) => `<span class="pf-pop ${n === 0 ? 'on' : ''}" style="--d:${1.2 + n * 0.2}s">${g}</span>`).join('')}</div>
+        <div class="pf-tampon but lil" style="--d:5.6s" data-son="but">BUT !</div>`,
+      txt: `Pas assez pour passer le mur ? Tu as une occasion : vise une zone et frappe quand le curseur est dans le vert.`
+    },
+    {
+      id: 'defense', titre: 'En défense', d: 8,
+      html: `<div class="pf-attaque pf-pop" style="--d:.2s">${blason(adv, 44)}<b class="lil">${leur}</b><small>leur attaque</small></div>
+        <div class="pf-duo">${carte(tacle, 'pf-glisse g', 0.9)}${carte(inter, 'pf-glisse d', 1.2)}</div>
+        <div class="pf-total lil pf-pop" style="--d:2.6s">${def}</div>
+        <div class="pf-tampon stop lil" style="--d:3.6s" data-son="arret">${img('bouclier')}Stoppé !</div>`,
+      txt: `En défense, Tacles, Marquages et Interceptions arrêtent leur attaque. Sinon, c’est ton gardien qui plonge.`
+    },
+    {
+      id: 'moments', titre: 'Le bon moment', d: 9,
+      html: `<div class="pf-chips">${['Contre : Courses +4', 'Mené : Frappes +4', 'Devant : Marquages +3'].map((t, n) => `<span class="pf-chip pf-pop" style="--d:${0.3 + n * 0.5}s">${img(['eclair', 'feu', 'bouclier'][n], 'mini-ic')}${t}</span>`).join('')}</div>
+        ${jt ? `<div class="pf-trait pf-in" style="--d:2.6s"><span class="pf-port">${portraitSVG(jt, 64)}</span><div><b class="lil">${jt.nom}</b><em>${img(TRAITS[jt.tr].ic, 'mini-ic')}${TRAITS[jt.tr].nom}</em><small>${TRAITS[jt.tr].txt}</small></div></div>${ct ? `<div class="pf-trait-carte pf-in" style="--d:3.4s">${carteHTML(ct, { tag: 'div', cls: 'pf-carte' })}</div>` : ''}` : ''}`,
+      txt: `Le moment compte : contre-attaque, score, gabarit d’en face. Et certains joueurs ont un trait qui change tout.`
+    },
+    {
+      id: 'cpa', titre: 'Corners et coups francs', d: 10,
+      html: `<div class="pf-surface"><div class="pf-poteau"></div>
+          ${Object.entries(ZONES_CORNER).map(([z, Z], n) => `<span class="pf-cz ${z}" style="--d:${0.4 + n * 0.3}s"><b class="lil">${Z.nom}</b><small>${Z.txt}</small></span>`).join('')}
+          <div class="pf-centre-balle" data-son="frappe">${img('ballon')}</div></div>
+        <div class="pf-cf"><div class="pf-mur-j">${Array.from({ length: 4 }, (_, n) => `<span style="--i:${n}">${tireurSVG(adv)}</span>`).join('')}</div><div class="pf-cf-balle">${img('ballon')}</div><small class="pf-in" style="--d:6.6s">Le mur saute… la frappe passe dessous !</small></div>`,
+      txt: `Sur corner, choisis ta zone, là où leur défense n’est pas. Sur coup franc, lis le mur : saute-t-il souvent ?`
+    },
+    {
+      id: 'saison', titre: 'La saison', d: 9,
+      html: `<div class="pf-escalier">${[3, 2, 1].map((dv, n) => `<div class="pf-marche m${n}" style="--d:${0.3 + n * 0.3}s"><span class="lil">${nomDiv(dv) || 'Division ' + dv}</span></div>`).join('')}<div class="pf-grimpe">${blason(eq, 46)}</div></div>
+        <div class="pf-etoiles">${Array.from({ length: 8 }, (_, n) => `<i style="--a:${n * 45}deg">★</i>`).join('')}${img('trophee', 'pf-coupe')}</div>
+        <div class="pf-outils">${[['prepa', 'Entraînement'], ['poignee', 'Mercato'], ['pousse', 'Formation']].map(([ic, t], n) => `<span class="pf-pop" style="--d:${5.2 + n * 0.3}s">${img(ic, 'mini-ic')}${t}</span>`).join('')}</div>`,
+      txt: `Gagne pour monter de division. Entraîne tes joueurs, recrute au mercato. Tout en haut : la Coupe d’Europe.`
+    }
+  ];
+  if (her) L.push({
+    id: 'heritage', titre: 'Ton héritage', d: 8,
+    html: `<div class="pf-adjoint pf-pop" style="--d:.3s"><span class="pf-port">${portraitSVG(her, 84)}</span><b class="lil">${her.nom}</b><small>ton adjoint</small></div>
+      <div class="pf-chips">${(TYPES_ADJOINT[her.p] || []).map((t, n) => `<span class="pf-chip pf-pop" style="--d:${1.4 + n * 0.4}s">${img(ICT[t], 'mini-ic')}${TYPES[t].nom} +2</span>`).join('')}
+      <span class="pf-chip rouge pf-pop" style="--d:2.8s">${img('epees', 'mini-ic')}Adversaires plus forts</span></div>
+      <div class="pf-pantheon pf-in" style="--d:3.6s">${img('trophee', 'mini-ic')} Ta carrière passée est au Panthéon</div>`,
+    txt: `Tu n’arrives pas seul : ${her.nom} t’aide sur ses postes. Mais on t’attend au tournant, les adversaires sont plus forts.`
+  });
+  L.push({
+    id: 'fin', titre: 'À toi', d: 6, bouton: 'C’est parti',
+    html: `<div class="pf-blason pf-pop" style="--d:.2s">${blason(eq, 96)}</div><div class="pf-titre lil pf-in" style="--d:.6s">À toi de jouer, coach !</div>
+      <div class="pf-sous pf-in" style="--d:1s">Tout est redit dans le menu ≡, Comment jouer.</div>`,
+    txt: `Et si tu as un doute pendant un match, appuie longtemps sur une carte : je te dis ce qu’elle vaut.`
+  });
+  return L;
 }
 
 document.documentElement.style.setProperty('--feu', `url(${IMG.feu})`);

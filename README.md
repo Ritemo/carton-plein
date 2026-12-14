@@ -38,6 +38,10 @@ Google Apps Script (apps-script/Code.gs) : un fichier par joueur dans ton Drive
 - **Coups francs** : sur une occasion, une fiche du mur (saute-t-il souvent ?) et trois tirs : par-dessus, sous le mur, côté gardien.
 - Pour garder le même niveau de difficulté, murs et attaques adverses ont pris +5 % et +6 % (mesuré sur 300 matchs simulés).
 
+## Film de présentation (v76)
+
+`src/ecrans/film.js` : une minute et demie façon « stories », jouée au début de chaque carrière (y compris avec héritage) et revue par le menu ≡, « Revoir la présentation ». Elle utilise les vraies cartes et le vrai club du joueur. Toucher à droite : suivant ; à gauche : précédent ; doigt appuyé : pause ; « Passer » ferme. Les robots de test ne la voient pas (`navigator.webdriver`), sauf avec `window.FILM_TEST = true`.
+
 ## Mettre le jeu en ligne (une seule fois)
 
 1. Sur github.com (compte Ritemo) : **New repository**, nom `carton-plein`, **Public**.
