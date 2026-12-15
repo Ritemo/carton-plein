@@ -336,7 +336,8 @@ function vestiaire() {
   const cp = !ligue ? C.coupes[m.comp] : null;
   const rv = rivaliteAvec(opp.id), finale = !!(cp && cp.tour === 2), h2 = (C.h2h || {})[opp.id];
   const conseil = !ligue ? (m.comp === 'eur' ? (m.groupe ? `${m.nom}, phase de groupes, match ${cp.g.j + 1} sur 3 contre ${opp.nom}. Les 2 premiers du groupe passent en quart. Ici, un nul compte : pas de tirs au but.` : `${m.nom}, ${m.tour.toLowerCase()} contre ${opp.nom}. Les grands clubs d'Europe ne font pas de cadeau. En cas d'égalité : tirs au but.`) : `${m.nom}, ${m.tour.toLowerCase()}. ${C.divisions[opp.id] < C.div ? `${opp.nom} joue au-dessus de nous : un exploit, ça se prépare.` : `Sur le papier on est favoris. Méfiance quand même.`} En cas d'égalité : tirs au but.`)
-    : derby ? `Le derby contre ${opp.nom}. Toute la ville ne parle que de ça. Ne me fais pas honte.`
+    : selNeuve() ? `${TOURNOIS[etatSelection().k].nom} cette saison ! ${surnomSel().charAt(0).toUpperCase() + surnomSel().slice(1)} t’appellent : c’est toi le sélectionneur. Touche la grande tuile du tournoi, juste au-dessus, pour le jouer quand tu veux.`
+        : derby ? `Le derby contre ${opp.nom}. Toute la ville ne parle que de ça. Ne me fais pas honte.`
     : C.journee === 0 ? (C.saison > 1 && C.formation.jeunes.length ? `Nouvelle saison. Passe voir le centre de formation, des gamins viennent d'arriver.` : `Premier match de la saison. Lis bien le style de l'adversaire avant de jouer.`)
       : C.nouveautesV77 ? `Du nouveau au centre d’entraînement : quatre ateliers de plus (Jeu de tête, Tacle glissé, Fractionné, Toro), des niveaux qui montent quand tu décroches l’or, et tu peux suivre un joueur de près pour le faire progresser trois fois plus vite. Et la presse a enfin une vraie salle, avec micros et flashs.`
       : C.nouveautesV75 ? `Gros changements sur le terrain ! Tes cartes valent plus ou moins selon le moment : contre-attaque, score, gabarit d’en face. Regarde les pastilles au-dessus de l’action. Certains joueurs ont un trait (Renard, Flèche, Patron...) : va voir leurs fiches. Cinq nouvelles combinaisons, et sur corner, c’est toi qui choisis la zone. Sur coup franc, lis le mur !`
@@ -358,7 +359,7 @@ function vestiaire() {
   const sousOpp = ligue ? `${rangDe(opp.id)}e · ${C.classement[opp.id].pts} pts` : opp.pays !== C.pays ? `${drapeau(opp.pays, 16)} ${nomDiv(C.divisions[opp.id] || opp.div, opp.pays)}` : nomDiv(C.divisions[opp.id]);
   const rep = C.ansD1 ? `<span class="chip">${img('etoile')}Réputation ${C.ansD1}</span>` : '';
   // à faire aujourd'hui : petites tuiles côte à côte sous le match
-  const aFaire = [pressePrete() && !COOP && !SCEN ? `<button class="coupe-ligne presse" id="bPresse" data-merc="1">${img('journal')}<b class="lil">Presse</b><small>Les journalistes t’attendent</small></button>` : '', carteEntrainement(), carteModesHTML()].filter(Boolean);
+  const aFaire = [pressePrete() && !COOP && !SCEN ? `<button class="coupe-ligne presse" id="bPresse" data-merc="1">${img('journal')}<b class="lil">Presse</b><small>Les journalistes t’attendent</small></button>` : '', carteSelectionVestiaire(), carteEntrainement(), carteModesHTML()].filter(Boolean);
   vue(`<div class="page">${bandeauCoop()}${bandeauScenario()}
     <div class="prochain ${derby ? 'derby' : ''} ${rv ? 'rivalite' : ''} ${finale ? 'finale' : ''} ${!ligue ? 'coupe ' + (m.comp === 'eur' ? 'europe' : '') : ''}">
       ${finale ? `<div class="pm-ruban lil">${img('trophee')} Finale</div>` : ''}

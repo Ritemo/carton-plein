@@ -1641,3 +1641,11 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .sp-pied:active{transform:translateY(3px);box-shadow:0 2px 0 #000;background:#3b2d7d}
 .sp-t{position:absolute;right:10px;top:6px;font-size:22px;color:#fff;text-shadow:0 2px 0 #000}
 .ro-j{cursor:pointer}
+/* v78 : la Coupe du monde / l'Euro a sa grande tuile au vestiaire */
+.coupe-ligne.selection.grande{grid-column:1/-1;min-height:74px;background:linear-gradient(90deg,transparent 0 calc(100% - 26px),var(--n2,#fff) calc(100% - 26px) calc(100% - 16px),var(--n1,#1d3c8f) calc(100% - 16px)),linear-gradient(135deg,var(--n1,#1d3c8f),#0b1640 85%);border:3px solid #ffe680;box-shadow:0 4px 0 #000}
+.coupe-ligne.selection.grande b{font-size:20px;text-shadow:0 2px 0 #000}
+.coupe-ligne.selection.grande small{text-shadow:0 1px 0 #000;font-weight:700}
+.coupe-ligne.selection.grande img{width:44px;height:44px}
+.coupe-ligne.selection.neuve{animation:sel-appel 1.6s ease-in-out infinite}
+@keyframes sel-appel{50%{box-shadow:0 4px 0 #000,0 0 0 5px rgba(255,230,128,.55)}}
+@media (prefers-reduced-motion:reduce){.coupe-ligne.selection.neuve{animation:none}}

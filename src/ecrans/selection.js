@@ -94,6 +94,13 @@ function carteSelectionHTML() {
   return `<button class="coupe-ligne selection" id="bSelection" data-merc="1">${img('globe')}<b class="lil">${K.nom}</b><small>${surnomSel().charAt(0).toUpperCase() + surnomSel().slice(1)} t’appellent · ${etat}</small></button>`;
 }
 
+// au vestiaire : tant que le tournoi n'est pas fini, une grande tuile à part (avant, il fallait passer par « Jouer autrement »)
+const selNeuve = () => { const T = etatSelection(); return !!(T && !selFinie(T) && T.tour === 0 && !(T.g && T.g.j)); };
+function carteSelectionVestiaire() {
+  const T = etatSelection(); if (!T || selFinie(T)) return '';
+  const K = TOURNOIS[T.k], moi = maNation(), p = prochainSel(T);
+  return `<button class="coupe-ligne selection grande ${selNeuve() ? 'neuve' : ''}" id="bSelection" data-merc="1" style="--n1:${moi.c1};--n2:${moi.c2}">${img('globe')}<b class="lil">${K.nom}</b><small>${surnomSel().charAt(0).toUpperCase() + surnomSel().slice(1)} t’appellent${p ? ` · ${p.tour}` : ''}</small></button>`;
+}
 // ---------- écran du tournoi ----------
 function ecranSelection() {
   const T = etatSelection(); if (!T) return hub('vestiaire');

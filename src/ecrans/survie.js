@@ -36,7 +36,7 @@ function carteModesHTML() {
   if (!C || COOP || SCEN || (C.saison === 1 && C.journee < 3)) return '';
   const R = C.survie && C.survie.run, sv = R && !R.fini, T = etatSelection(), K = T ? TOURNOIS[T.k] : null;
   const tr = (typeof etatTournee === 'function') ? etatTournee() : null, trEnCours = tr && tr.run && !tr.run.fini, trReste = tr ? TOURNEE_ESSAIS - tr.essais : 0;
-  const actus = [T && !selFinie(T) ? `${K.nom} en cours` : null, trEnCours ? 'Tournée en cours' : trReste > 0 ? 'Tournée de la semaine' : null, sv ? `Survie : ${R.v} victoire${R.v > 1 ? 's' : ''}` : null].filter(Boolean);
+  const actus = [ trEnCours ? 'Tournée en cours' : trReste > 0 ? 'Tournée de la semaine' : null, sv ? `Survie : ${R.v} victoire${R.v > 1 ? 's' : ''}` : null].filter(Boolean);
   return `<button class="coupe-ligne modes ${actus.length ? 'actu' : ''}" id="bModes" data-merc="1">${img('epees')}<b class="lil">Jouer autrement</b><small>${actus.length ? actus.slice(0, 2).join(' · ') : 'Survie, scénarios, Tournée'}</small></button>`;
 }
 function ecranModes() {

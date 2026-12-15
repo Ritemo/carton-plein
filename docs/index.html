@@ -1652,6 +1652,14 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .sp-pied:active{transform:translateY(3px);box-shadow:0 2px 0 #000;background:#3b2d7d}
 .sp-t{position:absolute;right:10px;top:6px;font-size:22px;color:#fff;text-shadow:0 2px 0 #000}
 .ro-j{cursor:pointer}
+/* v78 : la Coupe du monde / l'Euro a sa grande tuile au vestiaire */
+.coupe-ligne.selection.grande{grid-column:1/-1;min-height:74px;background:linear-gradient(90deg,transparent 0 calc(100% - 26px),var(--n2,#fff) calc(100% - 26px) calc(100% - 16px),var(--n1,#1d3c8f) calc(100% - 16px)),linear-gradient(135deg,var(--n1,#1d3c8f),#0b1640 85%);border:3px solid #ffe680;box-shadow:0 4px 0 #000}
+.coupe-ligne.selection.grande b{font-size:20px;text-shadow:0 2px 0 #000}
+.coupe-ligne.selection.grande small{text-shadow:0 1px 0 #000;font-weight:700}
+.coupe-ligne.selection.grande img{width:44px;height:44px}
+.coupe-ligne.selection.neuve{animation:sel-appel 1.6s ease-in-out infinite}
+@keyframes sel-appel{50%{box-shadow:0 4px 0 #000,0 0 0 5px rgba(255,230,128,.55)}}
+@media (prefers-reduced-motion:reduce){.coupe-ligne.selection.neuve{animation:none}}
 
 </style>
 </head>
@@ -4894,7 +4902,7 @@ function accueil() {
     <button class="btn sec" id="bRegles">Comment jouer</button>
     ${urlCloud() ? '<button class="btn sec" id="bCoop">Carrière coop</button>' : ''}
     ${!sv && urlCloud() ? '<button class="lien" id="bRecup">J’ai déjà une carrière sur un autre téléphone</button>' : ''}
-    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v77.</p>
+    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v78.</p>
   </div>`, 'plein');
   const go = () => { Son.init(); Son.clic(); };
   on('bRecup', () => { go(); ecranRecup(); });
@@ -5041,7 +5049,8 @@ function vestiaire() {
   const cp = !ligue ? C.coupes[m.comp] : null;
   const rv = rivaliteAvec(opp.id), finale = !!(cp && cp.tour === 2), h2 = (C.h2h || {})[opp.id];
   const conseil = !ligue ? (m.comp === 'eur' ? (m.groupe ? `${m.nom}, phase de groupes, match ${cp.g.j + 1} sur 3 contre ${opp.nom}. Les 2 premiers du groupe passent en quart. Ici, un nul compte : pas de tirs au but.` : `${m.nom}, ${m.tour.toLowerCase()} contre ${opp.nom}. Les grands clubs d'Europe ne font pas de cadeau. En cas d'égalité : tirs au but.`) : `${m.nom}, ${m.tour.toLowerCase()}. ${C.divisions[opp.id] < C.div ? `${opp.nom} joue au-dessus de nous : un exploit, ça se prépare.` : `Sur le papier on est favoris. Méfiance quand même.`} En cas d'égalité : tirs au but.`)
-    : derby ? `Le derby contre ${opp.nom}. Toute la ville ne parle que de ça. Ne me fais pas honte.`
+    : selNeuve() ? `${TOURNOIS[etatSelection().k].nom} cette saison ! ${surnomSel().charAt(0).toUpperCase() + surnomSel().slice(1)} t’appellent : c’est toi le sélectionneur. Touche la grande tuile du tournoi, juste au-dessus, pour le jouer quand tu veux.`
+        : derby ? `Le derby contre ${opp.nom}. Toute la ville ne parle que de ça. Ne me fais pas honte.`
     : C.journee === 0 ? (C.saison > 1 && C.formation.jeunes.length ? `Nouvelle saison. Passe voir le centre de formation, des gamins viennent d'arriver.` : `Premier match de la saison. Lis bien le style de l'adversaire avant de jouer.`)
       : C.nouveautesV77 ? `Du nouveau au centre d’entraînement : quatre ateliers de plus (Jeu de tête, Tacle glissé, Fractionné, Toro), des niveaux qui montent quand tu décroches l’or, et tu peux suivre un joueur de près pour le faire progresser trois fois plus vite. Et la presse a enfin une vraie salle, avec micros et flashs.`
       : C.nouveautesV75 ? `Gros changements sur le terrain ! Tes cartes valent plus ou moins selon le moment : contre-attaque, score, gabarit d’en face. Regarde les pastilles au-dessus de l’action. Certains joueurs ont un trait (Renard, Flèche, Patron...) : va voir leurs fiches. Cinq nouvelles combinaisons, et sur corner, c’est toi qui choisis la zone. Sur coup franc, lis le mur !`
@@ -5063,7 +5072,7 @@ function vestiaire() {
   const sousOpp = ligue ? `${rangDe(opp.id)}e · ${C.classement[opp.id].pts} pts` : opp.pays !== C.pays ? `${drapeau(opp.pays, 16)} ${nomDiv(C.divisions[opp.id] || opp.div, opp.pays)}` : nomDiv(C.divisions[opp.id]);
   const rep = C.ansD1 ? `<span class="chip">${img('etoile')}Réputation ${C.ansD1}</span>` : '';
   // à faire aujourd'hui : petites tuiles côte à côte sous le match
-  const aFaire = [pressePrete() && !COOP && !SCEN ? `<button class="coupe-ligne presse" id="bPresse" data-merc="1">${img('journal')}<b class="lil">Presse</b><small>Les journalistes t’attendent</small></button>` : '', carteEntrainement(), carteModesHTML()].filter(Boolean);
+  const aFaire = [pressePrete() && !COOP && !SCEN ? `<button class="coupe-ligne presse" id="bPresse" data-merc="1">${img('journal')}<b class="lil">Presse</b><small>Les journalistes t’attendent</small></button>` : '', carteSelectionVestiaire(), carteEntrainement(), carteModesHTML()].filter(Boolean);
   vue(`<div class="page">${bandeauCoop()}${bandeauScenario()}
     <div class="prochain ${derby ? 'derby' : ''} ${rv ? 'rivalite' : ''} ${finale ? 'finale' : ''} ${!ligue ? 'coupe ' + (m.comp === 'eur' ? 'europe' : '') : ''}">
       ${finale ? `<div class="pm-ruban lil">${img('trophee')} Finale</div>` : ''}
@@ -9106,6 +9115,13 @@ function carteSelectionHTML() {
   return `<button class="coupe-ligne selection" id="bSelection" data-merc="1">${img('globe')}<b class="lil">${K.nom}</b><small>${surnomSel().charAt(0).toUpperCase() + surnomSel().slice(1)} t’appellent · ${etat}</small></button>`;
 }
 
+// au vestiaire : tant que le tournoi n'est pas fini, une grande tuile à part (avant, il fallait passer par « Jouer autrement »)
+const selNeuve = () => { const T = etatSelection(); return !!(T && !selFinie(T) && T.tour === 0 && !(T.g && T.g.j)); };
+function carteSelectionVestiaire() {
+  const T = etatSelection(); if (!T || selFinie(T)) return '';
+  const K = TOURNOIS[T.k], moi = maNation(), p = prochainSel(T);
+  return `<button class="coupe-ligne selection grande ${selNeuve() ? 'neuve' : ''}" id="bSelection" data-merc="1" style="--n1:${moi.c1};--n2:${moi.c2}">${img('globe')}<b class="lil">${K.nom}</b><small>${surnomSel().charAt(0).toUpperCase() + surnomSel().slice(1)} t’appellent${p ? ` · ${p.tour}` : ''}</small></button>`;
+}
 // ---------- écran du tournoi ----------
 function ecranSelection() {
   const T = etatSelection(); if (!T) return hub('vestiaire');
@@ -9228,7 +9244,7 @@ function carteModesHTML() {
   if (!C || COOP || SCEN || (C.saison === 1 && C.journee < 3)) return '';
   const R = C.survie && C.survie.run, sv = R && !R.fini, T = etatSelection(), K = T ? TOURNOIS[T.k] : null;
   const tr = (typeof etatTournee === 'function') ? etatTournee() : null, trEnCours = tr && tr.run && !tr.run.fini, trReste = tr ? TOURNEE_ESSAIS - tr.essais : 0;
-  const actus = [T && !selFinie(T) ? `${K.nom} en cours` : null, trEnCours ? 'Tournée en cours' : trReste > 0 ? 'Tournée de la semaine' : null, sv ? `Survie : ${R.v} victoire${R.v > 1 ? 's' : ''}` : null].filter(Boolean);
+  const actus = [ trEnCours ? 'Tournée en cours' : trReste > 0 ? 'Tournée de la semaine' : null, sv ? `Survie : ${R.v} victoire${R.v > 1 ? 's' : ''}` : null].filter(Boolean);
   return `<button class="coupe-ligne modes ${actus.length ? 'actu' : ''}" id="bModes" data-merc="1">${img('epees')}<b class="lil">Jouer autrement</b><small>${actus.length ? actus.slice(0, 2).join(' · ') : 'Survie, scénarios, Tournée'}</small></button>`;
 }
 function ecranModes() {
