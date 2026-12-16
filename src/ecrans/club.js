@@ -348,6 +348,8 @@ function vestiaire() {
       : C.nouveautesV16 ? `Du nouveau, et ça va piquer. Après chaque temps fort, on ne pioche plus que 3 cartes : réfléchis avant de tout lâcher. Et au niveau Normal, le mur adverse est annoncé en fourchette. Si c'est trop dur, passe en Facile dans le menu, Réglages.`
       : C.nouveautesV10 ? `Du nouveau au club ! Chaque joueur a une couleur : 3 cartes de la même couleur font un Trio, 4 un Carton plein. Et je t'ai mis deux Consignes dans le paquet : Contre-pied et Pressing haut. Elles ne marquent rien, mais elles préparent le coup d'après.`
       : C.migre ? `Le championnat a changé : on joue maintenant contre tous les vrais clubs de la division, en matchs aller. Ton paquet, tes stars et tes pièces sont intactes. On repart du début de saison.`
+      : C.journee % 3 === 1 && vieuxEffectif() >= 5 ? `Attention, ton effectif vieillit : ${vieuxEffectif()} joueurs ont 30 ans ou plus. Dès 31 ans, ils perdent un peu chaque été, et vers 33-35 ans ils prennent leur retraite. Lance des jeunes du centre de formation, ou recrute un jeune au mercato.`
+      : C.journee % 3 === 2 && equilibrePaquet().manque.length >= 2 ? `Ton paquet est déséquilibré : il te manque des ${equilibrePaquet().manque.slice(0, 2).map(t => TYPES[t].nom + 's').join(' et des ')}. Va voir l’onglet Effectif, Cartes : je t’ai fait le bilan.`
       : C.pieces >= 120 && !C.boutique.achete.fiche && comboFavori() ? `Tu dors sur ${C.pieces} pièces ! Ton ${comboFavori().nom}, tu le joues tout le temps : passe à la boutique faire améliorer sa fiche tactique.`
       : fenetreMercato() && C.journee > 0 ? `Le mercato d'hiver est ouvert. Si un poste te manque, c'est le moment.`
       : rang <= Math.max(1, quotas(C.div).up) ? `On est ${rang === 1 ? 'premiers' : rang + 'es'}. ${C.div > 1 ? `Les ${quotas(C.div).up} premiers montent : on garde le cap.` : 'Le titre est à portée.'}`
@@ -459,6 +461,18 @@ function dilemme(o) {
 // ---------- Effectif ----------
 let FILTRE = 'tout';
 let SEG_EFF = 'cartes';
+const vieuxEffectif = () => C.effectif.filter(j => !j.parti && !j.vendu && (j.age || 0) >= 30).length;
+// bilan du paquet : une barre par sorte de carte, rouge s'il en manque, orange s'il y en a trop
+function paquetHTML() {
+  const E = equilibrePaquet(); if (!E.total) return '';
+  const bloque = COMBOS_ATT.concat(COMBOS_DEF).filter(k => Object.keys(k.req).some(t => E.manque.includes(t) && E.n[t] < k.req[t] + 1)).map(k => k.nom);
+  const msg = E.manque.length || E.trop.length
+    ? `${E.manque.length ? `Il te manque des ${E.manque.slice(0, 3).map(t => TYPES[t].nom + 's').join(', des ')}${bloque.length ? ` : tu feras rarement ${bloque.slice(0, 3).join(', ')}` : ''}. Les boosters de la boutique et les récompenses vont maintenant plutôt vers ce qui manque.` : ''}${E.trop.length ? ` Trop de ${E.trop.map(t => TYPES[t].nom + 's').join(' et de ')} : touche une carte faible pour la retirer du paquet.` : ''}`
+    : 'Paquet bien équilibré : tu peux faire toutes les combinaisons.';
+  return `<div class="paquet-eq"><h2 class="lil">Équilibre du paquet</h2>
+    <div class="pq-barres">${Object.keys(IDEAL_PAQUET).map(t => { const n = E.n[t], id = E.ideal[t], et = E.manque.includes(t) ? 'manque' : E.trop.includes(t) ? 'trop' : 'ok'; return `<div class="pq-b ${et}"><span class="pq-h"><i style="height:${Math.min(100, Math.round((n / Math.max(1, id * 1.8)) * 100))}%"></i><em style="bottom:${Math.round((id / Math.max(1, id * 1.8)) * 100)}%"></em></span>${img(ICT[t], 'mini-ic')}<b>${n}</b></div>`; }).join('')}</div>
+    ${bulle('dede', msg)}</div>`;
+}
 function effectif() {
   const segs = `<div class="segments">${[['cartes', 'Cartes'], ['joueurs', 'Joueurs'], ['mercato', 'Mercato'], ['album', 'Album']].map(([k, n]) => `<button class="seg ${SEG_EFF === k ? 'on' : ''}" data-ge="${k}">${n}${k === 'mercato' && fenetreMercato() ? ' •' : ''}</button>`).join('')}</div>`;
   const brancher = () => document.querySelectorAll('[data-ge]').forEach(b => (b.onclick = () => { Son.clic(); SEG_EFF = b.dataset.ge; effectif(); }));
@@ -470,6 +484,7 @@ function effectif() {
     .sort((a, b) => ((TYPES[b.t].att === true) - (TYPES[a.t].att === true)) || ((TYPES[a.t].consigne ? 1 : 0) - (TYPES[b.t].consigne ? 1 : 0)) || a.t.localeCompare(b.t) || b.val - a.val);
   const combos = tousCombos().filter(ficheAmeliorable);
   vue(`<div class="page">${segs}
+    ${paquetHTML()}
     <div class="filtres">${[['tout', 'Tout'], ['att', 'Attaque'], ['def', 'Défense'], ['cons', 'Consignes']].map(([k, n]) => `<button class="chip ${FILTRE === k ? 'on' : ''}" data-f="${k}">${n}</button>`).join('')}<span class="compte">${C.cartes.length} cartes</span></div>
     <div class="grille-cartes">${cartes.map(c => carteHTML(c, { portrait: true })).join('')}</div>
     <h2 class="lil">Tactiques <small>niveau des combinaisons</small></h2>

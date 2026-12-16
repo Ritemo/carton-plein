@@ -1660,6 +1660,26 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .coupe-ligne.selection.neuve{animation:sel-appel 1.6s ease-in-out infinite}
 @keyframes sel-appel{50%{box-shadow:0 4px 0 #000,0 0 0 5px rgba(255,230,128,.55)}}
 @media (prefers-reduced-motion:reduce){.coupe-ligne.selection.neuve{animation:none}}
+/* v79 : équilibre du paquet */
+.paquet-eq{margin:6px 0 10px}
+.paquet-eq h2{margin:0 0 6px;font-size:18px}
+.pq-barres{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;background:rgba(0,0,0,.25);border-radius:14px;padding:8px 6px 6px}
+.pq-b{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.pq-h{position:relative;width:70%;height:56px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}
+.pq-h i{position:absolute;left:0;right:0;bottom:0;background:#29c46a;border-radius:4px 4px 0 0}
+.pq-h em{position:absolute;left:-2px;right:-2px;height:2px;background:rgba(255,255,255,.7)}
+.pq-b.manque .pq-h i{background:#e0484f}.pq-b.trop .pq-h i{background:#ff9f2e}
+.pq-b img{width:20px;height:20px}
+.pq-b b{font-size:12px;font-variant-numeric:tabular-nums}
+.pq-b.manque b{color:#ff8b8b}.pq-b.trop b{color:#ffc06b}
+.prop-seance{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.prop-seance h1{margin:0}
+.prop-seance p{margin:0;font-size:15px}
+.ps-dede{width:64px;height:64px}
+.ps-ats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+.ps-at{display:flex;flex-direction:column;align-items:center;gap:3px}
+.ps-at .at-vign{width:100%}
+.ps-at b{font-size:12px;line-height:1.1}
 
 </style>
 </head>
@@ -2050,12 +2070,31 @@ function simulerJournee() { // les autres matchs de la journée
     enregistrer(a, b, poisson(1.25 + (fa - fb) * 1.6), poisson(1.1 + (fb - fa) * 1.6));
   }
 }
+// =====================================================================
+// ÉQUILIBRE DU PAQUET (v79) : combien de cartes de chaque sorte, ce qui manque pour faire les combinaisons.
+// Les boosters de la boutique et les cartes gagnées après match vont plutôt vers ce qui manque.
+// =====================================================================
+const IDEAL_PAQUET = { frappe: 4, passe: 4, course: 3, centre: 3, dribble: 3, tete: 3, tacle: 3, marquage: 3, interception: 3, gardien: 3 };
+function equilibrePaquet() {
+  const n = {}; Object.keys(IDEAL_PAQUET).forEach(t => (n[t] = 0));
+  (C.cartes || []).forEach(c => { if (n[c.t] != null) n[c.t]++; });
+  const total = Object.values(n).reduce((a, b) => a + b, 0), som = Object.values(IDEAL_PAQUET).reduce((a, b) => a + b, 0);
+  const ideal = {}; Object.keys(IDEAL_PAQUET).forEach(t => (ideal[t] = (IDEAL_PAQUET[t] / som) * total));
+  const manque = Object.keys(n).filter(t => n[t] < Math.max(2, ideal[t] * 0.55)).sort((a, b) => n[a] / ideal[a] - n[b] / ideal[b]);
+  const trop = Object.keys(n).filter(t => n[t] > ideal[t] * 1.7 && n[t] >= 5).sort((a, b) => n[b] / ideal[b] - n[a] / ideal[a]);
+  return { n, ideal, manque, trop, total };
+}
+// une sorte de carte pour un booster ou une récompense : deux fois sur trois, une de celles qui manquent
+function typePourPaquet() {
+  const E = equilibrePaquet(), normaux = Object.keys(IDEAL_PAQUET);
+  return E.manque.length && hasard() < 0.67 ? pick(E.manque.slice(0, 3)) : pick(normaux);
+}
 function nouvelleBoutique() {
   const libres = STARS.filter(s => !C.stars.includes(s.id));
   const st = libres.length ? pick(libres.filter(s => s.r !== 'epique' || C.div <= 2).length ? libres.filter(s => s.r !== 'epique' || C.div <= 2) : libres) : null;
   const combo = pick(fichesOuvertes().length ? fichesOuvertes() : COMBOS_ATT.filter(k => !k.repli));
   const r = hasard() < 0.5 ? 'rare' : C.div <= 2 ? 'epique' : 'rare';
-  const t = pick(Object.keys(TYPES));
+  const t = hasard() < 0.15 ? pick(Object.keys(TYPES)) : typePourPaquet();
   C.boutique = { star: st ? st.id : null, fiche: combo.id, carte: { t, r, prix: r === 'rare' ? 70 : 120 }, achete: {} };
 }
 
@@ -2067,7 +2106,7 @@ function jiPourType(t) {
 }
 function genRecompenses(europe) {
   const out = [];
-  const t = hasard() < 0.22 ? pick(CONSIGNES) : pick(Object.keys(TYPES).filter(x => !estConsigne(x)));
+  const t = hasard() < 0.22 ? pick(CONSIGNES) : typePourPaquet();
   let r = estConsigne(t) ? 'rare' : tirageRarete(C.div); if (europe && (r === 'commune' || r === 'rare')) r = hasard() < 0.3 ? 'legendaire' : 'epique';
   out.push({ k: 'carte', t, r, ji: jiPourType(t) });
   const upg = C.cartes.filter(c => !estConsigne(c.t) && c.niv < RARETES[c.r].max);
@@ -3850,13 +3889,16 @@ const GESTES = {
 function issueFrappe(zone, qualite, gkChoix, o = {}) {
   const gk = gkChoix || pick(['G', 'C', 'D']), devine = zone[1] === gk, lucarne = zone === 'HG' || zone === 'HD', g = o.geste;
   const faible = devine && o.faible && zone[0] === o.faible ? 0.2 : 0;
-  let marque;
+  let marque, poteau = false;
+  // v79 : les occasions passaient à 85-90 % chez les joueurs. Même parfaite et loin du gardien, une frappe peut finir
+  // sur le poteau ou sur un réflexe ; une frappe moyenne (jaune) passe moins souvent.
+  const reflexe = () => { const ok = hasard() >= 0.15; if (!ok) poteau = true; return ok; };
   if (qualite === 'rouge') marque = false;
   else if (g === 'pique') marque = gk !== 'C' ? (qualite === 'vert' || hasard() < 0.6) : hasard() < (qualite === 'vert' ? 0.05 : 0);
-  else if (g === 'puissant') marque = qualite === 'vert' ? (!devine || hasard() < (lucarne ? 0.62 : 0.48) + faible) : (!devine ? hasard() < 0.68 : hasard() < 0.12 + faible);
-  else if (g === 'place') marque = qualite === 'vert' ? (!devine || hasard() < (lucarne ? 0.42 : 0.22) + faible) : (!devine && hasard() < 0.66) || (devine && hasard() < faible);
-  else marque = qualite === 'vert' ? (!devine || hasard() < (lucarne ? 0.5 : 0.3)) : qualite === 'jaune' ? (!devine && hasard() < 0.7) : false;
-  return { gk, devine, marque, horsCadre: qualite === 'rouge' };
+  else if (g === 'puissant') marque = qualite === 'vert' ? (!devine ? reflexe() : hasard() < (lucarne ? 0.62 : 0.48) + faible) : (!devine ? hasard() < 0.58 : hasard() < 0.12 + faible);
+  else if (g === 'place') marque = qualite === 'vert' ? (!devine ? reflexe() : hasard() < (lucarne ? 0.42 : 0.22) + faible) : (!devine && hasard() < 0.55) || (devine && hasard() < faible);
+  else marque = qualite === 'vert' ? (!devine ? reflexe() : hasard() < (lucarne ? 0.5 : 0.3)) : qualite === 'jaune' ? (!devine && hasard() < 0.6) : false;
+  return { gk, devine, marque, poteau: poteau && !marque, horsCadre: qualite === 'rouge' };
 }
 // ---------- Fiche du gardien adverse ----------
 // Chaque club a son gardien, au profil fixe (tiré de son nom) : côté où il plonge le plus, hauteur faible,
@@ -3940,10 +3982,13 @@ function penchant(colTir, niveauInfo) {
 }
 // Plongeon : même du bon côté, rien n'est garanti. Vert : arrêt 85 %, orange : 45 %, rouge : raté.
 function issuePlongeon(qualite, couverts, tendance, colImpose) {
-  const colTir = colImpose || (hasard() < 0.5 ? tendance : pick(['G', 'C', 'D'].filter(c => c !== tendance)));
+  const colTir = colImpose || (hasard() < 0.58 ? tendance : pick(['G', 'C', 'D'].filter(c => c !== tendance)));
   const zone = (hasard() < 0.5 ? 'H' : 'B') + colTir, bonCote = couverts.includes(colTir);
-  const arret = bonCote && (qualite === 'vert' ? hasard() < 0.85 : qualite === 'jaune' && hasard() < 0.45);
-  return { zone, colTir, bonCote, arret };
+  // v79 : on encaissait 2 tirs sur 3. Plongeon parfait du bon côté : presque toujours arrêté ; et 8 % des tirs adverses
+  // passent à côté, quoi que fasse le gardien.
+  const aCote = hasard() < 0.08;
+  const arret = !aCote && bonCote && (qualite === 'vert' ? hasard() < 0.93 : qualite === 'jaune' && hasard() < 0.55);
+  return { zone, colTir, bonCote, arret, aCote };
 }
 // Qualité selon la position du curseur (0 à 1) et la largeur des zones vertes et orange (en %)
 function qualiteJauge(pos, vert, orange) { const p = Math.abs(pos - 0.5) * 100; return p <= vert / 2 ? 'vert' : p <= orange / 2 ? 'jaune' : 'rouge'; }
@@ -4902,7 +4947,7 @@ function accueil() {
     <button class="btn sec" id="bRegles">Comment jouer</button>
     ${urlCloud() ? '<button class="btn sec" id="bCoop">Carrière coop</button>' : ''}
     ${!sv && urlCloud() ? '<button class="lien" id="bRecup">J’ai déjà une carrière sur un autre téléphone</button>' : ''}
-    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v78.</p>
+    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v79.</p>
   </div>`, 'plein');
   const go = () => { Son.init(); Son.clic(); };
   on('bRecup', () => { go(); ecranRecup(); });
@@ -5061,6 +5106,8 @@ function vestiaire() {
       : C.nouveautesV16 ? `Du nouveau, et ça va piquer. Après chaque temps fort, on ne pioche plus que 3 cartes : réfléchis avant de tout lâcher. Et au niveau Normal, le mur adverse est annoncé en fourchette. Si c'est trop dur, passe en Facile dans le menu, Réglages.`
       : C.nouveautesV10 ? `Du nouveau au club ! Chaque joueur a une couleur : 3 cartes de la même couleur font un Trio, 4 un Carton plein. Et je t'ai mis deux Consignes dans le paquet : Contre-pied et Pressing haut. Elles ne marquent rien, mais elles préparent le coup d'après.`
       : C.migre ? `Le championnat a changé : on joue maintenant contre tous les vrais clubs de la division, en matchs aller. Ton paquet, tes stars et tes pièces sont intactes. On repart du début de saison.`
+      : C.journee % 3 === 1 && vieuxEffectif() >= 5 ? `Attention, ton effectif vieillit : ${vieuxEffectif()} joueurs ont 30 ans ou plus. Dès 31 ans, ils perdent un peu chaque été, et vers 33-35 ans ils prennent leur retraite. Lance des jeunes du centre de formation, ou recrute un jeune au mercato.`
+      : C.journee % 3 === 2 && equilibrePaquet().manque.length >= 2 ? `Ton paquet est déséquilibré : il te manque des ${equilibrePaquet().manque.slice(0, 2).map(t => TYPES[t].nom + 's').join(' et des ')}. Va voir l’onglet Effectif, Cartes : je t’ai fait le bilan.`
       : C.pieces >= 120 && !C.boutique.achete.fiche && comboFavori() ? `Tu dors sur ${C.pieces} pièces ! Ton ${comboFavori().nom}, tu le joues tout le temps : passe à la boutique faire améliorer sa fiche tactique.`
       : fenetreMercato() && C.journee > 0 ? `Le mercato d'hiver est ouvert. Si un poste te manque, c'est le moment.`
       : rang <= Math.max(1, quotas(C.div).up) ? `On est ${rang === 1 ? 'premiers' : rang + 'es'}. ${C.div > 1 ? `Les ${quotas(C.div).up} premiers montent : on garde le cap.` : 'Le titre est à portée.'}`
@@ -5172,6 +5219,18 @@ function dilemme(o) {
 // ---------- Effectif ----------
 let FILTRE = 'tout';
 let SEG_EFF = 'cartes';
+const vieuxEffectif = () => C.effectif.filter(j => !j.parti && !j.vendu && (j.age || 0) >= 30).length;
+// bilan du paquet : une barre par sorte de carte, rouge s'il en manque, orange s'il y en a trop
+function paquetHTML() {
+  const E = equilibrePaquet(); if (!E.total) return '';
+  const bloque = COMBOS_ATT.concat(COMBOS_DEF).filter(k => Object.keys(k.req).some(t => E.manque.includes(t) && E.n[t] < k.req[t] + 1)).map(k => k.nom);
+  const msg = E.manque.length || E.trop.length
+    ? `${E.manque.length ? `Il te manque des ${E.manque.slice(0, 3).map(t => TYPES[t].nom + 's').join(', des ')}${bloque.length ? ` : tu feras rarement ${bloque.slice(0, 3).join(', ')}` : ''}. Les boosters de la boutique et les récompenses vont maintenant plutôt vers ce qui manque.` : ''}${E.trop.length ? ` Trop de ${E.trop.map(t => TYPES[t].nom + 's').join(' et de ')} : touche une carte faible pour la retirer du paquet.` : ''}`
+    : 'Paquet bien équilibré : tu peux faire toutes les combinaisons.';
+  return `<div class="paquet-eq"><h2 class="lil">Équilibre du paquet</h2>
+    <div class="pq-barres">${Object.keys(IDEAL_PAQUET).map(t => { const n = E.n[t], id = E.ideal[t], et = E.manque.includes(t) ? 'manque' : E.trop.includes(t) ? 'trop' : 'ok'; return `<div class="pq-b ${et}"><span class="pq-h"><i style="height:${Math.min(100, Math.round((n / Math.max(1, id * 1.8)) * 100))}%"></i><em style="bottom:${Math.round((id / Math.max(1, id * 1.8)) * 100)}%"></em></span>${img(ICT[t], 'mini-ic')}<b>${n}</b></div>`; }).join('')}</div>
+    ${bulle('dede', msg)}</div>`;
+}
 function effectif() {
   const segs = `<div class="segments">${[['cartes', 'Cartes'], ['joueurs', 'Joueurs'], ['mercato', 'Mercato'], ['album', 'Album']].map(([k, n]) => `<button class="seg ${SEG_EFF === k ? 'on' : ''}" data-ge="${k}">${n}${k === 'mercato' && fenetreMercato() ? ' •' : ''}</button>`).join('')}</div>`;
   const brancher = () => document.querySelectorAll('[data-ge]').forEach(b => (b.onclick = () => { Son.clic(); SEG_EFF = b.dataset.ge; effectif(); }));
@@ -5183,6 +5242,7 @@ function effectif() {
     .sort((a, b) => ((TYPES[b.t].att === true) - (TYPES[a.t].att === true)) || ((TYPES[a.t].consigne ? 1 : 0) - (TYPES[b.t].consigne ? 1 : 0)) || a.t.localeCompare(b.t) || b.val - a.val);
   const combos = tousCombos().filter(ficheAmeliorable);
   vue(`<div class="page">${segs}
+    ${paquetHTML()}
     <div class="filtres">${[['tout', 'Tout'], ['att', 'Attaque'], ['def', 'Défense'], ['cons', 'Consignes']].map(([k, n]) => `<button class="chip ${FILTRE === k ? 'on' : ''}" data-f="${k}">${n}</button>`).join('')}<span class="compte">${C.cartes.length} cartes</span></div>
     <div class="grille-cartes">${cartes.map(c => carteHTML(c, { portrait: true })).join('')}</div>
     <h2 class="lil">Tactiques <small>niveau des combinaisons</small></h2>
@@ -5698,7 +5758,7 @@ function zoneAction() {
     bt.innerHTML = `<div class="attente-dir lil">${img('sablier', 'mini-ic')} ${echap(S.ami.pseudo)} ${moi ? 'plonge' : 'frappe'}…</div>`;
   } else if (ph === 'tirRes') {
     const t = S.tir;
-    const titre = t.moiTire ? (t.marque ? 'BUT !' : t.horsCadre ? 'À côté !' : t.contre ? 'Contré !' : 'Arrêté !') : (t.marque ? 'But adverse' : 'Arrêt !');
+    const titre = t.moiTire ? (t.marque ? 'BUT !' : t.horsCadre ? 'À côté !' : t.contre ? 'Contré !' : t.poteau ? (t.zone[1] === 'C' ? 'Transversale !' : 'Poteau !') : 'Arrêté !') : (t.marque ? 'But adverse' : 'Arrêt !');
     ac.innerHTML = `<div class="ruban lil ${t.marque === t.moiTire ? 'gagne' : 'perd'}">${titre}</div>
       ${sceneTir({ moi: t.moiTire, final: t, gardienEq: t.moiTire ? S.eq.ia : S.eq.p })}
       <div class="sous-cage">${t.texte}</div>`;
@@ -6123,7 +6183,8 @@ function choisirZone(z) {
   const g = S.comp === 'direct' ? null : gesteCourant(), B = S.comp === 'direct' ? { v: 0 } : bonusTireur(buteurDe(r));
   const base = Math.max(6, 16 + (frappe ? 8 : 0) + (ratio >= 0.9 ? 6 : 0) + (aStar('lucarne') ? 14 : 0) + B.v);
   const G = g ? (S.type === 'cf' ? GESTES_CF[g] : GESTES[g]) : null;
-  S.tirEtat = { zone: z, geste: g, vert: Math.round(base * (G ? G.vert : 1) * (jaugeDure() ? 0.6 : 1)), jaune: jaugeDure() ? 50 : 62 };
+  // v79 : zone verte un peu plus étroite quand c'est toi qui tires (les occasions passaient à 85-90 %)
+  S.tirEtat = { zone: z, geste: g, vert: Math.round(base * (G ? G.vert : 1) * (jaugeDure() ? 0.5 : 0.85)), jaune: jaugeDure() ? 46 : 58 };
   zoneAction();
 }
 let JAUGE = null;
@@ -6134,7 +6195,8 @@ const jaugeDure = () => S && (S.comp === 'defi' || S.comp === 'direct' || reglag
 function lancerJauge() {
   cancelAnimationFrame(JAUGE && JAUGE.raf);
   const cur = $('#curseur'); if (!cur) return;
-  const t0 = performance.now(), periode = jaugeDure() ? 820 : 1100;
+  // le curseur va un peu plus vite quand c'est toi qui tires
+  const t0 = performance.now(), periode = (jaugeDure() ? 820 : 1100) * (S && S.phase === 'occasion' ? 0.9 : 1);
   JAUGE = { pos: 0, raf: 0 };
   const pas = t => { const x = ((t - t0) % (2 * periode)) / periode; JAUGE.pos = x <= 1 ? x : 2 - x; cur.style.transform = `translateX(${JAUGE.pos * 100}cqw)`; cur.style.left = ''; JAUGE.raf = requestAnimationFrame(pas); };
   if (REDUIT) { JAUGE.pos = 0.5; cur.style.transform = 'translateX(50cqw)'; return; }
@@ -6163,12 +6225,12 @@ async function frapper() {
       : R.devine ? `Le gardien avait lu ton coup franc ${nomZone(z)}.` : 'Frappe trop molle : le gardien a le temps de revenir.';
     return resoudreTir(t);
   }
-  const { gk, devine, marque } = issueFrappe(z, qualite, S.ombre && S.ombre.plongeons ? pickPoids(S.ombre.plongeons) : pickPoids(choixGardienAdverse()), { geste, faible: PG.faible });
+  const { gk, devine, marque, poteau } = issueFrappe(z, qualite, S.ombre && S.ombre.plongeons ? pickPoids(S.ombre.plongeons) : pickPoids(choixGardienAdverse()), { geste, faible: PG.faible });
   noterTir(true, qualite, { marque, col: z[1] });
   if (geste === 'pique') S.piques = (S.piques || 0) + 1;
-  const t = { moiTire: true, zone: z, gk, marque, geste, horsCadre: qualite === 'rouge', qualite, rebond: [POS_ZONE[z][0] + (z[1] === 'D' ? 12 : -12), Math.min(88, POS_ZONE[z][1] + 26)] };
+  const t = { moiTire: true, zone: z, gk, marque, geste, poteau, horsCadre: qualite === 'rouge', qualite, rebond: [POS_ZONE[z][0] + (z[1] === 'D' ? 12 : -12), Math.min(88, POS_ZONE[z][1] + 26)] };
   if (geste === 'pique' && !t.horsCadre) t.texte = marque ? (gk !== 'C' ? `Panenka ! Le gardien était déjà parti ${cote(gk)}.` : 'Panenka ! Il l’effleure, mais ça rentre.') : gk === 'C' ? 'Panenka… il n’a pas bougé et la cueille. Aïe.' : 'Panenka trop molle : il revient la chercher.';
-  else t.texte = t.horsCadre ? `Frappe ratée : le ballon passe ${z[0] === 'H' ? 'au-dessus' : 'à côté'}.` : marque ? (devine ? (z[0] === PG.faible ? `Il était du bon côté, mais ${z[0] === 'H' ? 'en haut' : 'au ras du sol'}, c’est sa faiblesse !` : geste === 'puissant' ? 'Il était du bon côté, mais la frappe est trop forte !' : 'Le gardien était du bon côté, mais la frappe parfaite le bat !') : `Tir ${nomZone(z)}, le gardien plonge ${cote(gk)}.`) : devine ? `Le gardien a deviné : tir ${nomZone(z)}.` : 'Frappe trop molle : le gardien a le temps de revenir.';
+  else t.texte = t.horsCadre ? `Frappe ratée : le ballon passe ${z[0] === 'H' ? 'au-dessus' : 'à côté'}.` : marque ? (devine ? (z[0] === PG.faible ? `Il était du bon côté, mais ${z[0] === 'H' ? 'en haut' : 'au ras du sol'}, c’est sa faiblesse !` : geste === 'puissant' ? 'Il était du bon côté, mais la frappe est trop forte !' : 'Le gardien était du bon côté, mais la frappe parfaite le bat !') : `Tir ${nomZone(z)}, le gardien plonge ${cote(gk)}.`) : poteau ? pick(['Sur le poteau ! Si près…', 'Poteau rentrant… non, sortant !', 'Le gardien était battu, mais le poteau le sauve.']) : devine ? `Le gardien a deviné : tir ${nomZone(z)}.` : 'Frappe trop molle : le gardien a le temps de revenir.';
   resoudreTir(t);
 }
 function plonger(col) {
@@ -6178,7 +6240,7 @@ function plonger(col) {
   const gt = gardienTitulaire(), chat = gt && traitDe(gt.j) === 'chat' ? 1.25 : 1;
   // plonger tôt : zone verte large ; attendre la course d'élan : zone verte plus étroite
   const P = S.tirPrevu, attente = P ? Math.min(1, (performance.now() - P.t0) / P.duree) : 0; if (P) { cancelAnimationFrame(P.raf); P.attente = attente; }
-  S.tirEtat = { zone: null, col, sac: S.phase === 'penalty' && document.getElementById('sacr') && document.getElementById('sacr').checked, vert: Math.max(5, Math.round((18 + (gant ? 8 : 0)) * chat * (jaugeDure() ? 0.6 : 1) * (1.3 - 0.7 * attente))), jaune: jaugeDure() ? 50 : 62 };
+  S.tirEtat = { zone: null, col, sac: S.phase === 'penalty' && document.getElementById('sacr') && document.getElementById('sacr').checked, vert: Math.max(5, Math.round((20 + (gant ? 8 : 0)) * chat * (jaugeDure() ? 0.6 : 1) * (1.3 - 0.7 * attente))), jaune: jaugeDure() ? 50 : 62 };
   zoneAction();
 }
 async function plongeon() {
@@ -6196,11 +6258,11 @@ async function plongeon() {
   const couverts = [col];
   if (T.sac) { const g = S.main.find(x => x.t === 'gardien'); if (g) retirerJouees([g]); couverts.push(col === 'C' ? pick(['G', 'D']) : 'C'); }
   const prevu = S.tirPrevu; S.tirPrevu = null;
-  const { zone: z, colTir, bonCote, arret } = issuePlongeon(qualite, couverts, S.tendance.col, prevu && prevu.colTir);
+  const { zone: z, colTir, bonCote, arret, aCote } = issuePlongeon(qualite, couverts, S.tendance.col, prevu && prevu.colTir);
   S.mesPlongeons = S.mesPlongeons || { G: 0, C: 0, D: 0 }; S.mesPlongeons[col]++;
   noterTir(false, qualite, { bonCote, arret, col, suivi: !!prevu && !!prevu.penche && col === prevu.penche && prevu.attente > 0.5 });
-  const t = { moiTire: false, zone: z, gk: arret || qualite !== 'rouge' ? col : 'C', couverts, marque: !arret, rebond: [POS_ZONE[z][0] + (colTir === 'D' ? 12 : -12), Math.min(88, POS_ZONE[z][1] + 26)] };
-  t.texte = arret ? `${qualite === 'vert' ? 'Plongeon parfait' : 'Du bout des gants'} : tir ${nomZone(z)}${T.sac ? ', ton sacrifice a payé' : ''}.`
+  const t = { moiTire: false, zone: z, gk: arret || qualite !== 'rouge' ? col : 'C', couverts, marque: !arret && !aCote, horsCadre: !!aCote, rebond: [POS_ZONE[z][0] + (colTir === 'D' ? 12 : -12), Math.min(88, POS_ZONE[z][1] + 26)] };
+  t.texte = aCote ? 'Ouf ! Le tireur rate le cadre.' : arret ? `${qualite === 'vert' ? 'Plongeon parfait' : 'Du bout des gants'} : tir ${nomZone(z)}${T.sac ? ', ton sacrifice a payé' : ''}.`
     : !bonCote ? `Tir ${nomZone(z)}, tu as plongé ${cote(col)}.` : qualite === 'rouge' ? 'Bon côté, mais plongeon raté : trop tôt ou trop tard.' : 'Bon côté, mais le ballon passe sous les gants.';
   resoudreTir(t, pen);
 }
@@ -6222,7 +6284,7 @@ function resoudreTir(t, pen) {
   };
   if (!sc || REDUIT) return fin();
   sc.querySelectorAll('.z6,.z3').forEach(e => (e.style.pointerEvents = 'none'));
-  const cible = t.contre ? [50 + (POS_ZONE[t.zone][0] - 50) * 0.15, 70] : t.horsCadre ? [POS_ZONE[t.zone][0], -6] : POS_ZONE[t.zone];
+  const cible = t.poteau ? (t.zone[1] === 'C' ? [POS_ZONE[t.zone][0], 3] : [t.zone[1] === 'G' ? 3 : 97, POS_ZONE[t.zone][1]]) : t.contre ? [50 + (POS_ZONE[t.zone][0] - 50) * 0.15, 70] : t.horsCadre ? [POS_ZONE[t.zone][0], -6] : POS_ZONE[t.zone];
   const mur = sc.querySelector('.mur-cf'); if (mur && t.saute) mur.animate([{ transform: 'translate(-50%,0)' }, { transform: 'translate(-50%,-26%)', offset: 0.45 }, { transform: 'translate(-50%,0)' }], { duration: 620, delay: 60, easing: 'cubic-bezier(.3,.6,.3,1)' });
   const W = sc.clientWidth, H = sc.clientHeight, dx = (cible[0] - 50) / 100 * W, dy = (cible[1] - 92) / 100 * H;
   // le gardien décolle en arc (plus haut au milieu du plongeon), bras tendus
@@ -6420,7 +6482,8 @@ function ecranFin(tab) {
     ${(bilan.progres || []).map(x => `<div class="cp-res">${img('fusee', 'mini-ic')} <b>${x.nom}</b> ${x.txt}</div>`).join('')}
     </div>
   </div>`, 'plein');
-  const sortie = () => { S = null; chap ? scenes([{ qui: chap.qui, ic: 'journal', txt: chap.txt, bouton: 'Au vestiaire' }], () => hub('vestiaire')) : hub('vestiaire'); };
+  const auVestiaire = () => { hub('vestiaire'); setTimeout(proposerSeance, 350); };
+  const sortie = () => { S = null; chap ? scenes([{ qui: chap.qui, ic: 'journal', txt: chap.txt, bouton: 'Au vestiaire' }], auVestiaire) : auVestiaire(); };
   const fo = $('#bFinOk'); if (fo) fo.onclick = () => { Son.clic(); sortie(); };
   document.querySelectorAll('.recomp').forEach(b => (b.onclick = () => {
     Son.piece(); appliquerRecompense(bilan.recompenses[+b.dataset.i]); sauver();
@@ -10039,6 +10102,24 @@ function ecranEntrainement(libre) {
 function bilanJoueursHTML(lignes) {
   return `<div class="entr-bilan">${lignes.map((l, n) => `<div class="eb-l ${l.suivi ? 'suivi' : ''}" style="--d:${0.2 + n * 0.12}s">${portraitSVG(l.j, 40)}<div class="eb-c"><b>${l.j.nom}${l.suivi ? ' <i>suivi</i>' : ''}</b>
     <span class="eb-barre"><i style="--a:${l.a}%;--b:${l.b}%"></i></span></div><span class="eb-g lil">+${l.gain}</span>${l.monte ? `<span class="eb-up lil" style="--d:${0.9 + n * 0.12}s">+${l.monte}</span>` : ''}</div>`).join('')}</div>`;
+}
+// =====================================================================
+// v79 : après un match, Dédé propose la séance du jour (une fois par journée), avec un bouton direct.
+// Les tuiles du vestiaire ne suffisaient pas : certains joueurs ne s'entraînaient plus du tout.
+// =====================================================================
+function proposerSeance() {
+  if (!C || S || COOP || SCEN || !entrainementDispo() || !document.getElementById('bJouer') || $('#ecran').style.display === 'flex') return;
+  if (navigator.webdriver && !window.PROP_TEST) return;
+  const cle = cleEntrainement(); if (C.propEntr === cle) return;
+  C.propEntr = cle; sauver();
+  const L = ateliersDuJour();
+  modal(`<div class="prop-seance">${img('dede', 'ps-dede')}<h1 class="lil">Une petite séance ?</h1>
+    <p>Trois ateliers t’attendent aujourd’hui. Chaque séance fait progresser tout l’effectif, et rapporte des pièces.</p>
+    <div class="ps-ats">${L.map(k => `<div class="ps-at">${vignetteAtelier(k)}<b>${ATELIERS[k].nom}</b></div>`).join('')}</div>
+    <div class="btns col"><button class="btn gros" id="psGo">On y va !</button><button class="btn sec" id="psNon">Plus tard</button></div></div>`, () => {
+    $('#psGo').onclick = () => { Son.clic(); fermerModal(); ecranEntrainement(); };
+    $('#psNon').onclick = () => { Son.clic(); fermerModal(); };
+  });
 }
 
 // =====================================================================

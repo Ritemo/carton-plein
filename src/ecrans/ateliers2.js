@@ -281,3 +281,21 @@ function bilanJoueursHTML(lignes) {
   return `<div class="entr-bilan">${lignes.map((l, n) => `<div class="eb-l ${l.suivi ? 'suivi' : ''}" style="--d:${0.2 + n * 0.12}s">${portraitSVG(l.j, 40)}<div class="eb-c"><b>${l.j.nom}${l.suivi ? ' <i>suivi</i>' : ''}</b>
     <span class="eb-barre"><i style="--a:${l.a}%;--b:${l.b}%"></i></span></div><span class="eb-g lil">+${l.gain}</span>${l.monte ? `<span class="eb-up lil" style="--d:${0.9 + n * 0.12}s">+${l.monte}</span>` : ''}</div>`).join('')}</div>`;
 }
+// =====================================================================
+// v79 : après un match, Dédé propose la séance du jour (une fois par journée), avec un bouton direct.
+// Les tuiles du vestiaire ne suffisaient pas : certains joueurs ne s'entraînaient plus du tout.
+// =====================================================================
+function proposerSeance() {
+  if (!C || S || COOP || SCEN || !entrainementDispo() || !document.getElementById('bJouer') || $('#ecran').style.display === 'flex') return;
+  if (navigator.webdriver && !window.PROP_TEST) return;
+  const cle = cleEntrainement(); if (C.propEntr === cle) return;
+  C.propEntr = cle; sauver();
+  const L = ateliersDuJour();
+  modal(`<div class="prop-seance">${img('dede', 'ps-dede')}<h1 class="lil">Une petite séance ?</h1>
+    <p>Trois ateliers t’attendent aujourd’hui. Chaque séance fait progresser tout l’effectif, et rapporte des pièces.</p>
+    <div class="ps-ats">${L.map(k => `<div class="ps-at">${vignetteAtelier(k)}<b>${ATELIERS[k].nom}</b></div>`).join('')}</div>
+    <div class="btns col"><button class="btn gros" id="psGo">On y va !</button><button class="btn sec" id="psNon">Plus tard</button></div></div>`, () => {
+    $('#psGo').onclick = () => { Son.clic(); fermerModal(); ecranEntrainement(); };
+    $('#psNon').onclick = () => { Son.clic(); fermerModal(); };
+  });
+}

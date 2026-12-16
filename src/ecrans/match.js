@@ -118,7 +118,7 @@ function zoneAction() {
     bt.innerHTML = `<div class="attente-dir lil">${img('sablier', 'mini-ic')} ${echap(S.ami.pseudo)} ${moi ? 'plonge' : 'frappe'}…</div>`;
   } else if (ph === 'tirRes') {
     const t = S.tir;
-    const titre = t.moiTire ? (t.marque ? 'BUT !' : t.horsCadre ? 'À côté !' : t.contre ? 'Contré !' : 'Arrêté !') : (t.marque ? 'But adverse' : 'Arrêt !');
+    const titre = t.moiTire ? (t.marque ? 'BUT !' : t.horsCadre ? 'À côté !' : t.contre ? 'Contré !' : t.poteau ? (t.zone[1] === 'C' ? 'Transversale !' : 'Poteau !') : 'Arrêté !') : (t.marque ? 'But adverse' : 'Arrêt !');
     ac.innerHTML = `<div class="ruban lil ${t.marque === t.moiTire ? 'gagne' : 'perd'}">${titre}</div>
       ${sceneTir({ moi: t.moiTire, final: t, gardienEq: t.moiTire ? S.eq.ia : S.eq.p })}
       <div class="sous-cage">${t.texte}</div>`;
@@ -543,7 +543,8 @@ function choisirZone(z) {
   const g = S.comp === 'direct' ? null : gesteCourant(), B = S.comp === 'direct' ? { v: 0 } : bonusTireur(buteurDe(r));
   const base = Math.max(6, 16 + (frappe ? 8 : 0) + (ratio >= 0.9 ? 6 : 0) + (aStar('lucarne') ? 14 : 0) + B.v);
   const G = g ? (S.type === 'cf' ? GESTES_CF[g] : GESTES[g]) : null;
-  S.tirEtat = { zone: z, geste: g, vert: Math.round(base * (G ? G.vert : 1) * (jaugeDure() ? 0.6 : 1)), jaune: jaugeDure() ? 50 : 62 };
+  // v79 : zone verte un peu plus étroite quand c'est toi qui tires (les occasions passaient à 85-90 %)
+  S.tirEtat = { zone: z, geste: g, vert: Math.round(base * (G ? G.vert : 1) * (jaugeDure() ? 0.5 : 0.85)), jaune: jaugeDure() ? 46 : 58 };
   zoneAction();
 }
 let JAUGE = null;
@@ -554,7 +555,8 @@ const jaugeDure = () => S && (S.comp === 'defi' || S.comp === 'direct' || reglag
 function lancerJauge() {
   cancelAnimationFrame(JAUGE && JAUGE.raf);
   const cur = $('#curseur'); if (!cur) return;
-  const t0 = performance.now(), periode = jaugeDure() ? 820 : 1100;
+  // le curseur va un peu plus vite quand c'est toi qui tires
+  const t0 = performance.now(), periode = (jaugeDure() ? 820 : 1100) * (S && S.phase === 'occasion' ? 0.9 : 1);
   JAUGE = { pos: 0, raf: 0 };
   const pas = t => { const x = ((t - t0) % (2 * periode)) / periode; JAUGE.pos = x <= 1 ? x : 2 - x; cur.style.transform = `translateX(${JAUGE.pos * 100}cqw)`; cur.style.left = ''; JAUGE.raf = requestAnimationFrame(pas); };
   if (REDUIT) { JAUGE.pos = 0.5; cur.style.transform = 'translateX(50cqw)'; return; }
@@ -583,12 +585,12 @@ async function frapper() {
       : R.devine ? `Le gardien avait lu ton coup franc ${nomZone(z)}.` : 'Frappe trop molle : le gardien a le temps de revenir.';
     return resoudreTir(t);
   }
-  const { gk, devine, marque } = issueFrappe(z, qualite, S.ombre && S.ombre.plongeons ? pickPoids(S.ombre.plongeons) : pickPoids(choixGardienAdverse()), { geste, faible: PG.faible });
+  const { gk, devine, marque, poteau } = issueFrappe(z, qualite, S.ombre && S.ombre.plongeons ? pickPoids(S.ombre.plongeons) : pickPoids(choixGardienAdverse()), { geste, faible: PG.faible });
   noterTir(true, qualite, { marque, col: z[1] });
   if (geste === 'pique') S.piques = (S.piques || 0) + 1;
-  const t = { moiTire: true, zone: z, gk, marque, geste, horsCadre: qualite === 'rouge', qualite, rebond: [POS_ZONE[z][0] + (z[1] === 'D' ? 12 : -12), Math.min(88, POS_ZONE[z][1] + 26)] };
+  const t = { moiTire: true, zone: z, gk, marque, geste, poteau, horsCadre: qualite === 'rouge', qualite, rebond: [POS_ZONE[z][0] + (z[1] === 'D' ? 12 : -12), Math.min(88, POS_ZONE[z][1] + 26)] };
   if (geste === 'pique' && !t.horsCadre) t.texte = marque ? (gk !== 'C' ? `Panenka ! Le gardien était déjà parti ${cote(gk)}.` : 'Panenka ! Il l’effleure, mais ça rentre.') : gk === 'C' ? 'Panenka… il n’a pas bougé et la cueille. Aïe.' : 'Panenka trop molle : il revient la chercher.';
-  else t.texte = t.horsCadre ? `Frappe ratée : le ballon passe ${z[0] === 'H' ? 'au-dessus' : 'à côté'}.` : marque ? (devine ? (z[0] === PG.faible ? `Il était du bon côté, mais ${z[0] === 'H' ? 'en haut' : 'au ras du sol'}, c’est sa faiblesse !` : geste === 'puissant' ? 'Il était du bon côté, mais la frappe est trop forte !' : 'Le gardien était du bon côté, mais la frappe parfaite le bat !') : `Tir ${nomZone(z)}, le gardien plonge ${cote(gk)}.`) : devine ? `Le gardien a deviné : tir ${nomZone(z)}.` : 'Frappe trop molle : le gardien a le temps de revenir.';
+  else t.texte = t.horsCadre ? `Frappe ratée : le ballon passe ${z[0] === 'H' ? 'au-dessus' : 'à côté'}.` : marque ? (devine ? (z[0] === PG.faible ? `Il était du bon côté, mais ${z[0] === 'H' ? 'en haut' : 'au ras du sol'}, c’est sa faiblesse !` : geste === 'puissant' ? 'Il était du bon côté, mais la frappe est trop forte !' : 'Le gardien était du bon côté, mais la frappe parfaite le bat !') : `Tir ${nomZone(z)}, le gardien plonge ${cote(gk)}.`) : poteau ? pick(['Sur le poteau ! Si près…', 'Poteau rentrant… non, sortant !', 'Le gardien était battu, mais le poteau le sauve.']) : devine ? `Le gardien a deviné : tir ${nomZone(z)}.` : 'Frappe trop molle : le gardien a le temps de revenir.';
   resoudreTir(t);
 }
 function plonger(col) {
@@ -598,7 +600,7 @@ function plonger(col) {
   const gt = gardienTitulaire(), chat = gt && traitDe(gt.j) === 'chat' ? 1.25 : 1;
   // plonger tôt : zone verte large ; attendre la course d'élan : zone verte plus étroite
   const P = S.tirPrevu, attente = P ? Math.min(1, (performance.now() - P.t0) / P.duree) : 0; if (P) { cancelAnimationFrame(P.raf); P.attente = attente; }
-  S.tirEtat = { zone: null, col, sac: S.phase === 'penalty' && document.getElementById('sacr') && document.getElementById('sacr').checked, vert: Math.max(5, Math.round((18 + (gant ? 8 : 0)) * chat * (jaugeDure() ? 0.6 : 1) * (1.3 - 0.7 * attente))), jaune: jaugeDure() ? 50 : 62 };
+  S.tirEtat = { zone: null, col, sac: S.phase === 'penalty' && document.getElementById('sacr') && document.getElementById('sacr').checked, vert: Math.max(5, Math.round((20 + (gant ? 8 : 0)) * chat * (jaugeDure() ? 0.6 : 1) * (1.3 - 0.7 * attente))), jaune: jaugeDure() ? 50 : 62 };
   zoneAction();
 }
 async function plongeon() {
@@ -616,11 +618,11 @@ async function plongeon() {
   const couverts = [col];
   if (T.sac) { const g = S.main.find(x => x.t === 'gardien'); if (g) retirerJouees([g]); couverts.push(col === 'C' ? pick(['G', 'D']) : 'C'); }
   const prevu = S.tirPrevu; S.tirPrevu = null;
-  const { zone: z, colTir, bonCote, arret } = issuePlongeon(qualite, couverts, S.tendance.col, prevu && prevu.colTir);
+  const { zone: z, colTir, bonCote, arret, aCote } = issuePlongeon(qualite, couverts, S.tendance.col, prevu && prevu.colTir);
   S.mesPlongeons = S.mesPlongeons || { G: 0, C: 0, D: 0 }; S.mesPlongeons[col]++;
   noterTir(false, qualite, { bonCote, arret, col, suivi: !!prevu && !!prevu.penche && col === prevu.penche && prevu.attente > 0.5 });
-  const t = { moiTire: false, zone: z, gk: arret || qualite !== 'rouge' ? col : 'C', couverts, marque: !arret, rebond: [POS_ZONE[z][0] + (colTir === 'D' ? 12 : -12), Math.min(88, POS_ZONE[z][1] + 26)] };
-  t.texte = arret ? `${qualite === 'vert' ? 'Plongeon parfait' : 'Du bout des gants'} : tir ${nomZone(z)}${T.sac ? ', ton sacrifice a payé' : ''}.`
+  const t = { moiTire: false, zone: z, gk: arret || qualite !== 'rouge' ? col : 'C', couverts, marque: !arret && !aCote, horsCadre: !!aCote, rebond: [POS_ZONE[z][0] + (colTir === 'D' ? 12 : -12), Math.min(88, POS_ZONE[z][1] + 26)] };
+  t.texte = aCote ? 'Ouf ! Le tireur rate le cadre.' : arret ? `${qualite === 'vert' ? 'Plongeon parfait' : 'Du bout des gants'} : tir ${nomZone(z)}${T.sac ? ', ton sacrifice a payé' : ''}.`
     : !bonCote ? `Tir ${nomZone(z)}, tu as plongé ${cote(col)}.` : qualite === 'rouge' ? 'Bon côté, mais plongeon raté : trop tôt ou trop tard.' : 'Bon côté, mais le ballon passe sous les gants.';
   resoudreTir(t, pen);
 }
@@ -642,7 +644,7 @@ function resoudreTir(t, pen) {
   };
   if (!sc || REDUIT) return fin();
   sc.querySelectorAll('.z6,.z3').forEach(e => (e.style.pointerEvents = 'none'));
-  const cible = t.contre ? [50 + (POS_ZONE[t.zone][0] - 50) * 0.15, 70] : t.horsCadre ? [POS_ZONE[t.zone][0], -6] : POS_ZONE[t.zone];
+  const cible = t.poteau ? (t.zone[1] === 'C' ? [POS_ZONE[t.zone][0], 3] : [t.zone[1] === 'G' ? 3 : 97, POS_ZONE[t.zone][1]]) : t.contre ? [50 + (POS_ZONE[t.zone][0] - 50) * 0.15, 70] : t.horsCadre ? [POS_ZONE[t.zone][0], -6] : POS_ZONE[t.zone];
   const mur = sc.querySelector('.mur-cf'); if (mur && t.saute) mur.animate([{ transform: 'translate(-50%,0)' }, { transform: 'translate(-50%,-26%)', offset: 0.45 }, { transform: 'translate(-50%,0)' }], { duration: 620, delay: 60, easing: 'cubic-bezier(.3,.6,.3,1)' });
   const W = sc.clientWidth, H = sc.clientHeight, dx = (cible[0] - 50) / 100 * W, dy = (cible[1] - 92) / 100 * H;
   // le gardien décolle en arc (plus haut au milieu du plongeon), bras tendus
@@ -840,7 +842,8 @@ function ecranFin(tab) {
     ${(bilan.progres || []).map(x => `<div class="cp-res">${img('fusee', 'mini-ic')} <b>${x.nom}</b> ${x.txt}</div>`).join('')}
     </div>
   </div>`, 'plein');
-  const sortie = () => { S = null; chap ? scenes([{ qui: chap.qui, ic: 'journal', txt: chap.txt, bouton: 'Au vestiaire' }], () => hub('vestiaire')) : hub('vestiaire'); };
+  const auVestiaire = () => { hub('vestiaire'); setTimeout(proposerSeance, 350); };
+  const sortie = () => { S = null; chap ? scenes([{ qui: chap.qui, ic: 'journal', txt: chap.txt, bouton: 'Au vestiaire' }], auVestiaire) : auVestiaire(); };
   const fo = $('#bFinOk'); if (fo) fo.onclick = () => { Son.clic(); sortie(); };
   document.querySelectorAll('.recomp').forEach(b => (b.onclick = () => {
     Son.piece(); appliquerRecompense(bilan.recompenses[+b.dataset.i]); sauver();

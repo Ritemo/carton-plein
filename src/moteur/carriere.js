@@ -199,12 +199,31 @@ function simulerJournee() { // les autres matchs de la journée
     enregistrer(a, b, poisson(1.25 + (fa - fb) * 1.6), poisson(1.1 + (fb - fa) * 1.6));
   }
 }
+// =====================================================================
+// ÉQUILIBRE DU PAQUET (v79) : combien de cartes de chaque sorte, ce qui manque pour faire les combinaisons.
+// Les boosters de la boutique et les cartes gagnées après match vont plutôt vers ce qui manque.
+// =====================================================================
+const IDEAL_PAQUET = { frappe: 4, passe: 4, course: 3, centre: 3, dribble: 3, tete: 3, tacle: 3, marquage: 3, interception: 3, gardien: 3 };
+function equilibrePaquet() {
+  const n = {}; Object.keys(IDEAL_PAQUET).forEach(t => (n[t] = 0));
+  (C.cartes || []).forEach(c => { if (n[c.t] != null) n[c.t]++; });
+  const total = Object.values(n).reduce((a, b) => a + b, 0), som = Object.values(IDEAL_PAQUET).reduce((a, b) => a + b, 0);
+  const ideal = {}; Object.keys(IDEAL_PAQUET).forEach(t => (ideal[t] = (IDEAL_PAQUET[t] / som) * total));
+  const manque = Object.keys(n).filter(t => n[t] < Math.max(2, ideal[t] * 0.55)).sort((a, b) => n[a] / ideal[a] - n[b] / ideal[b]);
+  const trop = Object.keys(n).filter(t => n[t] > ideal[t] * 1.7 && n[t] >= 5).sort((a, b) => n[b] / ideal[b] - n[a] / ideal[a]);
+  return { n, ideal, manque, trop, total };
+}
+// une sorte de carte pour un booster ou une récompense : deux fois sur trois, une de celles qui manquent
+function typePourPaquet() {
+  const E = equilibrePaquet(), normaux = Object.keys(IDEAL_PAQUET);
+  return E.manque.length && hasard() < 0.67 ? pick(E.manque.slice(0, 3)) : pick(normaux);
+}
 function nouvelleBoutique() {
   const libres = STARS.filter(s => !C.stars.includes(s.id));
   const st = libres.length ? pick(libres.filter(s => s.r !== 'epique' || C.div <= 2).length ? libres.filter(s => s.r !== 'epique' || C.div <= 2) : libres) : null;
   const combo = pick(fichesOuvertes().length ? fichesOuvertes() : COMBOS_ATT.filter(k => !k.repli));
   const r = hasard() < 0.5 ? 'rare' : C.div <= 2 ? 'epique' : 'rare';
-  const t = pick(Object.keys(TYPES));
+  const t = hasard() < 0.15 ? pick(Object.keys(TYPES)) : typePourPaquet();
   C.boutique = { star: st ? st.id : null, fiche: combo.id, carte: { t, r, prix: r === 'rare' ? 70 : 120 }, achete: {} };
 }
 
@@ -216,7 +235,7 @@ function jiPourType(t) {
 }
 function genRecompenses(europe) {
   const out = [];
-  const t = hasard() < 0.22 ? pick(CONSIGNES) : pick(Object.keys(TYPES).filter(x => !estConsigne(x)));
+  const t = hasard() < 0.22 ? pick(CONSIGNES) : typePourPaquet();
   let r = estConsigne(t) ? 'rare' : tirageRarete(C.div); if (europe && (r === 'commune' || r === 'rare')) r = hasard() < 0.3 ? 'legendaire' : 'epique';
   out.push({ k: 'carte', t, r, ji: jiPourType(t) });
   const upg = C.cartes.filter(c => !estConsigne(c.t) && c.niv < RARETES[c.r].max);

@@ -14,13 +14,16 @@ const GESTES = {
 function issueFrappe(zone, qualite, gkChoix, o = {}) {
   const gk = gkChoix || pick(['G', 'C', 'D']), devine = zone[1] === gk, lucarne = zone === 'HG' || zone === 'HD', g = o.geste;
   const faible = devine && o.faible && zone[0] === o.faible ? 0.2 : 0;
-  let marque;
+  let marque, poteau = false;
+  // v79 : les occasions passaient à 85-90 % chez les joueurs. Même parfaite et loin du gardien, une frappe peut finir
+  // sur le poteau ou sur un réflexe ; une frappe moyenne (jaune) passe moins souvent.
+  const reflexe = () => { const ok = hasard() >= 0.15; if (!ok) poteau = true; return ok; };
   if (qualite === 'rouge') marque = false;
   else if (g === 'pique') marque = gk !== 'C' ? (qualite === 'vert' || hasard() < 0.6) : hasard() < (qualite === 'vert' ? 0.05 : 0);
-  else if (g === 'puissant') marque = qualite === 'vert' ? (!devine || hasard() < (lucarne ? 0.62 : 0.48) + faible) : (!devine ? hasard() < 0.68 : hasard() < 0.12 + faible);
-  else if (g === 'place') marque = qualite === 'vert' ? (!devine || hasard() < (lucarne ? 0.42 : 0.22) + faible) : (!devine && hasard() < 0.66) || (devine && hasard() < faible);
-  else marque = qualite === 'vert' ? (!devine || hasard() < (lucarne ? 0.5 : 0.3)) : qualite === 'jaune' ? (!devine && hasard() < 0.7) : false;
-  return { gk, devine, marque, horsCadre: qualite === 'rouge' };
+  else if (g === 'puissant') marque = qualite === 'vert' ? (!devine ? reflexe() : hasard() < (lucarne ? 0.62 : 0.48) + faible) : (!devine ? hasard() < 0.58 : hasard() < 0.12 + faible);
+  else if (g === 'place') marque = qualite === 'vert' ? (!devine ? reflexe() : hasard() < (lucarne ? 0.42 : 0.22) + faible) : (!devine && hasard() < 0.55) || (devine && hasard() < faible);
+  else marque = qualite === 'vert' ? (!devine ? reflexe() : hasard() < (lucarne ? 0.5 : 0.3)) : qualite === 'jaune' ? (!devine && hasard() < 0.6) : false;
+  return { gk, devine, marque, poteau: poteau && !marque, horsCadre: qualite === 'rouge' };
 }
 // ---------- Fiche du gardien adverse ----------
 // Chaque club a son gardien, au profil fixe (tiré de son nom) : côté où il plonge le plus, hauteur faible,
@@ -104,10 +107,13 @@ function penchant(colTir, niveauInfo) {
 }
 // Plongeon : même du bon côté, rien n'est garanti. Vert : arrêt 85 %, orange : 45 %, rouge : raté.
 function issuePlongeon(qualite, couverts, tendance, colImpose) {
-  const colTir = colImpose || (hasard() < 0.5 ? tendance : pick(['G', 'C', 'D'].filter(c => c !== tendance)));
+  const colTir = colImpose || (hasard() < 0.58 ? tendance : pick(['G', 'C', 'D'].filter(c => c !== tendance)));
   const zone = (hasard() < 0.5 ? 'H' : 'B') + colTir, bonCote = couverts.includes(colTir);
-  const arret = bonCote && (qualite === 'vert' ? hasard() < 0.85 : qualite === 'jaune' && hasard() < 0.45);
-  return { zone, colTir, bonCote, arret };
+  // v79 : on encaissait 2 tirs sur 3. Plongeon parfait du bon côté : presque toujours arrêté ; et 8 % des tirs adverses
+  // passent à côté, quoi que fasse le gardien.
+  const aCote = hasard() < 0.08;
+  const arret = !aCote && bonCote && (qualite === 'vert' ? hasard() < 0.93 : qualite === 'jaune' && hasard() < 0.55);
+  return { zone, colTir, bonCote, arret, aCote };
 }
 // Qualité selon la position du curseur (0 à 1) et la largeur des zones vertes et orange (en %)
 function qualiteJauge(pos, vert, orange) { const p = Math.abs(pos - 0.5) * 100; return p <= vert / 2 ? 'vert' : p <= orange / 2 ? 'jaune' : 'rouge'; }
