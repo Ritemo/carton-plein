@@ -1715,3 +1715,18 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
   #main .carte{aspect-ratio:1.06}
 }
 @media (max-height:780px){.carte-adv img{width:22px;height:22px}#main .carte{aspect-ratio:1.12}#main{gap:5px}}
+/* v80.1 : cartes de la main toutes à la même hauteur (fixée par ajusterMain), sélection moins haute pour ne pas chevaucher */
+#main .carte{height:var(--hc,auto);aspect-ratio:auto;min-height:0}
+#main:not([style*="--hc"]) .carte{aspect-ratio:.92}
+#main .carte.sel{transform:translateY(-6px) scale(1.03)}
+#main .carte.sel:active{transform:translateY(-4px) scale(1.01)}
+.carte-adv small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.carte-adv b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* v80.1 : écran serré (grande police) : les détails restent accessibles en touchant, mais ne prennent plus de place */
+body.serre .carte-adv small,body.serre #adv .sous{display:none}
+body.serre #action .detail{display:none}
+body.serre #action .ruban{min-height:0}
+body.serre .match-vue{gap:4px}
+body.serre #possibles button.pz-i{-webkit-line-clamp:1;max-height:none;white-space:nowrap;text-overflow:ellipsis;display:block}
+body.sans-main #main,body.sans-main #possibles{display:none}
+body.sans-main #actions:not(:has(button)){display:none}

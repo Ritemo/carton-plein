@@ -190,7 +190,7 @@ function zoneAction() {
   const bf = $('#bFrappe'); if (bf) bf.onclick = frapper;
   const bpl = $('#bPlonge'); if (bpl) bpl.onclick = plongeon;
   const jt = $('#jt'); if (jt) jt.onclick = () => (S.phase === 'occasion' ? frapper() : plongeon());
-  stabiliserMain();
+  stabiliserMain(); ajusterMain();
 }
 // la main ne doit jamais bouger sous le doigt : les blocs au-dessus ont des hauteurs fixes (CSS),
 // et par sécurité le panneau ne rétrécit pas pendant la sélection d'un même temps fort.
@@ -201,6 +201,26 @@ function stabiliserMain() {
   if (!S.hAction || S.hAction.cle !== cle) { ac.style.minHeight = ''; S.hAction = { cle, h: 0 }; }
   S.hAction.h = Math.max(S.hAction.h, ac.offsetHeight); ac.style.minHeight = S.hAction.h + 'px';
 }
+// v80.1 : toutes les cartes de la main ont la même taille, et la main rétrécit (un peu) pour que le match
+// tienne dans l'écran sans défiler, même avec une grande police système.
+function ajusterMain() {
+  const v = $('#vue'), m = $('#main'); if (!v || !m || !document.body.classList.contains('match')) return;
+  const cs = [...m.querySelectorAll('.carte')]; if (!cs.length) return;
+  document.body.classList.remove('serre', 'sans-main'); m.style.removeProperty('--hc');
+  const col = cs[0].getBoundingClientRect().width, nat = Math.round(col / 0.92), rangs = Math.ceil(cs.length / 4);
+  m.style.setProperty('--hc', nat + 'px');
+  // pendant une occasion, un tir ou un arrêt, la main ne sert pas : si elle fait défiler l'écran, on la range
+  if (S.phase !== 'choix') { if (v.scrollHeight > v.clientHeight) document.body.classList.add('sans-main'); return; }
+  const ajuste = () => { const trop = v.scrollHeight - v.clientHeight; if (trop > 0) m.style.setProperty('--hc', Math.max(Math.round(nat * (document.body.classList.contains("serre") ? 0.68 : 0.75)), nat - Math.ceil(trop / rangs)) + 'px'); return v.scrollHeight - v.clientHeight; };
+  // encore trop haut (grande police) : on passe en écran serré (moins de texte au-dessus des cartes)
+  if (ajuste() > 0) {
+    document.body.classList.add('serre'); m.style.setProperty('--hc', nat + 'px');
+    const ac = $('#action'); // le panneau garde sa hauteur pendant le temps fort (mesurée en mode serré)
+    if (ac && S.phase === 'choix') { const cle = S.tf + ':serre'; if (!S.hSerre || S.hSerre.cle !== cle) S.hSerre = { cle, h: 0 }; ac.style.minHeight = ''; S.hSerre.h = Math.max(S.hSerre.h, ac.offsetHeight); ac.style.minHeight = S.hSerre.h + 'px'; }
+    ajuste();
+  }
+}
+addEventListener('resize', () => { if (typeof S !== 'undefined' && S && !S.auto) ajusterMain(); });
 // détail du calcul : d'où viennent les points et le multiplicateur
 function detailCalcul(r) {
   if (!r.valides.length) return `<span class="dc neutre">Aucune carte qui marque</span>`;

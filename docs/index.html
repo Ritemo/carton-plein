@@ -1726,6 +1726,21 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
   #main .carte{aspect-ratio:1.06}
 }
 @media (max-height:780px){.carte-adv img{width:22px;height:22px}#main .carte{aspect-ratio:1.12}#main{gap:5px}}
+/* v80.1 : cartes de la main toutes à la même hauteur (fixée par ajusterMain), sélection moins haute pour ne pas chevaucher */
+#main .carte{height:var(--hc,auto);aspect-ratio:auto;min-height:0}
+#main:not([style*="--hc"]) .carte{aspect-ratio:.92}
+#main .carte.sel{transform:translateY(-6px) scale(1.03)}
+#main .carte.sel:active{transform:translateY(-4px) scale(1.01)}
+.carte-adv small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.carte-adv b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* v80.1 : écran serré (grande police) : les détails restent accessibles en touchant, mais ne prennent plus de place */
+body.serre .carte-adv small,body.serre #adv .sous{display:none}
+body.serre #action .detail{display:none}
+body.serre #action .ruban{min-height:0}
+body.serre .match-vue{gap:4px}
+body.serre #possibles button.pz-i{-webkit-line-clamp:1;max-height:none;white-space:nowrap;text-overflow:ellipsis;display:block}
+body.sans-main #main,body.sans-main #possibles{display:none}
+body.sans-main #actions:not(:has(button)){display:none}
 
 </style>
 </head>
@@ -5054,7 +5069,7 @@ function accueil() {
     <button class="btn sec" id="bRegles">Comment jouer</button>
     ${urlCloud() ? '<button class="btn sec" id="bCoop">Carrière coop</button>' : ''}
     ${!sv && urlCloud() ? '<button class="lien" id="bRecup">J’ai déjà une carrière sur un autre téléphone</button>' : ''}
-    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v80.</p>
+    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v81.</p>
   </div>`, 'plein');
   const go = () => { Son.init(); Son.clic(); };
   on('bRecup', () => { go(); ecranRecup(); });
@@ -5873,7 +5888,7 @@ function zoneAction() {
   const bf = $('#bFrappe'); if (bf) bf.onclick = frapper;
   const bpl = $('#bPlonge'); if (bpl) bpl.onclick = plongeon;
   const jt = $('#jt'); if (jt) jt.onclick = () => (S.phase === 'occasion' ? frapper() : plongeon());
-  stabiliserMain();
+  stabiliserMain(); ajusterMain();
 }
 // la main ne doit jamais bouger sous le doigt : les blocs au-dessus ont des hauteurs fixes (CSS),
 // et par sécurité le panneau ne rétrécit pas pendant la sélection d'un même temps fort.
@@ -5884,6 +5899,26 @@ function stabiliserMain() {
   if (!S.hAction || S.hAction.cle !== cle) { ac.style.minHeight = ''; S.hAction = { cle, h: 0 }; }
   S.hAction.h = Math.max(S.hAction.h, ac.offsetHeight); ac.style.minHeight = S.hAction.h + 'px';
 }
+// v80.1 : toutes les cartes de la main ont la même taille, et la main rétrécit (un peu) pour que le match
+// tienne dans l'écran sans défiler, même avec une grande police système.
+function ajusterMain() {
+  const v = $('#vue'), m = $('#main'); if (!v || !m || !document.body.classList.contains('match')) return;
+  const cs = [...m.querySelectorAll('.carte')]; if (!cs.length) return;
+  document.body.classList.remove('serre', 'sans-main'); m.style.removeProperty('--hc');
+  const col = cs[0].getBoundingClientRect().width, nat = Math.round(col / 0.92), rangs = Math.ceil(cs.length / 4);
+  m.style.setProperty('--hc', nat + 'px');
+  // pendant une occasion, un tir ou un arrêt, la main ne sert pas : si elle fait défiler l'écran, on la range
+  if (S.phase !== 'choix') { if (v.scrollHeight > v.clientHeight) document.body.classList.add('sans-main'); return; }
+  const ajuste = () => { const trop = v.scrollHeight - v.clientHeight; if (trop > 0) m.style.setProperty('--hc', Math.max(Math.round(nat * (document.body.classList.contains("serre") ? 0.68 : 0.75)), nat - Math.ceil(trop / rangs)) + 'px'); return v.scrollHeight - v.clientHeight; };
+  // encore trop haut (grande police) : on passe en écran serré (moins de texte au-dessus des cartes)
+  if (ajuste() > 0) {
+    document.body.classList.add('serre'); m.style.setProperty('--hc', nat + 'px');
+    const ac = $('#action'); // le panneau garde sa hauteur pendant le temps fort (mesurée en mode serré)
+    if (ac && S.phase === 'choix') { const cle = S.tf + ':serre'; if (!S.hSerre || S.hSerre.cle !== cle) S.hSerre = { cle, h: 0 }; ac.style.minHeight = ''; S.hSerre.h = Math.max(S.hSerre.h, ac.offsetHeight); ac.style.minHeight = S.hSerre.h + 'px'; }
+    ajuste();
+  }
+}
+addEventListener('resize', () => { if (typeof S !== 'undefined' && S && !S.auto) ajusterMain(); });
 // détail du calcul : d'où viennent les points et le multiplicateur
 function detailCalcul(r) {
   if (!r.valides.length) return `<span class="dc neutre">Aucune carte qui marque</span>`;
