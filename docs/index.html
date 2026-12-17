@@ -1741,6 +1741,8 @@ body.serre .match-vue{gap:4px}
 body.serre #possibles button.pz-i{-webkit-line-clamp:1;max-height:none;white-space:nowrap;text-overflow:ellipsis;display:block}
 body.sans-main #main,body.sans-main #possibles{display:none}
 body.sans-main #actions:not(:has(button)){display:none}
+/* v81 : sans les pastilles de niveau, le bandeau du nom reste collé en bas de la carte, quelle que soit sa taille */
+.carte .nom{margin-top:auto}
 
 </style>
 </head>
@@ -5069,7 +5071,7 @@ function accueil() {
     <button class="btn sec" id="bRegles">Comment jouer</button>
     ${urlCloud() ? '<button class="btn sec" id="bCoop">Carrière coop</button>' : ''}
     ${!sv && urlCloud() ? '<button class="lien" id="bRecup">J’ai déjà une carrière sur un autre téléphone</button>' : ''}
-    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v81.</p>
+    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v82.</p>
   </div>`, 'plein');
   const go = () => { Son.init(); Son.clic(); };
   on('bRecup', () => { go(); ecranRecup(); });

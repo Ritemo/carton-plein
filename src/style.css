@@ -1730,3 +1730,5 @@ body.serre .match-vue{gap:4px}
 body.serre #possibles button.pz-i{-webkit-line-clamp:1;max-height:none;white-space:nowrap;text-overflow:ellipsis;display:block}
 body.sans-main #main,body.sans-main #possibles{display:none}
 body.sans-main #actions:not(:has(button)){display:none}
+/* v81 : sans les pastilles de niveau, le bandeau du nom reste collé en bas de la carte, quelle que soit sa taille */
+.carte .nom{margin-top:auto}
