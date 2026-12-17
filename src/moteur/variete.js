@@ -67,25 +67,25 @@ const DILEMMES = [
     b: { lib: 'Le prêter', eff: '+50 pièces', f: () => (C.pieces += 50) } },
   { id: 'vente', titre: 'Une offre pour ton buteur', txt: 'Un club étranger propose une fortune pour ton meilleur tireur.',
     a: { lib: 'Vendre', eff: '+120 pièces, tu perds ta meilleure Frappe', f: () => { const f = C.cartes.filter(c => c.t === 'frappe').sort((x, y) => valeurCarte(y) - valeurCarte(x))[0]; if (f) C.cartes = C.cartes.filter(c => c.id !== f.id); C.pieces += 120; } },
-    b: { lib: 'Le garder', eff: 'Ta meilleure Frappe gagne +1 niveau', f: () => { const f = C.cartes.filter(c => c.t === 'frappe' && c.niv < RARETES[c.r].max).sort((x, y) => valeurCarte(y) - valeurCarte(x))[0]; if (f) f.niv++; } } },
+    b: { lib: 'Le garder', eff: 'Ton meilleur tireur gagne 15 expérience', f: () => { const f = C.cartes.filter(c => c.t === 'frappe').sort((x, y) => valeurCarte(y) - valeurCarte(x))[0]; if (f) donnerXP(f.ji, 15); } } },
   { id: 'video', titre: 'Vidéo ou physique ?', txt: 'Dédé a préparé la salle vidéo. Le préparateur, lui, veut faire courir tout le monde.',
-    a: { lib: 'Séance vidéo', eff: '+1 niveau sur une combinaison au hasard', f: () => { const L = fichesOuvertes(); if (L.length) monterFiche(pick(L).id); else C.pieces += 60; } },
-    b: { lib: 'Séance physique', eff: '+1 niveau sur 2 cartes de défense', f: () => melanger(C.cartes.filter(c => !TYPES[c.t].att && c.niv < RARETES[c.r].max)).slice(0, 2).forEach(c => c.niv++) } },
+    a: { lib: 'Séance vidéo', eff: '+5 expérience pour tes milieux et attaquants', f: () => C.effectif.forEach((j, i) => { if (!j.parti && (j.l === 'MIL' || j.l === 'ATT')) donnerXP(i, 5); }) },
+    b: { lib: 'Séance physique', eff: '+6 expérience pour tes défenseurs et gardiens', f: () => C.effectif.forEach((j, i) => { if (!j.parti && j.l === 'DEF') donnerXP(i, 6); }) } },
   { id: 'ultras', titre: 'Les ultras sont venus', txt: 'Ils veulent voir des joueurs qui mouillent le maillot.',
     a: { lib: 'Promettre du combat', eff: 'Nouvelle carte Tacle épique', f: () => C.cartes.push(nouvelleCarte('tacle', jiPourType('tacle'), 'epique')) },
     b: { lib: 'Les calmer', eff: '+30 pièces', f: () => (C.pieces += 30) } },
   { id: 'gloire', titre: 'Une vieille gloire du club', txt: 'L’ancien buteur des années 90 propose de coacher tes attaquants. Il n’est pas gratuit.',
-    a: { lib: 'Accepter (−40 pièces)', eff: '+1 niveau sur toutes tes Frappes et Têtes', f: () => { C.pieces = Math.max(0, C.pieces - 40); C.cartes.filter(c => (c.t === 'frappe' || c.t === 'tete') && c.niv < RARETES[c.r].max).forEach(c => c.niv++); } },
+    a: { lib: 'Accepter (−40 pièces)', eff: '+12 expérience pour tes attaquants', f: () => { C.pieces = Math.max(0, C.pieces - 40); C.effectif.forEach((j, i) => { if (!j.parti && j.l === 'ATT') donnerXP(i, 12); }); } },
     b: { lib: 'Décliner poliment', eff: '+10 pièces', f: () => (C.pieces += 10) } },
   { id: 'grippe', titre: 'La grippe au vestiaire', txt: 'Trois joueurs toussent. Dédé distribue des tisanes.',
-    a: { lib: 'Mettre au repos', eff: 'Ta carte la plus faible quitte le paquet', f: () => { if (C.cartes.length > 16) { const w = C.cartes.slice().sort((x, y) => valeurCarte(x) - valeurCarte(y))[0]; C.cartes = C.cartes.filter(c => c.id !== w.id); } } },
+    a: { lib: 'Mettre au repos', eff: 'Forme +4 au prochain match', f: () => (C.forme = (C.forme || 0) + 4) },
     b: { lib: 'Jouer quand même', eff: '+20 pièces de prime de match', f: () => (C.pieces += 20) } },
   { id: 'stage', titre: 'Stage à la montagne', txt: 'Une semaine au grand air, mais le car coûte cher.',
-    a: { lib: 'Partir (−50 pièces)', eff: '+1 niveau sur 3 cartes au hasard', f: () => { C.pieces = Math.max(0, C.pieces - 50); melanger(C.cartes.filter(c => c.niv < RARETES[c.r].max)).slice(0, 3).forEach(c => c.niv++); } },
-    b: { lib: 'Rester au club', eff: '+1 niveau sur la combinaison Une-deux', f: () => (C.niveaux.unedeux = (C.niveaux.unedeux || 1) + 1) } },
+    a: { lib: 'Partir (−50 pièces)', eff: '+8 expérience pour tout l’effectif', f: () => { C.pieces = Math.max(0, C.pieces - 50); C.effectif.forEach((j, i) => { if (!j.parti) donnerXP(i, 8); }); } },
+    b: { lib: 'Rester au club', eff: '+3 expérience pour tout l’effectif', f: () => C.effectif.forEach((j, i) => { if (!j.parti) donnerXP(i, 3); }) } },
   { id: 'tele', titre: 'Plateau télé', txt: 'Une chaîne veut t’interviewer en direct.',
     a: { lib: 'Faire le show', eff: '+40 pièces', f: () => (C.pieces += 40) },
-    b: { lib: 'Protéger le groupe', eff: '+1 niveau sur 2 cartes de Passe', f: () => melanger(C.cartes.filter(c => c.t === 'passe' && c.niv < RARETES[c.r].max)).slice(0, 2).forEach(c => c.niv++) } }
+    b: { lib: 'Protéger le groupe', eff: '+5 expérience pour tes milieux', f: () => C.effectif.forEach((j, i) => { if (!j.parti && j.l === 'MIL') donnerXP(i, 5); }) } }
 ];
 function dilemmeDuJour() {
   if (![2, 6, 10, 14, 18].includes(C.journee)) return null;

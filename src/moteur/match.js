@@ -2,19 +2,23 @@
 // =====================================================================
 // MATCH (S)
 // =====================================================================
-const DIFF = { 3: 0.85, 2: 1.5, 1: 2.15, j: 0.02, s: 0.1, r: 0.25 };
+// v80 : sans niveaux de carte, fiches ni stars, ta force monte moins vite d'une saison à l'autre :
+// la difficulté aussi (+2,5 % par saison au lieu de +10 %), et chaque division a son réglage (simulations v79 / v80)
+const DIFF = { 3: 0.85, 2: 1.5, 1: 2.15, j: 0.02, s: 0.025, r: 0.25 };
+const MUR_DIV = { 3: 0.83, 2: 0.79, 1: 0.74 }, ATT_DIV = { 3: 1, 2: 0.8, 1: 0.62 };
 // réputation (années en élite) : +15 % la 1re année, puis +5 % par an, plafonné à +30 %
-const bonusReputation = n => (n > 0 ? 1 + Math.min(0.3, 0.15 + 0.05 * (n - 1)) : 1);
+const bonusReputation = n => (n > 0 ? 1 + Math.min(0.1, 0.05 + 0.02 * (n - 1)) : 1);
 let S = null;
 const NB_TF = 6, CHANGEMENTS = 3, PIOCHE_TF = 3; // après chaque temps fort, on ne pioche que 3 cartes (main pleine à la mi-temps)
-const aStar = id => S && S.stars.includes(id);
+// v80 : les stars passives sont devenues des traits de joueurs ; plus aucun effet de star
+const aStar = () => false;
 function nouveauMatch(m, auto, opts) {
   m = m || prochainMatch(); const oppId = m.opp;
   if (opts && opts.graine != null) fixerGraine(opts.graine);
   const cp = m.comp !== 'ligue' ? C.coupes[m.comp] : null;
-  S = { auto: !!auto, opp: oppId, comp: m.comp, info: m, cup: cp ? { k: cp.k, tour: cp.tour, groupe: !!m.groupe } : null, eq: { p: clubPar(C.club), ia: clubPar(oppId) }, dom: m.dom, stars: [...C.stars],
-    pioche: melanger(C.cartes.concat((opts && opts.renforts) || []).map(c => ({ ...c, val: valeurCarte(c) }))), defausse: [], main: [], sel: [], score: { p: 0, ia: 0 }, tf: 0,
-    changements: CHANGEMENTS + (C.stars.includes('prepa') ? 1 : 0), phase: 'choix', attente: effetsVides(), actif: effetsVides(), histo: [], buteurs: [], defi: pick(DEFIS).id, evts: [], stats: { butsCombos: [], trios: 0, cartons: 0, but1mt: false, consigneUtile: false, meilleur: 0, meilleurCombo: '', arrets: 0 } };
+  S = { auto: !!auto, opp: oppId, comp: m.comp, info: m, cup: cp ? { k: cp.k, tour: cp.tour, groupe: !!m.groupe } : null, eq: { p: clubPar(C.club), ia: clubPar(oppId) }, dom: m.dom, stars: [],
+    pioche: melanger(paquetMatch().concat((opts && opts.renforts) || []).map(c => ({ ...c, val: valeurCarte(c) }))), defausse: [], main: [], sel: [], score: { p: 0, ia: 0 }, tf: 0,
+    changements: CHANGEMENTS, phase: 'choix', attente: effetsVides(), actif: effetsVides(), histo: [], buteurs: [], defi: pick(DEFIS).id, evts: [], stats: { butsCombos: [], trios: 0, cartons: 0, but1mt: false, consigneUtile: false, meilleur: 0, meilleurCombo: '', arrets: 0 } };
   S.style = S.eq.ia.style;
   S.meteo = C.meteoProchaine || pick(Object.keys(METEOS));
   if (opts) { Object.assign(S, opts); if (opts.style) S.style = opts.style; if (opts.meteo) S.meteo = opts.meteo; }
@@ -114,6 +118,25 @@ function choisirCartesAdv() {
   return out;
 }
 const advActif = k => S && S.adv && S.adv.includes(k) && !S.feinteActive;
+const poolIntention = () => { const st = S.style; return S.ombre && S.ombre.intentions ? [pickPoids(S.ombre.intentions)] : st === 'possession' ? ['tiki', 'unedeux', 'contre', 'unedeux', 'ct', 'profondeur'] : st === 'aerien' ? ['ct', 'ct', 'debord', 'ct', 'contre', 'jeulong'] : ['unedeux', 'contre', 'solo', 'ct', 'tiki', 'debord', 'percee', 'profondeur', 'retrait']; };
+// la famille d'une attaque adverse, et la carte qui la lit
+const FAMILLE_ATT = { interception: 'en passes courtes', marquage: 'par les ailes, avec des centres', tacle: 'en dribbles' };
+const lectureDe = id => Object.keys(LECTURE).find(k => LECTURE[k].includes(id));
+// v80 : la pioche devient un choix. On te montre une carte de plus que la place dans ta main ; tu laisses celle que tu veux
+function offrePioche() {
+  const place = Math.min(PIOCHE_TF, tailleMain() - S.main.length); if (place <= 0) return null;
+  const att = enAttaque(), out = []; let guide = att || S.tf === NB_TF - 1 ? PIOCHE_ORIENTEE : 0;
+  for (let k = 0; k < place + 1; k++) {
+    if (!S.pioche.length) { S.pioche = melanger(S.defausse); S.defausse = []; if (!S.pioche.length) break; }
+    let i = -1;
+    if (guide > 0) { guide--; for (let q = S.pioche.length - 1; q >= 0; q--) if (!estConsigne(S.pioche[q].t) && !!TYPES[S.pioche[q].t].att === att) { i = q; break; } }
+    out.push(i >= 0 ? S.pioche.splice(i, 1)[0] : S.pioche.pop());
+  }
+  return { cartes: out, place };
+}
+function validerPioche(offre, laisseeId) {
+  offre.cartes.forEach(c => (c.id === laisseeId ? S.pioche.unshift(c) : S.main.push(c)));
+}
 function preparerTF() {
   if (S.tf >= NB_TF) return finMatch();
   S.actif = S.attente || effetsVides(); S.attente = effetsVides();
@@ -127,9 +150,10 @@ function preparerTF() {
     let m = (85 + i * 15 + rnd(17) - 8) * (S.type === 'cf' ? Math.pow(f, 0.65) * 0.85 : f);
     if (st === 'bloc') m *= 1.1; if (st === 'contre') m *= 0.9;
     S.cible = Math.round(m); S.intention = null;
+    // v80 : on devine déjà comment ils attaqueront ensuite (annoncé à la pioche, juste 7 fois sur 10)
+    S.intentionSuivante = pick(poolIntention());
   } else {
-    const pool = S.ombre && S.ombre.intentions ? [pickPoids(S.ombre.intentions)] : st === 'possession' ? ['tiki', 'unedeux', 'contre', 'unedeux', 'ct', 'profondeur'] : st === 'aerien' ? ['ct', 'ct', 'debord', 'ct', 'contre', 'jeulong'] : ['unedeux', 'contre', 'solo', 'ct', 'tiki', 'debord', 'percee', 'profondeur', 'retrait'];
-    S.intention = pick(pool);
+    S.intention = S.intentionSuivante && hasard() < 0.7 ? S.intentionSuivante : pick(poolIntention()); S.intentionSuivante = null;
     let m = (100 - i * 10 + rnd(17) - 8) * f;
     if (st === 'feu') m *= 1.1; if (st === 'bloc') m *= 0.9; if (st === 'contre') m *= 1.15;
     S.cible = Math.round(m);
@@ -137,6 +161,7 @@ function preparerTF() {
   // v75 : les moments du match, les traits et les nouvelles combinaisons rendent les cartes plus fortes quand on les joue bien ;
   // en échange, murs et attaques adverses montent un peu (mesuré sur 300 matchs : on retrouve les taux de la v74)
   if (!S.auto && !S.tuto && S.comp !== 'direct') S.cible = Math.round(S.cible * (enAttaque() ? 1.05 : 1.06));
+  if (!S.tuto && S.comp !== 'direct' && S.comp !== 'defi') { const d = Math.min(3, Math.max(1, C.div || 3)); S.cible = Math.round(S.cible * (enAttaque() ? MUR_DIV[d] : ATT_DIV[d])); }
   if (S.actif.cible !== 1) S.cible = Math.round(S.cible * S.actif.cible);
   if (S.rougeAdv) S.cible = Math.round(S.cible * 0.85);
   S.adv = S.type === 'penalty' || S.tuto === 1 || S.comp === 'direct' ? [] : choisirCartesAdv();
@@ -161,9 +186,19 @@ const MOMENTS = [
   { id: 'gabarit', court: 'petits gabarits', ic: 'tete', txt: 'Petits gabarits en face : Têtes +3', chip: 'Petits : Têtes +3', types: { tete: 3 }, actif: () => S.style === 'possession' },
   { id: 'airs', court: 'jeu aérien', ic: 'tete', txt: 'Ils dominent dans les airs : Têtes −3', chip: 'Grands : Têtes −3', types: { tete: -3 }, actif: () => S.style === 'aerien' }
 ];
+// v80 : la météo et la pelouse sont des moments comme les autres (même pastille, même détail)
+function momentsMeteo() {
+  const out = [], M = S && METEOS[S.meteo];
+  if (M && Object.keys(M.mod).length) out.push({ id: 'meteo', court: M.nom.toLowerCase(), ic: M.ic, txt: `${M.nom} : ${M.txt}`, chip: `${M.nom.split(' ')[0]} : ${Object.entries(M.mod).map(([t, b]) => `${TYPES[t].nom}s ${b > 0 ? '+' : ''}${b}`).join(', ')}`, types: M.mod });
+  const pel = S && S.dom && !S.tuto && !estAmical() ? niveauInfra('pelouse') : 0;
+  if (pel) { const T = {}; Object.keys(TYPES).filter(t => !estConsigne(t)).forEach(t => (T[t] = pel)); out.push({ id: 'pelouse', court: 'pelouse', ic: 'pousse', txt: `Ta pelouse : toutes tes cartes +${pel} à domicile`, chip: `Pelouse : cartes +${pel}`, types: T }); }
+  return out;
+}
 const momentsActifs = () => (S && !S.tuto && S.comp !== 'direct' && !S.auto ? MOMENTS.filter(m => m.actif()) : []);
+// tous les effets de situation qui changent la valeur des cartes : moments, météo, pelouse (la météo vaut aussi en match simulé)
+const effetsSituation = () => (S ? (S.tuto ? [] : momentsMeteo()).concat(momentsActifs()) : []);
 // ceux qui concernent le côté qui joue (attaque ou défense), pour les afficher
-const momentsDuCote = att => momentsActifs().filter(m => Object.keys(m.types).some(t => !!TYPES[t].att === att));
+const momentsDuCote = att => effetsSituation().filter(m => Object.keys(m.types).some(t => !!TYPES[t].att === att && m.types[t]));
 function compteTypes(cartes) {
   const n = {};
   cartes.forEach(c => { const sp = c.sp && SPECIAUX[c.t].compte; if (sp) Object.entries(sp).forEach(([t, q]) => (n[t] = (n[t] || 0) + q)); else n[c.t] = (n[c.t] || 0) + 1; });
@@ -172,29 +207,20 @@ function compteTypes(cartes) {
 // valeur d'une carte dans ce temps fort : météo, stars, cartes adverses, lecture...
 function valeurEnMatch(c, att, n, cartes) {
     let v = c.val; const notes = [];
-    const mm = METEOS[S.meteo].mod[c.t]; if (mm) { v += mm; notes.push((mm > 0 ? '+' : '') + mm + ' météo'); }
     // le moment du match (contre-attaque, score, minute, gabarit adverse)
-    momentsActifs().forEach(m => { const b = m.types[c.t]; if (b) { v = Math.max(0, v + b); notes.push(`${m.court} ${b > 0 ? '+' : ''}${b}`); } });
+    effetsSituation().forEach(m => { const b = m.types[c.t]; if (b) { v = Math.max(0, v + b); notes.push(`${m.court} ${b > 0 ? '+' : ''}${b}`); } });
     // le trait du joueur (renard, flèche, métronome...)
     const tr = bonusTrait(c, att, n, cartes); if (tr.b) { v = Math.max(0, v + tr.b); notes.push(tr.note); }
     if (att && S.type === 'corner' && (S.cornerZone || !cornerInteractif()) && zoneCorner().types.includes(c.t)) { v *= 2; notes.push('corner ×2'); }
-    if (c.t === 'tete' && aStar('renard')) { v += 8; notes.push('Renard +8'); }
-    if (c.t === 'frappe' && aStar('canonnier')) { v += 5; notes.push('Canonnier +5'); }
-    if (c.t === 'course' && aStar('ailier') && (n.centre || 0) > 0) { v += 10; notes.push('Ailier +10'); }
-    if (c.t === 'dribble' && aStar('magicien')) { v = Math.round(v * 1.5); notes.push('Magicien ×1,5'); }
-    if (!att && aStar('libero') && C.effectif[c.ji] && C.effectif[c.ji].l === 'DEF' && c.t !== 'gardien') { v += 4; notes.push('Libéro +4'); }
-    if (c.t === 'gardien' && (aStar('mur') || (c.sp && SPECIAUX.gardien.double))) { v *= 2; notes.push('×2'); }
+    if (c.t === 'gardien' && c.sp && SPECIAUX.gardien.double) { v *= 2; notes.push('×2'); }
     if (!att && ((LECTURE[c.t] && LECTURE[c.t].includes(S.intention)) || (c.sp && SPECIAUX[c.t].lectureTout))) { v *= 2; notes.push('lecture ×2'); }
     if ((S.diminues || []).includes(c.ji)) { v = Math.max(0, v - 3); notes.push('blessé −3'); }
     else if ((S.touches || []).includes(c.ji)) { v = Math.max(0, v - 2); notes.push('touché −2'); }
-    const kc = couleurCarte(c), kStar = { rouge: 'kRouge', bleu: 'kBleu', vert: 'kVert', jaune: 'kJaune' }[kc];
-    if (kStar && aStar(kStar)) { v += 2; notes.push(`${STARS.find(x => x.id === kStar).nom} +2`); }
     if (advActif('horsjeu') && c.t === 'course') { v = 0; notes.push('hors-jeu'); }
     if (advActif('blocbas') && c.t === 'dribble') { v = Math.max(0, v - 4); notes.push('bloc bas −4'); }
     if (advActif('blocbas') && c.t === 'frappe') { v += 3; notes.push('bloc bas +3'); }
     if (advActif('appels') && c.t === 'marquage') { v = 0; notes.push('appels'); }
     if (advActif('lointaine') && c.t === 'gardien') { v *= 2; notes.push('frappe de loin ×2'); }
-    const pel = S.dom && !S.tuto && !estAmical() ? niveauInfra('pelouse') : 0; if (pel && v > 0) { v += pel; notes.push(`pelouse +${pel}`); }
     return { c, v, notes };
 }
 function calcul(cartes) {
@@ -207,8 +233,9 @@ function calcul(cartes) {
   combo = (att ? COMBOS_ATT : COMBOS_DEF).filter(k => comboRealise(k, n, valides.length)).sort((a, b) => multEffectif(b) - multEffectif(a))[0] || (att ? COMBOS_ATT[COMBOS_ATT.length - 1] : COMBOS_DEF[COMBOS_DEF.length - 1]);
   const pts = valides.map(c => valeurEnMatch(c, att, n, valides));
   if (att && S.type === 'cf') combo = { id: 'cf', nom: 'Coup franc', mult: 3 };
-  const niv = ficheAmeliorable(combo) ? Math.min(NIV_MAX, C.niveaux[combo.id] || 1) : 1;
-  let mult = combo.mult + 0.5 * (niv - 1); const bonusMult = [];
+  // v80 : plus de fiches tactiques, une combinaison vaut son multiplicateur
+  const niv = 1;
+  let mult = combo.mult; const bonusMult = [];
   if (advActif('marquage') && pts.length) { const best = pts.reduce((a, b) => (b.v > a.v ? b : a)); best.v = Math.floor(best.v / 2); best.notes.push('marquée ÷2'); }
   if (att && advActif('lecture') && S.favori && combo.id === S.favori.id && combo.mult > 1) { mult -= 1; bonusMult.push('Lecture du jeu −1'); }
   if (!att && advActif('jeudirect') && S.favoriDef && combo.id === S.favoriDef.id && combo.mult > 1) { mult = Math.max(1, mult - 1); bonusMult.push('Jeu direct −1'); }
@@ -219,29 +246,15 @@ function calcul(cartes) {
   if (att && combo.id === 'tiki' && ['pressing', 'possession', 'feu'].includes(S.style)) { mult += 1; bonusMult.push('Tiki-taka face au pressing +1'); }
   if (!att && combo.id === 'verrou' && ['contre', 'feu', 'physique'].includes(S.style)) { mult += 1; bonusMult.push('Verrou face aux contres +1'); }
   if (att && S.type === 'cf' && valides.some(c => c.t === 'frappe')) { mult += 1; bonusMult.push('Tireur +1'); }
-  let plus = 5 * (niv - 1);
+  let plus = 0;
   if (S.forme && S.tf <= 1 && valides.length) { plus += S.forme; bonusMult.push(`Forme +${S.forme}`); }
-  if (niv > 1) bonusMult.push(`Fiche niv. ${niv} +${fmt(0.5 * (niv - 1))}`);
-  // jeu collectif : les trois lignes dans la même action
-  const lignes = new Set(valides.map(c => C.effectif[c.ji] && C.effectif[c.ji].l));
-  if (valides.length >= 3 && lignes.has('DEF') && lignes.has('MIL') && lignes.has('ATT')) { mult += 1; bonusMult.push('Collectif +1'); }
-  // couleurs : 3 ou 4 cartes du même joueur-couleur
-  const parCouleur = {}; valides.forEach(c => { const k = couleurCarte(c); parCouleur[k] = (parCouleur[k] || 0) + 1; });
-  const kMax = Object.entries(parCouleur).sort((a, b) => b[1] - a[1])[0];
-  let couleur = null;
-  if (kMax && kMax[1] >= 4) { mult += 2; couleur = { k: kMax[0], n: 4 }; bonusMult.push(`Carton plein ${COULEURS[kMax[0]].nom.toLowerCase()} +2`); }
-  else if (kMax && kMax[1] >= 3) { mult += 1; couleur = { k: kMax[0], n: 3 }; bonusMult.push(`Trio ${COULEURS[kMax[0]].nom.toLowerCase()} +1`); }
+  // v80 : plus de jeu collectif (lignes D-M-A) ni de couleurs (Trio, Carton plein)
+  const couleur = null;
   const consignes = cartes.filter(c => estConsigne(c.t));
   if (consignes.some(c => c.t === 'grinta') && valides.length && S.score.p <= S.score.ia) { mult += 1; bonusMult.push('Grinta +1'); }
-  if (aStar('tacticien') && valides.length) { mult += 1; bonusMult.push('Tacticien +1'); }
-  if (aStar('arc') && Object.keys(parCouleur).length >= 4) { mult += 2; bonusMult.push('Arc-en-ciel +2'); }
-  if (aStar('finisseur') && valides.length && S.tf === NB_TF - 1) { mult += 2; bonusMult.push('Finisseur +2'); }
-  if (att && aStar('meneur')) { const np = n.passe || 0; if (np) { mult += 0.5 * np; bonusMult.push(`Meneur +${fmt(0.5 * np)}`); } }
-  if (aStar('capitaine') && S.score.p < S.score.ia) { mult *= 2; bonusMult.push('Capitaine ×2'); }
   if (consignes.some(c => c.t === 'genie') && pts.length) { const best = pts.reduce((a, b) => (b.v > a.v ? b : a)); best.v *= 2; best.notes.push('génie ×2'); }
   let somme = pts.reduce((s, p) => s + p.v, 0) + (valides.length ? plus : 0);
   let total = valides.length ? Math.round(somme * mult) : 0;
-  if (aStar('supporters') && S.dom && valides.length) { total = Math.round(total * 1.1); bonusMult.push('Supporters +10 %'); }
   if (S.actif && S.actif.mult !== 1 && valides.length) { total = Math.round(total * S.actif.mult); bonusMult.push(`Contre-pied ×${fmt(S.actif.mult)}`); }
   if (att && S.type === 'corner' && S.cornerCouvert && valides.length) { total = Math.round(total * 0.75); bonusMult.push('Zone attendue −25 %'); }
   const futur = consignes.map(c => c.t).filter(t => ['contrepied', 'pressing', 'appel', 'relance'].includes(t));
@@ -268,12 +281,6 @@ function possibilites() {
       if (ok && comboRealise(k, compteTypes(sel), sel.length) && sel.length <= max) out.push({ type: 'combo', id: k.id, lib: `${k.nom} ×${fmt(multEffectif(k))}`, sel });
     });
   }
-  // couleurs : Trio ou Carton plein
-  const parK = {}; utiles.forEach(c => { const k = couleurCarte(c); (parK[k] = parK[k] || []).push(c); });
-  Object.entries(parK).forEach(([k, l]) => {
-    if (l.length >= 4 && max >= 4) out.push({ type: 'couleur', k, lib: `Carton plein ${COULEURS[k].nom.toLowerCase()} +2`, sel: l.slice(0, 4) });
-    else if (l.length >= 3) out.push({ type: 'couleur', k, lib: `Trio ${COULEURS[k].nom.toLowerCase()} +1`, sel: completer(l.slice(0, 3)).slice(0, max) });
-  });
   out.forEach(o => (o.total = calcul(o.sel).total));
   S.feinteActive = false;
   return out.sort((a, b) => b.total - a.total).slice(0, 4);
@@ -313,12 +320,6 @@ function indice() {
       return `Encore ${m.join(' et ')} : ${o.k.nom} ×${fmt(multEffectif(o.k))}`;
     }
   }
-  // jeu collectif : il manque une ligne (D, M ou A en bas de la carte)
-  const lignes = new Set(r.valides.map(c => C.effectif[c.ji] && C.effectif[c.ji].l)), manqueL = ['DEF', 'MIL', 'ATT'].filter(l => !lignes.has(l));
-  if (att && manqueL.length === 1 && r.valides.length >= 2 && nbActions(sel) < max && main.some(c => C.effectif[c.ji] && C.effectif[c.ji].l === manqueL[0] && TYPES[c.t].att)) return `Une carte jouée par ${{ DEF: 'un défenseur (D)', MIL: 'un milieu (M)', ATT: 'un attaquant (A)' }[manqueL[0]]} : Collectif +1`;
-  const parK = {}; sel.forEach(c => { const k = couleurCarte(c); parK[k] = (parK[k] || 0) + 1; });
-  const [k, n] = Object.entries(parK).sort((a, b) => b[1] - a[1])[0];
-  if (n >= 2 && n < 4 && nbActions(sel) < max && main.some(c => couleurCarte(c) === k)) return `Encore une carte ${COULEURS[k].nom} pour ${n === 2 ? 'un Trio' : 'un Carton plein'}`;
   return '';
 }
 function valeurCoup(r) {

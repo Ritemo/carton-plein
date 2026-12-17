@@ -29,13 +29,13 @@ function lancerTuto(n) {
     S.main = main; S.pioche = melanger(tout); S.defausse = [];
   }
   S.tf = 0; preparerTF();
-  modal(`${img(n === 1 ? 'ballon' : 'gemme', 'grande-ic')}<h1 class="lil">Entraînement ${n} sur 2</h1><p>${n === 1 ? 'Les bases : jouer des cartes, faire des combos, marquer et défendre.' : 'Les couleurs, les consignes et les cartes de l’adversaire.'}</p><div class="btns"><button class="btn gros" id="mGo">Coup d'envoi</button></div>`, () => ($('#mGo').onclick = () => { Son.init(); Son.sifflet(false); fermerModal(); afficherMatch(); }));
+  modal(`${img(n === 1 ? 'ballon' : 'gemme', 'grande-ic')}<h1 class="lil">Entraînement ${n} sur 2</h1><p>${n === 1 ? 'Les bases : jouer des cartes, faire des combos, marquer et défendre.' : 'Les pastilles du moment, la pioche et les cartes de l’adversaire.'}</p><div class="btns"><button class="btn gros" id="mGo">Coup d'envoi</button></div>`, () => ($('#mGo').onclick = () => { Son.init(); Son.sifflet(false); fermerModal(); afficherMatch(); }));
 }
 function finTuto() {
   const n = S.tuto, gp = S.score.p, gc = S.score.ia;
   S = null;
   vue(`<div class="scene">${img(n === 1 ? 'fete' : 'trophee', 'scene-ic grosse')}<div class="fm-titre lil v">${n === 1 ? 'Bien joué !' : 'Tu es prêt !'}</div>
-    ${bulle('dede', n === 1 ? `${gp} - ${gc}. Tu as compris l'essentiel. Deuxième séance : les couleurs, les consignes, et un adversaire qui joue ses propres cartes.` : `${gp} - ${gc}. Le président t'attend. Choisis ton pays et ton club : tout commence en 3e division.`)}
+    ${bulle('dede', n === 1 ? `${gp} - ${gc}. Tu as compris l'essentiel. Deuxième séance : les pastilles du moment, la pioche, et un adversaire qui joue ses propres cartes.` : `${gp} - ${gc}. Le président t'attend. Choisis ton pays et ton club : tout commence en 3e division.`)}
     <button class="btn gros" id="bTutoSuite">${n === 1 ? 'Entraînement 2' : C_AVANT_TUTO ? 'Retour au vestiaire' : 'Commencer ma carrière'}</button></div>`, 'plein scene-fond');
   $('#bTutoSuite').onclick = () => {
     Son.clic();
@@ -55,12 +55,11 @@ function bulleTuto() {
     else if (ph === 'choix' && !att) une('def', 'En défense, l’adversaire annonce son attaque. Atteins son chiffre avec tes cartes de défense : Tacle, Marquage, Interception, Gardien.');
     else if (ph === 'occasion') une('occ', 'Presque ! Vise une zone du but, puis appuie quand le curseur est dans le <b>vert</b>.');
     else if (ph === 'tirAdverse' || ph === 'penalty') une('plonge', 'Le tireur a une habitude, indiquée sous le but. Choisis ton côté, puis plonge quand le curseur est dans le <b>vert</b>.');
-    else if (['but', 'rate', 'stoppe', 'butAdverse', 'tirRes'].includes(ph)) une('suite', '6 temps forts par match : 3 attaques, 3 défenses. Après chaque temps fort, tu pioches 3 cartes ; ta main se remplit à la mi-temps.');
+    else if (['but', 'rate', 'stoppe', 'butAdverse', 'tirRes'].includes(ph)) une('suite', '6 temps forts par match : 3 attaques, 3 défenses. Après chaque temps fort, tu pioches ; ta main se remplit à la mi-temps.');
   } else {
-    if (ph === 'choix' && S.adv && S.adv.length) une('adv', 'L’adversaire joue des <b>cartes</b>, affichées sous son cadre. Contourne-les, ou joue ta <b>Feinte</b> (violette) pour les annuler.');
-    else if (ph === 'choix' && att && (!vus.coul || vus.coul === S.tf + ph)) une('coul', 'Regarde les <b>couleurs</b> : 3 cartes de la même couleur = Trio (+1 au combo), 4 = Carton plein (+2). La couleur vient du <b>joueur</b>, pas du type de carte : une Frappe peut être rouge ou bleue.');
-    else if (ph === 'choix' && att) une('coll', 'Chaque joueur a une ligne, en bas de sa carte : <b>D</b> défense, <b>M</b> milieu, <b>A</b> attaque. Les trois lignes dans la même action = <b>Collectif</b> (+1 au combo).');
-    else if (ph === 'choix' && S.main.some(c => estConsigne(c.t))) une('cons', 'Les cartes violettes sont des <b>Consignes</b> : 0 point, mais un effet tout de suite ou au temps fort suivant. Tu peux en ajouter <b>une</b> à tes cartes, elle ne prend pas de place.');
+    if (ph === 'choix' && S.adv && S.adv.length) une('adv', 'L’adversaire joue des <b>cartes</b>, affichées sous son cadre. Choisis des cartes qu’elles ne gênent pas.');
+    else if (ph === 'choix' && att && (!vus.coul || vus.coul === S.tf + ph)) une('coul', 'Les <b>pastilles</b> au-dessus de l’action (contre-attaque, score, météo...) changent la valeur de certaines cartes. Le chiffre de chaque carte en tient déjà compte.');
+    else if (ph === 'choix' && att) une('coll', 'Une carte vaut la <b>note de son joueur</b>, plus sa rareté. Appuie longtemps sur une carte pour voir le détail.');
   }
   return msgs.length ? `<div class="bulle-tuto">${img('dede', 'mini-ic')}<span>${msgs[0]}</span></div>` : '';
 }

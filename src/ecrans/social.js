@@ -22,7 +22,7 @@ async function chargerSocial(force) {
   return SOCIAL;
 }
 function majPastilleAmis() {
-  const b = document.querySelector('.onglet[data-o="amis"]'); if (!b) return;
+  const b = document.querySelector('.onglet[data-o="amis"]') || document.querySelector('#bMenu'); if (!b) return;
   const p = profil(), n = nonLus() + invitations().length + coopsVisibles(SOCIAL && SOCIAL.coops).filter(c => c.relais && c.relais.par !== p.code).length, i = b.querySelector('.pastille-notif');
   if (n && !i) b.insertAdjacentHTML('beforeend', '<i class="pastille-notif"></i>'); else if (!n && i) i.remove();
 }

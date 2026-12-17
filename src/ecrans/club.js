@@ -8,7 +8,7 @@ const on = (id, f) => { const b = document.getElementById(id); if (b) b.onclick 
 const REDUIT = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const ICT = { passe: 'passe', course: 'course', dribble: 'dribble', centre: 'centre', frappe: 'frappe', tete: 'tete', tacle: 'tacle', marquage: 'marquage', interception: 'interception', gardien: 'gardien', contrepied: 'epees', pressing: 'biceps', appel: 'fusee', relance: 'eclair', genie: 'ampoule', grinta: 'etincelles', feinte: 'magicien' };
-const pastilleK = k => k ? `<i class="pk" style="--k:${COULEURS[k].hex}" title="${COULEURS[k].nom}"></i>` : '';
+const pastilleK = () => ''; // v80 : plus de couleurs de joueurs
 const cote = c => ({ G: 'à gauche', C: 'au centre', D: 'à droite' }[c]);
 let ONGLET = 'vestiaire';
 
@@ -91,17 +91,20 @@ function ficheJoueur(i) {
     document.querySelectorAll('.fj-cartes .carte').forEach(b => (b.onclick = () => ficheCarte(+b.dataset.id)));
   });
 }
+// v80 : la couleur d'une carte ne compte plus pour le jeu ; elle montre seulement la ligne du joueur
+const couleurLigne = j => (!j ? 'bleu' : j.p === 'Gardien' ? 'jaune' : j.l === 'ATT' ? 'rouge' : j.l === 'MIL' ? 'vert' : 'bleu');
 function carteHTML(c, opts) {
   opts = opts || {};
   const T = TYPES[c.t], j = C.effectif[c.ji], v = c.val != null ? c.val : valeurCarte(c);
-  const pips = TYPES[c.t].consigne ? '' : '<span class="pips">' + Array.from({ length: RARETES[c.r].max }, (_, i) => `<i class="${i < c.niv ? 'on' : ''}"></i>`).join('') + '</span>';
+  // v80 : plus de niveaux de carte (les pastilles de niveau disparaissent) ; la couleur du cadre dit la ligne du joueur
+  const pips = '';
   const cons = !!T.consigne;
   const sp = cons ? `<span class="sp effet">${T.txt}</span>` : c.sp ? `<span class="sp">${SPECIAUX[c.t].nom}</span>` : '';
-  const tag = opts.tag || 'button', k = j && j.k ? COULEURS[j.k].hex : '#8a7fb0';
+  const kl = couleurLigne(j), tag = opts.tag || 'button', k = COULEURS[kl].hex;
   const st = `--k:${k};` + (opts.style || '');
   const et = opts.disc && !cons && typeof etatJoueur === 'function' ? etatJoueur(c.ji) : '';
   const badge = et ? `<span class="etat-j ${et}" title="${{ jaune: 'Déjà averti : un tacle raté = rouge', averti: 'À l’œil de l’arbitre', souffle: 'Essoufflé : risque de blessure s’il rejoue' }[et]}"></span>` : '';
-  return `<${tag} class="carte t-${c.t} r-${c.r} ${cons ? 'consigne' : `k-${(j && j.k) || 'bleu'}`} ${opts.cls || ''}" data-id="${c.id}" style="${st}">${badge}${opts.dos ? DOS_CARTE : ''}${!cons && j && (opts.portrait || /grande/.test(opts.cls || '')) ? `<span class="port">${portraitSVG(j, 24)}</span>` : ''}<span class="art">${img(ICT[c.t])}</span><span class="haut lil ${T.nom.length > 10 ? 'long' : ''}">${T.nom}</span>${sp}${cons ? '' : `<span class="piece lil ${opts.final != null ? (opts.final > v ? 'up' : opts.final < v ? 'down' : '') : ''}">${opts.final != null ? opts.final : v}</span>`}${opts.plus ? `<span class="plus lil">${opts.plus}</span>` : ''}<span class="nom">${j && !cons ? `<i class="lg lg-${j.l}" title="${NOM_LIGNE[j.l]}">${j.l[0]}</i>` : ''}${j ? j.nom.replace(/^[A-ZÉÈÀ]\.\s*/, '') : ''}</span>${pips}</${tag}>`;
+  return `<${tag} class="carte t-${c.t} r-${c.r} ${cons ? 'consigne' : `k-${kl}`} ${opts.cls || ''}" data-id="${c.id}" style="${st}">${badge}${opts.dos ? DOS_CARTE : ''}${!cons && j && (opts.portrait || /grande/.test(opts.cls || '')) ? `<span class="port">${portraitSVG(j, 24)}</span>` : ''}<span class="art">${img(ICT[c.t])}</span><span class="haut lil ${T.nom.length > 10 ? 'long' : ''}">${T.nom}</span>${sp}${cons ? '' : `<span class="piece lil ${opts.final != null ? (opts.final > v ? 'up' : opts.final < v ? 'down' : '') : ''}">${opts.final != null ? opts.final : v}</span>`}${opts.plus ? `<span class="plus lil">${opts.plus}</span>` : ''}<span class="nom">${j && !cons ? `<i class="lg lg-${j.l}" title="${NOM_LIGNE[j.l]}">${j.l[0]}</i>` : ''}${j ? j.nom.replace(/^[A-ZÉÈÀ]\.\s*/, '') : ''}</span>${pips}</${tag}>`;
 }
 function bulle(qui, txt) { return `<div class="bulle">${img(qui === 'president' ? 'president' : 'dede', 'portrait')}<div><b class="lil">${qui === 'president' ? 'Le président' : 'Dédé, l’intendant'}</b><p>${txt}</p></div></div>`; }
 // Célébrations : but (le buteur fait la roue) et arrêt (gants + ballon dévié)
@@ -263,6 +266,7 @@ function ecranReglages() {
   modal(`<h1 class="lil">Réglages</h1>
     <h2 class="lil">Niveau</h2><div class="rgl">${opt('difficulte', 'facile', 'Facile', 'Adversaires plus faibles, mur affiché au point près. Idéal pour débuter.')}${opt('difficulte', 'normal', 'Normal', 'Le vrai défi : mur annoncé en fourchette, adversaires plus coriaces.')}</div>
     <h2 class="lil">Indices</h2><div class="rgl">${opt('indices', true, 'Avec indices', 'Une piste sous l’Attaquer : combinaison à une carte près.')}${opt('indices', false, 'Sans indice', 'À toi de tout voir.')}</div>
+    <h2 class="lil">Actions animées</h2><div class="rgl">${opt('animCourte', true, 'Le geste décisif', 'On file jusqu’au dernier geste, environ 3 secondes. Le film complet reste à « Revoir l’action ».')}${opt('animCourte', false, 'Le film complet', 'Toute l’action, passe après passe.')}</div>
     <h2 class="lil">Fluidité</h2><div class="rgl"><button class="choix-rgl ${Fps.actif() ? 'on' : ''}" id="rFps"><b>Compteur d’images par seconde</b><small>Affiche la fluidité réelle en haut à gauche (60 = parfait). Pratique pour vérifier les animations sur ce téléphone.</small></button></div>
     <p class="petit">${COOP ? 'En coop, le niveau est celui du club : il change aussi pour ton coéquipier. ' : ''}Les indices sont propres à ce téléphone. Le défi de la semaine et le direct se jouent toujours au niveau Normal.</p>
     <div class="btns"><button class="btn" id="rOk">OK</button></div>`, () => {
@@ -271,18 +275,34 @@ function ecranReglages() {
     $('#rFps').onclick = () => { Son.clic(); Fps.basculer(); ecranReglages(); };
   });
 }
+// v80 : les annonces de nouveautés quittent le fil de Dédé et vont dans ce carnet
+const QUOI_DE_NEUF = [
+  ['v80', 'La grande refonte', 'Une carte vaut la note de son joueur, plus sa rareté : plus de niveaux de carte, de fiches tactiques, de consignes, de couleurs ni de stars (tes stars sont devenues des traits de joueurs, ou des pièces). Ton paquet de match fait 32 cartes, toujours équilibré, refait avant chaque match. L’action file jusqu’au geste décisif (« Revoir l’action » pour le film complet). À la pioche, tu choisis la carte que tu laisses, et Dédé devine leur prochaine attaque. Quatre onglets : Jouer, Équipe, Club, Compétitions ; les amis sont dans ce menu.'],
+  ['v79', 'Tirs et conseils', 'Occasions moins automatiques (poteaux, réflexes), meilleurs arrêts de ton gardien. Dédé propose une séance après chaque match.'],
+  ['v78', 'Coupe du monde et Euro', 'Les saisons de tournoi, une grande tuile au vestiaire t’appelle.'],
+  ['v77', 'Entraînement et presse', 'Onze ateliers dont Jeu de tête, Tacle glissé, Fractionné et Toro ; niveaux d’atelier ; un joueur suivi de près. La salle de presse et la une du journal.'],
+  ['v76', 'Le film de présentation', 'Une minute et demie pour tout comprendre, à revoir dans ce menu.'],
+  ['v75', 'Moments, traits, corners', 'Les cartes valent plus ou moins selon le moment du match ; certains joueurs ont un trait ; sur corner, tu choisis la zone ; sur coup franc, tu lis le mur.'],
+  ['v74', 'Carrière avec héritage', 'Recommence ailleurs avec un adjoint, ton album et ton Panthéon.'],
+  ['v69', 'Les gestes de tir', 'Placé, puissant ou piqué : lis la fiche du gardien avant de frapper.'],
+  ['v60', 'L’Europe et les sélections', 'Phase de groupes en Coupe d’Europe ; une saison sur deux, Coupe du monde ou Euro avec ta sélection.']
+];
+function quoiDeNeuf() {
+  Son.clic();
+  modal(`<h1 class="lil">Quoi de neuf ?</h1><div class="qdn">${QUOI_DE_NEUF.map(([v, t, d], i) => `<div class="qdn-l ${i === 0 ? 'neuf' : ''}"><span class="qdn-v lil">${v}</span><div><b>${t}</b><p>${d}</p></div></div>`).join('')}</div><div class="btns"><button class="btn" id="qOk">OK</button></div>`, () => ($('#qOk').onclick = fermerModal));
+}
 function regles() {
   modal(`<h1 class="lil">Comment jouer</h1>
     <div class="regles">
       <div>${img('passe')}<span>Un match, c'est <b>6 temps forts</b> : 3 attaques et 3 défenses.</span></div>
-      <div>${img('gemme')}<span><b>Couleurs</b> : chaque joueur a une couleur (bandeau en bas de la carte). 3 cartes de la même couleur : <b>Trio</b>, +1 au combo. 4 : <b>Carton plein</b>, +2.</span></div>
-      <div>${img('epees')}<span><b>Consignes</b> : 0 point, jouables en attaque comme en défense. Une par temps fort, <b>en plus</b> de tes cartes : elle ne prend pas de place. Elles agissent tout de suite ou préparent le temps fort suivant (Contre-pied ×1,5, Pressing haut −20 % à l'adversaire...).</span></div>
+      <div>${img('maillot')}<span>Chaque <b>carte</b> vaut la note de son joueur, plus sa rareté. Fais progresser tes joueurs : matchs, entraînement, séances particulières.</span></div>
+      <div>${img('epees')}<span>Ton <b>paquet de match</b> : 32 cartes, toujours équilibré, refait avant chaque match avec tes meilleures cartes.</span></div>
       <div>${img('etoile')}<span>Joue <b>jusqu'à 4 cartes</b>. Leurs points s'additionnent, la <b>combinaison</b> les multiplie.</span></div>
       <div>${img('mur')}<span>En attaque, dépasse le <b>mur</b>. En défense, atteins la force de <b>leur attaque</b>. Au niveau Normal, ils sont annoncés en <b>fourchette</b> : la vraie valeur se révèle après ton choix.</span></div>
-      <div>${img('sablier')}<span>Après chaque temps fort, tu ne pioches que <b>3 cartes</b> (main pleine à la mi-temps). Tout donner maintenant, ou garder des cartes pour la suite ?</span></div>
+      <div>${img('sablier')}<span>Après chaque temps fort, <b>pioche</b> : on te montre une carte de plus que la place, tu laisses celle que tu veux. Dédé te dit comment ils devraient attaquer ensuite.</span></div>
       <div>${img('filet')}<span>Presque (70 %) : un <b>tir</b> où l'on choisit son côté.</span></div>
       <div>${img('tactique')}<span>Coups francs, corners, contres éclair et penalties pimentent les matchs.</span></div>
-      <div>${img('gemme')}<span>Entre les matchs : récompenses, boutique, améliorations, dilemmes de vestiaire.</span></div>
+      <div>${img('ampoule')}<span>Les <b>pastilles</b> au-dessus de l’action (contre-attaque, score, météo, pelouse...) changent la valeur de tes cartes. Certains joueurs ont un <b>trait</b>.</span></div>
       <div>${img('trophee')}<span>Coupe nationale chaque saison, coupes d'Europe pour le top 4 de 1re division. En coupe, un nul se joue aux tirs au but.</span></div>
       <div>${img('poignee')}<span>Mercato en début et en milieu de saison : recrute des joueurs (et leurs cartes) ou vends les tiens. En fin de saison, d'autres clubs peuvent te proposer un poste.</span></div>
       <div>${img('pousse')}<span>Le centre de formation fait grandir des jeunes : lance-les en pro avec leurs cartes, ou vends-les.</span></div>
@@ -298,13 +318,15 @@ function hub(onglet) {
   verifierSucces();
   barreHaut();
   const cl = clubPar(C.club);
-  $('#bMenu').onclick = () => { Son.clic(); modal(`<h1 class="lil">Menu</h1><div class="btns col"><button class="btn sec" id="mReg">Comment jouer</button><button class="btn sec" id="mFilm">Revoir la présentation</button><button class="btn sec" id="mSon">${Son.on ? 'Couper le son' : 'Activer le son'}</button><button class="btn sec" id="mMus">${Musique.active() ? 'Couper la musique des menus' : 'Activer la musique des menus'}</button><button class="btn sec" id="mRgl">Réglages</button><button class="btn sec" id="mSauv">Sauvegarde</button><button class="btn sec" id="mTut">Refaire l'entraînement</button><button class="btn sec" id="mAcc">Écran d'accueil</button>${COOP ? '<button class="btn sec" id="mSolo">Revenir à ma carrière solo</button>' : SCEN ? '' : '<button class="btn sec" id="mCoop">Carrière coop</button>' + (C.saison >= 3 ? '<button class="btn sec" id="mHer">Nouvelle carrière avec héritage</button>' : '') + '<button class="btn sec" id="mNew">Recommencer ma carrière</button>'}<button class="btn" id="mFer">Fermer</button></div>`, () => { $('#mReg').onclick = regles; $('#mFilm').onclick = () => { fermerModal(); filmPresentation(); }; $('#mSon').onclick = () => { Son.on = !Son.on; if (!Son.on) Musique.stop(true); fermerModal(); }; $('#mMus').onclick = () => { const oui = !Musique.active(); Musique.regler(oui); fermerModal(); if (oui) { Son.init(); Musique.finA = 0; Musique.entrer(); } }; $('#mAcc').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; accueil(); }; $('#mFer').onclick = fermerModal; $('#mTut').onclick = () => { fermerModal(); lancerTuto(1); }; $('#mSauv').onclick = ecranSauvegarde; $('#mRgl').onclick = ecranReglages; on('mSolo', () => { fermerModal(); quitterCoop(); C ? hub('vestiaire') : accueil(); }); on('mCoop', () => { fermerModal(); ecranCoop(); }); on('mHer', () => { fermerModal(); proposerHeritage(); }); if ($('#mNew')) $('#mNew').onclick = () => modal(`<h1 class="lil">Recommencer ?</h1><p>Ta carrière avec ${clubPar(C.club).nom} sera effacée, sur ce téléphone et dans la sauvegarde automatique. Tes amis et ton code restent.</p><div class="btns"><button class="btn" id="mOui">Recommencer</button><button class="btn sec" id="mNon">Annuler</button></div>`, () => { $('#mOui').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; demarrerNouvelle(); }; $('#mNon').onclick = fermerModal; }); }); };
+  $('#bMenu').onclick = () => { Son.clic(); modal(`<h1 class="lil">Menu</h1><div class="btns col"><button class="btn sec" id="mAmis">Amis et matchs en direct</button><button class="btn sec" id="mNeuf">Quoi de neuf ?</button><button class="btn sec" id="mReg">Comment jouer</button><button class="btn sec" id="mFilm">Revoir la présentation</button><button class="btn sec" id="mSon">${Son.on ? 'Couper le son' : 'Activer le son'}</button><button class="btn sec" id="mMus">${Musique.active() ? 'Couper la musique des menus' : 'Activer la musique des menus'}</button><button class="btn sec" id="mRgl">Réglages</button><button class="btn sec" id="mSauv">Sauvegarde</button><button class="btn sec" id="mTut">Refaire l'entraînement</button><button class="btn sec" id="mAcc">Écran d'accueil</button>${COOP ? '<button class="btn sec" id="mSolo">Revenir à ma carrière solo</button>' : SCEN ? '' : '<button class="btn sec" id="mCoop">Carrière coop</button>' + (C.saison >= 3 ? '<button class="btn sec" id="mHer">Nouvelle carrière avec héritage</button>' : '') + '<button class="btn sec" id="mNew">Recommencer ma carrière</button>'}<button class="btn" id="mFer">Fermer</button></div>`, () => { $('#mAmis').onclick = () => { fermerModal(); hub('amis'); }; $('#mNeuf').onclick = quoiDeNeuf; $('#mReg').onclick = regles; $('#mFilm').onclick = () => { fermerModal(); filmPresentation(); }; $('#mSon').onclick = () => { Son.on = !Son.on; if (!Son.on) Musique.stop(true); fermerModal(); }; $('#mMus').onclick = () => { const oui = !Musique.active(); Musique.regler(oui); fermerModal(); if (oui) { Son.init(); Musique.finA = 0; Musique.entrer(); } }; $('#mAcc').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; accueil(); }; $('#mFer').onclick = fermerModal; $('#mTut').onclick = () => { fermerModal(); lancerTuto(1); }; $('#mSauv').onclick = ecranSauvegarde; $('#mRgl').onclick = ecranReglages; on('mSolo', () => { fermerModal(); quitterCoop(); C ? hub('vestiaire') : accueil(); }); on('mCoop', () => { fermerModal(); ecranCoop(); }); on('mHer', () => { fermerModal(); proposerHeritage(); }); if ($('#mNew')) $('#mNew').onclick = () => modal(`<h1 class="lil">Recommencer ?</h1><p>Ta carrière avec ${clubPar(C.club).nom} sera effacée, sur ce téléphone et dans la sauvegarde automatique. Tes amis et ton code restent.</p><div class="btns"><button class="btn" id="mOui">Recommencer</button><button class="btn sec" id="mNon">Annuler</button></div>`, () => { $('#mOui').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; demarrerNouvelle(); }; $('#mNon').onclick = fermerModal; }); }); };
   if (ONGLET === 'classement' || ONGLET === 'journal') ONGLET = 'competitions';
   const pret = C.formation.jeunes.some(j => j.prog >= 100);
-  const tabs = [['vestiaire', 'stade', 'Vestiaire'], ['effectif', 'maillot', 'Effectif'], ['formation', 'chantier', 'Club'], ['boutique', 'boutique', 'Boutique'], ['competitions', 'classement', 'Compét.'], ['amis', 'poignee', 'Amis']];
-  $('#nav').innerHTML = tabs.map(([id, ic, nom]) => `<button class="onglet ${id === ONGLET ? 'on' : ''}" data-o="${id}">${img(ic)}<span>${nom}</span>${id === 'formation' && pret ? '<i class="pastille-notif"></i>' : ''}</button>`).join('');
+  // v80 : quatre onglets. La boutique est dans Club, les jeunes dans Équipe, les amis dans le menu
+  if (ONGLET === 'boutique') { ONGLET = 'formation'; SEG_CLUB = 'boutique'; }
+  const tabs = [['vestiaire', 'stade', 'Jouer'], ['effectif', 'maillot', 'Équipe'], ['formation', 'boutique', 'Club'], ['competitions', 'classement', 'Compét.']];
+  $('#nav').innerHTML = tabs.map(([id, ic, nom]) => `<button class="onglet ${id === ONGLET ? 'on' : ''}" data-o="${id}">${img(ic)}<span>${nom}</span>${id === 'effectif' && pret ? '<i class="pastille-notif"></i>' : ''}</button>`).join('');
   // l'onglet actif est souligné par une pastille qui glisse depuis l'onglet précédent
-  const iNew = tabs.findIndex(t => t[0] === ONGLET), iOld = NAV_PREC == null ? iNew : NAV_PREC;
+  const iNew = Math.max(0, tabs.findIndex(t => t[0] === ONGLET)), iOld = NAV_PREC == null ? iNew : NAV_PREC;
   $('#nav').insertAdjacentHTML('afterbegin', `<i class="nav-pill" style="width:${100 / tabs.length}%;transform:translateX(${iOld * 100}%)"></i>`);
   if (iOld !== iNew) requestAnimationFrame(() => requestAnimationFrame(() => { const p = $('#nav .nav-pill'); if (p) p.style.transform = `translateX(${iNew * 100}%)`; }));
   NAV_PREC = iNew;
@@ -339,23 +361,14 @@ function vestiaire() {
     : selNeuve() ? `${TOURNOIS[etatSelection().k].nom} cette saison ! ${surnomSel().charAt(0).toUpperCase() + surnomSel().slice(1)} t’appellent : c’est toi le sélectionneur. Touche la grande tuile du tournoi, juste au-dessus, pour le jouer quand tu veux.`
         : derby ? `Le derby contre ${opp.nom}. Toute la ville ne parle que de ça. Ne me fais pas honte.`
     : C.journee === 0 ? (C.saison > 1 && C.formation.jeunes.length ? `Nouvelle saison. Passe voir le centre de formation, des gamins viennent d'arriver.` : `Premier match de la saison. Lis bien le style de l'adversaire avant de jouer.`)
-      : C.nouveautesV77 ? `Du nouveau au centre d’entraînement : quatre ateliers de plus (Jeu de tête, Tacle glissé, Fractionné, Toro), des niveaux qui montent quand tu décroches l’or, et tu peux suivre un joueur de près pour le faire progresser trois fois plus vite. Et la presse a enfin une vraie salle, avec micros et flashs.`
-      : C.nouveautesV75 ? `Gros changements sur le terrain ! Tes cartes valent plus ou moins selon le moment : contre-attaque, score, gabarit d’en face. Regarde les pastilles au-dessus de l’action. Certains joueurs ont un trait (Renard, Flèche, Patron...) : va voir leurs fiches. Cinq nouvelles combinaisons, et sur corner, c’est toi qui choisis la zone. Sur coup franc, lis le mur !`
-      : C.nouveautesV69 ? 'Nouveau sur les occasions : avant de viser, lis la fiche de leur gardien et choisis ton geste, Placé, Puissant ou Piqué. Et ton tireur compte : sa note, la fatigue, la pression.'
-      : C.nouveautesV60 ? `Grosses nouvelles ! En Europe, on joue maintenant une phase de groupes avant les quarts. Une saison sur deux, tu diriges aussi ta sélection nationale en Coupe du monde ou à l’Euro${C.saison % 2 === 0 ? ' : c’est cette saison, regarde la tuile du tournoi !' : '.'} Et ${derbyNaturel() ? `le vrai derby, c'est contre ${clubPar(C.rival).nom}` : 'les derbies sont désormais les vrais'}.`
-      : C.nouveautesV18 ? `Grosse nouveauté en défense : comme en attaque, chaque combinaison demande ses cartes. Muraille (Gardien + 3), Verrou (Marquage + Tacle + Interception), Récupération, Marquage serré, Sortie du gardien. Bloc n'est plus qu'un repli et n'a plus de fiche${C.nouveautesV18 > 1 ? ` : on t'a remboursé ${C.nouveautesV18} pièces` : ''}. Les fiches s'arrêtent au niveau 5 et coûtent plus cher à chaque niveau.`
-      : C.nouveautesV17 ? `Bonne nouvelle pour les consignes : tu peux en ajouter une à ton action, en plus de tes cartes. Plus besoin de sacrifier un temps fort pour préparer le suivant.`
-      : C.nouveautesV16 ? `Du nouveau, et ça va piquer. Après chaque temps fort, on ne pioche plus que 3 cartes : réfléchis avant de tout lâcher. Et au niveau Normal, le mur adverse est annoncé en fourchette. Si c'est trop dur, passe en Facile dans le menu, Réglages.`
-      : C.nouveautesV10 ? `Du nouveau au club ! Chaque joueur a une couleur : 3 cartes de la même couleur font un Trio, 4 un Carton plein. Et je t'ai mis deux Consignes dans le paquet : Contre-pied et Pressing haut. Elles ne marquent rien, mais elles préparent le coup d'après.`
+      : C.nouveautesV80 ? `Grand ménage au club ! Plus de consignes, de couleurs ni de stars : une carte vaut maintenant la note de son joueur, plus sa rareté. Je prépare ton paquet de 32 cartes avant chaque match, l’action file jusqu’au geste décisif, et à la pioche, tu choisis quelle carte laisser. Tout est expliqué dans le menu ≡, Quoi de neuf.`
       : C.migre ? `Le championnat a changé : on joue maintenant contre tous les vrais clubs de la division, en matchs aller. Ton paquet, tes stars et tes pièces sont intactes. On repart du début de saison.`
       : C.journee % 3 === 1 && vieuxEffectif() >= 5 ? `Attention, ton effectif vieillit : ${vieuxEffectif()} joueurs ont 30 ans ou plus. Dès 31 ans, ils perdent un peu chaque été, et vers 33-35 ans ils prennent leur retraite. Lance des jeunes du centre de formation, ou recrute un jeune au mercato.`
-      : C.journee % 3 === 2 && equilibrePaquet().manque.length >= 2 ? `Ton paquet est déséquilibré : il te manque des ${equilibrePaquet().manque.slice(0, 2).map(t => TYPES[t].nom + 's').join(' et des ')}. Va voir l’onglet Effectif, Cartes : je t’ai fait le bilan.`
-      : C.pieces >= 120 && !C.boutique.achete.fiche && comboFavori() ? `Tu dors sur ${C.pieces} pièces ! Ton ${comboFavori().nom}, tu le joues tout le temps : passe à la boutique faire améliorer sa fiche tactique.`
       : fenetreMercato() && C.journee > 0 ? `Le mercato d'hiver est ouvert. Si un poste te manque, c'est le moment.`
       : rang <= Math.max(1, quotas(C.div).up) ? `On est ${rang === 1 ? 'premiers' : rang + 'es'}. ${C.div > 1 ? `Les ${quotas(C.div).up} premiers montent : on garde le cap.` : 'Le titre est à portée.'}`
-        : rang > Object.keys(C.classement).length - quotas(C.div).down ? `On est dans le dur. Améliore tes meilleures cartes à la boutique, ça peut tout changer.`
+        : rang > Object.keys(C.classement).length - quotas(C.div).down ? `On est dans le dur. Fais progresser tes joueurs : entraînement, séances particulières à la boutique.`
           : C.formation.jeunes.some(j => j.prog >= 100) ? `Un gamin du centre est prêt. Lance-le en pro ou vends-le, mais décide-toi.`
-            : pick([`Pense à tes changements de cartes : 3 par match, ne les garde pas pour la fin.`, `Une combinaison de niveau supérieur, c'est plus de points à chaque fois. La boutique vend des fiches tactiques.`]);
+            : pick([`Pense à tes changements de cartes : 3 par match, ne les garde pas pour la fin.`, `${STYLES[opp.style].txt}. Garde les bonnes cartes à la pioche.`, `Contre ${opp.nom}, regarde bien les pastilles au-dessus de l’action : elles changent la valeur de tes cartes.`]);
   const entete = ligue ? `${derby ? `${img('derby')} DERBY · ` : ''}${nomDiv(C.div)} · journée ${C.journee + 1} / ${C.calendrier.length} · ${dom ? 'à domicile' : 'à l’extérieur'}`
     : `${img(COUPES[cp.k].ic)} ${m.nom} · ${m.tour}`;
   const sousOpp = ligue ? `${rangDe(opp.id)}e · ${C.classement[opp.id].pts} pts` : opp.pays !== C.pays ? `${drapeau(opp.pays, 16)} ${nomDiv(C.divisions[opp.id] || opp.div, opp.pays)}` : nomDiv(C.divisions[opp.id]);
@@ -384,10 +397,8 @@ function vestiaire() {
     ${objectifsHTML()}
     ${rivalHTML()}
     ${rivalitesHTML()}
-    <h2 class="lil">Tes stars <small>${C.stars.length}/${MAX_STARS}</small></h2>
-    <div class="stars-ligne">${Array.from({ length: MAX_STARS }, (_, i) => { const id = C.stars[i]; if (!id) return `<div class="star-slot vide">${img('etoile')}<small>libre</small></div>`; const s = STARS.find(x => x.id === id); return `<button class="star-slot r-${s.r}" data-s="${id}">${img(IC_STAR[id])}<small>${s.nom.replace(/^(Le |La |Les |L’)/, '')}</small></button>`; }).join('')}</div>
   </div>`);
-  if (C.migre || C.nouveautesV10 || C.nouveautesV16 || C.nouveautesV17 || C.nouveautesV18 || C.nouveautesV60 || C.nouveautesV69 || C.nouveautesV75 || C.nouveautesV77) { C.nouveautesV75 = false; C.nouveautesV77 = false; C.migre = false; C.nouveautesV10 = false; C.nouveautesV16 = false; C.nouveautesV17 = false; C.nouveautesV18 = false; C.nouveautesV60 = false; C.nouveautesV69 = false; sauver(); }
+  if (C.migre || C.nouveautesV80) { C.migre = false; C.nouveautesV80 = false; sauver(); }
   $('#bJouer').onclick = () => { Son.init(); Son.clic(); COOP ? lancerMatchCoop() : lancerMatch(); };
   brancherBandeauCoop(); brancherBandeauScenario();
   if (C.annonce && !C.annonce.vu && document.querySelector('.annonce-riv')) { C.annonce.vu = true; sauver(); }
@@ -400,7 +411,6 @@ function vestiaire() {
   on('bPresse', () => { Son.clic(); conferencePresse(); });
   const bm = $('#bMerc'); if (bm) bm.onclick = () => { Son.clic(); SEG_EFF = 'mercato'; hub('effectif'); };
   document.querySelectorAll('.coupe-ligne:not([data-merc])').forEach(b => (b.onclick = () => { Son.clic(); SEG = b.dataset.cl ? 'ligue' : 'coupes'; hub('competitions'); }));
-  document.querySelectorAll('.star-slot[data-s]').forEach(b => (b.onclick = () => { Son.clic(); ficheStar(b.dataset.s); }));
 }
 function objectifsHTML() {
   if (!C.objectifs || !C.objectifs.length) return '';
@@ -460,7 +470,7 @@ function dilemme(o) {
 
 // ---------- Effectif ----------
 let FILTRE = 'tout';
-let SEG_EFF = 'cartes';
+let SEG_EFF = 'joueurs';
 const vieuxEffectif = () => C.effectif.filter(j => !j.parti && !j.vendu && (j.age || 0) >= 30).length;
 // bilan du paquet : une barre par sorte de carte, rouge s'il en manque, orange s'il y en a trop
 function paquetHTML() {
@@ -474,25 +484,26 @@ function paquetHTML() {
     ${bulle('dede', msg)}</div>`;
 }
 function effectif() {
-  const segs = `<div class="segments">${[['cartes', 'Cartes'], ['joueurs', 'Joueurs'], ['mercato', 'Mercato'], ['album', 'Album']].map(([k, n]) => `<button class="seg ${SEG_EFF === k ? 'on' : ''}" data-ge="${k}">${n}${k === 'mercato' && fenetreMercato() ? ' •' : ''}</button>`).join('')}</div>`;
+  // v80 : l'onglet Équipe regroupe joueurs, paquet de match, jeunes du centre et mercato
+  if (!['joueurs', 'cartes', 'jeunes', 'mercato'].includes(SEG_EFF)) SEG_EFF = 'joueurs';
+  const pret = C.formation.jeunes.some(j => j.prog >= 100);
+  const segs = `<div class="segments">${[['joueurs', 'Joueurs'], ['cartes', 'Paquet'], ['jeunes', 'Jeunes'], ['mercato', 'Mercato']].map(([k, n]) => `<button class="seg ${SEG_EFF === k ? 'on' : ''}" data-ge="${k}">${n}${(k === 'mercato' && fenetreMercato()) || (k === 'jeunes' && pret) ? ' •' : ''}</button>`).join('')}</div>`;
   const brancher = () => document.querySelectorAll('[data-ge]').forEach(b => (b.onclick = () => { Son.clic(); SEG_EFF = b.dataset.ge; effectif(); }));
   if (SEG_EFF === 'joueurs') { joueurs(segs); return brancher(); }
   if (SEG_EFF === 'mercato') { mercato(segs); return brancher(); }
-  if (SEG_EFF === 'album') { vue(`<div class="page">${segs}${albumHTML()}${succesHTML()}</div>`); return brancher(); }
-  const cartes = C.cartes.map(c => ({ ...c, val: valeurCarte(c) }))
-    .filter(c => FILTRE === 'tout' || (FILTRE === 'att' ? TYPES[c.t].att === true : FILTRE === 'cons' ? !!TYPES[c.t].consigne : TYPES[c.t].att === false))
-    .sort((a, b) => ((TYPES[b.t].att === true) - (TYPES[a.t].att === true)) || ((TYPES[a.t].consigne ? 1 : 0) - (TYPES[b.t].consigne ? 1 : 0)) || a.t.localeCompare(b.t) || b.val - a.val);
-  const combos = tousCombos().filter(ficheAmeliorable);
+  if (SEG_EFF === 'jeunes') { centreFormation(segs); return brancher(); }
+  const P = paquetMatch().map(c => ({ ...c, val: valeurCarte(c) })), ids = new Set(P.map(c => c.id));
+  const tri = (a, b) => ((TYPES[b.t].att === true) - (TYPES[a.t].att === true)) || a.t.localeCompare(b.t) || b.val - a.val;
+  const reserve = C.cartes.filter(c => !ids.has(c.id) && !estConsigne(c.t) && C.effectif[c.ji] && !C.effectif[c.ji].parti).map(c => ({ ...c, val: valeurCarte(c) })).sort(tri);
   vue(`<div class="page">${segs}
-    ${paquetHTML()}
-    <div class="filtres">${[['tout', 'Tout'], ['att', 'Attaque'], ['def', 'Défense'], ['cons', 'Consignes']].map(([k, n]) => `<button class="chip ${FILTRE === k ? 'on' : ''}" data-f="${k}">${n}</button>`).join('')}<span class="compte">${C.cartes.length} cartes</span></div>
-    <div class="grille-cartes">${cartes.map(c => carteHTML(c, { portrait: true })).join('')}</div>
-    <h2 class="lil">Tactiques <small>niveau des combinaisons</small></h2>
-    <div class="liste-combos">${combos.map(k => { const n = C.niveaux[k.id] || 1; return `<div class="lcombo"><div class="ics">${k.ics.map(x => img(x)).join('')}</div><div class="lt"><b>${k.nom}</b><small>${k.txt}</small></div><div class="lm"><span class="lil">×${fmt(k.mult + 0.5 * (n - 1))}</span><small>niv. ${n}${n > 1 ? ' · +' + 5 * (n - 1) + ' pts' : ''}</small></div></div>`; }).join('')}</div>
-    <p class="astuce">Jeu collectif : une action avec des joueurs des trois lignes (défense, milieu, attaque) gagne +1 au multiplicateur. La lettre D, M ou A en bas de chaque carte indique la ligne du joueur.</p>
+    ${bulle('dede', `Ton paquet de match : les ${P.length} meilleures cartes, toujours 4 Frappes, 4 Passes et 3 de chaque autre sorte. Je le refais avant chaque match. Une carte vaut la note de son joueur plus sa rareté : touche-en une pour faire progresser le joueur.`)}
+    <h2 class="lil">Paquet de match <small>${P.length} cartes</small></h2>
+    <div class="grille-cartes">${P.sort(tri).map(c => carteHTML(c, { portrait: true })).join('')}</div>
+    ${reserve.length ? `<h2 class="lil">Réserve <small>${reserve.length} carte${reserve.length > 1 ? 's' : ''}, moins fortes</small></h2><div class="grille-cartes reserve">${reserve.map(c => carteHTML(c, { portrait: true })).join('')}</div>` : ''}
+    <h2 class="lil">Combinaisons</h2>
+    <div class="liste-combos">${COMBOS_ATT.concat(COMBOS_DEF).filter(k => !k.repli && k.id !== 'simple').map(k => `<div class="lcombo"><div class="ics">${k.ics.map(x => img(x)).join('')}</div><div class="lt"><b>${k.nom}</b><small>${k.txt}</small></div><div class="lm"><span class="lil">×${fmt(k.mult)}</span></div></div>`).join('')}</div>
   </div>`);
   brancher();
-  document.querySelectorAll('[data-f]').forEach(b => (b.onclick = () => { Son.clic(); FILTRE = b.dataset.f; effectif(); }));
   document.querySelectorAll('.grille-cartes .carte').forEach(b => (b.onclick = () => ficheCarte(+b.dataset.id)));
   document.querySelectorAll('[data-joueur]').forEach(b => (b.onclick = e => { if (e.target.closest('button,.vendre,.j-btns')) return; ficheJoueur(+b.dataset.joueur); }));
 }
@@ -536,108 +547,33 @@ function mercato(segs) {
 function ficheCarte(id) {
   const c = C.cartes.find(x => x.id === id); if (!c) return;
   Son.clic();
-  const R = RARETES[c.r], j = C.effectif[c.ji], max = c.niv >= R.max || !!TYPES[c.t].consigne, cout = R.prix * c.niv;
-  const sp = TYPES[c.t].consigne ? `<p class="sp-txt"><b>Consigne</b> : ${TYPES[c.t].txt}. Jouable en attaque comme en défense, 0 point.</p>` : c.sp ? `<p class="sp-txt"><b>${SPECIAUX[c.t].nom}</b> : ${SPECIAUX[c.t].txt}</p>` : '';
-  modal(`<div class="fiche">${carteHTML(c, { cls: 'grande', tag: 'div' })}<div><p class="rar r-${c.r}">${R.nom} · niveau ${c.niv}/${R.max}</p><p><b>${j.nom}</b> ${pastilleK(j.k)}, ${j.p.toLowerCase()} · ${j.buts} but${j.buts > 1 ? 's' : ''}${j.k ? ` · ${COULEURS[j.k].nom}` : ''}</p>${sp}<p class="petit">Chaque niveau : +2 points.</p></div></div>
-    <div class="btns col"><button class="btn" id="mUp" ${max || C.pieces < cout ? 'disabled' : ''}>${TYPES[c.t].consigne ? 'Une consigne ne s’entraîne pas' : max ? 'Niveau maximum' : `Entraîner : +2 pts (${cout} ${img('piece', 'mini-piece')})`}</button>
-    <button class="btn sec" id="mDel" ${C.cartes.length <= 16 || C.pieces < 20 ? 'disabled' : ''}>Retirer du paquet (20 ${img('piece', 'mini-piece')})</button>
-    <button class="btn sec" id="mFer">Fermer</button></div>
-    <p class="petit centre">Retirer les cartes faibles rend ton paquet plus régulier. Minimum 16 cartes.</p>`, () => {
+  const R = RARETES[c.r], j = C.effectif[c.ji], joue = dansPaquet().has(c.id), prix = 40, max = (j.note || 0) >= NOTE_MAX, peut = !max && C.pieces >= prix && !COOP;
+  const sp = c.sp ? `<p class="sp-txt"><b>${SPECIAUX[c.t].nom}</b> : ${SPECIAUX[c.t].txt}</p>` : '';
+  modal(`<div class="fiche">${carteHTML(c, { cls: 'grande', tag: 'div' })}<div><p class="rar r-${c.r}">${R.nom}${R.bonus ? ` · +${R.bonus}` : ''}</p><p><b>${j.nom}</b>, ${j.p.toLowerCase()} · note +${j.note || 0} · ${j.buts} but${j.buts > 1 ? 's' : ''}</p>${sp}
+    <p class="petit">${joue ? 'Elle est dans ton paquet de match.' : 'En réserve : une carte plus forte du même type joue à sa place.'} Une carte vaut la note de son joueur, plus sa rareté : fais progresser le joueur pour la renforcer.</p></div></div>
+    <div class="btns col"><button class="btn" id="mXp" ${peut ? '' : 'disabled'}>${max ? 'Note maximale atteinte' : `Séance particulière : +20 expérience (${prix} ${img('piece', 'mini-piece')})`}</button><button class="btn sec" id="mFer">Fermer</button></div>`, () => {
     $('#mFer').onclick = fermerModal;
-    $('#mUp').onclick = () => { if (max || C.pieces < cout) return; C.pieces -= cout; c.niv++; Son.piece(); fermerModal(); toast(`${TYPES[c.t].nom} niveau ${c.niv} !`); maj(); };
-    $('#mDel').onclick = () => { if (C.cartes.length <= 16 || C.pieces < 20) return; C.pieces -= 20; C.cartes = C.cartes.filter(x => x.id !== c.id); Son.clic(); fermerModal(); toast('Carte retirée'); maj(); };
+    $('#mXp').onclick = () => { if (!peut) return; C.pieces -= prix; const m = donnerXP(c.ji, 20); Son.piece(); fermerModal(); toast(m ? `${j.nom} passe à +${j.note} !` : `${j.nom} : +20 expérience`); maj(); };
   });
 }
 
-// ---------- Boutique ----------
-// améliorer ses cartes : +2 points par niveau, jusqu'au maximum de la rareté
-const coutEntr = c => RARETES[c.r].prix * c.niv;
-const entrainables = () => C.cartes.filter(c => !TYPES[c.t].consigne && c.niv < RARETES[c.r].max);
-function entrainerCarte(id) {
-  const c = C.cartes.find(x => x.id === id); if (!c || TYPES[c.t].consigne || c.niv >= RARETES[c.r].max) return;
-  const p = coutEntr(c); if (C.pieces < p) return toast('Pas assez de pièces');
-  C.pieces -= p; c.niv++; Son.piece(); sauver(); toast(`${TYPES[c.t].nom} de ${C.effectif[c.ji].nom.replace(/^[A-ZÉÈÀ]\.\s*/, '')} : niveau ${c.niv} !`); maj();
-}
-function ligneAmelioration(c) {
-  const p = coutEntr(c), j = C.effectif[c.ji];
-  return `<div class="up-ligne"><span class="up-ic k-${(j && j.k) || 'bleu'} r-${c.r}">${img(ICT[c.t])}<b class="lil">${valeurCarte(c)}</b></span><div class="up-t"><b>${TYPES[c.t].nom}${c.sp ? ` · ${SPECIAUX[c.t].nom}` : ''}</b><small>${j ? j.nom : ''} · niveau ${c.niv} → ${c.niv + 1} · ${valeurCarte(c)} → ${valeurCarte(c) + 2} pts</small></div><button class="btn prix" data-up="${c.id}" ${C.pieces < p ? 'disabled' : ''}>${p} ${img('piece', 'mini-piece')}</button></div>`;
-}
-function ameliorationsHTML() {
-  // en tête : les cartes que tu joues le plus (selon le carnet), puis les plus fortes
-  const jouees = (C.carnet && C.carnet.parCarte) || {};
-  const L = entrainables().sort((a, b) => (jouees[b.id] || 0) - (jouees[a.id] || 0) || valeurCarte(b) - valeurCarte(a)).slice(0, 4);
-  if (!L.length) return '';
-  return `<h2 class="lil">Améliorer tes cartes</h2><div class="ups">${L.map(ligneAmelioration).join('')}</div><button class="btn sec large" id="bToutes">Voir toutes les cartes (${entrainables().length})</button>`;
-}
-function toutesAmeliorations() {
-  const L = entrainables().sort((a, b) => valeurCarte(b) - valeurCarte(a));
-  modal(`<h1 class="lil">Améliorer une carte</h1><p class="petit">+2 points par niveau, pour toujours. ${C.pieces} pièces disponibles.</p><div class="ups liste">${L.map(ligneAmelioration).join('')}</div><div class="btns"><button class="btn sec" id="upOk">Fermer</button></div>`, () => {
-    $('#upOk').onclick = fermerModal;
-    document.querySelectorAll('.boite [data-up]').forEach(bt => (bt.onclick = () => { entrainerCarte(+bt.dataset.up); toutesAmeliorations(); }));
-  });
-}
-const prixFiche = id => prixNiveau(C.niveaux[id] || 1);
+// ---------- Boutique (v80 : boosters et séances, plus de stars, de fiches ni de niveaux de carte) ----------
 const comboFavori = () => { const K = C.carnet && C.carnet.combos; if (!K) return null; const e = Object.entries(K).filter(([id]) => comboPar(id) && ficheAmeliorable(comboPar(id))).sort((a, b) => b[1] - a[1])[0]; return e ? comboPar(e[0]) : null; };
-function choisirFiche() {
-  const fav = comboFavori(), liste = tousCombos().filter(ficheAmeliorable);
-  const nbJ = id => (C.carnet && C.carnet.combos && C.carnet.combos[id]) || 0; liste.sort((a, b) => nbJ(b.id) - nbJ(a.id));
-  modal(`<h1 class="lil">Fiche tactique</h1><p class="petit">Choisis la combinaison à faire progresser.${fav ? ` Ta plus jouée : <b>${fav.nom}</b>.` : ''}</p>
-    <div class="liste-fiches">${liste.map(k => { const n = C.niveaux[k.id] || 1, p = prixFiche(k.id), maxi = n >= NIV_MAX; return `<button class="lcombo fiche-ch" data-f="${k.id}" ${maxi || C.pieces < p ? 'disabled' : ''}><div class="ics">${k.ics.map(x => img(x)).join('')}</div><div class="lt"><b>${k.nom}</b><small>${maxi ? `niveau max (${NIV_MAX})` : `niv. ${n} → ${n + 1}`} · joué ${nbJ(k.id)} fois</small></div><div class="lm">${maxi ? '' : `<span class="lil">${p}</span>${img('piece', 'mini-ic')}`}</div></button>`; }).join('')}</div>
-    <div class="btns"><button class="btn sec" id="fNon">Annuler</button></div>`, () => {
-    document.querySelectorAll('.fiche-ch').forEach(bt => (bt.onclick = () => { const id = bt.dataset.f, p = prixFiche(id); if (C.pieces < p || (C.niveaux[id] || 1) >= NIV_MAX) return; C.pieces -= p; monterFiche(id); C.boutique.achete.fiche = true; Son.piece(); toast(`${comboPar(id).nom} niveau ${C.niveaux[id]}`); fermerModal(); maj(); }));
-    $('#fNon').onclick = fermerModal;
-  });
-}
-// ---------- stars : fiche, libération, remplacement ----------
-const reventeStar = id => Math.round(PRIX_STAR[STARS.find(x => x.id === id).r] / 2);
-function ficheStar(id) {
-  const s = STARS.find(x => x.id === id), rv = reventeStar(id), libre = !COOP;
-  modal(`${img(IC_STAR[s.id], 'grande-ic')}<h1 class="lil">${s.nom}</h1><p class="rar r-${s.r}">${RARETES[s.r].nom}</p><p>${s.txt}</p><p class="petit">Tes stars jouent tous les matchs. Pour en changer, libère celle-ci (revendue à moitié prix) ou achète une nouvelle star en boutique : tu choisiras laquelle elle remplace.</p>
-    <div class="btns"><button class="btn" id="mOk">OK</button>${libre ? `<button class="btn sec" id="mLib">Libérer : +${rv} ${img('piece', 'mini-ic')}</button>` : ''}</div>`, () => {
-    $('#mOk').onclick = fermerModal;
-    on('mLib', () => {
-      const bt = $('#mLib');
-      if (!bt.dataset.sur) { bt.dataset.sur = '1'; bt.innerHTML = `Sûr ? ${s.nom} quitte le club`; return; }
-      C.stars = C.stars.filter(x => x !== id); C.pieces += rv; sauver(); Son.piece(); fermerModal(); toast(`${s.nom} quitte le club (+${rv} pièces)`); hub();
-    });
-  });
-}
-function remplacerStar(st) {
-  const p = PRIX_STAR[st.r];
-  modal(`${img(IC_STAR[st.id], 'grande-ic')}<h1 class="lil">${st.nom}</h1><p class="petit">Tes 5 places sont prises. Qui laisse sa place ? Il est revendu à moitié prix.</p><div class="rgl">${C.stars.map(id => {
-    const s = STARS.find(x => x.id === id), rv = reventeStar(id);
-    return `<button class="choix-rgl" data-remp="${id}">${img(IC_STAR[id], 'mini-ic')}<b>${s.nom}</b><small>${s.txt} · coût final ${p - rv} pièces</small></button>`;
-  }).join('')}</div><div class="btns"><button class="btn sec" id="rAnn">Annuler</button></div>`, () => {
-    document.querySelectorAll('[data-remp]').forEach(b => (b.onclick = () => {
-      const id = b.dataset.remp, rv = reventeStar(id); if (C.pieces + rv < p) return;
-      C.pieces += rv - p; C.stars[C.stars.indexOf(id)] = st.id; C.boutique.achete.star = true;
-      sauver(); Son.piece(); fermerModal(); toast(`${st.nom} remplace ${STARS.find(x => x.id === id).nom}`); hub();
-    }));
-    $('#rAnn').onclick = fermerModal;
-  });
-}
-function boutique() {
-  const b = C.boutique, st = b.star ? STARS.find(x => x.id === b.star) : null, fi = comboPar(b.fiche);
-  const nf = C.niveaux[b.fiche] || 1;
+function boutique(segs) {
+  const b = C.boutique;
   const offre = (k, ic, titre, sous, prix, deja, plein) => `<div class="offre ${deja ? 'vendu' : ''}">${img(ic, 'of-ic')}<div class="of-txt"><b class="lil">${titre}</b><small>${sous}</small></div><button class="btn prix" data-k="${k}" ${deja || plein || C.pieces < prix ? 'disabled' : ''}>${deja ? 'Acheté' : `${prix} ${img('piece', 'mini-piece')}`}</button></div>`;
-  vue(`<div class="page">
-    ${bulle('dede', 'Le stock change après chaque match. Les pièces se gagnent en jouant : victoire, buts, fin de saison.')}
+  vue(`<div class="page">${segs || ''}
+    ${bulle('dede', 'Le stock change après chaque match. Une carte vaut la note de son joueur plus sa rareté : un booster apporte une carte plus rare, une séance fait monter les notes.')}
     ${(() => { const M = masseSalariale(); return M.total && !COOP ? `<div class="salaires-l">${img('piece', 'mini-ic')}<span><b>Salaires de l’été : ${M.total} pièces</b><small>${M.leg} légendaire${M.leg > 1 ? 's' : ''} × ${SALAIRES.legendaire}, ${M.epi} épique${M.epi > 1 ? 's' : ''} × ${SALAIRES.epique}, ${M.stars} star${M.stars > 1 ? 's' : ''} × ${SALAIRES.star}${reglages().difficulte === 'facile' ? ', moitié prix en Facile' : ''}. Prélevés en fin de saison.</small></span></div>` : ''; })()}
     <div class="offres">
-      ${st ? offre('star', IC_STAR[st.id], st.nom, `<span class="rar r-${st.r}">${RARETES[st.r].nom}</span> ${st.txt}`, PRIX_STAR[st.r], b.achete.star, false) : ''}
-      ${offre('fiche', 'tactique', 'Fiche tactique au choix', 'La combinaison de ton choix gagne +0,5 au multiplicateur et +5 points. Dès 60 pièces', 60, b.achete.fiche)}
+      ${offre('groupe', 'prepa', 'Stage collectif', '+6 expérience pour tout l’effectif', 80, b.achete.groupe)}
       ${offre('carte', ICT[b.carte.t], `Booster ${RARETES[b.carte.r].nom.toLowerCase()}`, `Une carte ${TYPES[b.carte.t].nom} ${RARETES[b.carte.r].nom.toLowerCase()} pour ton paquet, à ouvrir`, b.carte.prix, b.achete.carte).replace(`${img(ICT[b.carte.t], 'of-ic')}`, `<span class="of-booster">${boosterSVG(b.carte.r, 44)}</span>`)}
     </div>
-    ${ameliorationsHTML()}
-    ${C.stars.length >= MAX_STARS ? '<p class="astuce">Tes 5 places de stars sont prises : en achetant une nouvelle star, tu choisis laquelle elle remplace (l’ancienne est revendue à moitié prix).</p>' : ''}
-    <p class="astuce">Pour retirer une carte de ton paquet, touche-la dans l'onglet Effectif.</p>
+    <p class="astuce">Pour faire progresser un joueur en particulier, touche une de ses cartes dans Équipe, Paquet.</p>
   </div>`);
-  document.querySelectorAll('[data-up]').forEach(bt => (bt.onclick = () => entrainerCarte(+bt.dataset.up)));
-  const vt = $('#bToutes'); if (vt) vt.onclick = () => { Son.clic(); toutesAmeliorations(); };
   document.querySelectorAll('.offre [data-k]').forEach(bt => (bt.onclick = () => {
     const k = bt.dataset.k;
-    if (k === 'star') { const p = PRIX_STAR[st.r]; if (C.pieces < p) return; if (C.stars.length >= MAX_STARS) return remplacerStar(st); C.pieces -= p; C.stars.push(st.id); toast(`${st.nom} rejoint le club !`); }
-    if (k === 'fiche') return choisirFiche();
+    if (k === 'groupe') { if (C.pieces < 80 || b.achete.groupe) return; C.pieces -= 80; C.effectif.forEach((j, i) => { if (!j.parti && !j.vendu) donnerXP(i, 6); }); toast('Stage collectif : +6 expérience pour tous'); }
     if (k === 'carte') { if (C.pieces < b.carte.prix) return; C.pieces -= b.carte.prix; const nc = nouvelleCarte(b.carte.t, jiPourType(b.carte.t), b.carte.r); C.cartes.push(nc); b.achete.carte = true; Son.piece(); sauver(); return ouvrirBooster(nc, () => maj()); }
     b.achete[k] = true; Son.piece(); maj();
   }));
@@ -772,7 +708,7 @@ function pageJournal(i) {
 
 // ---------- Centre de formation ----------
 // ---------- Club : installations et centre de formation ----------
-let SEG_CLUB = 'installations';
+let SEG_CLUB = 'boutique';
 function stadeSVG() {
   const t = niveauInfra('tribunes'), pe = niveauInfra('pelouse'), en = niveauInfra('entrainement'), bo = niveauInfra('boutique'), inf = niveauInfra('infirmerie'), cl = clubPar(C.club);
   const c1 = cl.c1 || '#2f7de1', c2 = cl.c2 || '#fff', h = [8, 16, 24, 32][t];
@@ -805,10 +741,13 @@ function installations(segs) {
   }));
 }
 function formation() {
-  const segs = `<div class="segments">${[['installations', 'Installations'], ['centre', 'Centre de formation']].map(([k, n]) => `<button class="seg ${SEG_CLUB === k ? 'on' : ''}" data-gc="${k}">${n}</button>`).join('')}</div>`;
+  // v80 : l'onglet Club regroupe la boutique, les installations et l'album
+  if (!['boutique', 'installations', 'album'].includes(SEG_CLUB)) SEG_CLUB = 'boutique';
+  const segs = `<div class="segments">${[['boutique', 'Boutique'], ['installations', 'Installations'], ['album', 'Album']].map(([k, n]) => `<button class="seg ${SEG_CLUB === k ? 'on' : ''}" data-gc="${k}">${n}</button>`).join('')}</div>`;
   const brancher = () => document.querySelectorAll('[data-gc]').forEach(b => (b.onclick = () => { Son.clic(); SEG_CLUB = b.dataset.gc; formation(); }));
   if (SEG_CLUB === 'installations') { installations(segs); return brancher(); }
-  centreFormation(segs); brancher();
+  if (SEG_CLUB === 'album') { vue(`<div class="page">${segs}${albumHTML()}${succesHTML()}</div>`); return brancher(); }
+  boutique(segs); brancher();
 }
 function centreFormation(segs) {
   const F = C.formation, N = CENTRE[F.niveau], suiv = CENTRE[F.niveau + 1];

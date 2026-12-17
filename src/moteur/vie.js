@@ -4,7 +4,8 @@
 // Un joueur gagne de l'expérience en jouant ses cartes (+1 par carte, +3 par but).
 // Assez d'expérience : sa note monte (donc toutes ses cartes). 20 matchs joués : cadre du club (+1).
 // Chaque été il prend un an ; vers 33 ans il raccroche et un jeune formé au club reprend ses cartes.
-const NOTE_MAX = 7, CADRE_MATCHS = 20;
+// v80 : la note est la seule progression des cartes, elle monte plus haut (12) qu'avant (7)
+const NOTE_MAX = 12, CADRE_MATCHS = 20;
 // au-delà de la note 5, chaque palier coûte nettement plus
 const seuilXP = note => 12 + 6 * Math.max(0, note) + 12 * Math.max(0, note - 4);
 const estCadre = j => (j.jm || 0) >= CADRE_MATCHS;

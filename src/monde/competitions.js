@@ -213,7 +213,7 @@ function recruter(id) {
   C.pieces -= o.prix;
   const ji = C.effectif.length;
   C.effectif.push({ nom: o.nom, p: o.p, l: o.l, k: o.k || pick(Object.keys(COULEURS)), note: o.q - 1, buts: 0, matchs: 0, recrue: true, pays: o.pays, age: o.age, tr: traitDe(o) }); initJoueur(C.effectif[C.effectif.length - 1], C.effectif.length - 1);
-  const r = RAR_POT[o.q], cartes = o.c.map(t => { const c = nouvelleCarte(t, ji, r); c.niv = Math.min(RARETES[r].max, o.q <= 2 ? 2 : 1); return c; });
+  const r = RAR_POT[o.q], cartes = o.c.map(t => { const c = nouvelleCarte(t, ji, r); return c; });
   cartes.forEach(c => C.cartes.push(c));
   M.liste = M.liste.filter(x => x.id !== id);
   sauver();
@@ -221,7 +221,7 @@ function recruter(id) {
 }
 function valeurJoueur(ji) {
   const cartes = C.cartes.filter(c => c.ji === ji), j = C.effectif[ji];
-  return Math.round((15 + cartes.reduce((s, c) => s + RARETES[c.r].prix * c.niv * 0.8, 0) + (j.note || 0) * 12) / 5) * 5;
+  return Math.round((15 + cartes.reduce((s, c) => s + RARETES[c.r].prix * 0.8, 0) + (j.note || 0) * 12) / 5) * 5;
 }
 function peutVendre(ji) {
   const j = C.effectif[ji]; if (!j || j.parti) return 'Joueur introuvable';

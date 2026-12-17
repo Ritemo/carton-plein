@@ -1680,6 +1680,52 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .ps-at{display:flex;flex-direction:column;align-items:center;gap:3px}
 .ps-at .at-vign{width:100%}
 .ps-at b{font-size:12px;line-height:1.1}
+/* v80 : pioche à choix */
+.pioche-choix{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.pioche-choix h1{margin:0}.pioche-choix p{margin:0}
+.pc-cartes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+.pc-cartes .carte{width:100%;transition:transform 160ms var(--ease-out)}
+.pc-cartes .carte:active{transform:scale(.95)}
+.effets-actifs.moments .chip.plus{background:rgba(255,255,255,.18)}
+/* v80 : l'action file jusqu'au geste décisif */
+#actionPlein.avance .ap-terrain{filter:blur(1.5px) saturate(.8)}
+#actionPlein.avance::after{content:"▶▶";position:absolute;right:14px;top:12px;font-weight:900;color:#fff;opacity:.85;text-shadow:0 2px 0 #000}
+.btn.revoir{display:flex;align-items:center;gap:6px;margin:8px auto 0}
+.qdn{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto;text-align:left}
+.qdn-l{display:flex;gap:10px;align-items:flex-start;background:rgba(0,0,0,.2);border-radius:12px;padding:8px 10px}
+.qdn-l.neuf{border:2px solid var(--jaune);background:rgba(255,216,77,.12)}
+.qdn-v{flex-shrink:0;background:var(--jaune);color:var(--fonce);border-radius:8px;padding:1px 7px;font-size:13px}
+.qdn-l b{display:block}.qdn-l p{margin:2px 0 0;font-size:14px;line-height:1.3}
+/* v80 : la liste des joueurs : les cartes passent sous le nom, le nom garde sa place */
+.joueur{flex-wrap:wrap}
+.joueur .j-cartes{order:5;flex-basis:100%;padding-left:48px;flex-wrap:wrap}
+.pioche-choix .pc-cartes{display:flex;justify-content:center}.pioche-choix .pc-cartes .carte{width:30%;max-width:110px}
+/* v80 : pastilles du match sur une seule ligne (pas de défilement en plus) */
+.effets-actifs.moments{flex-wrap:nowrap;max-width:100%;padding:0 6px}
+.effets-actifs.moments .chip{min-width:0;flex:0 1 auto;white-space:nowrap}
+.effets-actifs.moments .chip.plus{flex:0 0 auto;padding:2px 8px}
+.effets-actifs.moments .chip img{flex:0 0 auto}
+.match-vue:has(.cartes-adv){gap:5px}.match-vue:has(.cartes-adv) #main{padding-top:6px}
+/* v80 : petits écrans (hauteur < 780) : tout le match tient sans défilement */
+@media (max-height:780px){
+  .match-vue,.match-vue:has(.cartes-adv){gap:5px;padding-top:6px}
+  #action{padding:5px 8px;gap:4px}
+  #action .ruban{min-height:34px;font-size:15px}
+  #action .detail{height:40px}
+  #action .calcul .n{font-size:30px}
+  #adv{padding:5px 8px}#adv .sous{font-size:11.5px;line-height:1.2}
+  #actions{min-height:44px}
+  #main{gap:6px 6px;padding-top:4px}
+  #main .carte{aspect-ratio:1}
+}
+@media (max-height:780px){
+  #tableau{padding:3px 10px}
+  #action .detail{height:36px}
+  .carte-adv{padding-top:2px;padding-bottom:2px}.carte-adv small{line-height:1.1}
+  #possibles button.pz-i{max-height:24px}
+  #main .carte{aspect-ratio:1.06}
+}
+@media (max-height:780px){.carte-adv img{width:22px;height:22px}#main .carte{aspect-ratio:1.12}#main{gap:5px}}
 
 </style>
 </head>
@@ -1770,9 +1816,9 @@ const SPECIAUX = {
 // Effectif de départ : poste, ligne, cartes apportées
 const GABARIT = [
   { p: 'Gardien', l: 'DEF', c: ['gardien', 'gardien'], k: 'jaune' },
-  { p: 'Défenseur', l: 'DEF', c: ['tacle', 'marquage'], k: 'rouge' }, { p: 'Défenseur', l: 'DEF', c: ['tacle', 'interception', 'pressing'], k: 'rouge' },
+  { p: 'Défenseur', l: 'DEF', c: ['tacle', 'marquage'], k: 'rouge' }, { p: 'Défenseur', l: 'DEF', c: ['tacle', 'interception'], k: 'rouge' },
   { p: 'Latéral', l: 'DEF', c: ['tacle', 'course'], k: 'vert' }, { p: 'Latéral', l: 'DEF', c: ['marquage', 'centre'], k: 'bleu' },
-  { p: 'Milieu', l: 'MIL', c: ['passe', 'interception', 'passe'], k: 'jaune' }, { p: 'Milieu', l: 'MIL', c: ['passe', 'passe', 'contrepied'], k: 'bleu' }, { p: 'Meneur', l: 'MIL', c: ['passe', 'frappe', 'feinte'], k: 'bleu' },
+  { p: 'Milieu', l: 'MIL', c: ['passe', 'interception', 'passe'], k: 'jaune' }, { p: 'Milieu', l: 'MIL', c: ['passe', 'passe'], k: 'bleu' }, { p: 'Meneur', l: 'MIL', c: ['passe', 'frappe'], k: 'bleu' },
   { p: 'Ailier', l: 'ATT', c: ['dribble', 'course', 'centre'], k: 'vert' }, { p: 'Ailier', l: 'ATT', c: ['dribble', 'course'], k: 'vert' }, { p: 'Buteur', l: 'ATT', c: ['frappe', 'tete'], k: 'rouge' }
 ];
 const NOM_LIGNE = { DEF: 'Défense', MIL: 'Milieu', ATT: 'Attaque' };
@@ -1820,7 +1866,7 @@ const ficheAmeliorable = k => !k.repli && k.id !== 'cf';
 // combinaisons dont la fiche peut encore monter
 const fichesOuvertes = () => tousCombos().filter(k => ficheAmeliorable(k) && ((C.niveaux[k.id] || 1) < NIV_MAX));
 function monterFiche(id) { const k = comboPar(id); if (!k || !ficheAmeliorable(k)) return false; const n = C.niveaux[id] || 1; if (n >= NIV_MAX) return false; C.niveaux[id] = n + 1; return true; }
-const multEffectif = k => k.mult + (ficheAmeliorable(k) ? 0.5 * (((typeof C !== 'undefined' && C && C.niveaux && C.niveaux[k.id]) || 1) - 1) : 0);
+const multEffectif = k => k.mult; // v80 : plus de fiches tactiques
 const LECTURE = { interception: ['tiki', 'unedeux', 'contre', 'profondeur', 'jeulong'], marquage: ['ct', 'debord', 'retrait'], tacle: ['solo', 'percee'] };
 const tousCombos = () => COMBOS_ATT.concat(COMBOS_DEF);
 const comboPar = id => tousCombos().find(k => k.id === id);
@@ -1941,15 +1987,54 @@ function migrer(c) { // sauvegardes de la v7 et de la v8
   if (!c.vuV75) { c.vuV75 = true; c.nouveautesV75 = true; }
   if (!c.vuV77) { c.vuV77 = true; c.nouveautesV77 = true; }
   if (!c.traitsV75) { c.traitsV75 = true; repartirTraits(c.effectif); }
+  if (!c.refonteV80) migrationV80(c);
   C = av;
   c.v = 10; return c;
+}
+// =====================================================================
+// v80 : LA REFONTE. Plus de consignes, de couleurs, de stars, de niveaux de carte ni de fiches tactiques.
+// Une carte vaut la note de son joueur (plus sa rareté). Rien ne se perd : les niveaux de carte deviennent
+// des points de note, les fiches des pièces, les stars des traits de joueurs (ou des pièces).
+// =====================================================================
+const STAR_EN_TRAIT = { capitaine: 'briscard', renard: 'renard', canonnier: 'mule', mur: 'chat', meneur: 'metronome', prepa: 'moteur', supersub: 'moteur', chef: 'metronome', ailier: 'fleche', libero: 'patron', tacticien: 'metronome', buteur: 'renard', lucarne: 'cpa', anticipe: 'patron', finisseur: 'briscard' };
+function migrationV80(c) {
+  const R = { consignes: 0, notes: [], pieces: 0, traits: [], stars: [] };
+  // 1. les consignes quittent le paquet
+  const avant = c.cartes.length; c.cartes = c.cartes.filter(x => !estConsigne(x.t)); R.consignes = avant - c.cartes.length;
+  // 2. niveaux de carte : la moyenne des niveaux d'un joueur devient des points de note
+  c.effectif.forEach((j, i) => {
+    const L = c.cartes.filter(x => x.ji === i); if (!L.length) return;
+    const gain = Math.round(L.reduce((a, x) => a + 2 * ((x.niv || 1) - 1), 0) / L.length);
+    if (gain > 0) {
+      const n0 = j.note || 0, n1 = Math.min(NOTE_MAX, n0 + gain);
+      j.note = n1; if (n1 > n0) R.notes.push({ nom: j.nom, de: n0, a: n1 });
+      R.pieces += (gain - (n1 - n0)) * 15;
+    }
+  });
+  c.cartes.forEach(x => (x.niv = 1));
+  // 3. fiches tactiques : remboursées
+  Object.values(c.niveaux || {}).forEach(n => (R.pieces += Math.max(0, n - 1) * 12));
+  c.niveaux = {};
+  // 4. stars : chacune devient un trait sur le joueur le plus adapté, sinon elle est rachetée
+  (c.stars || []).forEach(id => {
+    const st = STARS.find(x => x.id === id), k = STAR_EN_TRAIT[id], T = k && TRAITS[k];
+    const cands = T ? c.effectif.filter(j => !j.parti && !j.vendu && !j.tr && (T.postes ? T.postes.includes(j.p) : (j.age || 0) >= 30)).sort((a, b) => (b.note || 0) - (a.note || 0)) : [];
+    if (cands.length) { cands[0].tr = k; R.traits.push({ star: st ? st.nom : id, nom: cands[0].nom, trait: T.nom }); }
+    else { const p = Math.round((PRIX_STAR[st ? st.r : 'commune'] || 60) / 2); R.pieces += p; R.stars.push({ star: st ? st.nom : id, pieces: p }); }
+  });
+  c.stars = [];
+  c.pieces = (c.pieces || 0) + R.pieces;
+  // 5. les anciennes annonces de Dédé partent dans le carnet « Quoi de neuf »
+  Object.keys(c).filter(k => /^nouveautesV\d+$/.test(k)).forEach(k => (c[k] = false));
+  c.refonteV80 = R; c.nouveautesV80 = true;
 }
 function effacer() { try { localStorage.removeItem(CLE); } catch (e) { } }
 
 function valeurCarte(c) {
   if (estConsigne(c.t)) return 0;
   const j = C.effectif[c.ji], R = RARETES[c.r];
-  return TYPES[c.t].base + (j ? j.note + (estCadre(j) ? 1 : 0) : 0) + R.bonus + 2 * (c.niv - 1) + (c.sp && SPECIAUX[c.t].plus ? SPECIAUX[c.t].plus : 0) + bonusAdjoint(c.t);
+  // v80 : la carte vaut la note de son joueur et sa rareté (plus de niveaux de carte)
+  return TYPES[c.t].base + (j ? j.note + (estCadre(j) ? 1 : 0) : 0) + R.bonus + (c.sp && SPECIAUX[c.t].plus ? SPECIAUX[c.t].plus : 0) + bonusAdjoint(c.t);
 }
 // =====================================================================
 // HÉRITAGE : une nouvelle carrière garde l'album, les succès, un Panthéon des carrières passées,
@@ -1980,7 +2065,7 @@ function nouvelleCarte(t, ji, r) {
 }
 function nouvelleCarriere(clubId) {
   const pays = clubPar(clubId).pays;
-  C = { v: 2, vuV69: true, vuV75: true, vuV77: true, pays, club: clubId, saison: 1, div: 3, journee: 0, nid: 0, pieces: 40, stars: ['capitaine'], niveaux: {}, effectif: [], cartes: [], journal: [], palmares: [], trophees: [], vus: {}, rival: null, boutique: null, divisions: {}, coupes: {}, qualifEurope: null };
+  C = { v: 2, vuV69: true, vuV75: true, vuV77: true, refonteV80: true, pays, club: clubId, saison: 1, div: 3, journee: 0, nid: 0, pieces: 40, stars: ['capitaine'], niveaux: {}, effectif: [], cartes: [], journal: [], palmares: [], trophees: [], vus: {}, rival: null, boutique: null, divisions: {}, coupes: {}, qualifEurope: null };
   GABARIT.forEach(g => C.effectif.push({ nom: nomJoueur(), p: g.p, l: g.l, k: g.k, note: rnd(3), buts: 0, matchs: 0 }));
   C.effectif.forEach((j, i) => initJoueur(j, i));
   repartirTraits(C.effectif); C.traitsV75 = true;
@@ -2074,6 +2159,29 @@ function simulerJournee() { // les autres matchs de la journée
 // ÉQUILIBRE DU PAQUET (v79) : combien de cartes de chaque sorte, ce qui manque pour faire les combinaisons.
 // Les boosters de la boutique et les cartes gagnées après match vont plutôt vers ce qui manque.
 // =====================================================================
+// une séance particulière : de l'expérience pour un joueur, il monte de note s'il franchit le seuil
+function donnerXP(ji, n) {
+  const j = C.effectif[ji]; if (!j) return 0; initJoueur(j, ji);
+  const n0 = j.note; j.xp = (j.xp || 0) + n;
+  while (j.note < NOTE_MAX && j.xp >= seuilXP(j.note)) { j.xp -= seuilXP(j.note); j.note++; }
+  return j.note - n0;
+}
+// =====================================================================
+// v80 : LE PAQUET DE MATCH. 32 cartes choisies automatiquement dans ta collection, selon les proportions
+// idéales (4 Frappes, 4 Passes, 3 de chaque autre). S'il manque des cartes d'une sorte, le club en crée des communes
+// pour les joueurs du bon poste : le paquet est toujours équilibré.
+// =====================================================================
+function paquetMatch() {
+  const actif = c => { const j = C.effectif[c.ji]; return j && !j.parti && !j.vendu; };
+  const out = [];
+  Object.entries(IDEAL_PAQUET).forEach(([t, q]) => {
+    const L = C.cartes.filter(c => c.t === t && actif(c));
+    for (let k = 0; L.length < q && k < q; k++) { const nc = nouvelleCarte(t, jiPourType(t), 'commune'); nc.auto = true; C.cartes.push(nc); L.push(nc); }
+    out.push(...L.sort((a, b) => valeurCarte(b) - valeurCarte(a)).slice(0, q));
+  });
+  return out;
+}
+const dansPaquet = () => new Set(paquetMatch().map(c => c.id));
 const IDEAL_PAQUET = { frappe: 4, passe: 4, course: 3, centre: 3, dribble: 3, tete: 3, tacle: 3, marquage: 3, interception: 3, gardien: 3 };
 function equilibrePaquet() {
   const n = {}; Object.keys(IDEAL_PAQUET).forEach(t => (n[t] = 0));
@@ -2094,8 +2202,8 @@ function nouvelleBoutique() {
   const st = libres.length ? pick(libres.filter(s => s.r !== 'epique' || C.div <= 2).length ? libres.filter(s => s.r !== 'epique' || C.div <= 2) : libres) : null;
   const combo = pick(fichesOuvertes().length ? fichesOuvertes() : COMBOS_ATT.filter(k => !k.repli));
   const r = hasard() < 0.5 ? 'rare' : C.div <= 2 ? 'epique' : 'rare';
-  const t = hasard() < 0.15 ? pick(Object.keys(TYPES)) : typePourPaquet();
-  C.boutique = { star: st ? st.id : null, fiche: combo.id, carte: { t, r, prix: r === 'rare' ? 70 : 120 }, achete: {} };
+  const t = typePourPaquet();
+  C.boutique = { star: null, fiche: combo.id, carte: { t, r, prix: r === 'rare' ? 70 : 120 }, achete: {} };
 }
 
 // ---------- Récompenses après match ----------
@@ -2106,22 +2214,18 @@ function jiPourType(t) {
 }
 function genRecompenses(europe) {
   const out = [];
-  const t = hasard() < 0.22 ? pick(CONSIGNES) : typePourPaquet();
-  let r = estConsigne(t) ? 'rare' : tirageRarete(C.div); if (europe && (r === 'commune' || r === 'rare')) r = hasard() < 0.3 ? 'legendaire' : 'epique';
+  const t = typePourPaquet();
+  let r = tirageRarete(C.div); if (europe && (r === 'commune' || r === 'rare')) r = hasard() < 0.3 ? 'legendaire' : 'epique';
   out.push({ k: 'carte', t, r, ji: jiPourType(t) });
-  const upg = C.cartes.filter(c => !estConsigne(c.t) && c.niv < RARETES[c.r].max);
-  if (upg.length) { const c = pick(upg); out.push({ k: 'niveau', id: c.id }); }
-  const libres = STARS.filter(s => !C.stars.includes(s.id) && (s.r !== 'epique' || C.div <= 2));
-  if (libres.length && C.stars.length < MAX_STARS && hasard() < 0.6) out.push({ k: 'star', id: pick(libres).id });
-  else if (fichesOuvertes().length) out.push({ k: 'fiche', id: pick(fichesOuvertes()).id });
-  if (out.length < 3) out.push({ k: 'pieces', n: 40 });
+  // v80 : la progression passe par les joueurs : une séance particulière pour un joueur qui peut encore monter
+  const prog = C.effectif.map((j, i) => ({ j, i })).filter(o => !o.j.parti && !o.j.vendu && (o.j.note || 0) < NOTE_MAX);
+  if (prog.length) { const o = pick(prog); out.push({ k: 'xp', ji: o.i, n: 10 + 4 * (3 - Math.min(3, C.div || 3)) + (europe ? 10 : 0) }); }
+  out.push({ k: 'pieces', n: 40 });
   return out;
 }
 function appliquerRecompense(o) {
   if (o.k === 'carte') C.cartes.push(nouvelleCarte(o.t, o.ji, o.r));
-  if (o.k === 'niveau') { const c = C.cartes.find(x => x.id === o.id); if (c) c.niv++; }
-  if (o.k === 'star' && C.stars.length < MAX_STARS) C.stars.push(o.id);
-  if (o.k === 'fiche' && !monterFiche(o.id)) C.pieces += 60; // fiche au maximum : remplacée par des pièces
+  if (o.k === 'xp') donnerXP(o.ji, o.n);
   if (o.k === 'pieces') C.pieces += o.n;
 }
 
@@ -2342,19 +2446,23 @@ function accepterOffre(id) {
 // =====================================================================
 // MATCH (S)
 // =====================================================================
-const DIFF = { 3: 0.85, 2: 1.5, 1: 2.15, j: 0.02, s: 0.1, r: 0.25 };
+// v80 : sans niveaux de carte, fiches ni stars, ta force monte moins vite d'une saison à l'autre :
+// la difficulté aussi (+2,5 % par saison au lieu de +10 %), et chaque division a son réglage (simulations v79 / v80)
+const DIFF = { 3: 0.85, 2: 1.5, 1: 2.15, j: 0.02, s: 0.025, r: 0.25 };
+const MUR_DIV = { 3: 0.83, 2: 0.79, 1: 0.74 }, ATT_DIV = { 3: 1, 2: 0.8, 1: 0.62 };
 // réputation (années en élite) : +15 % la 1re année, puis +5 % par an, plafonné à +30 %
-const bonusReputation = n => (n > 0 ? 1 + Math.min(0.3, 0.15 + 0.05 * (n - 1)) : 1);
+const bonusReputation = n => (n > 0 ? 1 + Math.min(0.1, 0.05 + 0.02 * (n - 1)) : 1);
 let S = null;
 const NB_TF = 6, CHANGEMENTS = 3, PIOCHE_TF = 3; // après chaque temps fort, on ne pioche que 3 cartes (main pleine à la mi-temps)
-const aStar = id => S && S.stars.includes(id);
+// v80 : les stars passives sont devenues des traits de joueurs ; plus aucun effet de star
+const aStar = () => false;
 function nouveauMatch(m, auto, opts) {
   m = m || prochainMatch(); const oppId = m.opp;
   if (opts && opts.graine != null) fixerGraine(opts.graine);
   const cp = m.comp !== 'ligue' ? C.coupes[m.comp] : null;
-  S = { auto: !!auto, opp: oppId, comp: m.comp, info: m, cup: cp ? { k: cp.k, tour: cp.tour, groupe: !!m.groupe } : null, eq: { p: clubPar(C.club), ia: clubPar(oppId) }, dom: m.dom, stars: [...C.stars],
-    pioche: melanger(C.cartes.concat((opts && opts.renforts) || []).map(c => ({ ...c, val: valeurCarte(c) }))), defausse: [], main: [], sel: [], score: { p: 0, ia: 0 }, tf: 0,
-    changements: CHANGEMENTS + (C.stars.includes('prepa') ? 1 : 0), phase: 'choix', attente: effetsVides(), actif: effetsVides(), histo: [], buteurs: [], defi: pick(DEFIS).id, evts: [], stats: { butsCombos: [], trios: 0, cartons: 0, but1mt: false, consigneUtile: false, meilleur: 0, meilleurCombo: '', arrets: 0 } };
+  S = { auto: !!auto, opp: oppId, comp: m.comp, info: m, cup: cp ? { k: cp.k, tour: cp.tour, groupe: !!m.groupe } : null, eq: { p: clubPar(C.club), ia: clubPar(oppId) }, dom: m.dom, stars: [],
+    pioche: melanger(paquetMatch().concat((opts && opts.renforts) || []).map(c => ({ ...c, val: valeurCarte(c) }))), defausse: [], main: [], sel: [], score: { p: 0, ia: 0 }, tf: 0,
+    changements: CHANGEMENTS, phase: 'choix', attente: effetsVides(), actif: effetsVides(), histo: [], buteurs: [], defi: pick(DEFIS).id, evts: [], stats: { butsCombos: [], trios: 0, cartons: 0, but1mt: false, consigneUtile: false, meilleur: 0, meilleurCombo: '', arrets: 0 } };
   S.style = S.eq.ia.style;
   S.meteo = C.meteoProchaine || pick(Object.keys(METEOS));
   if (opts) { Object.assign(S, opts); if (opts.style) S.style = opts.style; if (opts.meteo) S.meteo = opts.meteo; }
@@ -2454,6 +2562,25 @@ function choisirCartesAdv() {
   return out;
 }
 const advActif = k => S && S.adv && S.adv.includes(k) && !S.feinteActive;
+const poolIntention = () => { const st = S.style; return S.ombre && S.ombre.intentions ? [pickPoids(S.ombre.intentions)] : st === 'possession' ? ['tiki', 'unedeux', 'contre', 'unedeux', 'ct', 'profondeur'] : st === 'aerien' ? ['ct', 'ct', 'debord', 'ct', 'contre', 'jeulong'] : ['unedeux', 'contre', 'solo', 'ct', 'tiki', 'debord', 'percee', 'profondeur', 'retrait']; };
+// la famille d'une attaque adverse, et la carte qui la lit
+const FAMILLE_ATT = { interception: 'en passes courtes', marquage: 'par les ailes, avec des centres', tacle: 'en dribbles' };
+const lectureDe = id => Object.keys(LECTURE).find(k => LECTURE[k].includes(id));
+// v80 : la pioche devient un choix. On te montre une carte de plus que la place dans ta main ; tu laisses celle que tu veux
+function offrePioche() {
+  const place = Math.min(PIOCHE_TF, tailleMain() - S.main.length); if (place <= 0) return null;
+  const att = enAttaque(), out = []; let guide = att || S.tf === NB_TF - 1 ? PIOCHE_ORIENTEE : 0;
+  for (let k = 0; k < place + 1; k++) {
+    if (!S.pioche.length) { S.pioche = melanger(S.defausse); S.defausse = []; if (!S.pioche.length) break; }
+    let i = -1;
+    if (guide > 0) { guide--; for (let q = S.pioche.length - 1; q >= 0; q--) if (!estConsigne(S.pioche[q].t) && !!TYPES[S.pioche[q].t].att === att) { i = q; break; } }
+    out.push(i >= 0 ? S.pioche.splice(i, 1)[0] : S.pioche.pop());
+  }
+  return { cartes: out, place };
+}
+function validerPioche(offre, laisseeId) {
+  offre.cartes.forEach(c => (c.id === laisseeId ? S.pioche.unshift(c) : S.main.push(c)));
+}
 function preparerTF() {
   if (S.tf >= NB_TF) return finMatch();
   S.actif = S.attente || effetsVides(); S.attente = effetsVides();
@@ -2467,9 +2594,10 @@ function preparerTF() {
     let m = (85 + i * 15 + rnd(17) - 8) * (S.type === 'cf' ? Math.pow(f, 0.65) * 0.85 : f);
     if (st === 'bloc') m *= 1.1; if (st === 'contre') m *= 0.9;
     S.cible = Math.round(m); S.intention = null;
+    // v80 : on devine déjà comment ils attaqueront ensuite (annoncé à la pioche, juste 7 fois sur 10)
+    S.intentionSuivante = pick(poolIntention());
   } else {
-    const pool = S.ombre && S.ombre.intentions ? [pickPoids(S.ombre.intentions)] : st === 'possession' ? ['tiki', 'unedeux', 'contre', 'unedeux', 'ct', 'profondeur'] : st === 'aerien' ? ['ct', 'ct', 'debord', 'ct', 'contre', 'jeulong'] : ['unedeux', 'contre', 'solo', 'ct', 'tiki', 'debord', 'percee', 'profondeur', 'retrait'];
-    S.intention = pick(pool);
+    S.intention = S.intentionSuivante && hasard() < 0.7 ? S.intentionSuivante : pick(poolIntention()); S.intentionSuivante = null;
     let m = (100 - i * 10 + rnd(17) - 8) * f;
     if (st === 'feu') m *= 1.1; if (st === 'bloc') m *= 0.9; if (st === 'contre') m *= 1.15;
     S.cible = Math.round(m);
@@ -2477,6 +2605,7 @@ function preparerTF() {
   // v75 : les moments du match, les traits et les nouvelles combinaisons rendent les cartes plus fortes quand on les joue bien ;
   // en échange, murs et attaques adverses montent un peu (mesuré sur 300 matchs : on retrouve les taux de la v74)
   if (!S.auto && !S.tuto && S.comp !== 'direct') S.cible = Math.round(S.cible * (enAttaque() ? 1.05 : 1.06));
+  if (!S.tuto && S.comp !== 'direct' && S.comp !== 'defi') { const d = Math.min(3, Math.max(1, C.div || 3)); S.cible = Math.round(S.cible * (enAttaque() ? MUR_DIV[d] : ATT_DIV[d])); }
   if (S.actif.cible !== 1) S.cible = Math.round(S.cible * S.actif.cible);
   if (S.rougeAdv) S.cible = Math.round(S.cible * 0.85);
   S.adv = S.type === 'penalty' || S.tuto === 1 || S.comp === 'direct' ? [] : choisirCartesAdv();
@@ -2501,9 +2630,19 @@ const MOMENTS = [
   { id: 'gabarit', court: 'petits gabarits', ic: 'tete', txt: 'Petits gabarits en face : Têtes +3', chip: 'Petits : Têtes +3', types: { tete: 3 }, actif: () => S.style === 'possession' },
   { id: 'airs', court: 'jeu aérien', ic: 'tete', txt: 'Ils dominent dans les airs : Têtes −3', chip: 'Grands : Têtes −3', types: { tete: -3 }, actif: () => S.style === 'aerien' }
 ];
+// v80 : la météo et la pelouse sont des moments comme les autres (même pastille, même détail)
+function momentsMeteo() {
+  const out = [], M = S && METEOS[S.meteo];
+  if (M && Object.keys(M.mod).length) out.push({ id: 'meteo', court: M.nom.toLowerCase(), ic: M.ic, txt: `${M.nom} : ${M.txt}`, chip: `${M.nom.split(' ')[0]} : ${Object.entries(M.mod).map(([t, b]) => `${TYPES[t].nom}s ${b > 0 ? '+' : ''}${b}`).join(', ')}`, types: M.mod });
+  const pel = S && S.dom && !S.tuto && !estAmical() ? niveauInfra('pelouse') : 0;
+  if (pel) { const T = {}; Object.keys(TYPES).filter(t => !estConsigne(t)).forEach(t => (T[t] = pel)); out.push({ id: 'pelouse', court: 'pelouse', ic: 'pousse', txt: `Ta pelouse : toutes tes cartes +${pel} à domicile`, chip: `Pelouse : cartes +${pel}`, types: T }); }
+  return out;
+}
 const momentsActifs = () => (S && !S.tuto && S.comp !== 'direct' && !S.auto ? MOMENTS.filter(m => m.actif()) : []);
+// tous les effets de situation qui changent la valeur des cartes : moments, météo, pelouse (la météo vaut aussi en match simulé)
+const effetsSituation = () => (S ? (S.tuto ? [] : momentsMeteo()).concat(momentsActifs()) : []);
 // ceux qui concernent le côté qui joue (attaque ou défense), pour les afficher
-const momentsDuCote = att => momentsActifs().filter(m => Object.keys(m.types).some(t => !!TYPES[t].att === att));
+const momentsDuCote = att => effetsSituation().filter(m => Object.keys(m.types).some(t => !!TYPES[t].att === att && m.types[t]));
 function compteTypes(cartes) {
   const n = {};
   cartes.forEach(c => { const sp = c.sp && SPECIAUX[c.t].compte; if (sp) Object.entries(sp).forEach(([t, q]) => (n[t] = (n[t] || 0) + q)); else n[c.t] = (n[c.t] || 0) + 1; });
@@ -2512,29 +2651,20 @@ function compteTypes(cartes) {
 // valeur d'une carte dans ce temps fort : météo, stars, cartes adverses, lecture...
 function valeurEnMatch(c, att, n, cartes) {
     let v = c.val; const notes = [];
-    const mm = METEOS[S.meteo].mod[c.t]; if (mm) { v += mm; notes.push((mm > 0 ? '+' : '') + mm + ' météo'); }
     // le moment du match (contre-attaque, score, minute, gabarit adverse)
-    momentsActifs().forEach(m => { const b = m.types[c.t]; if (b) { v = Math.max(0, v + b); notes.push(`${m.court} ${b > 0 ? '+' : ''}${b}`); } });
+    effetsSituation().forEach(m => { const b = m.types[c.t]; if (b) { v = Math.max(0, v + b); notes.push(`${m.court} ${b > 0 ? '+' : ''}${b}`); } });
     // le trait du joueur (renard, flèche, métronome...)
     const tr = bonusTrait(c, att, n, cartes); if (tr.b) { v = Math.max(0, v + tr.b); notes.push(tr.note); }
     if (att && S.type === 'corner' && (S.cornerZone || !cornerInteractif()) && zoneCorner().types.includes(c.t)) { v *= 2; notes.push('corner ×2'); }
-    if (c.t === 'tete' && aStar('renard')) { v += 8; notes.push('Renard +8'); }
-    if (c.t === 'frappe' && aStar('canonnier')) { v += 5; notes.push('Canonnier +5'); }
-    if (c.t === 'course' && aStar('ailier') && (n.centre || 0) > 0) { v += 10; notes.push('Ailier +10'); }
-    if (c.t === 'dribble' && aStar('magicien')) { v = Math.round(v * 1.5); notes.push('Magicien ×1,5'); }
-    if (!att && aStar('libero') && C.effectif[c.ji] && C.effectif[c.ji].l === 'DEF' && c.t !== 'gardien') { v += 4; notes.push('Libéro +4'); }
-    if (c.t === 'gardien' && (aStar('mur') || (c.sp && SPECIAUX.gardien.double))) { v *= 2; notes.push('×2'); }
+    if (c.t === 'gardien' && c.sp && SPECIAUX.gardien.double) { v *= 2; notes.push('×2'); }
     if (!att && ((LECTURE[c.t] && LECTURE[c.t].includes(S.intention)) || (c.sp && SPECIAUX[c.t].lectureTout))) { v *= 2; notes.push('lecture ×2'); }
     if ((S.diminues || []).includes(c.ji)) { v = Math.max(0, v - 3); notes.push('blessé −3'); }
     else if ((S.touches || []).includes(c.ji)) { v = Math.max(0, v - 2); notes.push('touché −2'); }
-    const kc = couleurCarte(c), kStar = { rouge: 'kRouge', bleu: 'kBleu', vert: 'kVert', jaune: 'kJaune' }[kc];
-    if (kStar && aStar(kStar)) { v += 2; notes.push(`${STARS.find(x => x.id === kStar).nom} +2`); }
     if (advActif('horsjeu') && c.t === 'course') { v = 0; notes.push('hors-jeu'); }
     if (advActif('blocbas') && c.t === 'dribble') { v = Math.max(0, v - 4); notes.push('bloc bas −4'); }
     if (advActif('blocbas') && c.t === 'frappe') { v += 3; notes.push('bloc bas +3'); }
     if (advActif('appels') && c.t === 'marquage') { v = 0; notes.push('appels'); }
     if (advActif('lointaine') && c.t === 'gardien') { v *= 2; notes.push('frappe de loin ×2'); }
-    const pel = S.dom && !S.tuto && !estAmical() ? niveauInfra('pelouse') : 0; if (pel && v > 0) { v += pel; notes.push(`pelouse +${pel}`); }
     return { c, v, notes };
 }
 function calcul(cartes) {
@@ -2547,8 +2677,9 @@ function calcul(cartes) {
   combo = (att ? COMBOS_ATT : COMBOS_DEF).filter(k => comboRealise(k, n, valides.length)).sort((a, b) => multEffectif(b) - multEffectif(a))[0] || (att ? COMBOS_ATT[COMBOS_ATT.length - 1] : COMBOS_DEF[COMBOS_DEF.length - 1]);
   const pts = valides.map(c => valeurEnMatch(c, att, n, valides));
   if (att && S.type === 'cf') combo = { id: 'cf', nom: 'Coup franc', mult: 3 };
-  const niv = ficheAmeliorable(combo) ? Math.min(NIV_MAX, C.niveaux[combo.id] || 1) : 1;
-  let mult = combo.mult + 0.5 * (niv - 1); const bonusMult = [];
+  // v80 : plus de fiches tactiques, une combinaison vaut son multiplicateur
+  const niv = 1;
+  let mult = combo.mult; const bonusMult = [];
   if (advActif('marquage') && pts.length) { const best = pts.reduce((a, b) => (b.v > a.v ? b : a)); best.v = Math.floor(best.v / 2); best.notes.push('marquée ÷2'); }
   if (att && advActif('lecture') && S.favori && combo.id === S.favori.id && combo.mult > 1) { mult -= 1; bonusMult.push('Lecture du jeu −1'); }
   if (!att && advActif('jeudirect') && S.favoriDef && combo.id === S.favoriDef.id && combo.mult > 1) { mult = Math.max(1, mult - 1); bonusMult.push('Jeu direct −1'); }
@@ -2559,29 +2690,15 @@ function calcul(cartes) {
   if (att && combo.id === 'tiki' && ['pressing', 'possession', 'feu'].includes(S.style)) { mult += 1; bonusMult.push('Tiki-taka face au pressing +1'); }
   if (!att && combo.id === 'verrou' && ['contre', 'feu', 'physique'].includes(S.style)) { mult += 1; bonusMult.push('Verrou face aux contres +1'); }
   if (att && S.type === 'cf' && valides.some(c => c.t === 'frappe')) { mult += 1; bonusMult.push('Tireur +1'); }
-  let plus = 5 * (niv - 1);
+  let plus = 0;
   if (S.forme && S.tf <= 1 && valides.length) { plus += S.forme; bonusMult.push(`Forme +${S.forme}`); }
-  if (niv > 1) bonusMult.push(`Fiche niv. ${niv} +${fmt(0.5 * (niv - 1))}`);
-  // jeu collectif : les trois lignes dans la même action
-  const lignes = new Set(valides.map(c => C.effectif[c.ji] && C.effectif[c.ji].l));
-  if (valides.length >= 3 && lignes.has('DEF') && lignes.has('MIL') && lignes.has('ATT')) { mult += 1; bonusMult.push('Collectif +1'); }
-  // couleurs : 3 ou 4 cartes du même joueur-couleur
-  const parCouleur = {}; valides.forEach(c => { const k = couleurCarte(c); parCouleur[k] = (parCouleur[k] || 0) + 1; });
-  const kMax = Object.entries(parCouleur).sort((a, b) => b[1] - a[1])[0];
-  let couleur = null;
-  if (kMax && kMax[1] >= 4) { mult += 2; couleur = { k: kMax[0], n: 4 }; bonusMult.push(`Carton plein ${COULEURS[kMax[0]].nom.toLowerCase()} +2`); }
-  else if (kMax && kMax[1] >= 3) { mult += 1; couleur = { k: kMax[0], n: 3 }; bonusMult.push(`Trio ${COULEURS[kMax[0]].nom.toLowerCase()} +1`); }
+  // v80 : plus de jeu collectif (lignes D-M-A) ni de couleurs (Trio, Carton plein)
+  const couleur = null;
   const consignes = cartes.filter(c => estConsigne(c.t));
   if (consignes.some(c => c.t === 'grinta') && valides.length && S.score.p <= S.score.ia) { mult += 1; bonusMult.push('Grinta +1'); }
-  if (aStar('tacticien') && valides.length) { mult += 1; bonusMult.push('Tacticien +1'); }
-  if (aStar('arc') && Object.keys(parCouleur).length >= 4) { mult += 2; bonusMult.push('Arc-en-ciel +2'); }
-  if (aStar('finisseur') && valides.length && S.tf === NB_TF - 1) { mult += 2; bonusMult.push('Finisseur +2'); }
-  if (att && aStar('meneur')) { const np = n.passe || 0; if (np) { mult += 0.5 * np; bonusMult.push(`Meneur +${fmt(0.5 * np)}`); } }
-  if (aStar('capitaine') && S.score.p < S.score.ia) { mult *= 2; bonusMult.push('Capitaine ×2'); }
   if (consignes.some(c => c.t === 'genie') && pts.length) { const best = pts.reduce((a, b) => (b.v > a.v ? b : a)); best.v *= 2; best.notes.push('génie ×2'); }
   let somme = pts.reduce((s, p) => s + p.v, 0) + (valides.length ? plus : 0);
   let total = valides.length ? Math.round(somme * mult) : 0;
-  if (aStar('supporters') && S.dom && valides.length) { total = Math.round(total * 1.1); bonusMult.push('Supporters +10 %'); }
   if (S.actif && S.actif.mult !== 1 && valides.length) { total = Math.round(total * S.actif.mult); bonusMult.push(`Contre-pied ×${fmt(S.actif.mult)}`); }
   if (att && S.type === 'corner' && S.cornerCouvert && valides.length) { total = Math.round(total * 0.75); bonusMult.push('Zone attendue −25 %'); }
   const futur = consignes.map(c => c.t).filter(t => ['contrepied', 'pressing', 'appel', 'relance'].includes(t));
@@ -2608,12 +2725,6 @@ function possibilites() {
       if (ok && comboRealise(k, compteTypes(sel), sel.length) && sel.length <= max) out.push({ type: 'combo', id: k.id, lib: `${k.nom} ×${fmt(multEffectif(k))}`, sel });
     });
   }
-  // couleurs : Trio ou Carton plein
-  const parK = {}; utiles.forEach(c => { const k = couleurCarte(c); (parK[k] = parK[k] || []).push(c); });
-  Object.entries(parK).forEach(([k, l]) => {
-    if (l.length >= 4 && max >= 4) out.push({ type: 'couleur', k, lib: `Carton plein ${COULEURS[k].nom.toLowerCase()} +2`, sel: l.slice(0, 4) });
-    else if (l.length >= 3) out.push({ type: 'couleur', k, lib: `Trio ${COULEURS[k].nom.toLowerCase()} +1`, sel: completer(l.slice(0, 3)).slice(0, max) });
-  });
   out.forEach(o => (o.total = calcul(o.sel).total));
   S.feinteActive = false;
   return out.sort((a, b) => b.total - a.total).slice(0, 4);
@@ -2653,12 +2764,6 @@ function indice() {
       return `Encore ${m.join(' et ')} : ${o.k.nom} ×${fmt(multEffectif(o.k))}`;
     }
   }
-  // jeu collectif : il manque une ligne (D, M ou A en bas de la carte)
-  const lignes = new Set(r.valides.map(c => C.effectif[c.ji] && C.effectif[c.ji].l)), manqueL = ['DEF', 'MIL', 'ATT'].filter(l => !lignes.has(l));
-  if (att && manqueL.length === 1 && r.valides.length >= 2 && nbActions(sel) < max && main.some(c => C.effectif[c.ji] && C.effectif[c.ji].l === manqueL[0] && TYPES[c.t].att)) return `Une carte jouée par ${{ DEF: 'un défenseur (D)', MIL: 'un milieu (M)', ATT: 'un attaquant (A)' }[manqueL[0]]} : Collectif +1`;
-  const parK = {}; sel.forEach(c => { const k = couleurCarte(c); parK[k] = (parK[k] || 0) + 1; });
-  const [k, n] = Object.entries(parK).sort((a, b) => b[1] - a[1])[0];
-  if (n >= 2 && n < 4 && nbActions(sel) < max && main.some(c => couleurCarte(c) === k)) return `Encore une carte ${COULEURS[k].nom} pour ${n === 2 ? 'un Trio' : 'un Carton plein'}`;
   return '';
 }
 function valeurCoup(r) {
@@ -2800,25 +2905,25 @@ const DILEMMES = [
     b: { lib: 'Le prêter', eff: '+50 pièces', f: () => (C.pieces += 50) } },
   { id: 'vente', titre: 'Une offre pour ton buteur', txt: 'Un club étranger propose une fortune pour ton meilleur tireur.',
     a: { lib: 'Vendre', eff: '+120 pièces, tu perds ta meilleure Frappe', f: () => { const f = C.cartes.filter(c => c.t === 'frappe').sort((x, y) => valeurCarte(y) - valeurCarte(x))[0]; if (f) C.cartes = C.cartes.filter(c => c.id !== f.id); C.pieces += 120; } },
-    b: { lib: 'Le garder', eff: 'Ta meilleure Frappe gagne +1 niveau', f: () => { const f = C.cartes.filter(c => c.t === 'frappe' && c.niv < RARETES[c.r].max).sort((x, y) => valeurCarte(y) - valeurCarte(x))[0]; if (f) f.niv++; } } },
+    b: { lib: 'Le garder', eff: 'Ton meilleur tireur gagne 15 expérience', f: () => { const f = C.cartes.filter(c => c.t === 'frappe').sort((x, y) => valeurCarte(y) - valeurCarte(x))[0]; if (f) donnerXP(f.ji, 15); } } },
   { id: 'video', titre: 'Vidéo ou physique ?', txt: 'Dédé a préparé la salle vidéo. Le préparateur, lui, veut faire courir tout le monde.',
-    a: { lib: 'Séance vidéo', eff: '+1 niveau sur une combinaison au hasard', f: () => { const L = fichesOuvertes(); if (L.length) monterFiche(pick(L).id); else C.pieces += 60; } },
-    b: { lib: 'Séance physique', eff: '+1 niveau sur 2 cartes de défense', f: () => melanger(C.cartes.filter(c => !TYPES[c.t].att && c.niv < RARETES[c.r].max)).slice(0, 2).forEach(c => c.niv++) } },
+    a: { lib: 'Séance vidéo', eff: '+5 expérience pour tes milieux et attaquants', f: () => C.effectif.forEach((j, i) => { if (!j.parti && (j.l === 'MIL' || j.l === 'ATT')) donnerXP(i, 5); }) },
+    b: { lib: 'Séance physique', eff: '+6 expérience pour tes défenseurs et gardiens', f: () => C.effectif.forEach((j, i) => { if (!j.parti && j.l === 'DEF') donnerXP(i, 6); }) } },
   { id: 'ultras', titre: 'Les ultras sont venus', txt: 'Ils veulent voir des joueurs qui mouillent le maillot.',
     a: { lib: 'Promettre du combat', eff: 'Nouvelle carte Tacle épique', f: () => C.cartes.push(nouvelleCarte('tacle', jiPourType('tacle'), 'epique')) },
     b: { lib: 'Les calmer', eff: '+30 pièces', f: () => (C.pieces += 30) } },
   { id: 'gloire', titre: 'Une vieille gloire du club', txt: 'L’ancien buteur des années 90 propose de coacher tes attaquants. Il n’est pas gratuit.',
-    a: { lib: 'Accepter (−40 pièces)', eff: '+1 niveau sur toutes tes Frappes et Têtes', f: () => { C.pieces = Math.max(0, C.pieces - 40); C.cartes.filter(c => (c.t === 'frappe' || c.t === 'tete') && c.niv < RARETES[c.r].max).forEach(c => c.niv++); } },
+    a: { lib: 'Accepter (−40 pièces)', eff: '+12 expérience pour tes attaquants', f: () => { C.pieces = Math.max(0, C.pieces - 40); C.effectif.forEach((j, i) => { if (!j.parti && j.l === 'ATT') donnerXP(i, 12); }); } },
     b: { lib: 'Décliner poliment', eff: '+10 pièces', f: () => (C.pieces += 10) } },
   { id: 'grippe', titre: 'La grippe au vestiaire', txt: 'Trois joueurs toussent. Dédé distribue des tisanes.',
-    a: { lib: 'Mettre au repos', eff: 'Ta carte la plus faible quitte le paquet', f: () => { if (C.cartes.length > 16) { const w = C.cartes.slice().sort((x, y) => valeurCarte(x) - valeurCarte(y))[0]; C.cartes = C.cartes.filter(c => c.id !== w.id); } } },
+    a: { lib: 'Mettre au repos', eff: 'Forme +4 au prochain match', f: () => (C.forme = (C.forme || 0) + 4) },
     b: { lib: 'Jouer quand même', eff: '+20 pièces de prime de match', f: () => (C.pieces += 20) } },
   { id: 'stage', titre: 'Stage à la montagne', txt: 'Une semaine au grand air, mais le car coûte cher.',
-    a: { lib: 'Partir (−50 pièces)', eff: '+1 niveau sur 3 cartes au hasard', f: () => { C.pieces = Math.max(0, C.pieces - 50); melanger(C.cartes.filter(c => c.niv < RARETES[c.r].max)).slice(0, 3).forEach(c => c.niv++); } },
-    b: { lib: 'Rester au club', eff: '+1 niveau sur la combinaison Une-deux', f: () => (C.niveaux.unedeux = (C.niveaux.unedeux || 1) + 1) } },
+    a: { lib: 'Partir (−50 pièces)', eff: '+8 expérience pour tout l’effectif', f: () => { C.pieces = Math.max(0, C.pieces - 50); C.effectif.forEach((j, i) => { if (!j.parti) donnerXP(i, 8); }); } },
+    b: { lib: 'Rester au club', eff: '+3 expérience pour tout l’effectif', f: () => C.effectif.forEach((j, i) => { if (!j.parti) donnerXP(i, 3); }) } },
   { id: 'tele', titre: 'Plateau télé', txt: 'Une chaîne veut t’interviewer en direct.',
     a: { lib: 'Faire le show', eff: '+40 pièces', f: () => (C.pieces += 40) },
-    b: { lib: 'Protéger le groupe', eff: '+1 niveau sur 2 cartes de Passe', f: () => melanger(C.cartes.filter(c => c.t === 'passe' && c.niv < RARETES[c.r].max)).slice(0, 2).forEach(c => c.niv++) } }
+    b: { lib: 'Protéger le groupe', eff: '+5 expérience pour tes milieux', f: () => C.effectif.forEach((j, i) => { if (!j.parti && j.l === 'MIL') donnerXP(i, 5); }) } }
 ];
 function dilemmeDuJour() {
   if (![2, 6, 10, 14, 18].includes(C.journee)) return null;
@@ -3456,7 +3561,7 @@ function recruter(id) {
   C.pieces -= o.prix;
   const ji = C.effectif.length;
   C.effectif.push({ nom: o.nom, p: o.p, l: o.l, k: o.k || pick(Object.keys(COULEURS)), note: o.q - 1, buts: 0, matchs: 0, recrue: true, pays: o.pays, age: o.age, tr: traitDe(o) }); initJoueur(C.effectif[C.effectif.length - 1], C.effectif.length - 1);
-  const r = RAR_POT[o.q], cartes = o.c.map(t => { const c = nouvelleCarte(t, ji, r); c.niv = Math.min(RARETES[r].max, o.q <= 2 ? 2 : 1); return c; });
+  const r = RAR_POT[o.q], cartes = o.c.map(t => { const c = nouvelleCarte(t, ji, r); return c; });
   cartes.forEach(c => C.cartes.push(c));
   M.liste = M.liste.filter(x => x.id !== id);
   sauver();
@@ -3464,7 +3569,7 @@ function recruter(id) {
 }
 function valeurJoueur(ji) {
   const cartes = C.cartes.filter(c => c.ji === ji), j = C.effectif[ji];
-  return Math.round((15 + cartes.reduce((s, c) => s + RARETES[c.r].prix * c.niv * 0.8, 0) + (j.note || 0) * 12) / 5) * 5;
+  return Math.round((15 + cartes.reduce((s, c) => s + RARETES[c.r].prix * 0.8, 0) + (j.note || 0) * 12) / 5) * 5;
 }
 function peutVendre(ji) {
   const j = C.effectif[ji]; if (!j || j.parti) return 'Joueur introuvable';
@@ -3547,7 +3652,6 @@ const DEFIS = [
   { id: 'cleansheet', txt: 'Garde ta cage inviolée', ok: (s, S) => S.score.ia === 0 },
   { id: 'ecart', txt: 'Gagne avec 2 buts d’écart', ok: (s, S) => S.score.p - S.score.ia >= 2 },
   { id: 'mt1', txt: 'Marque en première mi-temps', ok: s => s.but1mt },
-  { id: 'consigne', txt: 'Gagne un temps fort grâce à une consigne', ok: s => s.consigneUtile },
   { id: 'remontada', txt: 'Ne perds pas ce match', ok: (s, S) => S.score.p >= S.score.ia }
 ];
 const PRIME_DEFI = 20;
@@ -4032,7 +4136,8 @@ function reequilibrerInfras() {
 // Un joueur gagne de l'expérience en jouant ses cartes (+1 par carte, +3 par but).
 // Assez d'expérience : sa note monte (donc toutes ses cartes). 20 matchs joués : cadre du club (+1).
 // Chaque été il prend un an ; vers 33 ans il raccroche et un jeune formé au club reprend ses cartes.
-const NOTE_MAX = 7, CADRE_MATCHS = 20;
+// v80 : la note est la seule progression des cartes, elle monte plus haut (12) qu'avant (7)
+const NOTE_MAX = 12, CADRE_MATCHS = 20;
 // au-delà de la note 5, chaque palier coûte nettement plus
 const seuilXP = note => 12 + 6 * Math.max(0, note) + 12 * Math.max(0, note - 4);
 const estCadre = j => (j.jm || 0) >= CADRE_MATCHS;
@@ -4403,13 +4508,13 @@ function lancerTuto(n) {
     S.main = main; S.pioche = melanger(tout); S.defausse = [];
   }
   S.tf = 0; preparerTF();
-  modal(`${img(n === 1 ? 'ballon' : 'gemme', 'grande-ic')}<h1 class="lil">Entraînement ${n} sur 2</h1><p>${n === 1 ? 'Les bases : jouer des cartes, faire des combos, marquer et défendre.' : 'Les couleurs, les consignes et les cartes de l’adversaire.'}</p><div class="btns"><button class="btn gros" id="mGo">Coup d'envoi</button></div>`, () => ($('#mGo').onclick = () => { Son.init(); Son.sifflet(false); fermerModal(); afficherMatch(); }));
+  modal(`${img(n === 1 ? 'ballon' : 'gemme', 'grande-ic')}<h1 class="lil">Entraînement ${n} sur 2</h1><p>${n === 1 ? 'Les bases : jouer des cartes, faire des combos, marquer et défendre.' : 'Les pastilles du moment, la pioche et les cartes de l’adversaire.'}</p><div class="btns"><button class="btn gros" id="mGo">Coup d'envoi</button></div>`, () => ($('#mGo').onclick = () => { Son.init(); Son.sifflet(false); fermerModal(); afficherMatch(); }));
 }
 function finTuto() {
   const n = S.tuto, gp = S.score.p, gc = S.score.ia;
   S = null;
   vue(`<div class="scene">${img(n === 1 ? 'fete' : 'trophee', 'scene-ic grosse')}<div class="fm-titre lil v">${n === 1 ? 'Bien joué !' : 'Tu es prêt !'}</div>
-    ${bulle('dede', n === 1 ? `${gp} - ${gc}. Tu as compris l'essentiel. Deuxième séance : les couleurs, les consignes, et un adversaire qui joue ses propres cartes.` : `${gp} - ${gc}. Le président t'attend. Choisis ton pays et ton club : tout commence en 3e division.`)}
+    ${bulle('dede', n === 1 ? `${gp} - ${gc}. Tu as compris l'essentiel. Deuxième séance : les pastilles du moment, la pioche, et un adversaire qui joue ses propres cartes.` : `${gp} - ${gc}. Le président t'attend. Choisis ton pays et ton club : tout commence en 3e division.`)}
     <button class="btn gros" id="bTutoSuite">${n === 1 ? 'Entraînement 2' : C_AVANT_TUTO ? 'Retour au vestiaire' : 'Commencer ma carrière'}</button></div>`, 'plein scene-fond');
   $('#bTutoSuite').onclick = () => {
     Son.clic();
@@ -4429,12 +4534,11 @@ function bulleTuto() {
     else if (ph === 'choix' && !att) une('def', 'En défense, l’adversaire annonce son attaque. Atteins son chiffre avec tes cartes de défense : Tacle, Marquage, Interception, Gardien.');
     else if (ph === 'occasion') une('occ', 'Presque ! Vise une zone du but, puis appuie quand le curseur est dans le <b>vert</b>.');
     else if (ph === 'tirAdverse' || ph === 'penalty') une('plonge', 'Le tireur a une habitude, indiquée sous le but. Choisis ton côté, puis plonge quand le curseur est dans le <b>vert</b>.');
-    else if (['but', 'rate', 'stoppe', 'butAdverse', 'tirRes'].includes(ph)) une('suite', '6 temps forts par match : 3 attaques, 3 défenses. Après chaque temps fort, tu pioches 3 cartes ; ta main se remplit à la mi-temps.');
+    else if (['but', 'rate', 'stoppe', 'butAdverse', 'tirRes'].includes(ph)) une('suite', '6 temps forts par match : 3 attaques, 3 défenses. Après chaque temps fort, tu pioches ; ta main se remplit à la mi-temps.');
   } else {
-    if (ph === 'choix' && S.adv && S.adv.length) une('adv', 'L’adversaire joue des <b>cartes</b>, affichées sous son cadre. Contourne-les, ou joue ta <b>Feinte</b> (violette) pour les annuler.');
-    else if (ph === 'choix' && att && (!vus.coul || vus.coul === S.tf + ph)) une('coul', 'Regarde les <b>couleurs</b> : 3 cartes de la même couleur = Trio (+1 au combo), 4 = Carton plein (+2). La couleur vient du <b>joueur</b>, pas du type de carte : une Frappe peut être rouge ou bleue.');
-    else if (ph === 'choix' && att) une('coll', 'Chaque joueur a une ligne, en bas de sa carte : <b>D</b> défense, <b>M</b> milieu, <b>A</b> attaque. Les trois lignes dans la même action = <b>Collectif</b> (+1 au combo).');
-    else if (ph === 'choix' && S.main.some(c => estConsigne(c.t))) une('cons', 'Les cartes violettes sont des <b>Consignes</b> : 0 point, mais un effet tout de suite ou au temps fort suivant. Tu peux en ajouter <b>une</b> à tes cartes, elle ne prend pas de place.');
+    if (ph === 'choix' && S.adv && S.adv.length) une('adv', 'L’adversaire joue des <b>cartes</b>, affichées sous son cadre. Choisis des cartes qu’elles ne gênent pas.');
+    else if (ph === 'choix' && att && (!vus.coul || vus.coul === S.tf + ph)) une('coul', 'Les <b>pastilles</b> au-dessus de l’action (contre-attaque, score, météo...) changent la valeur de certaines cartes. Le chiffre de chaque carte en tient déjà compte.');
+    else if (ph === 'choix' && att) une('coll', 'Une carte vaut la <b>note de son joueur</b>, plus sa rareté. Appuie longtemps sur une carte pour voir le détail.');
   }
   return msgs.length ? `<div class="bulle-tuto">${img('dede', 'mini-ic')}<span>${msgs[0]}</span></div>` : '';
 }
@@ -4511,7 +4615,7 @@ async function apiEcrire(action, corps) {
 function publier(txt, type, pour) { const p = profil(); if (!urlCloud() || !p.pseudo) return; apiEcrire('publier', { code: p.code, pseudo: p.pseudo, txt, type: type || '', pour: pour || null }).catch(() => { }); }
 
 // réglages de ce téléphone : niveau et indices
-const reglages = () => Object.assign({ difficulte: 'normal', indices: true }, profil().reglages || {}, C && C.coop && C.coop.niveau ? { difficulte: C.coop.niveau } : {});
+const reglages = () => Object.assign({ difficulte: 'normal', indices: true, animCourte: true }, profil().reglages || {}, C && C.coop && C.coop.niveau ? { difficulte: C.coop.niveau } : {});
 function changerReglage(k, v) {
   if (k === 'difficulte' && COOP && C && C.coop) { C.coop.niveau = v; sauver(); return; } // en coop : niveau du club, partagé
   const p = profil(); p.reglages = Object.assign({ difficulte: 'normal', indices: true }, p.reglages || {}, { [k]: v }); p.niveauChoisi = true; majProfil(p); }
@@ -4766,7 +4870,7 @@ const on = (id, f) => { const b = document.getElementById(id); if (b) b.onclick 
 const REDUIT = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const ICT = { passe: 'passe', course: 'course', dribble: 'dribble', centre: 'centre', frappe: 'frappe', tete: 'tete', tacle: 'tacle', marquage: 'marquage', interception: 'interception', gardien: 'gardien', contrepied: 'epees', pressing: 'biceps', appel: 'fusee', relance: 'eclair', genie: 'ampoule', grinta: 'etincelles', feinte: 'magicien' };
-const pastilleK = k => k ? `<i class="pk" style="--k:${COULEURS[k].hex}" title="${COULEURS[k].nom}"></i>` : '';
+const pastilleK = () => ''; // v80 : plus de couleurs de joueurs
 const cote = c => ({ G: 'à gauche', C: 'au centre', D: 'à droite' }[c]);
 let ONGLET = 'vestiaire';
 
@@ -4849,17 +4953,20 @@ function ficheJoueur(i) {
     document.querySelectorAll('.fj-cartes .carte').forEach(b => (b.onclick = () => ficheCarte(+b.dataset.id)));
   });
 }
+// v80 : la couleur d'une carte ne compte plus pour le jeu ; elle montre seulement la ligne du joueur
+const couleurLigne = j => (!j ? 'bleu' : j.p === 'Gardien' ? 'jaune' : j.l === 'ATT' ? 'rouge' : j.l === 'MIL' ? 'vert' : 'bleu');
 function carteHTML(c, opts) {
   opts = opts || {};
   const T = TYPES[c.t], j = C.effectif[c.ji], v = c.val != null ? c.val : valeurCarte(c);
-  const pips = TYPES[c.t].consigne ? '' : '<span class="pips">' + Array.from({ length: RARETES[c.r].max }, (_, i) => `<i class="${i < c.niv ? 'on' : ''}"></i>`).join('') + '</span>';
+  // v80 : plus de niveaux de carte (les pastilles de niveau disparaissent) ; la couleur du cadre dit la ligne du joueur
+  const pips = '';
   const cons = !!T.consigne;
   const sp = cons ? `<span class="sp effet">${T.txt}</span>` : c.sp ? `<span class="sp">${SPECIAUX[c.t].nom}</span>` : '';
-  const tag = opts.tag || 'button', k = j && j.k ? COULEURS[j.k].hex : '#8a7fb0';
+  const kl = couleurLigne(j), tag = opts.tag || 'button', k = COULEURS[kl].hex;
   const st = `--k:${k};` + (opts.style || '');
   const et = opts.disc && !cons && typeof etatJoueur === 'function' ? etatJoueur(c.ji) : '';
   const badge = et ? `<span class="etat-j ${et}" title="${{ jaune: 'Déjà averti : un tacle raté = rouge', averti: 'À l’œil de l’arbitre', souffle: 'Essoufflé : risque de blessure s’il rejoue' }[et]}"></span>` : '';
-  return `<${tag} class="carte t-${c.t} r-${c.r} ${cons ? 'consigne' : `k-${(j && j.k) || 'bleu'}`} ${opts.cls || ''}" data-id="${c.id}" style="${st}">${badge}${opts.dos ? DOS_CARTE : ''}${!cons && j && (opts.portrait || /grande/.test(opts.cls || '')) ? `<span class="port">${portraitSVG(j, 24)}</span>` : ''}<span class="art">${img(ICT[c.t])}</span><span class="haut lil ${T.nom.length > 10 ? 'long' : ''}">${T.nom}</span>${sp}${cons ? '' : `<span class="piece lil ${opts.final != null ? (opts.final > v ? 'up' : opts.final < v ? 'down' : '') : ''}">${opts.final != null ? opts.final : v}</span>`}${opts.plus ? `<span class="plus lil">${opts.plus}</span>` : ''}<span class="nom">${j && !cons ? `<i class="lg lg-${j.l}" title="${NOM_LIGNE[j.l]}">${j.l[0]}</i>` : ''}${j ? j.nom.replace(/^[A-ZÉÈÀ]\.\s*/, '') : ''}</span>${pips}</${tag}>`;
+  return `<${tag} class="carte t-${c.t} r-${c.r} ${cons ? 'consigne' : `k-${kl}`} ${opts.cls || ''}" data-id="${c.id}" style="${st}">${badge}${opts.dos ? DOS_CARTE : ''}${!cons && j && (opts.portrait || /grande/.test(opts.cls || '')) ? `<span class="port">${portraitSVG(j, 24)}</span>` : ''}<span class="art">${img(ICT[c.t])}</span><span class="haut lil ${T.nom.length > 10 ? 'long' : ''}">${T.nom}</span>${sp}${cons ? '' : `<span class="piece lil ${opts.final != null ? (opts.final > v ? 'up' : opts.final < v ? 'down' : '') : ''}">${opts.final != null ? opts.final : v}</span>`}${opts.plus ? `<span class="plus lil">${opts.plus}</span>` : ''}<span class="nom">${j && !cons ? `<i class="lg lg-${j.l}" title="${NOM_LIGNE[j.l]}">${j.l[0]}</i>` : ''}${j ? j.nom.replace(/^[A-ZÉÈÀ]\.\s*/, '') : ''}</span>${pips}</${tag}>`;
 }
 function bulle(qui, txt) { return `<div class="bulle">${img(qui === 'president' ? 'president' : 'dede', 'portrait')}<div><b class="lil">${qui === 'president' ? 'Le président' : 'Dédé, l’intendant'}</b><p>${txt}</p></div></div>`; }
 // Célébrations : but (le buteur fait la roue) et arrêt (gants + ballon dévié)
@@ -4947,7 +5054,7 @@ function accueil() {
     <button class="btn sec" id="bRegles">Comment jouer</button>
     ${urlCloud() ? '<button class="btn sec" id="bCoop">Carrière coop</button>' : ''}
     ${!sv && urlCloud() ? '<button class="lien" id="bRecup">J’ai déjà une carrière sur un autre téléphone</button>' : ''}
-    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v79.</p>
+    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v80.</p>
   </div>`, 'plein');
   const go = () => { Son.init(); Son.clic(); };
   on('bRecup', () => { go(); ecranRecup(); });
@@ -5021,6 +5128,7 @@ function ecranReglages() {
   modal(`<h1 class="lil">Réglages</h1>
     <h2 class="lil">Niveau</h2><div class="rgl">${opt('difficulte', 'facile', 'Facile', 'Adversaires plus faibles, mur affiché au point près. Idéal pour débuter.')}${opt('difficulte', 'normal', 'Normal', 'Le vrai défi : mur annoncé en fourchette, adversaires plus coriaces.')}</div>
     <h2 class="lil">Indices</h2><div class="rgl">${opt('indices', true, 'Avec indices', 'Une piste sous l’Attaquer : combinaison à une carte près.')}${opt('indices', false, 'Sans indice', 'À toi de tout voir.')}</div>
+    <h2 class="lil">Actions animées</h2><div class="rgl">${opt('animCourte', true, 'Le geste décisif', 'On file jusqu’au dernier geste, environ 3 secondes. Le film complet reste à « Revoir l’action ».')}${opt('animCourte', false, 'Le film complet', 'Toute l’action, passe après passe.')}</div>
     <h2 class="lil">Fluidité</h2><div class="rgl"><button class="choix-rgl ${Fps.actif() ? 'on' : ''}" id="rFps"><b>Compteur d’images par seconde</b><small>Affiche la fluidité réelle en haut à gauche (60 = parfait). Pratique pour vérifier les animations sur ce téléphone.</small></button></div>
     <p class="petit">${COOP ? 'En coop, le niveau est celui du club : il change aussi pour ton coéquipier. ' : ''}Les indices sont propres à ce téléphone. Le défi de la semaine et le direct se jouent toujours au niveau Normal.</p>
     <div class="btns"><button class="btn" id="rOk">OK</button></div>`, () => {
@@ -5029,18 +5137,34 @@ function ecranReglages() {
     $('#rFps').onclick = () => { Son.clic(); Fps.basculer(); ecranReglages(); };
   });
 }
+// v80 : les annonces de nouveautés quittent le fil de Dédé et vont dans ce carnet
+const QUOI_DE_NEUF = [
+  ['v80', 'La grande refonte', 'Une carte vaut la note de son joueur, plus sa rareté : plus de niveaux de carte, de fiches tactiques, de consignes, de couleurs ni de stars (tes stars sont devenues des traits de joueurs, ou des pièces). Ton paquet de match fait 32 cartes, toujours équilibré, refait avant chaque match. L’action file jusqu’au geste décisif (« Revoir l’action » pour le film complet). À la pioche, tu choisis la carte que tu laisses, et Dédé devine leur prochaine attaque. Quatre onglets : Jouer, Équipe, Club, Compétitions ; les amis sont dans ce menu.'],
+  ['v79', 'Tirs et conseils', 'Occasions moins automatiques (poteaux, réflexes), meilleurs arrêts de ton gardien. Dédé propose une séance après chaque match.'],
+  ['v78', 'Coupe du monde et Euro', 'Les saisons de tournoi, une grande tuile au vestiaire t’appelle.'],
+  ['v77', 'Entraînement et presse', 'Onze ateliers dont Jeu de tête, Tacle glissé, Fractionné et Toro ; niveaux d’atelier ; un joueur suivi de près. La salle de presse et la une du journal.'],
+  ['v76', 'Le film de présentation', 'Une minute et demie pour tout comprendre, à revoir dans ce menu.'],
+  ['v75', 'Moments, traits, corners', 'Les cartes valent plus ou moins selon le moment du match ; certains joueurs ont un trait ; sur corner, tu choisis la zone ; sur coup franc, tu lis le mur.'],
+  ['v74', 'Carrière avec héritage', 'Recommence ailleurs avec un adjoint, ton album et ton Panthéon.'],
+  ['v69', 'Les gestes de tir', 'Placé, puissant ou piqué : lis la fiche du gardien avant de frapper.'],
+  ['v60', 'L’Europe et les sélections', 'Phase de groupes en Coupe d’Europe ; une saison sur deux, Coupe du monde ou Euro avec ta sélection.']
+];
+function quoiDeNeuf() {
+  Son.clic();
+  modal(`<h1 class="lil">Quoi de neuf ?</h1><div class="qdn">${QUOI_DE_NEUF.map(([v, t, d], i) => `<div class="qdn-l ${i === 0 ? 'neuf' : ''}"><span class="qdn-v lil">${v}</span><div><b>${t}</b><p>${d}</p></div></div>`).join('')}</div><div class="btns"><button class="btn" id="qOk">OK</button></div>`, () => ($('#qOk').onclick = fermerModal));
+}
 function regles() {
   modal(`<h1 class="lil">Comment jouer</h1>
     <div class="regles">
       <div>${img('passe')}<span>Un match, c'est <b>6 temps forts</b> : 3 attaques et 3 défenses.</span></div>
-      <div>${img('gemme')}<span><b>Couleurs</b> : chaque joueur a une couleur (bandeau en bas de la carte). 3 cartes de la même couleur : <b>Trio</b>, +1 au combo. 4 : <b>Carton plein</b>, +2.</span></div>
-      <div>${img('epees')}<span><b>Consignes</b> : 0 point, jouables en attaque comme en défense. Une par temps fort, <b>en plus</b> de tes cartes : elle ne prend pas de place. Elles agissent tout de suite ou préparent le temps fort suivant (Contre-pied ×1,5, Pressing haut −20 % à l'adversaire...).</span></div>
+      <div>${img('maillot')}<span>Chaque <b>carte</b> vaut la note de son joueur, plus sa rareté. Fais progresser tes joueurs : matchs, entraînement, séances particulières.</span></div>
+      <div>${img('epees')}<span>Ton <b>paquet de match</b> : 32 cartes, toujours équilibré, refait avant chaque match avec tes meilleures cartes.</span></div>
       <div>${img('etoile')}<span>Joue <b>jusqu'à 4 cartes</b>. Leurs points s'additionnent, la <b>combinaison</b> les multiplie.</span></div>
       <div>${img('mur')}<span>En attaque, dépasse le <b>mur</b>. En défense, atteins la force de <b>leur attaque</b>. Au niveau Normal, ils sont annoncés en <b>fourchette</b> : la vraie valeur se révèle après ton choix.</span></div>
-      <div>${img('sablier')}<span>Après chaque temps fort, tu ne pioches que <b>3 cartes</b> (main pleine à la mi-temps). Tout donner maintenant, ou garder des cartes pour la suite ?</span></div>
+      <div>${img('sablier')}<span>Après chaque temps fort, <b>pioche</b> : on te montre une carte de plus que la place, tu laisses celle que tu veux. Dédé te dit comment ils devraient attaquer ensuite.</span></div>
       <div>${img('filet')}<span>Presque (70 %) : un <b>tir</b> où l'on choisit son côté.</span></div>
       <div>${img('tactique')}<span>Coups francs, corners, contres éclair et penalties pimentent les matchs.</span></div>
-      <div>${img('gemme')}<span>Entre les matchs : récompenses, boutique, améliorations, dilemmes de vestiaire.</span></div>
+      <div>${img('ampoule')}<span>Les <b>pastilles</b> au-dessus de l’action (contre-attaque, score, météo, pelouse...) changent la valeur de tes cartes. Certains joueurs ont un <b>trait</b>.</span></div>
       <div>${img('trophee')}<span>Coupe nationale chaque saison, coupes d'Europe pour le top 4 de 1re division. En coupe, un nul se joue aux tirs au but.</span></div>
       <div>${img('poignee')}<span>Mercato en début et en milieu de saison : recrute des joueurs (et leurs cartes) ou vends les tiens. En fin de saison, d'autres clubs peuvent te proposer un poste.</span></div>
       <div>${img('pousse')}<span>Le centre de formation fait grandir des jeunes : lance-les en pro avec leurs cartes, ou vends-les.</span></div>
@@ -5056,13 +5180,15 @@ function hub(onglet) {
   verifierSucces();
   barreHaut();
   const cl = clubPar(C.club);
-  $('#bMenu').onclick = () => { Son.clic(); modal(`<h1 class="lil">Menu</h1><div class="btns col"><button class="btn sec" id="mReg">Comment jouer</button><button class="btn sec" id="mFilm">Revoir la présentation</button><button class="btn sec" id="mSon">${Son.on ? 'Couper le son' : 'Activer le son'}</button><button class="btn sec" id="mMus">${Musique.active() ? 'Couper la musique des menus' : 'Activer la musique des menus'}</button><button class="btn sec" id="mRgl">Réglages</button><button class="btn sec" id="mSauv">Sauvegarde</button><button class="btn sec" id="mTut">Refaire l'entraînement</button><button class="btn sec" id="mAcc">Écran d'accueil</button>${COOP ? '<button class="btn sec" id="mSolo">Revenir à ma carrière solo</button>' : SCEN ? '' : '<button class="btn sec" id="mCoop">Carrière coop</button>' + (C.saison >= 3 ? '<button class="btn sec" id="mHer">Nouvelle carrière avec héritage</button>' : '') + '<button class="btn sec" id="mNew">Recommencer ma carrière</button>'}<button class="btn" id="mFer">Fermer</button></div>`, () => { $('#mReg').onclick = regles; $('#mFilm').onclick = () => { fermerModal(); filmPresentation(); }; $('#mSon').onclick = () => { Son.on = !Son.on; if (!Son.on) Musique.stop(true); fermerModal(); }; $('#mMus').onclick = () => { const oui = !Musique.active(); Musique.regler(oui); fermerModal(); if (oui) { Son.init(); Musique.finA = 0; Musique.entrer(); } }; $('#mAcc').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; accueil(); }; $('#mFer').onclick = fermerModal; $('#mTut').onclick = () => { fermerModal(); lancerTuto(1); }; $('#mSauv').onclick = ecranSauvegarde; $('#mRgl').onclick = ecranReglages; on('mSolo', () => { fermerModal(); quitterCoop(); C ? hub('vestiaire') : accueil(); }); on('mCoop', () => { fermerModal(); ecranCoop(); }); on('mHer', () => { fermerModal(); proposerHeritage(); }); if ($('#mNew')) $('#mNew').onclick = () => modal(`<h1 class="lil">Recommencer ?</h1><p>Ta carrière avec ${clubPar(C.club).nom} sera effacée, sur ce téléphone et dans la sauvegarde automatique. Tes amis et ton code restent.</p><div class="btns"><button class="btn" id="mOui">Recommencer</button><button class="btn sec" id="mNon">Annuler</button></div>`, () => { $('#mOui').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; demarrerNouvelle(); }; $('#mNon').onclick = fermerModal; }); }); };
+  $('#bMenu').onclick = () => { Son.clic(); modal(`<h1 class="lil">Menu</h1><div class="btns col"><button class="btn sec" id="mAmis">Amis et matchs en direct</button><button class="btn sec" id="mNeuf">Quoi de neuf ?</button><button class="btn sec" id="mReg">Comment jouer</button><button class="btn sec" id="mFilm">Revoir la présentation</button><button class="btn sec" id="mSon">${Son.on ? 'Couper le son' : 'Activer le son'}</button><button class="btn sec" id="mMus">${Musique.active() ? 'Couper la musique des menus' : 'Activer la musique des menus'}</button><button class="btn sec" id="mRgl">Réglages</button><button class="btn sec" id="mSauv">Sauvegarde</button><button class="btn sec" id="mTut">Refaire l'entraînement</button><button class="btn sec" id="mAcc">Écran d'accueil</button>${COOP ? '<button class="btn sec" id="mSolo">Revenir à ma carrière solo</button>' : SCEN ? '' : '<button class="btn sec" id="mCoop">Carrière coop</button>' + (C.saison >= 3 ? '<button class="btn sec" id="mHer">Nouvelle carrière avec héritage</button>' : '') + '<button class="btn sec" id="mNew">Recommencer ma carrière</button>'}<button class="btn" id="mFer">Fermer</button></div>`, () => { $('#mAmis').onclick = () => { fermerModal(); hub('amis'); }; $('#mNeuf').onclick = quoiDeNeuf; $('#mReg').onclick = regles; $('#mFilm').onclick = () => { fermerModal(); filmPresentation(); }; $('#mSon').onclick = () => { Son.on = !Son.on; if (!Son.on) Musique.stop(true); fermerModal(); }; $('#mMus').onclick = () => { const oui = !Musique.active(); Musique.regler(oui); fermerModal(); if (oui) { Son.init(); Musique.finA = 0; Musique.entrer(); } }; $('#mAcc').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; accueil(); }; $('#mFer').onclick = fermerModal; $('#mTut').onclick = () => { fermerModal(); lancerTuto(1); }; $('#mSauv').onclick = ecranSauvegarde; $('#mRgl').onclick = ecranReglages; on('mSolo', () => { fermerModal(); quitterCoop(); C ? hub('vestiaire') : accueil(); }); on('mCoop', () => { fermerModal(); ecranCoop(); }); on('mHer', () => { fermerModal(); proposerHeritage(); }); if ($('#mNew')) $('#mNew').onclick = () => modal(`<h1 class="lil">Recommencer ?</h1><p>Ta carrière avec ${clubPar(C.club).nom} sera effacée, sur ce téléphone et dans la sauvegarde automatique. Tes amis et ton code restent.</p><div class="btns"><button class="btn" id="mOui">Recommencer</button><button class="btn sec" id="mNon">Annuler</button></div>`, () => { $('#mOui').onclick = () => { fermerModal(); $('#barre-haut').innerHTML = ''; $('#nav').innerHTML = ''; demarrerNouvelle(); }; $('#mNon').onclick = fermerModal; }); }); };
   if (ONGLET === 'classement' || ONGLET === 'journal') ONGLET = 'competitions';
   const pret = C.formation.jeunes.some(j => j.prog >= 100);
-  const tabs = [['vestiaire', 'stade', 'Vestiaire'], ['effectif', 'maillot', 'Effectif'], ['formation', 'chantier', 'Club'], ['boutique', 'boutique', 'Boutique'], ['competitions', 'classement', 'Compét.'], ['amis', 'poignee', 'Amis']];
-  $('#nav').innerHTML = tabs.map(([id, ic, nom]) => `<button class="onglet ${id === ONGLET ? 'on' : ''}" data-o="${id}">${img(ic)}<span>${nom}</span>${id === 'formation' && pret ? '<i class="pastille-notif"></i>' : ''}</button>`).join('');
+  // v80 : quatre onglets. La boutique est dans Club, les jeunes dans Équipe, les amis dans le menu
+  if (ONGLET === 'boutique') { ONGLET = 'formation'; SEG_CLUB = 'boutique'; }
+  const tabs = [['vestiaire', 'stade', 'Jouer'], ['effectif', 'maillot', 'Équipe'], ['formation', 'boutique', 'Club'], ['competitions', 'classement', 'Compét.']];
+  $('#nav').innerHTML = tabs.map(([id, ic, nom]) => `<button class="onglet ${id === ONGLET ? 'on' : ''}" data-o="${id}">${img(ic)}<span>${nom}</span>${id === 'effectif' && pret ? '<i class="pastille-notif"></i>' : ''}</button>`).join('');
   // l'onglet actif est souligné par une pastille qui glisse depuis l'onglet précédent
-  const iNew = tabs.findIndex(t => t[0] === ONGLET), iOld = NAV_PREC == null ? iNew : NAV_PREC;
+  const iNew = Math.max(0, tabs.findIndex(t => t[0] === ONGLET)), iOld = NAV_PREC == null ? iNew : NAV_PREC;
   $('#nav').insertAdjacentHTML('afterbegin', `<i class="nav-pill" style="width:${100 / tabs.length}%;transform:translateX(${iOld * 100}%)"></i>`);
   if (iOld !== iNew) requestAnimationFrame(() => requestAnimationFrame(() => { const p = $('#nav .nav-pill'); if (p) p.style.transform = `translateX(${iNew * 100}%)`; }));
   NAV_PREC = iNew;
@@ -5097,23 +5223,14 @@ function vestiaire() {
     : selNeuve() ? `${TOURNOIS[etatSelection().k].nom} cette saison ! ${surnomSel().charAt(0).toUpperCase() + surnomSel().slice(1)} t’appellent : c’est toi le sélectionneur. Touche la grande tuile du tournoi, juste au-dessus, pour le jouer quand tu veux.`
         : derby ? `Le derby contre ${opp.nom}. Toute la ville ne parle que de ça. Ne me fais pas honte.`
     : C.journee === 0 ? (C.saison > 1 && C.formation.jeunes.length ? `Nouvelle saison. Passe voir le centre de formation, des gamins viennent d'arriver.` : `Premier match de la saison. Lis bien le style de l'adversaire avant de jouer.`)
-      : C.nouveautesV77 ? `Du nouveau au centre d’entraînement : quatre ateliers de plus (Jeu de tête, Tacle glissé, Fractionné, Toro), des niveaux qui montent quand tu décroches l’or, et tu peux suivre un joueur de près pour le faire progresser trois fois plus vite. Et la presse a enfin une vraie salle, avec micros et flashs.`
-      : C.nouveautesV75 ? `Gros changements sur le terrain ! Tes cartes valent plus ou moins selon le moment : contre-attaque, score, gabarit d’en face. Regarde les pastilles au-dessus de l’action. Certains joueurs ont un trait (Renard, Flèche, Patron...) : va voir leurs fiches. Cinq nouvelles combinaisons, et sur corner, c’est toi qui choisis la zone. Sur coup franc, lis le mur !`
-      : C.nouveautesV69 ? 'Nouveau sur les occasions : avant de viser, lis la fiche de leur gardien et choisis ton geste, Placé, Puissant ou Piqué. Et ton tireur compte : sa note, la fatigue, la pression.'
-      : C.nouveautesV60 ? `Grosses nouvelles ! En Europe, on joue maintenant une phase de groupes avant les quarts. Une saison sur deux, tu diriges aussi ta sélection nationale en Coupe du monde ou à l’Euro${C.saison % 2 === 0 ? ' : c’est cette saison, regarde la tuile du tournoi !' : '.'} Et ${derbyNaturel() ? `le vrai derby, c'est contre ${clubPar(C.rival).nom}` : 'les derbies sont désormais les vrais'}.`
-      : C.nouveautesV18 ? `Grosse nouveauté en défense : comme en attaque, chaque combinaison demande ses cartes. Muraille (Gardien + 3), Verrou (Marquage + Tacle + Interception), Récupération, Marquage serré, Sortie du gardien. Bloc n'est plus qu'un repli et n'a plus de fiche${C.nouveautesV18 > 1 ? ` : on t'a remboursé ${C.nouveautesV18} pièces` : ''}. Les fiches s'arrêtent au niveau 5 et coûtent plus cher à chaque niveau.`
-      : C.nouveautesV17 ? `Bonne nouvelle pour les consignes : tu peux en ajouter une à ton action, en plus de tes cartes. Plus besoin de sacrifier un temps fort pour préparer le suivant.`
-      : C.nouveautesV16 ? `Du nouveau, et ça va piquer. Après chaque temps fort, on ne pioche plus que 3 cartes : réfléchis avant de tout lâcher. Et au niveau Normal, le mur adverse est annoncé en fourchette. Si c'est trop dur, passe en Facile dans le menu, Réglages.`
-      : C.nouveautesV10 ? `Du nouveau au club ! Chaque joueur a une couleur : 3 cartes de la même couleur font un Trio, 4 un Carton plein. Et je t'ai mis deux Consignes dans le paquet : Contre-pied et Pressing haut. Elles ne marquent rien, mais elles préparent le coup d'après.`
+      : C.nouveautesV80 ? `Grand ménage au club ! Plus de consignes, de couleurs ni de stars : une carte vaut maintenant la note de son joueur, plus sa rareté. Je prépare ton paquet de 32 cartes avant chaque match, l’action file jusqu’au geste décisif, et à la pioche, tu choisis quelle carte laisser. Tout est expliqué dans le menu ≡, Quoi de neuf.`
       : C.migre ? `Le championnat a changé : on joue maintenant contre tous les vrais clubs de la division, en matchs aller. Ton paquet, tes stars et tes pièces sont intactes. On repart du début de saison.`
       : C.journee % 3 === 1 && vieuxEffectif() >= 5 ? `Attention, ton effectif vieillit : ${vieuxEffectif()} joueurs ont 30 ans ou plus. Dès 31 ans, ils perdent un peu chaque été, et vers 33-35 ans ils prennent leur retraite. Lance des jeunes du centre de formation, ou recrute un jeune au mercato.`
-      : C.journee % 3 === 2 && equilibrePaquet().manque.length >= 2 ? `Ton paquet est déséquilibré : il te manque des ${equilibrePaquet().manque.slice(0, 2).map(t => TYPES[t].nom + 's').join(' et des ')}. Va voir l’onglet Effectif, Cartes : je t’ai fait le bilan.`
-      : C.pieces >= 120 && !C.boutique.achete.fiche && comboFavori() ? `Tu dors sur ${C.pieces} pièces ! Ton ${comboFavori().nom}, tu le joues tout le temps : passe à la boutique faire améliorer sa fiche tactique.`
       : fenetreMercato() && C.journee > 0 ? `Le mercato d'hiver est ouvert. Si un poste te manque, c'est le moment.`
       : rang <= Math.max(1, quotas(C.div).up) ? `On est ${rang === 1 ? 'premiers' : rang + 'es'}. ${C.div > 1 ? `Les ${quotas(C.div).up} premiers montent : on garde le cap.` : 'Le titre est à portée.'}`
-        : rang > Object.keys(C.classement).length - quotas(C.div).down ? `On est dans le dur. Améliore tes meilleures cartes à la boutique, ça peut tout changer.`
+        : rang > Object.keys(C.classement).length - quotas(C.div).down ? `On est dans le dur. Fais progresser tes joueurs : entraînement, séances particulières à la boutique.`
           : C.formation.jeunes.some(j => j.prog >= 100) ? `Un gamin du centre est prêt. Lance-le en pro ou vends-le, mais décide-toi.`
-            : pick([`Pense à tes changements de cartes : 3 par match, ne les garde pas pour la fin.`, `Une combinaison de niveau supérieur, c'est plus de points à chaque fois. La boutique vend des fiches tactiques.`]);
+            : pick([`Pense à tes changements de cartes : 3 par match, ne les garde pas pour la fin.`, `${STYLES[opp.style].txt}. Garde les bonnes cartes à la pioche.`, `Contre ${opp.nom}, regarde bien les pastilles au-dessus de l’action : elles changent la valeur de tes cartes.`]);
   const entete = ligue ? `${derby ? `${img('derby')} DERBY · ` : ''}${nomDiv(C.div)} · journée ${C.journee + 1} / ${C.calendrier.length} · ${dom ? 'à domicile' : 'à l’extérieur'}`
     : `${img(COUPES[cp.k].ic)} ${m.nom} · ${m.tour}`;
   const sousOpp = ligue ? `${rangDe(opp.id)}e · ${C.classement[opp.id].pts} pts` : opp.pays !== C.pays ? `${drapeau(opp.pays, 16)} ${nomDiv(C.divisions[opp.id] || opp.div, opp.pays)}` : nomDiv(C.divisions[opp.id]);
@@ -5142,10 +5259,8 @@ function vestiaire() {
     ${objectifsHTML()}
     ${rivalHTML()}
     ${rivalitesHTML()}
-    <h2 class="lil">Tes stars <small>${C.stars.length}/${MAX_STARS}</small></h2>
-    <div class="stars-ligne">${Array.from({ length: MAX_STARS }, (_, i) => { const id = C.stars[i]; if (!id) return `<div class="star-slot vide">${img('etoile')}<small>libre</small></div>`; const s = STARS.find(x => x.id === id); return `<button class="star-slot r-${s.r}" data-s="${id}">${img(IC_STAR[id])}<small>${s.nom.replace(/^(Le |La |Les |L’)/, '')}</small></button>`; }).join('')}</div>
   </div>`);
-  if (C.migre || C.nouveautesV10 || C.nouveautesV16 || C.nouveautesV17 || C.nouveautesV18 || C.nouveautesV60 || C.nouveautesV69 || C.nouveautesV75 || C.nouveautesV77) { C.nouveautesV75 = false; C.nouveautesV77 = false; C.migre = false; C.nouveautesV10 = false; C.nouveautesV16 = false; C.nouveautesV17 = false; C.nouveautesV18 = false; C.nouveautesV60 = false; C.nouveautesV69 = false; sauver(); }
+  if (C.migre || C.nouveautesV80) { C.migre = false; C.nouveautesV80 = false; sauver(); }
   $('#bJouer').onclick = () => { Son.init(); Son.clic(); COOP ? lancerMatchCoop() : lancerMatch(); };
   brancherBandeauCoop(); brancherBandeauScenario();
   if (C.annonce && !C.annonce.vu && document.querySelector('.annonce-riv')) { C.annonce.vu = true; sauver(); }
@@ -5158,7 +5273,6 @@ function vestiaire() {
   on('bPresse', () => { Son.clic(); conferencePresse(); });
   const bm = $('#bMerc'); if (bm) bm.onclick = () => { Son.clic(); SEG_EFF = 'mercato'; hub('effectif'); };
   document.querySelectorAll('.coupe-ligne:not([data-merc])').forEach(b => (b.onclick = () => { Son.clic(); SEG = b.dataset.cl ? 'ligue' : 'coupes'; hub('competitions'); }));
-  document.querySelectorAll('.star-slot[data-s]').forEach(b => (b.onclick = () => { Son.clic(); ficheStar(b.dataset.s); }));
 }
 function objectifsHTML() {
   if (!C.objectifs || !C.objectifs.length) return '';
@@ -5218,7 +5332,7 @@ function dilemme(o) {
 
 // ---------- Effectif ----------
 let FILTRE = 'tout';
-let SEG_EFF = 'cartes';
+let SEG_EFF = 'joueurs';
 const vieuxEffectif = () => C.effectif.filter(j => !j.parti && !j.vendu && (j.age || 0) >= 30).length;
 // bilan du paquet : une barre par sorte de carte, rouge s'il en manque, orange s'il y en a trop
 function paquetHTML() {
@@ -5232,25 +5346,26 @@ function paquetHTML() {
     ${bulle('dede', msg)}</div>`;
 }
 function effectif() {
-  const segs = `<div class="segments">${[['cartes', 'Cartes'], ['joueurs', 'Joueurs'], ['mercato', 'Mercato'], ['album', 'Album']].map(([k, n]) => `<button class="seg ${SEG_EFF === k ? 'on' : ''}" data-ge="${k}">${n}${k === 'mercato' && fenetreMercato() ? ' •' : ''}</button>`).join('')}</div>`;
+  // v80 : l'onglet Équipe regroupe joueurs, paquet de match, jeunes du centre et mercato
+  if (!['joueurs', 'cartes', 'jeunes', 'mercato'].includes(SEG_EFF)) SEG_EFF = 'joueurs';
+  const pret = C.formation.jeunes.some(j => j.prog >= 100);
+  const segs = `<div class="segments">${[['joueurs', 'Joueurs'], ['cartes', 'Paquet'], ['jeunes', 'Jeunes'], ['mercato', 'Mercato']].map(([k, n]) => `<button class="seg ${SEG_EFF === k ? 'on' : ''}" data-ge="${k}">${n}${(k === 'mercato' && fenetreMercato()) || (k === 'jeunes' && pret) ? ' •' : ''}</button>`).join('')}</div>`;
   const brancher = () => document.querySelectorAll('[data-ge]').forEach(b => (b.onclick = () => { Son.clic(); SEG_EFF = b.dataset.ge; effectif(); }));
   if (SEG_EFF === 'joueurs') { joueurs(segs); return brancher(); }
   if (SEG_EFF === 'mercato') { mercato(segs); return brancher(); }
-  if (SEG_EFF === 'album') { vue(`<div class="page">${segs}${albumHTML()}${succesHTML()}</div>`); return brancher(); }
-  const cartes = C.cartes.map(c => ({ ...c, val: valeurCarte(c) }))
-    .filter(c => FILTRE === 'tout' || (FILTRE === 'att' ? TYPES[c.t].att === true : FILTRE === 'cons' ? !!TYPES[c.t].consigne : TYPES[c.t].att === false))
-    .sort((a, b) => ((TYPES[b.t].att === true) - (TYPES[a.t].att === true)) || ((TYPES[a.t].consigne ? 1 : 0) - (TYPES[b.t].consigne ? 1 : 0)) || a.t.localeCompare(b.t) || b.val - a.val);
-  const combos = tousCombos().filter(ficheAmeliorable);
+  if (SEG_EFF === 'jeunes') { centreFormation(segs); return brancher(); }
+  const P = paquetMatch().map(c => ({ ...c, val: valeurCarte(c) })), ids = new Set(P.map(c => c.id));
+  const tri = (a, b) => ((TYPES[b.t].att === true) - (TYPES[a.t].att === true)) || a.t.localeCompare(b.t) || b.val - a.val;
+  const reserve = C.cartes.filter(c => !ids.has(c.id) && !estConsigne(c.t) && C.effectif[c.ji] && !C.effectif[c.ji].parti).map(c => ({ ...c, val: valeurCarte(c) })).sort(tri);
   vue(`<div class="page">${segs}
-    ${paquetHTML()}
-    <div class="filtres">${[['tout', 'Tout'], ['att', 'Attaque'], ['def', 'Défense'], ['cons', 'Consignes']].map(([k, n]) => `<button class="chip ${FILTRE === k ? 'on' : ''}" data-f="${k}">${n}</button>`).join('')}<span class="compte">${C.cartes.length} cartes</span></div>
-    <div class="grille-cartes">${cartes.map(c => carteHTML(c, { portrait: true })).join('')}</div>
-    <h2 class="lil">Tactiques <small>niveau des combinaisons</small></h2>
-    <div class="liste-combos">${combos.map(k => { const n = C.niveaux[k.id] || 1; return `<div class="lcombo"><div class="ics">${k.ics.map(x => img(x)).join('')}</div><div class="lt"><b>${k.nom}</b><small>${k.txt}</small></div><div class="lm"><span class="lil">×${fmt(k.mult + 0.5 * (n - 1))}</span><small>niv. ${n}${n > 1 ? ' · +' + 5 * (n - 1) + ' pts' : ''}</small></div></div>`; }).join('')}</div>
-    <p class="astuce">Jeu collectif : une action avec des joueurs des trois lignes (défense, milieu, attaque) gagne +1 au multiplicateur. La lettre D, M ou A en bas de chaque carte indique la ligne du joueur.</p>
+    ${bulle('dede', `Ton paquet de match : les ${P.length} meilleures cartes, toujours 4 Frappes, 4 Passes et 3 de chaque autre sorte. Je le refais avant chaque match. Une carte vaut la note de son joueur plus sa rareté : touche-en une pour faire progresser le joueur.`)}
+    <h2 class="lil">Paquet de match <small>${P.length} cartes</small></h2>
+    <div class="grille-cartes">${P.sort(tri).map(c => carteHTML(c, { portrait: true })).join('')}</div>
+    ${reserve.length ? `<h2 class="lil">Réserve <small>${reserve.length} carte${reserve.length > 1 ? 's' : ''}, moins fortes</small></h2><div class="grille-cartes reserve">${reserve.map(c => carteHTML(c, { portrait: true })).join('')}</div>` : ''}
+    <h2 class="lil">Combinaisons</h2>
+    <div class="liste-combos">${COMBOS_ATT.concat(COMBOS_DEF).filter(k => !k.repli && k.id !== 'simple').map(k => `<div class="lcombo"><div class="ics">${k.ics.map(x => img(x)).join('')}</div><div class="lt"><b>${k.nom}</b><small>${k.txt}</small></div><div class="lm"><span class="lil">×${fmt(k.mult)}</span></div></div>`).join('')}</div>
   </div>`);
   brancher();
-  document.querySelectorAll('[data-f]').forEach(b => (b.onclick = () => { Son.clic(); FILTRE = b.dataset.f; effectif(); }));
   document.querySelectorAll('.grille-cartes .carte').forEach(b => (b.onclick = () => ficheCarte(+b.dataset.id)));
   document.querySelectorAll('[data-joueur]').forEach(b => (b.onclick = e => { if (e.target.closest('button,.vendre,.j-btns')) return; ficheJoueur(+b.dataset.joueur); }));
 }
@@ -5294,108 +5409,33 @@ function mercato(segs) {
 function ficheCarte(id) {
   const c = C.cartes.find(x => x.id === id); if (!c) return;
   Son.clic();
-  const R = RARETES[c.r], j = C.effectif[c.ji], max = c.niv >= R.max || !!TYPES[c.t].consigne, cout = R.prix * c.niv;
-  const sp = TYPES[c.t].consigne ? `<p class="sp-txt"><b>Consigne</b> : ${TYPES[c.t].txt}. Jouable en attaque comme en défense, 0 point.</p>` : c.sp ? `<p class="sp-txt"><b>${SPECIAUX[c.t].nom}</b> : ${SPECIAUX[c.t].txt}</p>` : '';
-  modal(`<div class="fiche">${carteHTML(c, { cls: 'grande', tag: 'div' })}<div><p class="rar r-${c.r}">${R.nom} · niveau ${c.niv}/${R.max}</p><p><b>${j.nom}</b> ${pastilleK(j.k)}, ${j.p.toLowerCase()} · ${j.buts} but${j.buts > 1 ? 's' : ''}${j.k ? ` · ${COULEURS[j.k].nom}` : ''}</p>${sp}<p class="petit">Chaque niveau : +2 points.</p></div></div>
-    <div class="btns col"><button class="btn" id="mUp" ${max || C.pieces < cout ? 'disabled' : ''}>${TYPES[c.t].consigne ? 'Une consigne ne s’entraîne pas' : max ? 'Niveau maximum' : `Entraîner : +2 pts (${cout} ${img('piece', 'mini-piece')})`}</button>
-    <button class="btn sec" id="mDel" ${C.cartes.length <= 16 || C.pieces < 20 ? 'disabled' : ''}>Retirer du paquet (20 ${img('piece', 'mini-piece')})</button>
-    <button class="btn sec" id="mFer">Fermer</button></div>
-    <p class="petit centre">Retirer les cartes faibles rend ton paquet plus régulier. Minimum 16 cartes.</p>`, () => {
+  const R = RARETES[c.r], j = C.effectif[c.ji], joue = dansPaquet().has(c.id), prix = 40, max = (j.note || 0) >= NOTE_MAX, peut = !max && C.pieces >= prix && !COOP;
+  const sp = c.sp ? `<p class="sp-txt"><b>${SPECIAUX[c.t].nom}</b> : ${SPECIAUX[c.t].txt}</p>` : '';
+  modal(`<div class="fiche">${carteHTML(c, { cls: 'grande', tag: 'div' })}<div><p class="rar r-${c.r}">${R.nom}${R.bonus ? ` · +${R.bonus}` : ''}</p><p><b>${j.nom}</b>, ${j.p.toLowerCase()} · note +${j.note || 0} · ${j.buts} but${j.buts > 1 ? 's' : ''}</p>${sp}
+    <p class="petit">${joue ? 'Elle est dans ton paquet de match.' : 'En réserve : une carte plus forte du même type joue à sa place.'} Une carte vaut la note de son joueur, plus sa rareté : fais progresser le joueur pour la renforcer.</p></div></div>
+    <div class="btns col"><button class="btn" id="mXp" ${peut ? '' : 'disabled'}>${max ? 'Note maximale atteinte' : `Séance particulière : +20 expérience (${prix} ${img('piece', 'mini-piece')})`}</button><button class="btn sec" id="mFer">Fermer</button></div>`, () => {
     $('#mFer').onclick = fermerModal;
-    $('#mUp').onclick = () => { if (max || C.pieces < cout) return; C.pieces -= cout; c.niv++; Son.piece(); fermerModal(); toast(`${TYPES[c.t].nom} niveau ${c.niv} !`); maj(); };
-    $('#mDel').onclick = () => { if (C.cartes.length <= 16 || C.pieces < 20) return; C.pieces -= 20; C.cartes = C.cartes.filter(x => x.id !== c.id); Son.clic(); fermerModal(); toast('Carte retirée'); maj(); };
+    $('#mXp').onclick = () => { if (!peut) return; C.pieces -= prix; const m = donnerXP(c.ji, 20); Son.piece(); fermerModal(); toast(m ? `${j.nom} passe à +${j.note} !` : `${j.nom} : +20 expérience`); maj(); };
   });
 }
 
-// ---------- Boutique ----------
-// améliorer ses cartes : +2 points par niveau, jusqu'au maximum de la rareté
-const coutEntr = c => RARETES[c.r].prix * c.niv;
-const entrainables = () => C.cartes.filter(c => !TYPES[c.t].consigne && c.niv < RARETES[c.r].max);
-function entrainerCarte(id) {
-  const c = C.cartes.find(x => x.id === id); if (!c || TYPES[c.t].consigne || c.niv >= RARETES[c.r].max) return;
-  const p = coutEntr(c); if (C.pieces < p) return toast('Pas assez de pièces');
-  C.pieces -= p; c.niv++; Son.piece(); sauver(); toast(`${TYPES[c.t].nom} de ${C.effectif[c.ji].nom.replace(/^[A-ZÉÈÀ]\.\s*/, '')} : niveau ${c.niv} !`); maj();
-}
-function ligneAmelioration(c) {
-  const p = coutEntr(c), j = C.effectif[c.ji];
-  return `<div class="up-ligne"><span class="up-ic k-${(j && j.k) || 'bleu'} r-${c.r}">${img(ICT[c.t])}<b class="lil">${valeurCarte(c)}</b></span><div class="up-t"><b>${TYPES[c.t].nom}${c.sp ? ` · ${SPECIAUX[c.t].nom}` : ''}</b><small>${j ? j.nom : ''} · niveau ${c.niv} → ${c.niv + 1} · ${valeurCarte(c)} → ${valeurCarte(c) + 2} pts</small></div><button class="btn prix" data-up="${c.id}" ${C.pieces < p ? 'disabled' : ''}>${p} ${img('piece', 'mini-piece')}</button></div>`;
-}
-function ameliorationsHTML() {
-  // en tête : les cartes que tu joues le plus (selon le carnet), puis les plus fortes
-  const jouees = (C.carnet && C.carnet.parCarte) || {};
-  const L = entrainables().sort((a, b) => (jouees[b.id] || 0) - (jouees[a.id] || 0) || valeurCarte(b) - valeurCarte(a)).slice(0, 4);
-  if (!L.length) return '';
-  return `<h2 class="lil">Améliorer tes cartes</h2><div class="ups">${L.map(ligneAmelioration).join('')}</div><button class="btn sec large" id="bToutes">Voir toutes les cartes (${entrainables().length})</button>`;
-}
-function toutesAmeliorations() {
-  const L = entrainables().sort((a, b) => valeurCarte(b) - valeurCarte(a));
-  modal(`<h1 class="lil">Améliorer une carte</h1><p class="petit">+2 points par niveau, pour toujours. ${C.pieces} pièces disponibles.</p><div class="ups liste">${L.map(ligneAmelioration).join('')}</div><div class="btns"><button class="btn sec" id="upOk">Fermer</button></div>`, () => {
-    $('#upOk').onclick = fermerModal;
-    document.querySelectorAll('.boite [data-up]').forEach(bt => (bt.onclick = () => { entrainerCarte(+bt.dataset.up); toutesAmeliorations(); }));
-  });
-}
-const prixFiche = id => prixNiveau(C.niveaux[id] || 1);
+// ---------- Boutique (v80 : boosters et séances, plus de stars, de fiches ni de niveaux de carte) ----------
 const comboFavori = () => { const K = C.carnet && C.carnet.combos; if (!K) return null; const e = Object.entries(K).filter(([id]) => comboPar(id) && ficheAmeliorable(comboPar(id))).sort((a, b) => b[1] - a[1])[0]; return e ? comboPar(e[0]) : null; };
-function choisirFiche() {
-  const fav = comboFavori(), liste = tousCombos().filter(ficheAmeliorable);
-  const nbJ = id => (C.carnet && C.carnet.combos && C.carnet.combos[id]) || 0; liste.sort((a, b) => nbJ(b.id) - nbJ(a.id));
-  modal(`<h1 class="lil">Fiche tactique</h1><p class="petit">Choisis la combinaison à faire progresser.${fav ? ` Ta plus jouée : <b>${fav.nom}</b>.` : ''}</p>
-    <div class="liste-fiches">${liste.map(k => { const n = C.niveaux[k.id] || 1, p = prixFiche(k.id), maxi = n >= NIV_MAX; return `<button class="lcombo fiche-ch" data-f="${k.id}" ${maxi || C.pieces < p ? 'disabled' : ''}><div class="ics">${k.ics.map(x => img(x)).join('')}</div><div class="lt"><b>${k.nom}</b><small>${maxi ? `niveau max (${NIV_MAX})` : `niv. ${n} → ${n + 1}`} · joué ${nbJ(k.id)} fois</small></div><div class="lm">${maxi ? '' : `<span class="lil">${p}</span>${img('piece', 'mini-ic')}`}</div></button>`; }).join('')}</div>
-    <div class="btns"><button class="btn sec" id="fNon">Annuler</button></div>`, () => {
-    document.querySelectorAll('.fiche-ch').forEach(bt => (bt.onclick = () => { const id = bt.dataset.f, p = prixFiche(id); if (C.pieces < p || (C.niveaux[id] || 1) >= NIV_MAX) return; C.pieces -= p; monterFiche(id); C.boutique.achete.fiche = true; Son.piece(); toast(`${comboPar(id).nom} niveau ${C.niveaux[id]}`); fermerModal(); maj(); }));
-    $('#fNon').onclick = fermerModal;
-  });
-}
-// ---------- stars : fiche, libération, remplacement ----------
-const reventeStar = id => Math.round(PRIX_STAR[STARS.find(x => x.id === id).r] / 2);
-function ficheStar(id) {
-  const s = STARS.find(x => x.id === id), rv = reventeStar(id), libre = !COOP;
-  modal(`${img(IC_STAR[s.id], 'grande-ic')}<h1 class="lil">${s.nom}</h1><p class="rar r-${s.r}">${RARETES[s.r].nom}</p><p>${s.txt}</p><p class="petit">Tes stars jouent tous les matchs. Pour en changer, libère celle-ci (revendue à moitié prix) ou achète une nouvelle star en boutique : tu choisiras laquelle elle remplace.</p>
-    <div class="btns"><button class="btn" id="mOk">OK</button>${libre ? `<button class="btn sec" id="mLib">Libérer : +${rv} ${img('piece', 'mini-ic')}</button>` : ''}</div>`, () => {
-    $('#mOk').onclick = fermerModal;
-    on('mLib', () => {
-      const bt = $('#mLib');
-      if (!bt.dataset.sur) { bt.dataset.sur = '1'; bt.innerHTML = `Sûr ? ${s.nom} quitte le club`; return; }
-      C.stars = C.stars.filter(x => x !== id); C.pieces += rv; sauver(); Son.piece(); fermerModal(); toast(`${s.nom} quitte le club (+${rv} pièces)`); hub();
-    });
-  });
-}
-function remplacerStar(st) {
-  const p = PRIX_STAR[st.r];
-  modal(`${img(IC_STAR[st.id], 'grande-ic')}<h1 class="lil">${st.nom}</h1><p class="petit">Tes 5 places sont prises. Qui laisse sa place ? Il est revendu à moitié prix.</p><div class="rgl">${C.stars.map(id => {
-    const s = STARS.find(x => x.id === id), rv = reventeStar(id);
-    return `<button class="choix-rgl" data-remp="${id}">${img(IC_STAR[id], 'mini-ic')}<b>${s.nom}</b><small>${s.txt} · coût final ${p - rv} pièces</small></button>`;
-  }).join('')}</div><div class="btns"><button class="btn sec" id="rAnn">Annuler</button></div>`, () => {
-    document.querySelectorAll('[data-remp]').forEach(b => (b.onclick = () => {
-      const id = b.dataset.remp, rv = reventeStar(id); if (C.pieces + rv < p) return;
-      C.pieces += rv - p; C.stars[C.stars.indexOf(id)] = st.id; C.boutique.achete.star = true;
-      sauver(); Son.piece(); fermerModal(); toast(`${st.nom} remplace ${STARS.find(x => x.id === id).nom}`); hub();
-    }));
-    $('#rAnn').onclick = fermerModal;
-  });
-}
-function boutique() {
-  const b = C.boutique, st = b.star ? STARS.find(x => x.id === b.star) : null, fi = comboPar(b.fiche);
-  const nf = C.niveaux[b.fiche] || 1;
+function boutique(segs) {
+  const b = C.boutique;
   const offre = (k, ic, titre, sous, prix, deja, plein) => `<div class="offre ${deja ? 'vendu' : ''}">${img(ic, 'of-ic')}<div class="of-txt"><b class="lil">${titre}</b><small>${sous}</small></div><button class="btn prix" data-k="${k}" ${deja || plein || C.pieces < prix ? 'disabled' : ''}>${deja ? 'Acheté' : `${prix} ${img('piece', 'mini-piece')}`}</button></div>`;
-  vue(`<div class="page">
-    ${bulle('dede', 'Le stock change après chaque match. Les pièces se gagnent en jouant : victoire, buts, fin de saison.')}
+  vue(`<div class="page">${segs || ''}
+    ${bulle('dede', 'Le stock change après chaque match. Une carte vaut la note de son joueur plus sa rareté : un booster apporte une carte plus rare, une séance fait monter les notes.')}
     ${(() => { const M = masseSalariale(); return M.total && !COOP ? `<div class="salaires-l">${img('piece', 'mini-ic')}<span><b>Salaires de l’été : ${M.total} pièces</b><small>${M.leg} légendaire${M.leg > 1 ? 's' : ''} × ${SALAIRES.legendaire}, ${M.epi} épique${M.epi > 1 ? 's' : ''} × ${SALAIRES.epique}, ${M.stars} star${M.stars > 1 ? 's' : ''} × ${SALAIRES.star}${reglages().difficulte === 'facile' ? ', moitié prix en Facile' : ''}. Prélevés en fin de saison.</small></span></div>` : ''; })()}
     <div class="offres">
-      ${st ? offre('star', IC_STAR[st.id], st.nom, `<span class="rar r-${st.r}">${RARETES[st.r].nom}</span> ${st.txt}`, PRIX_STAR[st.r], b.achete.star, false) : ''}
-      ${offre('fiche', 'tactique', 'Fiche tactique au choix', 'La combinaison de ton choix gagne +0,5 au multiplicateur et +5 points. Dès 60 pièces', 60, b.achete.fiche)}
+      ${offre('groupe', 'prepa', 'Stage collectif', '+6 expérience pour tout l’effectif', 80, b.achete.groupe)}
       ${offre('carte', ICT[b.carte.t], `Booster ${RARETES[b.carte.r].nom.toLowerCase()}`, `Une carte ${TYPES[b.carte.t].nom} ${RARETES[b.carte.r].nom.toLowerCase()} pour ton paquet, à ouvrir`, b.carte.prix, b.achete.carte).replace(`${img(ICT[b.carte.t], 'of-ic')}`, `<span class="of-booster">${boosterSVG(b.carte.r, 44)}</span>`)}
     </div>
-    ${ameliorationsHTML()}
-    ${C.stars.length >= MAX_STARS ? '<p class="astuce">Tes 5 places de stars sont prises : en achetant une nouvelle star, tu choisis laquelle elle remplace (l’ancienne est revendue à moitié prix).</p>' : ''}
-    <p class="astuce">Pour retirer une carte de ton paquet, touche-la dans l'onglet Effectif.</p>
+    <p class="astuce">Pour faire progresser un joueur en particulier, touche une de ses cartes dans Équipe, Paquet.</p>
   </div>`);
-  document.querySelectorAll('[data-up]').forEach(bt => (bt.onclick = () => entrainerCarte(+bt.dataset.up)));
-  const vt = $('#bToutes'); if (vt) vt.onclick = () => { Son.clic(); toutesAmeliorations(); };
   document.querySelectorAll('.offre [data-k]').forEach(bt => (bt.onclick = () => {
     const k = bt.dataset.k;
-    if (k === 'star') { const p = PRIX_STAR[st.r]; if (C.pieces < p) return; if (C.stars.length >= MAX_STARS) return remplacerStar(st); C.pieces -= p; C.stars.push(st.id); toast(`${st.nom} rejoint le club !`); }
-    if (k === 'fiche') return choisirFiche();
+    if (k === 'groupe') { if (C.pieces < 80 || b.achete.groupe) return; C.pieces -= 80; C.effectif.forEach((j, i) => { if (!j.parti && !j.vendu) donnerXP(i, 6); }); toast('Stage collectif : +6 expérience pour tous'); }
     if (k === 'carte') { if (C.pieces < b.carte.prix) return; C.pieces -= b.carte.prix; const nc = nouvelleCarte(b.carte.t, jiPourType(b.carte.t), b.carte.r); C.cartes.push(nc); b.achete.carte = true; Son.piece(); sauver(); return ouvrirBooster(nc, () => maj()); }
     b.achete[k] = true; Son.piece(); maj();
   }));
@@ -5530,7 +5570,7 @@ function pageJournal(i) {
 
 // ---------- Centre de formation ----------
 // ---------- Club : installations et centre de formation ----------
-let SEG_CLUB = 'installations';
+let SEG_CLUB = 'boutique';
 function stadeSVG() {
   const t = niveauInfra('tribunes'), pe = niveauInfra('pelouse'), en = niveauInfra('entrainement'), bo = niveauInfra('boutique'), inf = niveauInfra('infirmerie'), cl = clubPar(C.club);
   const c1 = cl.c1 || '#2f7de1', c2 = cl.c2 || '#fff', h = [8, 16, 24, 32][t];
@@ -5563,10 +5603,13 @@ function installations(segs) {
   }));
 }
 function formation() {
-  const segs = `<div class="segments">${[['installations', 'Installations'], ['centre', 'Centre de formation']].map(([k, n]) => `<button class="seg ${SEG_CLUB === k ? 'on' : ''}" data-gc="${k}">${n}</button>`).join('')}</div>`;
+  // v80 : l'onglet Club regroupe la boutique, les installations et l'album
+  if (!['boutique', 'installations', 'album'].includes(SEG_CLUB)) SEG_CLUB = 'boutique';
+  const segs = `<div class="segments">${[['boutique', 'Boutique'], ['installations', 'Installations'], ['album', 'Album']].map(([k, n]) => `<button class="seg ${SEG_CLUB === k ? 'on' : ''}" data-gc="${k}">${n}</button>`).join('')}</div>`;
   const brancher = () => document.querySelectorAll('[data-gc]').forEach(b => (b.onclick = () => { Son.clic(); SEG_CLUB = b.dataset.gc; formation(); }));
   if (SEG_CLUB === 'installations') { installations(segs); return brancher(); }
-  centreFormation(segs); brancher();
+  if (SEG_CLUB === 'album') { vue(`<div class="page">${segs}${albumHTML()}${succesHTML()}</div>`); return brancher(); }
+  boutique(segs); brancher();
 }
 function centreFormation(segs) {
   const F = C.formation, N = CENTRE[F.niveau], suiv = CENTRE[F.niveau + 1];
@@ -5656,6 +5699,14 @@ function lancerMatch() {
     ${S.etude ? `<div class="etude">${img('ampoule')}<span><b>${opp.nom} t’a étudié</b> : ${[S.etude.att, S.etude.def].filter(Boolean).join(' et ')} ${S.etude.att && S.etude.def ? 'sont attendus' : 'est attendu'}. Varie tes combinaisons !</span></div>` : ''}
     <div class="btns"><button class="btn gros" id="mGo">Coup d'envoi</button></div>`, () => { if (finale) { const m = $('#ecran .boite'); if (m) m.classList.add('modal-finale'); Son.jingle(); } if (euro) { const m = $('#ecran .boite'); if (m) m.classList.add('modal-euro'); Son.init(); Son.hymne(); } $('#mGo').onclick = () => { Son.sifflet(false); fermerModal(); afficherMatch(); if (finale || euro || S.opp === C.rival || rv) setTimeout(() => chantSupporters(0.9), 900); }; });
 }
+// v80 : au plus deux pastilles au-dessus de l'action ; s'il y en a plus, une troisième « +n » ouvre la liste
+function pastillesMatch(att) {
+  const L = [];
+  if (S.cornerZone) L.push(S.cornerCouvert ? `<span class="chip rouge">${img('mur')}Ils t’attendaient ${ZONES_CORNER[S.cornerZone].ou} : −25 %</span>` : `<span class="chip vert">${img('ampoule')}Leur défense était ${ZONES_CORNER[S.cornerDef].ou}</span>`);
+  momentsDuCote(att).forEach(m => L.push(`<button class="chip moment ${Object.values(m.types).some(b => b < 0) ? 'rouge' : ''}" data-moment="${m.id}">${img(m.ic)}${m.chip}</button>`));
+  if (!L.length) return '';
+  return `<div class="effets-actifs moments">${L.slice(0, 2).join('')}${L.length > 2 ? `<button class="chip moment plus" data-moment="tous">+${L.length - 2}</button>` : ''}</div>`;
+}
 function afficherMatch() {
   if (!S || S.auto) return;
   if (S.type === 'penalty' && S.phase === 'choix') S.phase = 'penalty';
@@ -5665,12 +5716,12 @@ function afficherMatch() {
   vue(`<div class="match-vue">
     <div id="tableau"><div class="club">${blason(S.eq.p, 36)}<span class="lil">${S.eq.p.court}</span></div><div class="centre-sc"><div class="sc lil">${S.score.p}<span>-</span>${S.score.ia}</div><div class="mn lil ${S.comp !== 'ligue' ? 'cp' : ''}">${S.phase === 'fin' ? 'TERMINÉ' : S.minute + "'"}</div></div><div class="club d">${blason(S.eq.ia, 36)}<span class="lil">${S.eq.ia.court}</span></div></div>
     <div class="ligne-frise"><div class="frise">${Array.from({ length: NB_TF }, (_, i) => { const h = S.histo[i]; return `<span class="${i % 2 === 0 ? 'a' : 'd'} ${i === S.tf ? 'now' : ''} ${i < S.tf ? 'fait' : ''}">${h === 'p' ? img('ballon') : h === 'ia' ? '<b>✕</b>' : h === 'var' ? '<b>VAR</b>' : ''}</span>`; }).join('')}</div>
-    <div id="stars">${S.stars.map(id => `<span class="star" data-mot="${id}">${img(IC_STAR[id])}</span>`).join('')}<span class="star meteo">${img(METEOS[S.meteo].ic)}</span></div></div>
+    <div id="stars"><span class="star meteo">${img(METEOS[S.meteo].ic)}</span></div></div>
     <div id="adv"></div>
     ${S.advAnnulee ? `<div class="effets-actifs"><span class="chip on">${img('ampoule')}Le Stratège a lu : ${CARTES_ADV[S.advAnnulee].nom} annulé</span></div>` : ''}
     ${S.adv && S.adv.length ? `<div class="cartes-adv">${S.adv.map(k => { const A = CARTES_ADV[k]; const txt = k === 'lecture' && S.favori ? `${comboPar(S.favori.id).nom} : −1 au combo` : A.txt; return `<div class="carte-adv ${k === 'star' ? 'star' : ''}">${img(A.ic)}<div><b>${k === 'star' ? `Le numéro 10 de ${S.eq.ia.nom}` : A.nom}</b><small>${txt}</small></div></div>`; }).join('')}</div>` : ''}
     ${S.actif && S.actif.src.length ? `<div class="effets-actifs">${S.actif.src.map(t => `<span class="chip on">${img('etincelles')}${t}</span>`).join('')}</div>` : ''}
-    ${momentsDuCote(att).length || S.cornerZone ? `<div class="effets-actifs moments">${S.cornerZone ? `${S.cornerCouvert ? `<span class="chip rouge">${img('mur')}Ils t’attendaient ${ZONES_CORNER[S.cornerZone].ou} : −25 %</span>` : `<span class="chip vert">${img('ampoule')}Leur défense était ${ZONES_CORNER[S.cornerDef].ou}</span>`}` : ''}${momentsDuCote(att).map(m => `<button class="chip moment ${Object.values(m.types).some(b => b < 0) ? 'rouge' : ''}" data-moment="${m.id}">${img(m.ic)}${m.chip}</button>`).join('')}</div>` : ''}
+    ${pastillesMatch(att)}
     <div id="tuto-b"></div>
     <div id="action"></div>
     <div id="actions"></div>
@@ -5681,9 +5732,12 @@ function afficherMatch() {
   try { if (!localStorage.getItem('carton-plein-astuce-ic') && !S.tuto && document.querySelector('#stars .star')) { localStorage.setItem('carton-plein-astuce-ic', '1'); document.getElementById('stars').classList.add('astuce'); setTimeout(() => toast('Touche une icône en haut pour voir son effet. Appui long sur une carte : son détail.'), 1200); } } catch (e) { }
   document.querySelectorAll('#stars .star').forEach(el => (el.onclick = () => {
     if (el.classList.contains('meteo')) { const M = METEOS[S.meteo], mods = Object.entries(M.mod || {}).map(([t, v]) => `${TYPES[t].nom} ${v > 0 ? '+' : ''}${v}`).join(', '); return infoBulle(M.ic, M.nom, `${M.txt}.${mods ? ` ${mods}.` : ''}`); }
-    const st = STARS.find(x => x.id === el.dataset.mot); if (st) infoBulle(IC_STAR[st.id], st.nom, st.txt);
   }));
-  document.querySelectorAll('[data-moment]').forEach(el => (el.onclick = () => { const m = MOMENTS.find(x => x.id === el.dataset.moment); if (m) infoBulle(m.ic, m.txt.split(' : ')[0], `${m.txt.split(' : ')[1]} pendant ce temps fort. La valeur de tes cartes en tient déjà compte.`); }));
+  document.querySelectorAll('[data-moment]').forEach(el => (el.onclick = () => {
+    const E = effetsSituation();
+    if (el.dataset.moment === 'tous') return infoBulle('ampoule', 'Ce qui compte ici', E.map(m => m.txt).join('. ') + '. La valeur de tes cartes en tient déjà compte.');
+    const m = E.find(x => x.id === el.dataset.moment); if (m) infoBulle(m.ic, m.txt.split(' : ')[0], `${m.txt.split(' : ')[1]} pendant ce temps fort. La valeur de tes cartes en tient déjà compte.`);
+  }));
   const adv = $('#adv');
   const nb = n => S.fourchette ? `<span class="fourch">${S.fourchette[0]}<small>-</small>${S.fourchette[1]}</span>` : `<span class="${n >= 100 ? 'l3' : ''}">${n}</span>`;
   // l'explication de la règle ne sert qu'aux débuts ; ensuite, la jauge la montre (seuils « occasion » et « but »)
@@ -5775,7 +5829,7 @@ function zoneAction() {
       const c = S.duelAdv.combo;
       R[2] = { but: `${r.total} contre sa défense (${S.cible}) : ça passe !`, rate: `Sa défense (${S.cible}) a tout bloqué.`, stoppe: `Ta défense (${r.total}) stoppe son ${c} (${S.cible}).`, butAdverse: `Son ${c} (${S.cible}) passe ta défense (${r.total}).` }[ph] || R[2];
     }
-    ac.innerHTML = `<div class="resultat ${R[3]}">${img(R[0], 'icone-res')}<div><div class="titre-res lil">${R[1]}</div><div class="sous">${R[2]}</div></div></div>`;
+    ac.innerHTML = `<div class="resultat ${R[3]}">${img(R[0], 'icone-res')}<div><div class="titre-res lil">${R[1]}</div><div class="sous">${R[2]}</div></div></div>${S.dernierFilm && !REDUIT && S.comp !== 'direct' ? `<button class="btn sec petit revoir" id="bRevoir">${img('eclair', 'mini-ic')} Revoir l’action</button>` : ''}`;
     bt.innerHTML = `<button class="btn gros" id="bSuite">${S.tf === NB_TF - 1 ? 'Coup de sifflet final' : 'Temps fort suivant'}</button>`;
   }
   // main
@@ -5804,7 +5858,7 @@ function zoneAction() {
     appuiLong(el, () => { const c = S.main.find(x => x.id === +el.dataset.id); if (c) { el.dataset.lp = '1'; detailCarteMatch(c); } });
   });
   const on = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = f; };
-  on('bJouer', jouer); on('bPasse', () => jouer(true)); on('bChg', changer); on('bAnn', () => { S.modeChange = false; S.sel = []; zoneAction(); }); on('bSuite', suiteTF); on('bAide2', aideCombos);
+  on('bJouer', jouer); on('bPasse', () => jouer(true)); on('bChg', changer); on('bAnn', () => { S.modeChange = false; S.sel = []; zoneAction(); }); on('bSuite', suiteTF); on('bRevoir', revoirAction); on('bAide2', aideCombos);
   ac.querySelectorAll('[data-cz]').forEach(b => (b.onclick = () => {
     Son.init(); Son.clic(); choisirZoneCorner(b.dataset.cz); S.phase = 'choix';
     if (S.cornerCouvert) { Son.perdu(); toast(`Ils t’attendaient ${ZONES_CORNER[S.cornerZone].ou} : −25 %`); } else Son.mult();
@@ -5941,6 +5995,18 @@ function noterJeu(e) {
 const telemCarte = c => `${c.t}:${c.r[0]}${c.sp ? '*' : ''}:${c.val}`;
 // accélération au toucher pendant l'action : 1er toucher ×3, 2e toucher ×8
 let ACCEL = 1;
+// le film complet de la dernière action, à vitesse normale (on peut toujours toucher pour accélérer)
+async function revoirAction() {
+  const F = S && S.dernierFilm; if (!F || SCENE && SCENE.ov) return;
+  const ph = S.phase; S.phase = 'revoir'; ACCEL = 1; ANIM.ralenti = 1; Son.clic();
+  SCENE = creerScene(F.r); if (!SCENE || !SCENE.ov) { S.phase = ph; return; }
+  SCENE.ov.addEventListener('pointerdown', () => accelererAction());
+  try {
+    for (let i = 0; i < SCENE.pts.length; i++) await gesteSuivant(SCENE, () => {});
+    await finAction(SCENE, F.t); await sleep(500);
+  } catch (e) { }
+  ACCEL = 1; ANIM.ralenti = 1; fermerActionPlein(); S.phase = ph; zoneAction();
+}
 function accelererAction() {
   ACCEL = ACCEL === 1 ? 3 : 8; ANIM.ralenti = 1 / ACCEL;
   const ov = SCENE && SCENE.ov; if (ov) { ov.classList.add('accel'); ov.dataset.accel = ACCEL === 3 ? '▶▶' : '▶▶▶'; }
@@ -5975,7 +6041,15 @@ async function jouer(force) {
   };
   if (SCENE) {
     // l'animation mène : les points et le son tombent au contact du ballon
-    for (let i = 0; i < SCENE.pts.length; i++) await gesteSuivant(SCENE, () => compterCarte(SCENE.pts[i], i));
+    // v80 : par défaut, on file jusqu'au geste décisif (la dernière carte) ; le film complet reste à « Revoir l'action »
+    const court = reglages().animCourte !== false && SCENE.pts.length > 1;
+    for (let i = 0; i < SCENE.pts.length; i++) {
+      const avance = court && i < SCENE.pts.length - 1;
+      if (avance && SCENE.ov) SCENE.ov.classList.add('avance'); ANIM.ralenti = avance ? 1 / 14 : 1 / ACCEL;
+      await gesteSuivant(SCENE, () => compterCarte(SCENE.pts[i], i));
+      if (avance && i === SCENE.pts.length - 2 && SCENE.ov) SCENE.ov.classList.remove('avance');
+    }
+    ANIM.ralenti = 1 / ACCEL;
   } else for (let i = 0; i < r.pts.length; i++) { compterCarte(r.pts[i], i); await sleep(360); }
   if (r.plus) { S.anim.pts += r.plus; flotterCentre('+' + r.plus + ' tactique'); majCalcul(); await pause(300); }
   S.anim.mult = r.mult; Son.mult(); majCalcul();
@@ -6005,7 +6079,7 @@ async function jouer(force) {
   activerConsignes(S.sel);
   if (r.consignes.some(c => c.t === 'relance')) toast('Relance rapide : +2 cartes');
   if (r.total > S.stats.meilleur) { S.stats.meilleur = r.total; S.stats.meilleurCombo = r.combo.nom; }
-  S.res = r; S.issueType = t;
+  S.res = r; S.issueType = t; S.dernierFilm = SCENE !== null || !REDUIT ? { r, t } : null;
   if (t === 'occasion' || t === 'tirAdverse') { S.phase = t; return zoneAction(); }
   S.marque = finTempsFort(t, r);
   S.phase = t;
@@ -6307,10 +6381,22 @@ function resoudreTir(t, pen) {
   };
 }
 function rafraichirTableau() { const s = document.querySelector('#tableau .sc'); if (s) s.innerHTML = `${S.score.p}<span>-</span>${S.score.ia}`; }
+// v80 : la pioche à choix. Une carte de plus que la place : tu laisses celle que tu veux (elle retourne sous la pioche).
+// On annonce aussi, à peu près, comment ils attaqueront ensuite : de quoi choisir quoi garder.
+function choixPioche(suite) {
+  if (S.auto || S.tuto || S.comp === 'direct' || (navigator.webdriver && !window.PIOCHE_TEST)) { piocher(PIOCHE_TF, true); return suite(); }
+  const O = offrePioche(); if (!O || O.cartes.length <= O.place) { if (O) O.cartes.forEach(c => S.main.push(c)); return suite(); }
+  const att = enAttaque(), prochain = !att && S.intentionSuivante && lectureDe(S.intentionSuivante);
+  modal(`<div class="pioche-choix"><h1 class="lil">Pioche</h1><p>Tu gardes ${O.place} carte${O.place > 1 ? 's' : ''}. Touche celle que tu laisses.</p>
+    <div class="pc-cartes">${O.cartes.map(c => carteHTML({ ...c, val: valeurCarte(c) }, { cls: 'mini', disc: true })).join('')}</div>
+    <p class="petit">Prochain temps fort : ${att ? 'tu attaques' : 'tu défends'}.${prochain ? ` Leur prochaine attaque devrait passer ${FAMILLE_ATT[prochain]} : ${prochain === 'interception' ? 'une' : 'un'} ${TYPES[prochain].nom} la lirait.` : ''}</p></div>`, () => {
+    document.querySelectorAll('.pc-cartes .carte').forEach(b => (b.onclick = () => { Son.clic(); validerPioche(O, +b.dataset.id); fermerModal(); suite(); }));
+  });
+}
 function suiteTF() {
   Son.clic(); S.histo.push(S.marque || ''); S.marque = ''; S.duelAdv = null; S.tf++; S.dejaVu = false; if (S.tf === NB_TF / 2) Son.sifflet(false);
   if (S.coopMoitie === 1 && S.tf === NB_TF / 2) return pauseCoop();
-  const go = () => { piocher(PIOCHE_TF, true); preparerTF(); };
+  const go = () => choixPioche(() => preparerTF());
   if (S.disc && S.disc.file.length) return suiteDiscipline(go); // cartons et blessures d'abord
   const e = S.comp === 'defi' || S.comp === 'direct' ? null : tirerEvenement(); if (!e) return go();
   const T = TEXTE_EVT[e.id](e);
@@ -6330,12 +6416,11 @@ function suiteDiscipline(go) {
   });
 }
 function aideCombos() {
-  const l = (k) => { const n = C.niveaux[k.id] || 1; return `<div class="lcombo"><div class="ics">${k.ics.map(x => img(x)).join('')}</div><div class="lt"><b>${k.nom}</b><small>${k.txt}</small></div><div class="lm"><span class="lil">×${fmt(k.mult + 0.5 * (n - 1))}</span>${n > 1 ? `<small>niv. ${n}</small>` : ''}</div></div>`; };
+  const l = (k) => `<div class="lcombo"><div class="ics">${k.ics.map(x => img(x)).join('')}</div><div class="lt"><b>${k.nom}</b><small>${k.txt}</small></div><div class="lm"><span class="lil">×${fmt(k.mult)}</span></div></div>`;
   modal(`<h1 class="lil">Combinaisons</h1><h2 class="lil">Attaque</h2>${COMBOS_ATT.map(l).join('')}<h2 class="lil">Défense</h2>${COMBOS_DEF.map(l).join('')}
     <div class="lcombo"><div class="ics">${img('interception')}${img('marquage')}${img('tacle')}</div><div class="lt"><b>Bonne lecture</b><small>Interception contre les actions à Passes (Tiki-taka, Une-deux, Contre-attaque, Jeu en profondeur, Jeu long), Marquage contre les centres (Centre-Tête, Débordement, Centre en retrait), Tacle contre Solo et Percée</small></div><div class="lm"><span class="lil">×2</span></div></div>
-    <div class="lcombo"><div class="ics">${img('tacle')}${img('passe')}${img('frappe')}</div><div class="lt"><b>Jeu collectif</b><small>Des joueurs des 3 lignes dans la même action : lettre D, M ou A en bas de chaque carte</small></div><div class="lm"><span class="lil">+1</span></div></div>
     <h2 class="lil">Moments du match</h2>
-    ${MOMENTS.map(m => `<div class="lcombo"><div class="ics">${img(m.ic)}</div><div class="lt"><b>${m.txt.split(' : ')[0]}</b><small>${m.txt.split(' : ')[1]}</small></div></div>`).join('')}
+    ${MOMENTS.concat(Object.values(METEOS).filter(M => Object.keys(M.mod).length).map(M => ({ ic: M.ic, txt: `${M.nom} : ${M.txt}` }))).map(m => `<div class="lcombo"><div class="ics">${img(m.ic)}</div><div class="lt"><b>${m.txt.split(' : ')[0]}</b><small>${m.txt.split(' : ')[1]}</small></div></div>`).join('')}
     <h2 class="lil">Traits des joueurs</h2>
     ${Object.values(TRAITS).map(T => `<div class="lcombo"><div class="ics">${img(T.ic)}</div><div class="lt"><b>${T.nom}</b><small>${T.txt}</small></div></div>`).join('')}
     <h2 class="lil">Coups de pied arrêtés</h2>
@@ -6344,11 +6429,6 @@ function aideCombos() {
     <h2 class="lil">Cartons et blessures</h2>
     <div class="lcombo"><div class="ics"><span class="mc carton-j"></span></div><div class="lt"><b>Cartons</b><small>Seul un tacle en retard est une faute : tu tacles alors que ta défense est très loin du compte (sous 40 % de leur attaque ; 55 % pour un rugueux, 25 % pour un calme). Un message te prévient avant de jouer. Faute : jaune ; une 2e faute du même joueur : rouge. Un tacle simplement raté n’est pas une faute. 3 jaunes dans la saison : 1 match de suspension.</small></div></div>
     <div class="lcombo"><div class="ics"><span class="mc carton-b"></span></div><div class="lt"><b>Blessures</b><small>Un joueur utilisé à chaque temps fort s’essouffle (pastille orange). Le rejouer alors peut le blesser. Un temps fort sans lui et il récupère. L’infirmerie réduit le risque.</small></div></div>
-    <h2 class="lil">Couleurs</h2>
-    <div class="lcombo"><div class="ics">${Object.keys(COULEURS).map(pastilleK).join('')}</div><div class="lt"><b>Trio</b><small>3 cartes de joueurs de la même couleur : ${Object.values(COULEURS).map(k => k.nom).join(', ')}</small></div><div class="lm"><span class="lil">+1</span></div></div>
-    <div class="lcombo"><div class="ics">${pastilleK('rouge')}${pastilleK('rouge')}${pastilleK('rouge')}${pastilleK('rouge')}</div><div class="lt"><b>Carton plein</b><small>4 cartes de la même couleur</small></div><div class="lm"><span class="lil">+2</span></div></div>
-    <h2 class="lil">Consignes</h2>
-    ${CONSIGNES.map(t => `<div class="lcombo"><div class="ics">${img(ICT[t])}</div><div class="lt"><b>${TYPES[t].nom}</b><small>${TYPES[t].txt}</small></div></div>`).join('')}
     <div class="btns"><button class="btn" id="mOk">Retour au match</button></div>`, () => ($('#mOk').onclick = fermerModal));
 }
 function etoilesActives(r) {
@@ -6493,9 +6573,7 @@ function ecranFin(tab) {
 }
 function recompHTML(o) {
   if (o.k === 'carte') { const c = { id: -1, t: o.t, ji: o.ji, r: o.r, niv: 1, sp: o.r === 'legendaire' }; return `${carteHTML(c, { cls: 'mini', tag: 'div' })}<b class="lil">${TYPES[o.t].consigne ? 'Nouvelle consigne' : 'Nouvelle carte'}</b><small class="rar r-${o.r}">${TYPES[o.t].consigne ? TYPES[o.t].txt : RARETES[o.r].nom}</small>`; }
-  if (o.k === 'niveau') { const c = C.cartes.find(x => x.id === o.id); return `${carteHTML(c, { cls: 'mini', tag: 'div' })}<b class="lil">Entraînement</b><small>+1 niveau (+2 pts)</small>`; }
-  if (o.k === 'star') { const s = STARS.find(x => x.id === o.id); return `${img(IC_STAR[s.id], 'rc-ic')}<b class="lil">${s.nom}</b><small>${s.txt}</small>`; }
-  if (o.k === 'fiche') { const k = comboPar(o.id), n = C.niveaux[o.id] || 1; return `${img('tactique', 'rc-ic')}<b class="lil">${k.nom}</b><small>Niveau ${n} → ${n + 1}</small>`; }
+  if (o.k === 'xp') { const j = C.effectif[o.ji]; return `${j ? portraitSVG(j, 56) : img('prepa', 'rc-ic')}<b class="lil">Séance particulière</b><small>${j ? j.nom : ''} : +${o.n} expérience</small>`; }
   return `${img('piece', 'rc-ic')}<b class="lil">+${o.n} pièces</b><small>Pour la boutique</small>`;
 }
 
@@ -6563,7 +6641,7 @@ function detailCarteMatch(c) {
   if (T.consigne) return infoBulle(ICT[c.t], T.nom, T.txt + '.');
   const att = enAttaque(), utile = T.att === att;
   const L = [...S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), c], { v, notes } = utile ? valeurEnMatch(c, att, compteTypes(L), L) : { v: c.val, notes: [] };
-  const R = RARETES[c.r], base = `Base ${T.base}, ${j ? `${j.nom} +${j.note}${estCadre(j) ? ' (+1 cadre)' : ''}, ` : ''}${R.nom.toLowerCase()} +${R.bonus}${c.niv > 1 ? `, niveau ${c.niv} +${2 * (c.niv - 1)}` : ''}${c.sp && SPECIAUX[c.t].plus ? `, ${SPECIAUX[c.t].nom} +${SPECIAUX[c.t].plus}` : ''} = ${c.val}.`;
+  const R = RARETES[c.r], base = `Base ${T.base}, ${j ? `${j.nom} +${j.note}${estCadre(j) ? ' (+1 cadre)' : ''}, ` : ''}${R.nom.toLowerCase()} +${R.bonus}${c.sp && SPECIAUX[c.t].plus ? `, ${SPECIAUX[c.t].nom} +${SPECIAUX[c.t].plus}` : ''} = ${c.val}.`;
   const ici = !utile ? `Ne sert pas ${att ? 'en attaque' : 'en défense'} : elle reste en main.` : v === c.val ? 'Ici, elle vaut sa valeur normale.' : `Ici, elle vaut <b>${v}</b>${notes && notes.length ? ` : ${notes.join(', ')}` : ''}.`;
   infoBulle(ICT[c.t], `${T.nom}${c.sp ? ` · ${SPECIAUX[c.t].nom}` : ''}`, `${base}<br>${ici}`);
 }
@@ -7908,7 +7986,7 @@ async function chargerSocial(force) {
   return SOCIAL;
 }
 function majPastilleAmis() {
-  const b = document.querySelector('.onglet[data-o="amis"]'); if (!b) return;
+  const b = document.querySelector('.onglet[data-o="amis"]') || document.querySelector('#bMenu'); if (!b) return;
   const p = profil(), n = nonLus() + invitations().length + coopsVisibles(SOCIAL && SOCIAL.coops).filter(c => c.relais && c.relais.par !== p.code).length, i = b.querySelector('.pastille-notif');
   if (n && !i) b.insertAdjacentHTML('beforeend', '<i class="pastille-notif"></i>'); else if (!n && i) i.remove();
 }
@@ -9306,17 +9384,16 @@ function facteurSurvie(opp, n) {
 function carteModesHTML() {
   if (!C || COOP || SCEN || (C.saison === 1 && C.journee < 3)) return '';
   const R = C.survie && C.survie.run, sv = R && !R.fini, T = etatSelection(), K = T ? TOURNOIS[T.k] : null;
-  const tr = (typeof etatTournee === 'function') ? etatTournee() : null, trEnCours = tr && tr.run && !tr.run.fini, trReste = tr ? TOURNEE_ESSAIS - tr.essais : 0;
-  const actus = [ trEnCours ? 'Tournée en cours' : trReste > 0 ? 'Tournée de la semaine' : null, sv ? `Survie : ${R.v} victoire${R.v > 1 ? 's' : ''}` : null].filter(Boolean);
-  return `<button class="coupe-ligne modes ${actus.length ? 'actu' : ''}" id="bModes" data-merc="1">${img('epees')}<b class="lil">Jouer autrement</b><small>${actus.length ? actus.slice(0, 2).join(' · ') : 'Survie, scénarios, Tournée'}</small></button>`;
+  // v80 : une tuile « Défis » (Survie et scénarios) ; la Tournée est retirée, la sélection a sa propre tuile
+  const actus = [sv ? `Survie : ${R.v} victoire${R.v > 1 ? 's' : ''}` : null].filter(Boolean);
+  return `<button class="coupe-ligne modes ${actus.length ? 'actu' : ''}" id="bModes" data-merc="1">${img('epees')}<b class="lil">Défis</b><small>${actus.length ? actus.join(' · ') : 'Survie et scénarios'}</small></button>`;
 }
 function ecranModes() {
   document.body.className = 'hub'; barreHaut(); $('#nav').innerHTML = '';
   const V = etatSurvie(), R = V.run, enCours = R && !R.fini;
   vue(`<div class="page modes-page">
-    <h1 class="lil centre">Jouer autrement</h1>
+    <h1 class="lil centre">Défis</h1>
     <p class="petit centre">Hors carrière : ni classement ni fatigue, des pièces pour ton club.</p>
-    ${(() => { const L = [carteSelectionHTML(), carteTourneeHTML()].filter(Boolean); return L.length ? `<div class="af-tuiles n${L.length}">${L.join('')}</div>` : ''; })()}
     <div class="mode-bloc survie">
       <div class="mb-t">${img('feu', 'mini-ic')}<b class="lil">La Survie</b><span class="mb-rec lil">Record : ${V.record}</span></div>
       <p class="petit">Des matchs à la suite, de plus en plus durs. ${SURVIE_COEURS} cœurs : une défaite en coûte un. Un bonus tous les ${SURVIE_PALIER} succès. Jusqu’où iras-tu ?</p>
@@ -9566,7 +9643,7 @@ function finScenario(ok, abandon, txt) {
 // Ligne complète (les 4 raretés d'une carte) : +30 pièces. Album complet : +200.
 const RAR_ORDRE = ['commune', 'rare', 'epique', 'legendaire'];
 const typesAction = () => Object.keys(TYPES).filter(t => !estConsigne(t));
-const typesConsigne = () => Object.keys(TYPES).filter(t => estConsigne(t));
+const typesConsigne = () => []; // v80 : plus de consignes
 const cleAlbum = (t, r) => (estConsigne(t) ? t : `${t}:${r}`);
 const totalAlbum = () => typesAction().length * RAR_ORDRE.length + typesConsigne().length;
 function majAlbum() {
@@ -9587,7 +9664,6 @@ function albumHTML() {
   return `<div class="album"><div class="al-tete"><b class="lil">Album</b><span>${n} / ${tot}</span></div><div class="xp large"><i style="transform:scaleX(${n / tot})"></i></div>
     <div class="al-leg">${RAR_ORDRE.map(r => `<span><i class="al-c r-${r} on"></i>${RARETES[r].nom}</span>`).join('')}</div>
     ${typesAction().map(ligne).join('')}
-    <div class="al-l cons"><span class="al-t">${img('tactique', 'mini-ic')}Consignes</span>${typesConsigne().map(t => `<i class="al-c r-rare ${A[t] ? 'on' : ''}" title="${TYPES[t].nom}">${A[t] ? '✓' : ''}</i>`).join('')}</div>
     <small class="petit">Ligne complète : +30 pièces. Album complet : +200.</small></div>`;
 }
 
@@ -9618,9 +9694,9 @@ const SUCCES = [
   ['epiques', 'Collectionneur', '10 cartes épiques ou mieux', () => C.cartes.filter(c => c.r === 'epique' || c.r === 'legendaire').length >= 10, 30],
   ['album50', 'Album à moitié', 'Remplir la moitié de l’album', () => Object.keys(C.album || {}).length * 2 >= totalAlbum(), 30],
   ['album', 'Album complet', 'Remplir tout l’album', () => Object.keys(C.album || {}).length >= totalAlbum(), 150],
-  ['fiche', 'Maître tactique', 'Une fiche tactique au niveau 5', () => Object.values(C.niveaux || {}).some(n => n >= 5), 30],
+  ['fiche', 'Maître tactique', 'Réussir 10 combinaisons différentes', () => Object.keys((C.carnet && C.carnet.combos) || {}).length >= 10, 30],
   ['stade', 'Chaudron', 'Tribunes au niveau 3', () => ((C.infras || {})[C.club] || {}).tribunes >= 3, 30],
-  ['stars', 'Galactiques', '5 stars au club', () => (C.stars || []).length >= 5, 30],
+  ['stars', 'Galactiques', '5 joueurs à la note +10 ou plus', () => C.effectif.filter(j => !j.parti && (j.note || 0) >= 10).length >= 5, 30],
   ['tournee', 'Globe-trotter', 'Gagner La Tournée', () => (C.tourneesGagnees || 0) >= 1, 30],
   ['survie', 'Survivant', '10 victoires d’affilée en Survie', () => ((C.survie || {}).record || 0) >= 10, 40],
   ['scenario', 'Scénariste', 'Réussir un scénario', () => (C.scenariosOk || []).length >= 1, 20],

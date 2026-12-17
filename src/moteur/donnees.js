@@ -67,9 +67,9 @@ const SPECIAUX = {
 // Effectif de départ : poste, ligne, cartes apportées
 const GABARIT = [
   { p: 'Gardien', l: 'DEF', c: ['gardien', 'gardien'], k: 'jaune' },
-  { p: 'Défenseur', l: 'DEF', c: ['tacle', 'marquage'], k: 'rouge' }, { p: 'Défenseur', l: 'DEF', c: ['tacle', 'interception', 'pressing'], k: 'rouge' },
+  { p: 'Défenseur', l: 'DEF', c: ['tacle', 'marquage'], k: 'rouge' }, { p: 'Défenseur', l: 'DEF', c: ['tacle', 'interception'], k: 'rouge' },
   { p: 'Latéral', l: 'DEF', c: ['tacle', 'course'], k: 'vert' }, { p: 'Latéral', l: 'DEF', c: ['marquage', 'centre'], k: 'bleu' },
-  { p: 'Milieu', l: 'MIL', c: ['passe', 'interception', 'passe'], k: 'jaune' }, { p: 'Milieu', l: 'MIL', c: ['passe', 'passe', 'contrepied'], k: 'bleu' }, { p: 'Meneur', l: 'MIL', c: ['passe', 'frappe', 'feinte'], k: 'bleu' },
+  { p: 'Milieu', l: 'MIL', c: ['passe', 'interception', 'passe'], k: 'jaune' }, { p: 'Milieu', l: 'MIL', c: ['passe', 'passe'], k: 'bleu' }, { p: 'Meneur', l: 'MIL', c: ['passe', 'frappe'], k: 'bleu' },
   { p: 'Ailier', l: 'ATT', c: ['dribble', 'course', 'centre'], k: 'vert' }, { p: 'Ailier', l: 'ATT', c: ['dribble', 'course'], k: 'vert' }, { p: 'Buteur', l: 'ATT', c: ['frappe', 'tete'], k: 'rouge' }
 ];
 const NOM_LIGNE = { DEF: 'Défense', MIL: 'Milieu', ATT: 'Attaque' };
@@ -117,7 +117,7 @@ const ficheAmeliorable = k => !k.repli && k.id !== 'cf';
 // combinaisons dont la fiche peut encore monter
 const fichesOuvertes = () => tousCombos().filter(k => ficheAmeliorable(k) && ((C.niveaux[k.id] || 1) < NIV_MAX));
 function monterFiche(id) { const k = comboPar(id); if (!k || !ficheAmeliorable(k)) return false; const n = C.niveaux[id] || 1; if (n >= NIV_MAX) return false; C.niveaux[id] = n + 1; return true; }
-const multEffectif = k => k.mult + (ficheAmeliorable(k) ? 0.5 * (((typeof C !== 'undefined' && C && C.niveaux && C.niveaux[k.id]) || 1) - 1) : 0);
+const multEffectif = k => k.mult; // v80 : plus de fiches tactiques
 const LECTURE = { interception: ['tiki', 'unedeux', 'contre', 'profondeur', 'jeulong'], marquage: ['ct', 'debord', 'retrait'], tacle: ['solo', 'percee'] };
 const tousCombos = () => COMBOS_ATT.concat(COMBOS_DEF);
 const comboPar = id => tousCombos().find(k => k.id === id);

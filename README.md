@@ -47,6 +47,16 @@ Google Apps Script (apps-script/Code.gs) : un fichier par joueur dans ton Drive
 - **Centre d'entraînement** (`src/ecrans/ateliers2.js`) : page illustrée, onze ateliers dont quatre nouveaux (Jeu de tête, Tacle glissé, Fractionné, Toro). Chaque atelier a un niveau (1 à 5) qui monte à chaque médaille d'or : plus rapide, mieux payé. Le **joueur suivi de près** gagne le triple d'expérience. Le bilan montre les barres d'expérience qui se remplissent.
 - **Interviews** (`src/ecrans/presse.js`) : salle de presse (mur de sponsors aux couleurs du club, micros, flashs, journaliste), puis la une du journal avec ta réponse en titre. Le dilemme « Plateau télé » a son studio. Questions selon la situation (en tête, en bas du classement, Europe, héritage). Médias et sponsors inventés.
 
+## La grande refonte (v80)
+
+- Une carte vaut la note de son joueur plus sa rareté. Plus de niveaux de carte, de fiches tactiques, de consignes, de couleurs, de Trio, de bonus collectif ni de stars (les stars sont devenues des traits de joueurs).
+- Le paquet de match (32 cartes, toujours équilibré) est refait automatiquement avant chaque match. Pour faire progresser un joueur : séance particulière (fiche de la carte) ou stage collectif (boutique).
+- Météo et pelouse sont des moments du match. L'écran de match montre un seul chiffre par carte et au plus 2 pastilles.
+- Action courte par défaut (bouton « Revoir l'action » ; réglage « Actions animées »).
+- Pioche à choix : une carte de plus que la place, on laisse celle qu'on veut ; l'adversaire annonce à peu près sa prochaine attaque.
+- 4 onglets : Jouer, Équipe, Club, Compétitions. Amis et « Quoi de neuf » sont dans le menu. Survie et scénarios sont dans la tuile « Défis ».
+- Les anciennes sauvegardes sont converties à l'ouverture, sans perte : niveaux de cartes en points de note, fiches et stars non transformables remboursées en pièces.
+
 ## Mettre le jeu en ligne (une seule fois)
 
 1. Sur github.com (compte Ritemo) : **New repository**, nom `carton-plein`, **Public**.

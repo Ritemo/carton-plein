@@ -16,6 +16,14 @@ function lancerMatch() {
     ${S.etude ? `<div class="etude">${img('ampoule')}<span><b>${opp.nom} t’a étudié</b> : ${[S.etude.att, S.etude.def].filter(Boolean).join(' et ')} ${S.etude.att && S.etude.def ? 'sont attendus' : 'est attendu'}. Varie tes combinaisons !</span></div>` : ''}
     <div class="btns"><button class="btn gros" id="mGo">Coup d'envoi</button></div>`, () => { if (finale) { const m = $('#ecran .boite'); if (m) m.classList.add('modal-finale'); Son.jingle(); } if (euro) { const m = $('#ecran .boite'); if (m) m.classList.add('modal-euro'); Son.init(); Son.hymne(); } $('#mGo').onclick = () => { Son.sifflet(false); fermerModal(); afficherMatch(); if (finale || euro || S.opp === C.rival || rv) setTimeout(() => chantSupporters(0.9), 900); }; });
 }
+// v80 : au plus deux pastilles au-dessus de l'action ; s'il y en a plus, une troisième « +n » ouvre la liste
+function pastillesMatch(att) {
+  const L = [];
+  if (S.cornerZone) L.push(S.cornerCouvert ? `<span class="chip rouge">${img('mur')}Ils t’attendaient ${ZONES_CORNER[S.cornerZone].ou} : −25 %</span>` : `<span class="chip vert">${img('ampoule')}Leur défense était ${ZONES_CORNER[S.cornerDef].ou}</span>`);
+  momentsDuCote(att).forEach(m => L.push(`<button class="chip moment ${Object.values(m.types).some(b => b < 0) ? 'rouge' : ''}" data-moment="${m.id}">${img(m.ic)}${m.chip}</button>`));
+  if (!L.length) return '';
+  return `<div class="effets-actifs moments">${L.slice(0, 2).join('')}${L.length > 2 ? `<button class="chip moment plus" data-moment="tous">+${L.length - 2}</button>` : ''}</div>`;
+}
 function afficherMatch() {
   if (!S || S.auto) return;
   if (S.type === 'penalty' && S.phase === 'choix') S.phase = 'penalty';
@@ -25,12 +33,12 @@ function afficherMatch() {
   vue(`<div class="match-vue">
     <div id="tableau"><div class="club">${blason(S.eq.p, 36)}<span class="lil">${S.eq.p.court}</span></div><div class="centre-sc"><div class="sc lil">${S.score.p}<span>-</span>${S.score.ia}</div><div class="mn lil ${S.comp !== 'ligue' ? 'cp' : ''}">${S.phase === 'fin' ? 'TERMINÉ' : S.minute + "'"}</div></div><div class="club d">${blason(S.eq.ia, 36)}<span class="lil">${S.eq.ia.court}</span></div></div>
     <div class="ligne-frise"><div class="frise">${Array.from({ length: NB_TF }, (_, i) => { const h = S.histo[i]; return `<span class="${i % 2 === 0 ? 'a' : 'd'} ${i === S.tf ? 'now' : ''} ${i < S.tf ? 'fait' : ''}">${h === 'p' ? img('ballon') : h === 'ia' ? '<b>✕</b>' : h === 'var' ? '<b>VAR</b>' : ''}</span>`; }).join('')}</div>
-    <div id="stars">${S.stars.map(id => `<span class="star" data-mot="${id}">${img(IC_STAR[id])}</span>`).join('')}<span class="star meteo">${img(METEOS[S.meteo].ic)}</span></div></div>
+    <div id="stars"><span class="star meteo">${img(METEOS[S.meteo].ic)}</span></div></div>
     <div id="adv"></div>
     ${S.advAnnulee ? `<div class="effets-actifs"><span class="chip on">${img('ampoule')}Le Stratège a lu : ${CARTES_ADV[S.advAnnulee].nom} annulé</span></div>` : ''}
     ${S.adv && S.adv.length ? `<div class="cartes-adv">${S.adv.map(k => { const A = CARTES_ADV[k]; const txt = k === 'lecture' && S.favori ? `${comboPar(S.favori.id).nom} : −1 au combo` : A.txt; return `<div class="carte-adv ${k === 'star' ? 'star' : ''}">${img(A.ic)}<div><b>${k === 'star' ? `Le numéro 10 de ${S.eq.ia.nom}` : A.nom}</b><small>${txt}</small></div></div>`; }).join('')}</div>` : ''}
     ${S.actif && S.actif.src.length ? `<div class="effets-actifs">${S.actif.src.map(t => `<span class="chip on">${img('etincelles')}${t}</span>`).join('')}</div>` : ''}
-    ${momentsDuCote(att).length || S.cornerZone ? `<div class="effets-actifs moments">${S.cornerZone ? `${S.cornerCouvert ? `<span class="chip rouge">${img('mur')}Ils t’attendaient ${ZONES_CORNER[S.cornerZone].ou} : −25 %</span>` : `<span class="chip vert">${img('ampoule')}Leur défense était ${ZONES_CORNER[S.cornerDef].ou}</span>`}` : ''}${momentsDuCote(att).map(m => `<button class="chip moment ${Object.values(m.types).some(b => b < 0) ? 'rouge' : ''}" data-moment="${m.id}">${img(m.ic)}${m.chip}</button>`).join('')}</div>` : ''}
+    ${pastillesMatch(att)}
     <div id="tuto-b"></div>
     <div id="action"></div>
     <div id="actions"></div>
@@ -41,9 +49,12 @@ function afficherMatch() {
   try { if (!localStorage.getItem('carton-plein-astuce-ic') && !S.tuto && document.querySelector('#stars .star')) { localStorage.setItem('carton-plein-astuce-ic', '1'); document.getElementById('stars').classList.add('astuce'); setTimeout(() => toast('Touche une icône en haut pour voir son effet. Appui long sur une carte : son détail.'), 1200); } } catch (e) { }
   document.querySelectorAll('#stars .star').forEach(el => (el.onclick = () => {
     if (el.classList.contains('meteo')) { const M = METEOS[S.meteo], mods = Object.entries(M.mod || {}).map(([t, v]) => `${TYPES[t].nom} ${v > 0 ? '+' : ''}${v}`).join(', '); return infoBulle(M.ic, M.nom, `${M.txt}.${mods ? ` ${mods}.` : ''}`); }
-    const st = STARS.find(x => x.id === el.dataset.mot); if (st) infoBulle(IC_STAR[st.id], st.nom, st.txt);
   }));
-  document.querySelectorAll('[data-moment]').forEach(el => (el.onclick = () => { const m = MOMENTS.find(x => x.id === el.dataset.moment); if (m) infoBulle(m.ic, m.txt.split(' : ')[0], `${m.txt.split(' : ')[1]} pendant ce temps fort. La valeur de tes cartes en tient déjà compte.`); }));
+  document.querySelectorAll('[data-moment]').forEach(el => (el.onclick = () => {
+    const E = effetsSituation();
+    if (el.dataset.moment === 'tous') return infoBulle('ampoule', 'Ce qui compte ici', E.map(m => m.txt).join('. ') + '. La valeur de tes cartes en tient déjà compte.');
+    const m = E.find(x => x.id === el.dataset.moment); if (m) infoBulle(m.ic, m.txt.split(' : ')[0], `${m.txt.split(' : ')[1]} pendant ce temps fort. La valeur de tes cartes en tient déjà compte.`);
+  }));
   const adv = $('#adv');
   const nb = n => S.fourchette ? `<span class="fourch">${S.fourchette[0]}<small>-</small>${S.fourchette[1]}</span>` : `<span class="${n >= 100 ? 'l3' : ''}">${n}</span>`;
   // l'explication de la règle ne sert qu'aux débuts ; ensuite, la jauge la montre (seuils « occasion » et « but »)
@@ -135,7 +146,7 @@ function zoneAction() {
       const c = S.duelAdv.combo;
       R[2] = { but: `${r.total} contre sa défense (${S.cible}) : ça passe !`, rate: `Sa défense (${S.cible}) a tout bloqué.`, stoppe: `Ta défense (${r.total}) stoppe son ${c} (${S.cible}).`, butAdverse: `Son ${c} (${S.cible}) passe ta défense (${r.total}).` }[ph] || R[2];
     }
-    ac.innerHTML = `<div class="resultat ${R[3]}">${img(R[0], 'icone-res')}<div><div class="titre-res lil">${R[1]}</div><div class="sous">${R[2]}</div></div></div>`;
+    ac.innerHTML = `<div class="resultat ${R[3]}">${img(R[0], 'icone-res')}<div><div class="titre-res lil">${R[1]}</div><div class="sous">${R[2]}</div></div></div>${S.dernierFilm && !REDUIT && S.comp !== 'direct' ? `<button class="btn sec petit revoir" id="bRevoir">${img('eclair', 'mini-ic')} Revoir l’action</button>` : ''}`;
     bt.innerHTML = `<button class="btn gros" id="bSuite">${S.tf === NB_TF - 1 ? 'Coup de sifflet final' : 'Temps fort suivant'}</button>`;
   }
   // main
@@ -164,7 +175,7 @@ function zoneAction() {
     appuiLong(el, () => { const c = S.main.find(x => x.id === +el.dataset.id); if (c) { el.dataset.lp = '1'; detailCarteMatch(c); } });
   });
   const on = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = f; };
-  on('bJouer', jouer); on('bPasse', () => jouer(true)); on('bChg', changer); on('bAnn', () => { S.modeChange = false; S.sel = []; zoneAction(); }); on('bSuite', suiteTF); on('bAide2', aideCombos);
+  on('bJouer', jouer); on('bPasse', () => jouer(true)); on('bChg', changer); on('bAnn', () => { S.modeChange = false; S.sel = []; zoneAction(); }); on('bSuite', suiteTF); on('bRevoir', revoirAction); on('bAide2', aideCombos);
   ac.querySelectorAll('[data-cz]').forEach(b => (b.onclick = () => {
     Son.init(); Son.clic(); choisirZoneCorner(b.dataset.cz); S.phase = 'choix';
     if (S.cornerCouvert) { Son.perdu(); toast(`Ils t’attendaient ${ZONES_CORNER[S.cornerZone].ou} : −25 %`); } else Son.mult();
@@ -301,6 +312,18 @@ function noterJeu(e) {
 const telemCarte = c => `${c.t}:${c.r[0]}${c.sp ? '*' : ''}:${c.val}`;
 // accélération au toucher pendant l'action : 1er toucher ×3, 2e toucher ×8
 let ACCEL = 1;
+// le film complet de la dernière action, à vitesse normale (on peut toujours toucher pour accélérer)
+async function revoirAction() {
+  const F = S && S.dernierFilm; if (!F || SCENE && SCENE.ov) return;
+  const ph = S.phase; S.phase = 'revoir'; ACCEL = 1; ANIM.ralenti = 1; Son.clic();
+  SCENE = creerScene(F.r); if (!SCENE || !SCENE.ov) { S.phase = ph; return; }
+  SCENE.ov.addEventListener('pointerdown', () => accelererAction());
+  try {
+    for (let i = 0; i < SCENE.pts.length; i++) await gesteSuivant(SCENE, () => {});
+    await finAction(SCENE, F.t); await sleep(500);
+  } catch (e) { }
+  ACCEL = 1; ANIM.ralenti = 1; fermerActionPlein(); S.phase = ph; zoneAction();
+}
 function accelererAction() {
   ACCEL = ACCEL === 1 ? 3 : 8; ANIM.ralenti = 1 / ACCEL;
   const ov = SCENE && SCENE.ov; if (ov) { ov.classList.add('accel'); ov.dataset.accel = ACCEL === 3 ? '▶▶' : '▶▶▶'; }
@@ -335,7 +358,15 @@ async function jouer(force) {
   };
   if (SCENE) {
     // l'animation mène : les points et le son tombent au contact du ballon
-    for (let i = 0; i < SCENE.pts.length; i++) await gesteSuivant(SCENE, () => compterCarte(SCENE.pts[i], i));
+    // v80 : par défaut, on file jusqu'au geste décisif (la dernière carte) ; le film complet reste à « Revoir l'action »
+    const court = reglages().animCourte !== false && SCENE.pts.length > 1;
+    for (let i = 0; i < SCENE.pts.length; i++) {
+      const avance = court && i < SCENE.pts.length - 1;
+      if (avance && SCENE.ov) SCENE.ov.classList.add('avance'); ANIM.ralenti = avance ? 1 / 14 : 1 / ACCEL;
+      await gesteSuivant(SCENE, () => compterCarte(SCENE.pts[i], i));
+      if (avance && i === SCENE.pts.length - 2 && SCENE.ov) SCENE.ov.classList.remove('avance');
+    }
+    ANIM.ralenti = 1 / ACCEL;
   } else for (let i = 0; i < r.pts.length; i++) { compterCarte(r.pts[i], i); await sleep(360); }
   if (r.plus) { S.anim.pts += r.plus; flotterCentre('+' + r.plus + ' tactique'); majCalcul(); await pause(300); }
   S.anim.mult = r.mult; Son.mult(); majCalcul();
@@ -365,7 +396,7 @@ async function jouer(force) {
   activerConsignes(S.sel);
   if (r.consignes.some(c => c.t === 'relance')) toast('Relance rapide : +2 cartes');
   if (r.total > S.stats.meilleur) { S.stats.meilleur = r.total; S.stats.meilleurCombo = r.combo.nom; }
-  S.res = r; S.issueType = t;
+  S.res = r; S.issueType = t; S.dernierFilm = SCENE !== null || !REDUIT ? { r, t } : null;
   if (t === 'occasion' || t === 'tirAdverse') { S.phase = t; return zoneAction(); }
   S.marque = finTempsFort(t, r);
   S.phase = t;
@@ -667,10 +698,22 @@ function resoudreTir(t, pen) {
   };
 }
 function rafraichirTableau() { const s = document.querySelector('#tableau .sc'); if (s) s.innerHTML = `${S.score.p}<span>-</span>${S.score.ia}`; }
+// v80 : la pioche à choix. Une carte de plus que la place : tu laisses celle que tu veux (elle retourne sous la pioche).
+// On annonce aussi, à peu près, comment ils attaqueront ensuite : de quoi choisir quoi garder.
+function choixPioche(suite) {
+  if (S.auto || S.tuto || S.comp === 'direct' || (navigator.webdriver && !window.PIOCHE_TEST)) { piocher(PIOCHE_TF, true); return suite(); }
+  const O = offrePioche(); if (!O || O.cartes.length <= O.place) { if (O) O.cartes.forEach(c => S.main.push(c)); return suite(); }
+  const att = enAttaque(), prochain = !att && S.intentionSuivante && lectureDe(S.intentionSuivante);
+  modal(`<div class="pioche-choix"><h1 class="lil">Pioche</h1><p>Tu gardes ${O.place} carte${O.place > 1 ? 's' : ''}. Touche celle que tu laisses.</p>
+    <div class="pc-cartes">${O.cartes.map(c => carteHTML({ ...c, val: valeurCarte(c) }, { cls: 'mini', disc: true })).join('')}</div>
+    <p class="petit">Prochain temps fort : ${att ? 'tu attaques' : 'tu défends'}.${prochain ? ` Leur prochaine attaque devrait passer ${FAMILLE_ATT[prochain]} : ${prochain === 'interception' ? 'une' : 'un'} ${TYPES[prochain].nom} la lirait.` : ''}</p></div>`, () => {
+    document.querySelectorAll('.pc-cartes .carte').forEach(b => (b.onclick = () => { Son.clic(); validerPioche(O, +b.dataset.id); fermerModal(); suite(); }));
+  });
+}
 function suiteTF() {
   Son.clic(); S.histo.push(S.marque || ''); S.marque = ''; S.duelAdv = null; S.tf++; S.dejaVu = false; if (S.tf === NB_TF / 2) Son.sifflet(false);
   if (S.coopMoitie === 1 && S.tf === NB_TF / 2) return pauseCoop();
-  const go = () => { piocher(PIOCHE_TF, true); preparerTF(); };
+  const go = () => choixPioche(() => preparerTF());
   if (S.disc && S.disc.file.length) return suiteDiscipline(go); // cartons et blessures d'abord
   const e = S.comp === 'defi' || S.comp === 'direct' ? null : tirerEvenement(); if (!e) return go();
   const T = TEXTE_EVT[e.id](e);
@@ -690,12 +733,11 @@ function suiteDiscipline(go) {
   });
 }
 function aideCombos() {
-  const l = (k) => { const n = C.niveaux[k.id] || 1; return `<div class="lcombo"><div class="ics">${k.ics.map(x => img(x)).join('')}</div><div class="lt"><b>${k.nom}</b><small>${k.txt}</small></div><div class="lm"><span class="lil">×${fmt(k.mult + 0.5 * (n - 1))}</span>${n > 1 ? `<small>niv. ${n}</small>` : ''}</div></div>`; };
+  const l = (k) => `<div class="lcombo"><div class="ics">${k.ics.map(x => img(x)).join('')}</div><div class="lt"><b>${k.nom}</b><small>${k.txt}</small></div><div class="lm"><span class="lil">×${fmt(k.mult)}</span></div></div>`;
   modal(`<h1 class="lil">Combinaisons</h1><h2 class="lil">Attaque</h2>${COMBOS_ATT.map(l).join('')}<h2 class="lil">Défense</h2>${COMBOS_DEF.map(l).join('')}
     <div class="lcombo"><div class="ics">${img('interception')}${img('marquage')}${img('tacle')}</div><div class="lt"><b>Bonne lecture</b><small>Interception contre les actions à Passes (Tiki-taka, Une-deux, Contre-attaque, Jeu en profondeur, Jeu long), Marquage contre les centres (Centre-Tête, Débordement, Centre en retrait), Tacle contre Solo et Percée</small></div><div class="lm"><span class="lil">×2</span></div></div>
-    <div class="lcombo"><div class="ics">${img('tacle')}${img('passe')}${img('frappe')}</div><div class="lt"><b>Jeu collectif</b><small>Des joueurs des 3 lignes dans la même action : lettre D, M ou A en bas de chaque carte</small></div><div class="lm"><span class="lil">+1</span></div></div>
     <h2 class="lil">Moments du match</h2>
-    ${MOMENTS.map(m => `<div class="lcombo"><div class="ics">${img(m.ic)}</div><div class="lt"><b>${m.txt.split(' : ')[0]}</b><small>${m.txt.split(' : ')[1]}</small></div></div>`).join('')}
+    ${MOMENTS.concat(Object.values(METEOS).filter(M => Object.keys(M.mod).length).map(M => ({ ic: M.ic, txt: `${M.nom} : ${M.txt}` }))).map(m => `<div class="lcombo"><div class="ics">${img(m.ic)}</div><div class="lt"><b>${m.txt.split(' : ')[0]}</b><small>${m.txt.split(' : ')[1]}</small></div></div>`).join('')}
     <h2 class="lil">Traits des joueurs</h2>
     ${Object.values(TRAITS).map(T => `<div class="lcombo"><div class="ics">${img(T.ic)}</div><div class="lt"><b>${T.nom}</b><small>${T.txt}</small></div></div>`).join('')}
     <h2 class="lil">Coups de pied arrêtés</h2>
@@ -704,11 +746,6 @@ function aideCombos() {
     <h2 class="lil">Cartons et blessures</h2>
     <div class="lcombo"><div class="ics"><span class="mc carton-j"></span></div><div class="lt"><b>Cartons</b><small>Seul un tacle en retard est une faute : tu tacles alors que ta défense est très loin du compte (sous 40 % de leur attaque ; 55 % pour un rugueux, 25 % pour un calme). Un message te prévient avant de jouer. Faute : jaune ; une 2e faute du même joueur : rouge. Un tacle simplement raté n’est pas une faute. 3 jaunes dans la saison : 1 match de suspension.</small></div></div>
     <div class="lcombo"><div class="ics"><span class="mc carton-b"></span></div><div class="lt"><b>Blessures</b><small>Un joueur utilisé à chaque temps fort s’essouffle (pastille orange). Le rejouer alors peut le blesser. Un temps fort sans lui et il récupère. L’infirmerie réduit le risque.</small></div></div>
-    <h2 class="lil">Couleurs</h2>
-    <div class="lcombo"><div class="ics">${Object.keys(COULEURS).map(pastilleK).join('')}</div><div class="lt"><b>Trio</b><small>3 cartes de joueurs de la même couleur : ${Object.values(COULEURS).map(k => k.nom).join(', ')}</small></div><div class="lm"><span class="lil">+1</span></div></div>
-    <div class="lcombo"><div class="ics">${pastilleK('rouge')}${pastilleK('rouge')}${pastilleK('rouge')}${pastilleK('rouge')}</div><div class="lt"><b>Carton plein</b><small>4 cartes de la même couleur</small></div><div class="lm"><span class="lil">+2</span></div></div>
-    <h2 class="lil">Consignes</h2>
-    ${CONSIGNES.map(t => `<div class="lcombo"><div class="ics">${img(ICT[t])}</div><div class="lt"><b>${TYPES[t].nom}</b><small>${TYPES[t].txt}</small></div></div>`).join('')}
     <div class="btns"><button class="btn" id="mOk">Retour au match</button></div>`, () => ($('#mOk').onclick = fermerModal));
 }
 function etoilesActives(r) {
@@ -853,9 +890,7 @@ function ecranFin(tab) {
 }
 function recompHTML(o) {
   if (o.k === 'carte') { const c = { id: -1, t: o.t, ji: o.ji, r: o.r, niv: 1, sp: o.r === 'legendaire' }; return `${carteHTML(c, { cls: 'mini', tag: 'div' })}<b class="lil">${TYPES[o.t].consigne ? 'Nouvelle consigne' : 'Nouvelle carte'}</b><small class="rar r-${o.r}">${TYPES[o.t].consigne ? TYPES[o.t].txt : RARETES[o.r].nom}</small>`; }
-  if (o.k === 'niveau') { const c = C.cartes.find(x => x.id === o.id); return `${carteHTML(c, { cls: 'mini', tag: 'div' })}<b class="lil">Entraînement</b><small>+1 niveau (+2 pts)</small>`; }
-  if (o.k === 'star') { const s = STARS.find(x => x.id === o.id); return `${img(IC_STAR[s.id], 'rc-ic')}<b class="lil">${s.nom}</b><small>${s.txt}</small>`; }
-  if (o.k === 'fiche') { const k = comboPar(o.id), n = C.niveaux[o.id] || 1; return `${img('tactique', 'rc-ic')}<b class="lil">${k.nom}</b><small>Niveau ${n} → ${n + 1}</small>`; }
+  if (o.k === 'xp') { const j = C.effectif[o.ji]; return `${j ? portraitSVG(j, 56) : img('prepa', 'rc-ic')}<b class="lil">Séance particulière</b><small>${j ? j.nom : ''} : +${o.n} expérience</small>`; }
   return `${img('piece', 'rc-ic')}<b class="lil">+${o.n} pièces</b><small>Pour la boutique</small>`;
 }
 
@@ -923,7 +958,7 @@ function detailCarteMatch(c) {
   if (T.consigne) return infoBulle(ICT[c.t], T.nom, T.txt + '.');
   const att = enAttaque(), utile = T.att === att;
   const L = [...S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), c], { v, notes } = utile ? valeurEnMatch(c, att, compteTypes(L), L) : { v: c.val, notes: [] };
-  const R = RARETES[c.r], base = `Base ${T.base}, ${j ? `${j.nom} +${j.note}${estCadre(j) ? ' (+1 cadre)' : ''}, ` : ''}${R.nom.toLowerCase()} +${R.bonus}${c.niv > 1 ? `, niveau ${c.niv} +${2 * (c.niv - 1)}` : ''}${c.sp && SPECIAUX[c.t].plus ? `, ${SPECIAUX[c.t].nom} +${SPECIAUX[c.t].plus}` : ''} = ${c.val}.`;
+  const R = RARETES[c.r], base = `Base ${T.base}, ${j ? `${j.nom} +${j.note}${estCadre(j) ? ' (+1 cadre)' : ''}, ` : ''}${R.nom.toLowerCase()} +${R.bonus}${c.sp && SPECIAUX[c.t].plus ? `, ${SPECIAUX[c.t].nom} +${SPECIAUX[c.t].plus}` : ''} = ${c.val}.`;
   const ici = !utile ? `Ne sert pas ${att ? 'en attaque' : 'en défense'} : elle reste en main.` : v === c.val ? 'Ici, elle vaut sa valeur normale.' : `Ici, elle vaut <b>${v}</b>${notes && notes.length ? ` : ${notes.join(', ')}` : ''}.`;
   infoBulle(ICT[c.t], `${T.nom}${c.sp ? ` · ${SPECIAUX[c.t].nom}` : ''}`, `${base}<br>${ici}`);
 }

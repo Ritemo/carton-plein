@@ -43,7 +43,6 @@ const DEFIS = [
   { id: 'cleansheet', txt: 'Garde ta cage inviolée', ok: (s, S) => S.score.ia === 0 },
   { id: 'ecart', txt: 'Gagne avec 2 buts d’écart', ok: (s, S) => S.score.p - S.score.ia >= 2 },
   { id: 'mt1', txt: 'Marque en première mi-temps', ok: s => s.but1mt },
-  { id: 'consigne', txt: 'Gagne un temps fort grâce à une consigne', ok: s => s.consigneUtile },
   { id: 'remontada', txt: 'Ne perds pas ce match', ok: (s, S) => S.score.p >= S.score.ia }
 ];
 const PRIME_DEFI = 20;

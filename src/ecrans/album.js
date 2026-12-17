@@ -6,7 +6,7 @@
 // Ligne complète (les 4 raretés d'une carte) : +30 pièces. Album complet : +200.
 const RAR_ORDRE = ['commune', 'rare', 'epique', 'legendaire'];
 const typesAction = () => Object.keys(TYPES).filter(t => !estConsigne(t));
-const typesConsigne = () => Object.keys(TYPES).filter(t => estConsigne(t));
+const typesConsigne = () => []; // v80 : plus de consignes
 const cleAlbum = (t, r) => (estConsigne(t) ? t : `${t}:${r}`);
 const totalAlbum = () => typesAction().length * RAR_ORDRE.length + typesConsigne().length;
 function majAlbum() {
@@ -27,7 +27,6 @@ function albumHTML() {
   return `<div class="album"><div class="al-tete"><b class="lil">Album</b><span>${n} / ${tot}</span></div><div class="xp large"><i style="transform:scaleX(${n / tot})"></i></div>
     <div class="al-leg">${RAR_ORDRE.map(r => `<span><i class="al-c r-${r} on"></i>${RARETES[r].nom}</span>`).join('')}</div>
     ${typesAction().map(ligne).join('')}
-    <div class="al-l cons"><span class="al-t">${img('tactique', 'mini-ic')}Consignes</span>${typesConsigne().map(t => `<i class="al-c r-rare ${A[t] ? 'on' : ''}" title="${TYPES[t].nom}">${A[t] ? '✓' : ''}</i>`).join('')}</div>
     <small class="petit">Ligne complète : +30 pièces. Album complet : +200.</small></div>`;
 }
 
@@ -58,9 +57,9 @@ const SUCCES = [
   ['epiques', 'Collectionneur', '10 cartes épiques ou mieux', () => C.cartes.filter(c => c.r === 'epique' || c.r === 'legendaire').length >= 10, 30],
   ['album50', 'Album à moitié', 'Remplir la moitié de l’album', () => Object.keys(C.album || {}).length * 2 >= totalAlbum(), 30],
   ['album', 'Album complet', 'Remplir tout l’album', () => Object.keys(C.album || {}).length >= totalAlbum(), 150],
-  ['fiche', 'Maître tactique', 'Une fiche tactique au niveau 5', () => Object.values(C.niveaux || {}).some(n => n >= 5), 30],
+  ['fiche', 'Maître tactique', 'Réussir 10 combinaisons différentes', () => Object.keys((C.carnet && C.carnet.combos) || {}).length >= 10, 30],
   ['stade', 'Chaudron', 'Tribunes au niveau 3', () => ((C.infras || {})[C.club] || {}).tribunes >= 3, 30],
-  ['stars', 'Galactiques', '5 stars au club', () => (C.stars || []).length >= 5, 30],
+  ['stars', 'Galactiques', '5 joueurs à la note +10 ou plus', () => C.effectif.filter(j => !j.parti && (j.note || 0) >= 10).length >= 5, 30],
   ['tournee', 'Globe-trotter', 'Gagner La Tournée', () => (C.tourneesGagnees || 0) >= 1, 30],
   ['survie', 'Survivant', '10 victoires d’affilée en Survie', () => ((C.survie || {}).record || 0) >= 10, 40],
   ['scenario', 'Scénariste', 'Réussir un scénario', () => (C.scenariosOk || []).length >= 1, 20],

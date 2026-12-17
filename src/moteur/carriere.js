@@ -70,15 +70,54 @@ function migrer(c) { // sauvegardes de la v7 et de la v8
   if (!c.vuV75) { c.vuV75 = true; c.nouveautesV75 = true; }
   if (!c.vuV77) { c.vuV77 = true; c.nouveautesV77 = true; }
   if (!c.traitsV75) { c.traitsV75 = true; repartirTraits(c.effectif); }
+  if (!c.refonteV80) migrationV80(c);
   C = av;
   c.v = 10; return c;
+}
+// =====================================================================
+// v80 : LA REFONTE. Plus de consignes, de couleurs, de stars, de niveaux de carte ni de fiches tactiques.
+// Une carte vaut la note de son joueur (plus sa rareté). Rien ne se perd : les niveaux de carte deviennent
+// des points de note, les fiches des pièces, les stars des traits de joueurs (ou des pièces).
+// =====================================================================
+const STAR_EN_TRAIT = { capitaine: 'briscard', renard: 'renard', canonnier: 'mule', mur: 'chat', meneur: 'metronome', prepa: 'moteur', supersub: 'moteur', chef: 'metronome', ailier: 'fleche', libero: 'patron', tacticien: 'metronome', buteur: 'renard', lucarne: 'cpa', anticipe: 'patron', finisseur: 'briscard' };
+function migrationV80(c) {
+  const R = { consignes: 0, notes: [], pieces: 0, traits: [], stars: [] };
+  // 1. les consignes quittent le paquet
+  const avant = c.cartes.length; c.cartes = c.cartes.filter(x => !estConsigne(x.t)); R.consignes = avant - c.cartes.length;
+  // 2. niveaux de carte : la moyenne des niveaux d'un joueur devient des points de note
+  c.effectif.forEach((j, i) => {
+    const L = c.cartes.filter(x => x.ji === i); if (!L.length) return;
+    const gain = Math.round(L.reduce((a, x) => a + 2 * ((x.niv || 1) - 1), 0) / L.length);
+    if (gain > 0) {
+      const n0 = j.note || 0, n1 = Math.min(NOTE_MAX, n0 + gain);
+      j.note = n1; if (n1 > n0) R.notes.push({ nom: j.nom, de: n0, a: n1 });
+      R.pieces += (gain - (n1 - n0)) * 15;
+    }
+  });
+  c.cartes.forEach(x => (x.niv = 1));
+  // 3. fiches tactiques : remboursées
+  Object.values(c.niveaux || {}).forEach(n => (R.pieces += Math.max(0, n - 1) * 12));
+  c.niveaux = {};
+  // 4. stars : chacune devient un trait sur le joueur le plus adapté, sinon elle est rachetée
+  (c.stars || []).forEach(id => {
+    const st = STARS.find(x => x.id === id), k = STAR_EN_TRAIT[id], T = k && TRAITS[k];
+    const cands = T ? c.effectif.filter(j => !j.parti && !j.vendu && !j.tr && (T.postes ? T.postes.includes(j.p) : (j.age || 0) >= 30)).sort((a, b) => (b.note || 0) - (a.note || 0)) : [];
+    if (cands.length) { cands[0].tr = k; R.traits.push({ star: st ? st.nom : id, nom: cands[0].nom, trait: T.nom }); }
+    else { const p = Math.round((PRIX_STAR[st ? st.r : 'commune'] || 60) / 2); R.pieces += p; R.stars.push({ star: st ? st.nom : id, pieces: p }); }
+  });
+  c.stars = [];
+  c.pieces = (c.pieces || 0) + R.pieces;
+  // 5. les anciennes annonces de Dédé partent dans le carnet « Quoi de neuf »
+  Object.keys(c).filter(k => /^nouveautesV\d+$/.test(k)).forEach(k => (c[k] = false));
+  c.refonteV80 = R; c.nouveautesV80 = true;
 }
 function effacer() { try { localStorage.removeItem(CLE); } catch (e) { } }
 
 function valeurCarte(c) {
   if (estConsigne(c.t)) return 0;
   const j = C.effectif[c.ji], R = RARETES[c.r];
-  return TYPES[c.t].base + (j ? j.note + (estCadre(j) ? 1 : 0) : 0) + R.bonus + 2 * (c.niv - 1) + (c.sp && SPECIAUX[c.t].plus ? SPECIAUX[c.t].plus : 0) + bonusAdjoint(c.t);
+  // v80 : la carte vaut la note de son joueur et sa rareté (plus de niveaux de carte)
+  return TYPES[c.t].base + (j ? j.note + (estCadre(j) ? 1 : 0) : 0) + R.bonus + (c.sp && SPECIAUX[c.t].plus ? SPECIAUX[c.t].plus : 0) + bonusAdjoint(c.t);
 }
 // =====================================================================
 // HÉRITAGE : une nouvelle carrière garde l'album, les succès, un Panthéon des carrières passées,
@@ -109,7 +148,7 @@ function nouvelleCarte(t, ji, r) {
 }
 function nouvelleCarriere(clubId) {
   const pays = clubPar(clubId).pays;
-  C = { v: 2, vuV69: true, vuV75: true, vuV77: true, pays, club: clubId, saison: 1, div: 3, journee: 0, nid: 0, pieces: 40, stars: ['capitaine'], niveaux: {}, effectif: [], cartes: [], journal: [], palmares: [], trophees: [], vus: {}, rival: null, boutique: null, divisions: {}, coupes: {}, qualifEurope: null };
+  C = { v: 2, vuV69: true, vuV75: true, vuV77: true, refonteV80: true, pays, club: clubId, saison: 1, div: 3, journee: 0, nid: 0, pieces: 40, stars: ['capitaine'], niveaux: {}, effectif: [], cartes: [], journal: [], palmares: [], trophees: [], vus: {}, rival: null, boutique: null, divisions: {}, coupes: {}, qualifEurope: null };
   GABARIT.forEach(g => C.effectif.push({ nom: nomJoueur(), p: g.p, l: g.l, k: g.k, note: rnd(3), buts: 0, matchs: 0 }));
   C.effectif.forEach((j, i) => initJoueur(j, i));
   repartirTraits(C.effectif); C.traitsV75 = true;
@@ -203,6 +242,29 @@ function simulerJournee() { // les autres matchs de la journée
 // ÉQUILIBRE DU PAQUET (v79) : combien de cartes de chaque sorte, ce qui manque pour faire les combinaisons.
 // Les boosters de la boutique et les cartes gagnées après match vont plutôt vers ce qui manque.
 // =====================================================================
+// une séance particulière : de l'expérience pour un joueur, il monte de note s'il franchit le seuil
+function donnerXP(ji, n) {
+  const j = C.effectif[ji]; if (!j) return 0; initJoueur(j, ji);
+  const n0 = j.note; j.xp = (j.xp || 0) + n;
+  while (j.note < NOTE_MAX && j.xp >= seuilXP(j.note)) { j.xp -= seuilXP(j.note); j.note++; }
+  return j.note - n0;
+}
+// =====================================================================
+// v80 : LE PAQUET DE MATCH. 32 cartes choisies automatiquement dans ta collection, selon les proportions
+// idéales (4 Frappes, 4 Passes, 3 de chaque autre). S'il manque des cartes d'une sorte, le club en crée des communes
+// pour les joueurs du bon poste : le paquet est toujours équilibré.
+// =====================================================================
+function paquetMatch() {
+  const actif = c => { const j = C.effectif[c.ji]; return j && !j.parti && !j.vendu; };
+  const out = [];
+  Object.entries(IDEAL_PAQUET).forEach(([t, q]) => {
+    const L = C.cartes.filter(c => c.t === t && actif(c));
+    for (let k = 0; L.length < q && k < q; k++) { const nc = nouvelleCarte(t, jiPourType(t), 'commune'); nc.auto = true; C.cartes.push(nc); L.push(nc); }
+    out.push(...L.sort((a, b) => valeurCarte(b) - valeurCarte(a)).slice(0, q));
+  });
+  return out;
+}
+const dansPaquet = () => new Set(paquetMatch().map(c => c.id));
 const IDEAL_PAQUET = { frappe: 4, passe: 4, course: 3, centre: 3, dribble: 3, tete: 3, tacle: 3, marquage: 3, interception: 3, gardien: 3 };
 function equilibrePaquet() {
   const n = {}; Object.keys(IDEAL_PAQUET).forEach(t => (n[t] = 0));
@@ -223,8 +285,8 @@ function nouvelleBoutique() {
   const st = libres.length ? pick(libres.filter(s => s.r !== 'epique' || C.div <= 2).length ? libres.filter(s => s.r !== 'epique' || C.div <= 2) : libres) : null;
   const combo = pick(fichesOuvertes().length ? fichesOuvertes() : COMBOS_ATT.filter(k => !k.repli));
   const r = hasard() < 0.5 ? 'rare' : C.div <= 2 ? 'epique' : 'rare';
-  const t = hasard() < 0.15 ? pick(Object.keys(TYPES)) : typePourPaquet();
-  C.boutique = { star: st ? st.id : null, fiche: combo.id, carte: { t, r, prix: r === 'rare' ? 70 : 120 }, achete: {} };
+  const t = typePourPaquet();
+  C.boutique = { star: null, fiche: combo.id, carte: { t, r, prix: r === 'rare' ? 70 : 120 }, achete: {} };
 }
 
 // ---------- Récompenses après match ----------
@@ -235,22 +297,18 @@ function jiPourType(t) {
 }
 function genRecompenses(europe) {
   const out = [];
-  const t = hasard() < 0.22 ? pick(CONSIGNES) : typePourPaquet();
-  let r = estConsigne(t) ? 'rare' : tirageRarete(C.div); if (europe && (r === 'commune' || r === 'rare')) r = hasard() < 0.3 ? 'legendaire' : 'epique';
+  const t = typePourPaquet();
+  let r = tirageRarete(C.div); if (europe && (r === 'commune' || r === 'rare')) r = hasard() < 0.3 ? 'legendaire' : 'epique';
   out.push({ k: 'carte', t, r, ji: jiPourType(t) });
-  const upg = C.cartes.filter(c => !estConsigne(c.t) && c.niv < RARETES[c.r].max);
-  if (upg.length) { const c = pick(upg); out.push({ k: 'niveau', id: c.id }); }
-  const libres = STARS.filter(s => !C.stars.includes(s.id) && (s.r !== 'epique' || C.div <= 2));
-  if (libres.length && C.stars.length < MAX_STARS && hasard() < 0.6) out.push({ k: 'star', id: pick(libres).id });
-  else if (fichesOuvertes().length) out.push({ k: 'fiche', id: pick(fichesOuvertes()).id });
-  if (out.length < 3) out.push({ k: 'pieces', n: 40 });
+  // v80 : la progression passe par les joueurs : une séance particulière pour un joueur qui peut encore monter
+  const prog = C.effectif.map((j, i) => ({ j, i })).filter(o => !o.j.parti && !o.j.vendu && (o.j.note || 0) < NOTE_MAX);
+  if (prog.length) { const o = pick(prog); out.push({ k: 'xp', ji: o.i, n: 10 + 4 * (3 - Math.min(3, C.div || 3)) + (europe ? 10 : 0) }); }
+  out.push({ k: 'pieces', n: 40 });
   return out;
 }
 function appliquerRecompense(o) {
   if (o.k === 'carte') C.cartes.push(nouvelleCarte(o.t, o.ji, o.r));
-  if (o.k === 'niveau') { const c = C.cartes.find(x => x.id === o.id); if (c) c.niv++; }
-  if (o.k === 'star' && C.stars.length < MAX_STARS) C.stars.push(o.id);
-  if (o.k === 'fiche' && !monterFiche(o.id)) C.pieces += 60; // fiche au maximum : remplacée par des pièces
+  if (o.k === 'xp') donnerXP(o.ji, o.n);
   if (o.k === 'pieces') C.pieces += o.n;
 }
 

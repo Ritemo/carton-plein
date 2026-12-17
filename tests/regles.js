@@ -111,6 +111,30 @@ verif('frappe hors cadre jamais au fond', !issueFrappe('HD', 'rouge', 'G', { ges
   S.cornerCouvert = true; verif('zone attendue : −25 %', calcul([fj]).bonusMult.includes('Zone attendue −25 %'));
   let cRase = 0, cEnr = 0; for (let i = 0; i < 3000; i++) { if (issueCoupFranc('BG', 'vert', 'D', 'rase', false).contre) cRase++; if (issueCoupFranc('HG', 'vert', 'D', 'enroule', true).contre) cEnr++; }
   verif('coup franc : le mur contre au sol la frappe rasante, en l’air l’enroulée', cRase / 3000 > 0.6 && cEnr / 3000 > 0.3 && !issueCoupFranc('HG', 'rouge', 'D', 'puissant', true).marque); }
+// v80 : la refonte
+{ nouvelleCarriere('amiens');
+  verif('nouvelle carrière sans consignes', !C.cartes.some(c => estConsigne(c.t)));
+  const P = paquetMatch(); verif('paquet de match : 32 cartes équilibrées', P.length === 32 && Object.entries(IDEAL_PAQUET).every(([t, q]) => P.filter(c => c.t === t).length === q));
+  const c0 = C.cartes.find(c => c.t === 'frappe'), v0 = valeurCarte(c0); c0.niv = 4; verif('le niveau de carte ne compte plus', valeurCarte(c0) === v0); c0.niv = 1;
+  const j = C.effectif[c0.ji], n0 = j.note; j.note = n0 + 2; verif('la carte suit la note du joueur', valeurCarte(c0) === v0 + 2); j.note = n0;
+  verif('note maximale relevée à 12', NOTE_MAX === 12);
+  for (let k = 0; k < 40; k++) { const R = genRecompenses(false); if (R.some(o => o.k === 'star' || o.k === 'fiche' || o.k === 'niveau' || (o.k === 'carte' && estConsigne(o.t)))) { verif('récompenses sans star, fiche, niveau ni consigne', false); break; } }
+  nouveauMatch(prochainMatch(), false); S.main = S.main.slice(0, 5);
+  const O = offrePioche(); verif('pioche à choix : une carte de plus que la place', O && O.cartes.length === O.place + 1);
+  const avantM = S.main.length; validerPioche(O, O.cartes[0].id); verif('la carte laissée retourne sous la pioche', S.main.length === avantM + O.place && S.pioche[0].id === O.cartes[0].id);
+  S.meteo = 'pluie'; verif('la météo est un moment', effetsSituation().some(m => m.id === 'meteo'));
+  S.tf = 0; preparerTF(); verif('attaque : la suivante est devinée', !!S.intentionSuivante);
+  // migration d'une vieille sauvegarde : niveaux → notes, fiches → pièces, stars → traits, consignes retirées
+  const vieux = JSON.parse(JSON.stringify(C)); delete vieux.refonteV80; vieux.v = 10;
+  vieux.cartes.push({ id: 9990, t: 'contrepied', ji: 6, r: 'rare', niv: 1 });
+  vieux.cartes.filter(c => c.ji === 9).forEach(c => (c.niv = 5)); const noteAv = vieux.effectif[9].note || 0;
+  vieux.niveaux = { tiki: 3, ct: 5 }; vieux.stars = ['renard', 'arc']; const pAv = vieux.pieces;
+  vieux.effectif.forEach(x => (x.tr = null));
+  const M = migrer(vieux);
+  verif('migration v80 : consignes retirées', !M.cartes.some(c => estConsigne(c.t)) && M.refonteV80.consignes === 1);
+  verif('migration v80 : niveaux de carte devenus des points de note', M.effectif[9].note === Math.min(NOTE_MAX, noteAv + 8) && M.cartes.every(c => c.niv === 1));
+  verif('migration v80 : fiches et star sans trait remboursées', M.pieces > pAv && Object.keys(M.niveaux).length === 0 && M.stars.length === 0);
+  verif('migration v80 : le Renard devient un trait', M.effectif.some(x => x.tr === 'renard')); }
 verif('ligues réelles complètes', CLUBS.filter(c => c.pays === 'fr' && c.div === 1).length === 18);
 `);
 const html = fs.existsSync(__dirname + '/../docs/index.html') ? fs.readFileSync(__dirname + '/../docs/index.html', 'utf8') : '';
