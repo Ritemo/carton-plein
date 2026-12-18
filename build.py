@@ -25,3 +25,7 @@ open(os.path.join(docs, 'index.html'), 'w', encoding='utf-8').write(html)
 for f in ('sw.js', 'manifest.json', 'icone.svg'):
     shutil.copy(os.path.join(ICI, 'pwa', f), docs)
 print(f'docs/index.html : {len(html.encode()) // 1024} Ko')
+
+# Sept Mètres : appli séparée, sources dans sept-metres/, assemblée dans docs/sept-metres/
+import runpy
+runpy.run_path(os.path.join(ICI, 'sept-metres', 'construire.py'))
