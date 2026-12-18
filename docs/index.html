@@ -1743,6 +1743,10 @@ body.sans-main #main,body.sans-main #possibles{display:none}
 body.sans-main #actions:not(:has(button)){display:none}
 /* v81 : sans les pastilles de niveau, le bandeau du nom reste collé en bas de la carte, quelle que soit sa taille */
 .carte .nom{margin-top:auto}
+/* v83 : pioche, on marque les cartes gardées */
+.pc-cartes .carte{opacity:.55;transition:transform 160ms var(--ease-out),opacity 160ms var(--ease-out)}
+.pc-cartes .carte.garde{opacity:1;transform:translateY(-6px);outline:3px solid #ffd23f;outline-offset:2px;border-radius:12px}
+.pc-cartes .carte.garde::after{content:'✓';position:absolute;inset:-10px -8px auto auto;border:0;box-shadow:none;animation:none;background-image:none;opacity:1;transform:none;width:24px;height:24px;border-radius:50%;background:#ffd23f;color:#1c1240;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;z-index:3}
 
 </style>
 </head>
@@ -2597,6 +2601,10 @@ function offrePioche() {
 }
 function validerPioche(offre, laisseeId) {
   offre.cartes.forEach(c => (c.id === laisseeId ? S.pioche.unshift(c) : S.main.push(c)));
+}
+// v83 : on choisit les cartes qu'on garde (les autres retournent sous la pioche)
+function garderPioche(offre, ids) {
+  offre.cartes.forEach(c => (ids.includes(c.id) ? S.main.push(c) : S.pioche.unshift(c)));
 }
 function preparerTF() {
   if (S.tf >= NB_TF) return finMatch();
@@ -4632,7 +4640,7 @@ async function apiEcrire(action, corps) {
 function publier(txt, type, pour) { const p = profil(); if (!urlCloud() || !p.pseudo) return; apiEcrire('publier', { code: p.code, pseudo: p.pseudo, txt, type: type || '', pour: pour || null }).catch(() => { }); }
 
 // réglages de ce téléphone : niveau et indices
-const reglages = () => Object.assign({ difficulte: 'normal', indices: true, animCourte: true }, profil().reglages || {}, C && C.coop && C.coop.niveau ? { difficulte: C.coop.niveau } : {});
+const reglages = () => Object.assign({ difficulte: 'normal', indices: true, animCourte: false }, profil().reglages || {}, C && C.coop && C.coop.niveau ? { difficulte: C.coop.niveau } : {});
 function changerReglage(k, v) {
   if (k === 'difficulte' && COOP && C && C.coop) { C.coop.niveau = v; sauver(); return; } // en coop : niveau du club, partagé
   const p = profil(); p.reglages = Object.assign({ difficulte: 'normal', indices: true }, p.reglages || {}, { [k]: v }); p.niveauChoisi = true; majProfil(p); }
@@ -5071,7 +5079,7 @@ function accueil() {
     <button class="btn sec" id="bRegles">Comment jouer</button>
     ${urlCloud() ? '<button class="btn sec" id="bCoop">Carrière coop</button>' : ''}
     ${!sv && urlCloud() ? '<button class="lien" id="bRecup">J’ai déjà une carrière sur un autre téléphone</button>' : ''}
-    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v82.</p>
+    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v83.</p>
   </div>`, 'plein');
   const go = () => { Son.init(); Son.clic(); };
   on('bRecup', () => { go(); ecranRecup(); });
@@ -6421,13 +6429,23 @@ function rafraichirTableau() { const s = document.querySelector('#tableau .sc');
 // v80 : la pioche à choix. Une carte de plus que la place : tu laisses celle que tu veux (elle retourne sous la pioche).
 // On annonce aussi, à peu près, comment ils attaqueront ensuite : de quoi choisir quoi garder.
 function choixPioche(suite) {
+  if (S.tf >= NB_TF) return suite(); // le match est fini : pas de pioche pour rien
   if (S.auto || S.tuto || S.comp === 'direct' || (navigator.webdriver && !window.PIOCHE_TEST)) { piocher(PIOCHE_TF, true); return suite(); }
   const O = offrePioche(); if (!O || O.cartes.length <= O.place) { if (O) O.cartes.forEach(c => S.main.push(c)); return suite(); }
   const att = enAttaque(), prochain = !att && S.intentionSuivante && lectureDe(S.intentionSuivante);
-  modal(`<div class="pioche-choix"><h1 class="lil">Pioche</h1><p>Tu gardes ${O.place} carte${O.place > 1 ? 's' : ''}. Touche celle que tu laisses.</p>
+  const n = O.place, txtBtn = k => (k === n ? `Garder ces ${n} carte${n > 1 ? 's' : ''}` : `Choisis encore ${n - k} carte${n - k > 1 ? 's' : ''}`);
+  modal(`<div class="pioche-choix"><h1 class="lil">Pioche</h1><p>Touche les ${n} carte${n > 1 ? 's' : ''} que tu gardes.</p>
     <div class="pc-cartes">${O.cartes.map(c => carteHTML({ ...c, val: valeurCarte(c) }, { cls: 'mini', disc: true })).join('')}</div>
-    <p class="petit">Prochain temps fort : ${att ? 'tu attaques' : 'tu défends'}.${prochain ? ` Leur prochaine attaque devrait passer ${FAMILLE_ATT[prochain]} : ${prochain === 'interception' ? 'une' : 'un'} ${TYPES[prochain].nom} la lirait.` : ''}</p></div>`, () => {
-    document.querySelectorAll('.pc-cartes .carte').forEach(b => (b.onclick = () => { Son.clic(); validerPioche(O, +b.dataset.id); fermerModal(); suite(); }));
+    <p class="petit">Prochain temps fort : ${att ? 'tu attaques' : 'tu défends'}.${prochain ? ` Leur prochaine attaque devrait passer ${FAMILLE_ATT[prochain]} : ${prochain === 'interception' ? 'une' : 'un'} ${TYPES[prochain].nom} la lirait.` : ''}</p>
+    <div class="btns col"><button class="btn" id="bGarder" disabled>${txtBtn(0)}</button></div></div>`, () => {
+    let pris = [];
+    const maj = () => { document.querySelectorAll('.pc-cartes .carte').forEach(b => b.classList.toggle('garde', pris.includes(+b.dataset.id))); const bt = $('#bGarder'); bt.disabled = pris.length !== n; bt.textContent = txtBtn(pris.length); };
+    document.querySelectorAll('.pc-cartes .carte').forEach(b => (b.onclick = () => {
+      Son.clic(); const id = +b.dataset.id;
+      if (pris.includes(id)) pris = pris.filter(x => x !== id); else { pris.push(id); if (pris.length > n) pris.shift(); }
+      maj();
+    }));
+    $('#bGarder').onclick = () => { if (pris.length !== n) return; Son.clic(); garderPioche(O, pris); fermerModal(); suite(); };
   });
 }
 function suiteTF() {

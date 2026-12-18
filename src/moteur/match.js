@@ -137,6 +137,10 @@ function offrePioche() {
 function validerPioche(offre, laisseeId) {
   offre.cartes.forEach(c => (c.id === laisseeId ? S.pioche.unshift(c) : S.main.push(c)));
 }
+// v83 : on choisit les cartes qu'on garde (les autres retournent sous la pioche)
+function garderPioche(offre, ids) {
+  offre.cartes.forEach(c => (ids.includes(c.id) ? S.main.push(c) : S.pioche.unshift(c)));
+}
 function preparerTF() {
   if (S.tf >= NB_TF) return finMatch();
   S.actif = S.attente || effetsVides(); S.attente = effetsVides();

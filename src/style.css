@@ -1732,3 +1732,7 @@ body.sans-main #main,body.sans-main #possibles{display:none}
 body.sans-main #actions:not(:has(button)){display:none}
 /* v81 : sans les pastilles de niveau, le bandeau du nom reste collé en bas de la carte, quelle que soit sa taille */
 .carte .nom{margin-top:auto}
+/* v83 : pioche, on marque les cartes gardées */
+.pc-cartes .carte{opacity:.55;transition:transform 160ms var(--ease-out),opacity 160ms var(--ease-out)}
+.pc-cartes .carte.garde{opacity:1;transform:translateY(-6px);outline:3px solid #ffd23f;outline-offset:2px;border-radius:12px}
+.pc-cartes .carte.garde::after{content:'✓';position:absolute;inset:-10px -8px auto auto;border:0;box-shadow:none;animation:none;background-image:none;opacity:1;transform:none;width:24px;height:24px;border-radius:50%;background:#ffd23f;color:#1c1240;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;z-index:3}

@@ -67,7 +67,7 @@ async function apiEcrire(action, corps) {
 function publier(txt, type, pour) { const p = profil(); if (!urlCloud() || !p.pseudo) return; apiEcrire('publier', { code: p.code, pseudo: p.pseudo, txt, type: type || '', pour: pour || null }).catch(() => { }); }
 
 // réglages de ce téléphone : niveau et indices
-const reglages = () => Object.assign({ difficulte: 'normal', indices: true, animCourte: true }, profil().reglages || {}, C && C.coop && C.coop.niveau ? { difficulte: C.coop.niveau } : {});
+const reglages = () => Object.assign({ difficulte: 'normal', indices: true, animCourte: false }, profil().reglages || {}, C && C.coop && C.coop.niveau ? { difficulte: C.coop.niveau } : {});
 function changerReglage(k, v) {
   if (k === 'difficulte' && COOP && C && C.coop) { C.coop.niveau = v; sauver(); return; } // en coop : niveau du club, partagé
   const p = profil(); p.reglages = Object.assign({ difficulte: 'normal', indices: true }, p.reglages || {}, { [k]: v }); p.niveauChoisi = true; majProfil(p); }

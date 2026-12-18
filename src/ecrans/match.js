@@ -721,13 +721,23 @@ function rafraichirTableau() { const s = document.querySelector('#tableau .sc');
 // v80 : la pioche à choix. Une carte de plus que la place : tu laisses celle que tu veux (elle retourne sous la pioche).
 // On annonce aussi, à peu près, comment ils attaqueront ensuite : de quoi choisir quoi garder.
 function choixPioche(suite) {
+  if (S.tf >= NB_TF) return suite(); // le match est fini : pas de pioche pour rien
   if (S.auto || S.tuto || S.comp === 'direct' || (navigator.webdriver && !window.PIOCHE_TEST)) { piocher(PIOCHE_TF, true); return suite(); }
   const O = offrePioche(); if (!O || O.cartes.length <= O.place) { if (O) O.cartes.forEach(c => S.main.push(c)); return suite(); }
   const att = enAttaque(), prochain = !att && S.intentionSuivante && lectureDe(S.intentionSuivante);
-  modal(`<div class="pioche-choix"><h1 class="lil">Pioche</h1><p>Tu gardes ${O.place} carte${O.place > 1 ? 's' : ''}. Touche celle que tu laisses.</p>
+  const n = O.place, txtBtn = k => (k === n ? `Garder ces ${n} carte${n > 1 ? 's' : ''}` : `Choisis encore ${n - k} carte${n - k > 1 ? 's' : ''}`);
+  modal(`<div class="pioche-choix"><h1 class="lil">Pioche</h1><p>Touche les ${n} carte${n > 1 ? 's' : ''} que tu gardes.</p>
     <div class="pc-cartes">${O.cartes.map(c => carteHTML({ ...c, val: valeurCarte(c) }, { cls: 'mini', disc: true })).join('')}</div>
-    <p class="petit">Prochain temps fort : ${att ? 'tu attaques' : 'tu défends'}.${prochain ? ` Leur prochaine attaque devrait passer ${FAMILLE_ATT[prochain]} : ${prochain === 'interception' ? 'une' : 'un'} ${TYPES[prochain].nom} la lirait.` : ''}</p></div>`, () => {
-    document.querySelectorAll('.pc-cartes .carte').forEach(b => (b.onclick = () => { Son.clic(); validerPioche(O, +b.dataset.id); fermerModal(); suite(); }));
+    <p class="petit">Prochain temps fort : ${att ? 'tu attaques' : 'tu défends'}.${prochain ? ` Leur prochaine attaque devrait passer ${FAMILLE_ATT[prochain]} : ${prochain === 'interception' ? 'une' : 'un'} ${TYPES[prochain].nom} la lirait.` : ''}</p>
+    <div class="btns col"><button class="btn" id="bGarder" disabled>${txtBtn(0)}</button></div></div>`, () => {
+    let pris = [];
+    const maj = () => { document.querySelectorAll('.pc-cartes .carte').forEach(b => b.classList.toggle('garde', pris.includes(+b.dataset.id))); const bt = $('#bGarder'); bt.disabled = pris.length !== n; bt.textContent = txtBtn(pris.length); };
+    document.querySelectorAll('.pc-cartes .carte').forEach(b => (b.onclick = () => {
+      Son.clic(); const id = +b.dataset.id;
+      if (pris.includes(id)) pris = pris.filter(x => x !== id); else { pris.push(id); if (pris.length > n) pris.shift(); }
+      maj();
+    }));
+    $('#bGarder').onclick = () => { if (pris.length !== n) return; Son.clic(); garderPioche(O, pris); fermerModal(); suite(); };
   });
 }
 function suiteTF() {
