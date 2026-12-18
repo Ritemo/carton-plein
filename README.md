@@ -29,20 +29,6 @@ Google Apps Script (apps-script/Code.gs) : un fichier par joueur dans ton Drive
 | `tests/` | Vérifications automatiques et robots de test |
 | `apps-script/` | Le petit serveur gratuit de sauvegarde cloud |
 
-## Sept Mètres (jeu de hand, appli séparée)
-
-Ce dépôt construit aussi **Sept Mètres**, jeu de handball autour du Pays Riolais HB. C'est une appli à part : son nom, son icône, son adresse, son cache hors ligne et ses sauvegardes (clés `sept-metres-…`) ne se mélangent jamais avec ceux de Carton Plein.
-
-| Où | Quoi |
-| --- | --- |
-| `sept-metres/src/` | Les sources de Sept Mètres (moteur, écrans, style) |
-| `sept-metres/pwa/` | Son appli installable (`sw.js`, `manifest.json`, icône) |
-| `sept-metres/construire.py` | Son assemblage, lancé automatiquement par `python3 build.py` |
-| `docs/sept-metres/` | Le jeu assemblé, servi sur https://ritemo.github.io/carton-plein/sept-metres/ |
-| `tests/sept_metres.js`, `tests/robots/audit_sept_metres.py` | Ses vérifications |
-
-Suivi : étiquette « Sept Mètres » et jalon « Sept Mètres v1 » sur GitHub. Les tickets Carton Plein portent l'étiquette « Carton Plein ».
-
 ## Profondeur des cartes (v75)
 
 - **Moments du match** (`src/moteur/match.js`, `MOMENTS`) : une même carte vaut plus ou moins selon la situation. Contre-attaque après une défense réussie, début de match, mené ou devant en 2e mi-temps, gabarit et style de l'adversaire. Les pastilles vertes au-dessus de l'action disent ce qui joue ; la valeur des cartes en main en tient déjà compte.
