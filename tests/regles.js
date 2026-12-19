@@ -124,6 +124,7 @@ verif('frappe hors cadre jamais au fond', !issueFrappe('HD', 'rouge', 'G', { ges
   const avantM = S.main.length; validerPioche(O, O.cartes[0].id); verif('la carte laissée retourne sous la pioche', S.main.length === avantM + O.place && S.pioche[0].id === O.cartes[0].id);
   { S.main = S.main.slice(0, 5); const O2 = offrePioche(), g = O2.cartes.slice(1).map(c => c.id), av = S.main.length; garderPioche(O2, g);
     verif('v83 : on garde les cartes choisies', S.main.length === av + O2.place && g.every(id => S.main.some(c => c.id === id)) && S.pioche[0].id === O2.cartes[0].id); }
+  verif('v84 : Europe recalée (murs et attaques adverses plus bas)', EUR_MUR < 0.8 && EUR_ATT < 0.85);
   verif('v83 : animations complètes par défaut', reglages().animCourte === false);
   S.meteo = 'pluie'; verif('la météo est un moment', effetsSituation().some(m => m.id === 'meteo'));
   S.tf = 0; preparerTF(); verif('attaque : la suivante est devinée', !!S.intentionSuivante);
