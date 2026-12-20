@@ -1736,3 +1736,12 @@ body.sans-main #actions:not(:has(button)){display:none}
 .pc-cartes .carte{opacity:.55;transition:transform 160ms var(--ease-out),opacity 160ms var(--ease-out)}
 .pc-cartes .carte.garde{opacity:1;transform:translateY(-6px);outline:3px solid #ffd23f;outline-offset:2px;border-radius:12px}
 .pc-cartes .carte.garde::after{content:'✓';position:absolute;inset:-10px -8px auto auto;border:0;box-shadow:none;animation:none;background-image:none;opacity:1;transform:none;width:24px;height:24px;border-radius:50%;background:#ffd23f;color:#1c1240;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;z-index:3}
+/* v85 : plus de voile sombre pendant les actions. La vue TV arrive et repart en coupe franche (plus de fondu
+   qui superposait deux images), le fond de l'écran d'action est opaque dès la première image (seul son contenu
+   apparaît en fondu), et les messages éphémères ne passent plus par-dessus l'action. */
+.ap-tv,.ap-tv.sort{transition:transform 420ms var(--ease-out,ease-out)}
+.ap-tv{opacity:1}
+#actionPlein{opacity:1;transition:none}
+#actionPlein>*{opacity:0;transition:opacity 200ms var(--ease-out)}
+#actionPlein.on>*{opacity:1}
+body:has(#actionPlein) .toast{display:none}

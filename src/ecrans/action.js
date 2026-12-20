@@ -853,5 +853,5 @@ function majActionPlein() {
 function fermerActionPlein() {
   finirAnims();
   const ov = SCENE && SCENE.ov; if (!ov) return;
-  ov.classList.remove('on'); setTimeout(() => ov.remove(), 260); SCENE.ov = null;
+  ov.remove(); SCENE.ov = null; // v85 : coupe franche, pas de fondu qui superpose l'action et l'écran du match
 }

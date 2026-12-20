@@ -166,7 +166,6 @@ async function cameraDribble(sc, v, ji) {
   }
   Son.oh && Son.oh();
   await attendre(380);
-  tv.classList.remove('on'); await attendre(220);
   ANIM.continu.delete(trier); tv.remove();
 }
 // ouvre la vue TV par-dessus le terrain vu du ciel
@@ -434,8 +433,9 @@ async function cameraTV(sc, issue) {
   }
   const sonFait = true; fin();
   // retour à la vue du ciel
-  tv.classList.remove('on'); tv.classList.add('sort'); setTimeout(() => tv.remove(), 320);
-  await attendre(160);
+  // v85 : coupe franche vers la vue du ciel (un fondu laissait un voile sombre et des joueurs fantômes sur le terrain)
+  tv.remove();
+  await attendre(60);
   return sonFait;
 }
 function fxTvFilet(D, x, y) {

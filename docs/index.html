@@ -1747,6 +1747,15 @@ body.sans-main #actions:not(:has(button)){display:none}
 .pc-cartes .carte{opacity:.55;transition:transform 160ms var(--ease-out),opacity 160ms var(--ease-out)}
 .pc-cartes .carte.garde{opacity:1;transform:translateY(-6px);outline:3px solid #ffd23f;outline-offset:2px;border-radius:12px}
 .pc-cartes .carte.garde::after{content:'✓';position:absolute;inset:-10px -8px auto auto;border:0;box-shadow:none;animation:none;background-image:none;opacity:1;transform:none;width:24px;height:24px;border-radius:50%;background:#ffd23f;color:#1c1240;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;z-index:3}
+/* v85 : plus de voile sombre pendant les actions. La vue TV arrive et repart en coupe franche (plus de fondu
+   qui superposait deux images), le fond de l'écran d'action est opaque dès la première image (seul son contenu
+   apparaît en fondu), et les messages éphémères ne passent plus par-dessus l'action. */
+.ap-tv,.ap-tv.sort{transition:transform 420ms var(--ease-out,ease-out)}
+.ap-tv{opacity:1}
+#actionPlein{opacity:1;transition:none}
+#actionPlein>*{opacity:0;transition:opacity 200ms var(--ease-out)}
+#actionPlein.on>*{opacity:1}
+body:has(#actionPlein) .toast{display:none}
 
 </style>
 </head>
@@ -5082,7 +5091,7 @@ function accueil() {
     <button class="btn sec" id="bRegles">Comment jouer</button>
     ${urlCloud() ? '<button class="btn sec" id="bCoop">Carrière coop</button>' : ''}
     ${!sv && urlCloud() ? '<button class="lien" id="bRecup">J’ai déjà une carrière sur un autre téléphone</button>' : ''}
-    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v84.</p>
+    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v85.</p>
   </div>`, 'plein');
   const go = () => { Son.init(); Son.clic(); };
   on('bRecup', () => { go(); ecranRecup(); });
@@ -7560,7 +7569,7 @@ function majActionPlein() {
 function fermerActionPlein() {
   finirAnims();
   const ov = SCENE && SCENE.ov; if (!ov) return;
-  ov.classList.remove('on'); setTimeout(() => ov.remove(), 260); SCENE.ov = null;
+  ov.remove(); SCENE.ov = null; // v85 : coupe franche, pas de fondu qui superpose l'action et l'écran du match
 }
 
 // ---------- Caméra TV : la conclusion de l'action, au ralenti, vue derrière le tireur ----------
@@ -7731,7 +7740,6 @@ async function cameraDribble(sc, v, ji) {
   }
   Son.oh && Son.oh();
   await attendre(380);
-  tv.classList.remove('on'); await attendre(220);
   ANIM.continu.delete(trier); tv.remove();
 }
 // ouvre la vue TV par-dessus le terrain vu du ciel
@@ -7999,8 +8007,9 @@ async function cameraTV(sc, issue) {
   }
   const sonFait = true; fin();
   // retour à la vue du ciel
-  tv.classList.remove('on'); tv.classList.add('sort'); setTimeout(() => tv.remove(), 320);
-  await attendre(160);
+  // v85 : coupe franche vers la vue du ciel (un fondu laissait un voile sombre et des joueurs fantômes sur le terrain)
+  tv.remove();
+  await attendre(60);
   return sonFait;
 }
 function fxTvFilet(D, x, y) {
