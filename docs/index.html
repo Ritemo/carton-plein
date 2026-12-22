@@ -97,9 +97,9 @@ body.match #vue{overflow:hidden}
 .club-choix span{font-size:17px}.club-choix small{font-size:11.5px;opacity:.75}
 /* Scènes */
 .scene-fond{background:radial-gradient(80% 60% at 50% 30%,rgba(255,210,63,.18),transparent 70%)}
-.scene{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;max-width:480px;margin:0 auto;width:100%;animation:entre .35s var(--ease-out)}
+.scene{flex:1;display:flex;flex-direction:column;align-items:center;padding:20px;max-width:480px;margin:0 auto;width:100%;animation:entre .35s var(--ease-out)}
 .scene-ic{width:110px;height:110px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35));animation:flotte-ic 3s ease-in-out infinite alternate}
-.scene-ic.grosse{width:140px;height:140px}
+
 @keyframes flotte-ic{to{transform:translateY(-8px)}}
 .scene .bulle{width:100%}
 /* Dilemme */
@@ -163,7 +163,7 @@ body.match #vue{overflow:hidden}
 .recomp.pas-pris{opacity:.3;transform:scale(.94)}
 .rc-ic{width:58px;height:58px;margin:6px 0}
 /* Match */
-.match-vue{display:flex;flex-direction:column;gap:7px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;height:100%}
+.match-vue{display:flex;flex-direction:column;gap:7px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
 #tableau{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(#2a1d62,#1c1240);border:3px solid #000;border-radius:18px;padding:5px 10px;box-shadow:0 4px 0 #000,inset 0 2px 0 rgba(255,255,255,.15)}
 .club{display:flex;align-items:center;gap:6px;min-width:80px}
 .club.d{flex-direction:row-reverse}
@@ -185,10 +185,10 @@ body.match #vue{overflow:hidden}
 .star.actif{animation:etoile .6s var(--ease-out);border-color:var(--jaune);background:#4b3a8a}
 @keyframes etoile{40%{transform:scale(1.25) rotate(-4deg)}}
 #adv{display:flex;align-items:center;gap:10px;background:linear-gradient(rgba(28,18,64,.92),rgba(20,10,50,.92));border:3px solid #000;border-radius:18px;padding:7px 10px;box-shadow:0 4px 0 #000}
-#adv .txt{flex:1;min-width:0}#adv .titre{font-size:16.5px;line-height:1.1}#adv .sous{font-size:12.5px;opacity:.9;margin-top:2px}
+#adv .txt{flex:1;min-width:0}#adv .titre{font-size:16.5px}#adv .sous{font-size:12.5px;opacity:.9;margin-top:2px}
 .cible{position:relative;width:70px;height:60px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 .cible .fond{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.95}
-.cible span{position:relative;font-size:28px;-webkit-text-stroke:2px #000;text-shadow:0 3px 0 #000;font-variant-numeric:tabular-nums}#action{background:rgba(14,7,38,.84);border:3px solid #000;border-radius:18px;padding:8px 10px;display:flex;flex-direction:column;gap:7px;box-shadow:0 4px 0 #000;min-height:150px;justify-content:center}
+.cible span{position:relative;font-size:28px;-webkit-text-stroke:2px #000;text-shadow:0 3px 0 #000;font-variant-numeric:tabular-nums}#action{border:3px solid #000;border-radius:18px;padding:8px 10px;display:flex;flex-direction:column;gap:7px;justify-content:center}
 .ruban{align-self:center;background:linear-gradient(var(--jaune),var(--or2));color:var(--violet);border:3px solid #000;border-radius:12px;padding:2px 14px;font-size:18px;box-shadow:0 3px 0 #000;text-align:center}
 .ruban small{font-family:system-ui;font-size:11px;font-weight:800;opacity:.8}
 .ruban.vide{background:#2a1d62;color:#fff;font-size:15px}
@@ -233,35 +233,34 @@ button.zone:active{transform:scale(.95);background:rgba(255,210,63,.45)}
 .sacrif{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);padding:6px 10px;border-radius:10px}
 .sacrif input{width:20px;height:20px}
 #actions{display:flex;gap:8px;justify-content:center;align-items:center;min-height:50px}
-#main{display:grid;grid-template-columns:repeat(4,1fr);gap:9px 8px;padding-top:8px}
+#main{display:grid;gap:9px 8px;padding-top:8px}
 /* Boutons */
 .btn{font-family:"Lilita One",system-ui;font-size:18px;border:3px solid #000;border-radius:16px;padding:8px 16px;background:linear-gradient(#ffe066,#ffb300);color:var(--violet);box-shadow:0 4px 0 #000,inset 0 2px 0 rgba(255,255,255,.6);transition:transform 160ms var(--ease-out),box-shadow 160ms var(--ease-out);min-height:44px}
 .btn:active{transform:translateY(3px) scale(.97);box-shadow:0 1px 0 #000}
 .btn.gros{font-size:22px;padding:9px 26px}
 .btn.sec{background:linear-gradient(#ffffff,#d9d2f5)}
 .btn.rond{width:46px;padding:8px 0;background:linear-gradient(#b9a6ff,#7c5cff);color:#fff}
-.btn:disabled{filter:grayscale(.8);opacity:.5}
+.btn:disabled{filter:grayscale(.8)}
 .btns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center}
 .btns.col{flex-direction:column;align-items:stretch}
 /* Cartes */
 .carte{position:relative;aspect-ratio:.78;width:100%;border:3px solid #000;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;background:linear-gradient(180deg,transparent 0 46%,#fff6d8 46%),var(--c);box-shadow:0 4px 0 #000,inset 0 2px 0 rgba(255,255,255,.55);color:var(--violet);transition:transform 180ms var(--ease-out),opacity 180ms ease,filter 180ms ease}
-.carte.distrib{animation:distrib .35s var(--ease-out) both;animation-delay:calc(var(--i) * 35ms)}
+
 @keyframes distrib{from{opacity:0;transform:translateY(16px) scale(.95)}}
 .carte::after{content:"";position:absolute;inset:2px;border-radius:10px;pointer-events:none;border:2px solid transparent}
-.carte.r-rare::after{border-color:#5cc0ff;box-shadow:inset 0 0 8px rgba(92,192,255,.6)}
-.carte.r-epique::after{border-color:#b06cff;box-shadow:inset 0 0 10px rgba(176,108,255,.7)}
-.carte.r-legendaire::after{border-color:#ffd23f;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%);background-size:260% 100%;animation:brille 2.6s linear infinite}
+
+.carte.r-legendaire::after{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%);background-size:260% 100%;animation:brille 2.6s linear infinite}
 @keyframes brille{from{background-position:130% 0}to{background-position:-130% 0}}
-.carte .art{width:56%;aspect-ratio:1;margin-top:7%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
-.carte .art img{width:100%;height:100%}
-.carte .haut{font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:94%}
-.carte .sp{font-size:8.5px;font-weight:800;color:#a06a00;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
+.carte .art{filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+
+.carte .haut{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:94%}
+.carte .sp{font-size:8.5px;font-weight:800;color:#a06a00;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis}
 .carte .piece{position:absolute;left:-8px;top:-9px;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23f 45%,#e09a00);border:3px solid #000;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #000;font-variant-numeric:tabular-nums}
 .carte .plus{position:absolute;right:-6px;top:-8px;background:linear-gradient(#7dff9a,#22b14c);border:2px solid #000;border-radius:10px;font-size:12px;padding:0 5px;color:#0b3d17}
-.carte .nom{position:absolute;bottom:3px;left:3px;right:3px;font-size:9.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
-.carte .pips{position:absolute;bottom:16px;display:flex;gap:2px}
+.carte .nom{font-size:9.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.carte .pips{display:flex;gap:2px}
 .carte .pips i{width:6px;height:6px;border-radius:50%;background:rgba(58,42,107,.2)}
-.carte .pips i.on{background:#ffb300;box-shadow:0 0 0 1px #000}
+
 .carte.sel{transform:translateY(-12px) scale(1.04);box-shadow:0 0 0 3px #fff,0 0 18px 4px rgba(255,210,63,.8),0 8px 0 #000}
 .carte.change{box-shadow:0 0 0 3px var(--rouge),0 8px 0 #000}
 .carte.off{filter:grayscale(.85) brightness(.75);opacity:.55;transform:scale(.95)}
@@ -284,7 +283,7 @@ button.zone:active{transform:scale(.95);background:rgba(255,210,63,.45)}
 #flash{position:fixed;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:55}
 #flash span{font-family:"Lilita One",system-ui;font-size:84px;color:var(--jaune);-webkit-text-stroke:5px #000;text-shadow:0 8px 0 #000;animation:fl 1.5s var(--ease-out) forwards;text-align:center}
 @keyframes fl{0%{transform:scale(.3) rotate(-12deg);opacity:0}20%{transform:scale(1.15) rotate(4deg);opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(1.05);opacity:0}}
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--jaune);color:var(--violet);border:3px solid #000;border-radius:14px;padding:6px 14px;font-size:16px;z-index:70;box-shadow:0 4px 0 #000;animation:toast 1.8s var(--ease-out) forwards;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--jaune);color:var(--violet);border:3px solid #000;border-radius:14px;padding:6px 14px;font-size:16px;z-index:70;box-shadow:0 4px 0 #000;animation:toast 1.8s var(--ease-out) forwards}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,10px)}12%{opacity:1;transform:translate(-50%,0)}85%{opacity:1}100%{opacity:0}}
 /* Modales */
 .ecran{position:fixed;inset:0;background:rgba(14,7,38,.88);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
@@ -298,7 +297,7 @@ button.zone:active{transform:scale(.95);background:rgba(255,210,63,.45)}
 .grande-ic{width:84px;height:84px;margin:0 auto 6px;animation:rebond .6s var(--ease-out)}
 .coup-envoi{display:flex;align-items:center;justify-content:center;gap:14px;font-size:28px;color:var(--jaune)}
 @media (prefers-reduced-motion: reduce){*{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}}
-@media (hover:hover) and (pointer:fine){.carte:not(.off):not(.sel):hover{transform:translateY(-4px)}}
+
 @media (max-height:700px){.match-vue{gap:5px}#action{min-height:136px}.cible{height:52px}.frise span{height:13px}}
 /* ===== v8 : pays, coupes, formation ===== */
 .drapeau{flex-shrink:0;border-radius:3px;display:inline-block;vertical-align:-2px}
@@ -307,7 +306,7 @@ button.zone:active{transform:scale(.95);background:rgba(255,210,63,.45)}
 .pays-choix:active{transform:scale(.97)}
 .pays-choix span:nth-child(2){flex:1}.pays-choix b{font-size:21px;display:block}.pays-choix small{font-size:12px;opacity:.8}
 .retour{align-self:flex-start;font-size:16px;color:var(--jaune);padding:6px 4px;min-height:44px}
-.onglet{position:relative}
+
 .pastille-notif{position:absolute;top:3px;right:calc(50% - 22px);width:11px;height:11px;border-radius:50%;background:var(--rouge);border:2px solid #000}
 .prochain.coupe{background:linear-gradient(#8a5a00,#3a1f00)}
 .prochain.coupe.europe{background:linear-gradient(#123a8a,#0b1640)}
@@ -370,8 +369,8 @@ button.zone:active{transform:scale(.95);background:rgba(255,210,63,.45)}
 .cp-res.or{background:linear-gradient(#ffe066,#ffb300);color:var(--violet)}
 .bilan-saison{display:flex;flex-direction:column;gap:6px;width:100%}
 /* ===== v9 : effectif, mercato, offres ===== */
-.joueur{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.3);border:2px solid #000;border-radius:14px;padding:8px 10px}
-.joueur .j-id b{font-size:15px}.joueur .j-cartes .mini-t{width:28px;height:34px}.joueur .j-cartes .mini-t img{width:20px;height:20px}
+.joueur{display:flex;align-items:center;background:rgba(0,0,0,.3);border:2px solid #000;border-radius:14px}
+.joueur .j-id b{font-size:15px}
 .tag{font-style:normal;font-family:system-ui,sans-serif;font-size:10px;background:var(--jaune);color:var(--violet);border-radius:6px;padding:1px 5px;vertical-align:2px;-webkit-text-stroke:0}
 .recrue-c.r-rare{border-color:#4aa8ff}.recrue-c.r-epique{border-color:#b56cff}.recrue-c.r-legendaire{border-color:var(--jaune)}
 .recrue-c .j-btns{align-items:center;justify-content:space-between}
@@ -381,11 +380,11 @@ button.zone:active{transform:scale(.95);background:rgba(255,210,63,.45)}
 .oc-txt{font-size:14px;opacity:.9;margin:0}
 .btn.large{width:100%}
 /* ===== v10 : couleurs et consignes ===== */
-.carte .nom{bottom:0;left:0;right:0;padding:2px 3px 3px;background:var(--k,#8a7fb0);color:#fff;border-radius:0 0 10px 10px;text-shadow:0 1px 0 rgba(0,0,0,.35)}
-.carte .pips{bottom:19px}
+.carte .nom{padding:2px 3px 3px;border-radius:0 0 10px 10px;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+
 .carte.consigne{background:linear-gradient(180deg,transparent 0 46%,#efe6ff 46%),linear-gradient(#5b3fd0,#2a1a7a)}
 .carte.consigne .haut{color:#2a1a7a}
-.carte .sp.effet{white-space:normal;line-height:1.05;font-size:8.5px;color:#4b2fb0;text-align:center;padding:0 3px;max-height:20px}
+.carte .sp.effet{white-space:normal;line-height:1.05;font-size:8.5px;color:#4b2fb0;text-align:center;padding:0 3px}
 .carte .piece.cons{background:radial-gradient(circle at 35% 30%,#e8dcff,#a98bff 45%,#5b3fd0);color:#fff}
 .pk{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--k);border:2px solid #000;vertical-align:-1px;flex-shrink:0}
 .lcombo .ics .pk{width:16px;height:16px;margin:0 1px}
@@ -411,7 +410,7 @@ button.zone:active{transform:scale(.95);background:rgba(255,210,63,.45)}
 .dc.tot{background:linear-gradient(#6b4fe0,#3a2490)}
 .dc.neutre{opacity:.7}
 /* ===== v11 : carte entièrement à la couleur du joueur ===== */
-.carte.k-rouge,.carte.k-bleu,.carte.k-vert,.carte.k-jaune,.carte.consigne{background:var(--c);color:#fff}
+.carte.k-rouge,.carte.k-bleu,.carte.k-vert,.carte.k-jaune,.carte.consigne{color:#fff}
 .carte.consigne{--c:linear-gradient(#6d50e6,#33208f)}
 .carte.k-rouge .haut,.carte.k-bleu .haut,.carte.k-vert .haut,.carte.consigne .haut{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 .carte.k-jaune .haut{color:#3a2a00}
@@ -421,7 +420,7 @@ button.zone:active{transform:scale(.95);background:rgba(255,210,63,.45)}
 .carte.consigne .sp.effet{color:#efe6ff}
 /* ===== célébrations ===== */
 #celeb{position:fixed;inset:0;z-index:58;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#celeb .cb-burst{position:absolute;width:160vmax;height:160vmax;background:repeating-conic-gradient(var(--cb1) 0 10deg,var(--cb2) 10deg 20deg);opacity:0;animation:cbBurst 2.1s var(--ease-out) forwards,cbTourne 6s linear infinite}
+#celeb .cb-burst{position:absolute;width:160vmax;height:160vmax;background:repeating-conic-gradient(var(--cb1) 0 10deg,var(--cb2) 10deg 20deg);opacity:0}
 #celeb .cb-scene{position:relative;width:300px;height:300px}
 #celeb img{position:absolute;filter:drop-shadow(0 8px 0 rgba(0,0,0,.35))}
 #celeb .cb-net{width:170px;left:65px;top:40px;opacity:0;animation:cbPop .35s var(--ease-out) .05s forwards}
@@ -464,7 +463,7 @@ body.match #vue{overflow-y:auto}
 .cible span.l3{font-size:22px}
 #adv.special{border-color:#000;background:linear-gradient(#6d50e6,#33208f)}
 #adv .titre{line-height:1.1}
-.carte .sp.effet{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-height:none}
+.carte .sp.effet{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 /* ===== v12 : audit ===== */
 /* rareté : plus de cadre (confondu avec la sélection), couleur des points de niveau à la place */
 .carte.r-rare::after,.carte.r-epique::after{border-color:transparent;box-shadow:none}
@@ -481,8 +480,7 @@ body.match #vue{overflow-y:auto}
 .ligne-frise{display:flex;align-items:center;justify-content:center;gap:10px}
 .ligne-frise #stars .star img{width:22px;height:22px}
 .ligne-frise #stars{gap:4px}
-#main .carte{aspect-ratio:.92}
-#main .carte .art{width:46%;margin-top:4%}
+
 @media (max-height:700px){#tableau .sc{font-size:30px}#adv{padding:5px 8px}#adv .titre{font-size:15px}#adv .sous{font-size:11.5px}#action{padding:6px 8px;gap:5px}.calcul .n{font-size:30px}#main{gap:7px 6px;padding-top:4px}}
 /* fin de saison : tout tient sur l'écran */
 .scene-ic.grosse{width:96px;height:96px}
@@ -492,38 +490,38 @@ body.match #vue{overflow-y:auto}
 #main .carte .sp.effet{display:none}
 .joueur{gap:6px;padding:7px 8px}
 .joueur .j-id{min-width:0;flex:1}
-.joueur .j-id b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.joueur .j-id b{overflow:hidden;text-overflow:ellipsis;display:block}
 .joueur .j-cartes{gap:3px}.joueur .j-cartes .mini-t{width:24px;height:30px}.joueur .j-cartes .mini-t img{width:17px;height:17px}
 .joueur .btn.petit{padding:5px 8px;font-size:13px;white-space:nowrap}
-.filtres{flex-wrap:nowrap}.filtres>span,.filtres .compte{white-space:nowrap}
+.filtres>span,.filtres .compte{white-space:nowrap}
 /* ===== v13 : scène de tir ===== */
 .scene-tir{position:relative;width:min(100%,300px);aspect-ratio:300/190;margin:0 auto;background:radial-gradient(ellipse at 50% 100%,rgba(70,180,90,.45),transparent 70%)}
-.but-svg{position:absolute;left:0;top:0;width:100%;height:79%;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
+.but-svg{position:absolute;left:0;top:0;width:100%;height:79%}
 .scene-tir.filet-bouge .but-svg{animation:filet .5s var(--ease-out)}
 @keyframes filet{30%{transform:scale(1.03,1.05)}60%{transform:scale(.99,.98)}}
 .zones6{position:absolute;left:5%;right:5%;top:6%;height:72%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:4px;z-index:3}
-.z6{border:2.5px dashed rgba(255,255,255,.8);border-radius:10px;background:rgba(255,210,63,.18);transition:transform 160ms var(--ease-out),background 160ms}
+.z6{border-radius:10px;transition:transform 160ms var(--ease-out),background 160ms}
 button.z6:active{transform:scale(.95);background:rgba(255,210,63,.45)}
 .zones6.fixe .z6{border-color:transparent;background:none}
 .zones6.fixe .z6.vise{border:3px solid var(--jaune);background:rgba(255,210,63,.25)}
 .zones3{position:absolute;left:5%;right:5%;top:6%;height:72%;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;z-index:3}
-.z3{border:2.5px dashed rgba(255,255,255,.8);border-radius:12px;background:rgba(92,192,255,.18);color:#fff;font-size:26px;font-weight:800}
-.z3:active{transform:scale(.96);background:rgba(92,192,255,.45)}
+.z3{border-radius:12px;color:#fff;font-size:26px;font-weight:800}
+.z3:active{transform:scale(.96)}
 .gk{position:absolute;left:39%;width:22%;bottom:21%;transform-origin:50% 90%;z-index:2}
-.gk-svg{width:100%;height:auto;display:block;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+.gk-svg{width:100%;height:auto;display:block}
 .balle-t{position:absolute;width:11%;transform:translate(-50%,-50%);z-index:4;filter:drop-shadow(0 4px 2px rgba(0,0,0,.4))}
 .jauge-tir{position:relative;height:26px;border:3px solid #000;border-radius:14px;background:#0b0620;overflow:hidden;container-type:inline-size;cursor:pointer}
 .jauge-tir i{position:absolute;top:0;bottom:0}
 .jauge-tir .z-rouge{left:0;right:0;background:linear-gradient(90deg,#c0392b,#e8413c 20%,#e8413c 80%,#c0392b)}
-.jauge-tir .z-jaune{background:#f2b400}
+
 .jauge-tir .z-vert{background:#2fd16a;box-shadow:0 0 10px #2fd16a}
 .jauge-tir b{position:absolute;top:-2px;bottom:-2px;left:-3px;width:6px;background:#fff;border:2px solid #000;border-radius:3px}
 /* cartes adverses */
 .cartes-adv{display:flex;gap:6px;margin-top:-2px}
 .carte-adv{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:linear-gradient(#5a1e2e,#2e0d18);border:2.5px solid #000;border-radius:12px;padding:4px 8px;box-shadow:0 3px 0 #000}
 .carte-adv img{width:26px;height:26px;flex-shrink:0}
-.carte-adv b{display:block;font-size:12px;line-height:1.1;color:#ffd0d6}
-.carte-adv small{display:block;font-size:11px;line-height:1.15;opacity:.95}
+.carte-adv b{font-size:12px;line-height:1.1;color:#ffd0d6}
+.carte-adv small{font-size:11px;line-height:1.15;opacity:.95}
 .carte-adv.star{background:linear-gradient(#7a5a00,#3a2a00)}
 .carte-adv.star b{color:var(--jaune)}
 /* objectifs, rival, défi */
@@ -546,8 +544,8 @@ button.z6:active{transform:scale(.95);background:rgba(255,210,63,.45)}
 .zones3.fixe .z3{border-color:transparent;background:none}
 .zones3.fixe .z3.vise{border:3px solid #5cc0ff;background:rgba(92,192,255,.25)}
 /* indice : une piste sur la main, pas la solution */
-#possibles{display:flex;justify-content:center;min-height:0}
-#possibles:empty{display:none}
+#possibles{display:flex}
+
 .pz-i{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .pz-i .ic{width:16px;height:16px;flex-shrink:0}
 .zone-txt{width:100%;min-height:44px;border:2px solid #000;border-radius:10px;padding:8px;font-size:13px;background:#fff8e1;color:#1c1240;margin:6px 0}
@@ -567,7 +565,7 @@ details.avance summary{min-height:32px;cursor:pointer}
 .soc-t{display:flex;align-items:center;gap:6px;font-size:17px;margin-bottom:8px}
 .soc-ajout{display:flex;gap:8px;align-items:center;margin-top:8px}
 .soc-ajout .zone-txt{margin:0;flex:1;min-width:0}
-.petit-btn{min-height:44px;min-width:44px;padding:0 10px;font-size:14px;position:relative}
+.petit-btn{min-width:44px;position:relative}
 .ami{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}
 .ami:last-child{border-bottom:0}
 .ami-t{flex:1;min-width:0}
@@ -593,11 +591,11 @@ details.avance summary{min-height:32px;cursor:pointer}
 .rapides{display:flex;flex-wrap:wrap;gap:6px}
 .rapides .chip{padding:6px 10px;min-height:36px}
 .code-salon{font-size:44px;letter-spacing:.2em;text-align:center;color:#ffd84d;margin:4px 0;font-variant-numeric:tabular-nums}
-.attente-pts::after,.attente-dir::after{content:'';display:inline-block;width:1.2em;text-align:left;animation:pts 1.2s steps(4) infinite}
-@keyframes pts{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.attente-pts::after,.attente-dir::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:pts 1.2s steps(4) infinite}
+@keyframes pts{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 .attente-dir{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:52px;font-size:16px;opacity:.9}
 body.direct .jauge .repere{display:none}
-@media (prefers-reduced-motion: reduce){.attente-pts::after,.attente-dir::after{animation:none;content:'...'}}
+@media (prefers-reduced-motion: reduce){.attente-pts::after,.attente-dir::after{animation:none;content:"..."}}
 .legende{margin:4px 0 0;opacity:.7;font-size:11.5px}
 /* ligne du joueur (D, M, A) : compte pour le bonus Collectif */
 .carte .nom .lg{display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:900;line-height:1;width:14px;height:14px;border-radius:4px;margin-right:3px;border:1.5px solid #000;color:#1c1240;vertical-align:-2px;text-shadow:none;flex-shrink:0}
@@ -605,7 +603,7 @@ body.direct .jauge .repere{display:none}
 .dc.note{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
 #stars .star{cursor:pointer}
 /* mur en fourchette */
-.cible .fourch{display:flex;align-items:baseline;gap:2px;font-size:19px;line-height:1;white-space:nowrap;letter-spacing:-.02em}
+.cible .fourch{display:flex;align-items:baseline;gap:2px;line-height:1;white-space:nowrap;letter-spacing:-.02em}
 .cible .fourch small{font-size:13px;font-weight:900}
 .jauge .bande{position:absolute;top:-3px;bottom:-3px;background:repeating-linear-gradient(135deg,rgba(255,210,63,.55) 0 5px,rgba(255,210,63,.15) 5px 10px);border-left:2px solid #ffd23f;border-right:2px solid #ffd23f;border-radius:4px;pointer-events:none}
 .jauge .rempli.peut{background:repeating-linear-gradient(135deg,#9bd94f 0 8px,#ffd23f 8px 16px)}
@@ -669,9 +667,9 @@ body.direct .jauge .repere{display:none}
 #celeb.trophee .cb-txt{font-size:36px;-webkit-text-stroke:4px #000;white-space:normal;width:330px;text-align:center;line-height:1.05;top:-30px}
 /* entraînement */
 .atelier-page{display:flex;flex-direction:column;gap:10px;align-items:stretch}
-.at-tete{display:flex;justify-content:space-between;align-items:center;font-size:22px}
+.at-tete{display:flex;align-items:center;font-size:22px}
 .at-tete #atScore{background:#ffd23f;color:#1c1240;border:3px solid #000;border-radius:12px;padding:2px 12px;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
-.at-zone{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.at-zone{user-select:none;-webkit-user-select:none}
 .at-svg{display:block;width:100%;height:auto;border:3px solid #000;border-radius:16px;box-shadow:0 4px 0 #000}
 .at-t{font:900 22px system-ui,sans-serif;fill:#fff;paint-order:stroke;stroke:#000;stroke-width:3px}
 .at-cible{cursor:pointer}
@@ -679,11 +677,11 @@ body.direct .jauge .repere{display:none}
 .choix-rgl.atelier small{grid-column:2}
 .coupe-ligne.entrainement{background:linear-gradient(#3fa7f5,#2f7de1)}
 /* action en plein écran */
-#actionPlein{position:fixed;inset:0;z-index:55;background:radial-gradient(ellipse at 50% 30%,#2a1d6b,#120a33 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));opacity:0;transition:opacity 220ms cubic-bezier(.23,1,.32,1)}
+#actionPlein{position:fixed;inset:0;z-index:55;background:radial-gradient(ellipse at 50% 30%,#2a1d6b,#120a33 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))}
 #actionPlein.on{opacity:1}
 #actionPlein .ap-haut{font-size:20px;color:#ffd84d;text-align:center}
-#actionPlein .ap-terrain{width:100%;max-width:560px}
-#actionPlein .terrain-action{max-height:none;border:3px solid #000;border-radius:16px;box-shadow:0 5px 0 #000}
+#actionPlein .ap-terrain{width:100%}
+
 .ta-bande{fill:rgba(255,255,255,.04)}
 #actionPlein .ap-legende{min-height:30px;font-size:20px;text-align:center;color:#fff}
 #actionPlein .ap-calc{display:flex;align-items:baseline;gap:6px;font-size:30px;color:#fff;font-variant-numeric:tabular-nums}
@@ -691,7 +689,7 @@ body.direct .jauge .repere{display:none}
 #actionPlein .ap-calc b{opacity:.6;font-size:22px}
 #actionPlein .ap-calc .tot{color:#ffd84d;font-size:40px}
 #actionPlein .ap-jauge{position:relative;width:100%;max-width:560px;height:18px;border-radius:9px;background:#0b0622;border:3px solid #000;overflow:visible}
-#actionPlein .ap-jauge i{position:absolute;inset:0;border-radius:6px;background:linear-gradient(90deg,#3fa7f5,#29c46a);transform-origin:left;transform:scaleX(0);transition:transform 160ms linear}
+#actionPlein .ap-jauge i{position:absolute;inset:0;border-radius:6px;background:linear-gradient(90deg,#3fa7f5,#29c46a);transform-origin:left;transform:scaleX(0)}
 #actionPlein .ap-rep{position:absolute;top:-5px;bottom:-5px;width:3px;background:#fff;border-radius:2px}
 #actionPlein .ap-rep.occ{background:#ffd23f}
 #actionPlein .ap-bande{position:absolute;top:-4px;bottom:-4px;background:repeating-linear-gradient(135deg,rgba(255,210,63,.6) 0 5px,rgba(255,210,63,.18) 5px 10px);border-left:2px solid #ffd23f;border-right:2px solid #ffd23f}
@@ -739,9 +737,9 @@ body.direct .jauge .repere{display:none}
 .ap-score i{font-style:normal;opacity:.75;font-size:11px;margin-left:2px}
 .ap-comm{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:22px 10px 8px;background:linear-gradient(transparent,rgba(8,4,26,.88));color:#fff;font-size:15px;text-align:center;min-height:20px;font-weight:700}
 .ap-cartes{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
-.ap-ch{display:flex;align-items:center;gap:3px;padding:3px 8px 3px 4px;border-radius:10px;border:2px solid #000;background:#2a1f5c;color:#fff;font-size:13px;opacity:.55;transition:opacity 160ms ease,transform 160ms cubic-bezier(.23,1,.32,1)}
+.ap-ch{display:flex;align-items:center;gap:3px;color:#fff;font-size:13px}
 .ap-ch .mini-ic{width:18px;height:18px}
-.ap-ch.en-cours{opacity:1;transform:translateY(-3px);box-shadow:0 0 0 2px #ffd23f}
+.ap-ch.en-cours{opacity:1}
 .ap-ch.fait{opacity:1}
 .ap-ch.fait b{color:#ffd84d}
 .ap-ch.k-rouge{border-color:#e5484d}.ap-ch.k-bleu{border-color:#3fa7f5}.ap-ch.k-vert{border-color:#29c46a}.ap-ch.k-jaune{border-color:#ffd23f}
@@ -750,12 +748,12 @@ body.direct .jauge .repere{display:none}
 @keyframes tkPulse{50%{transform:scale(1.18);opacity:.55}}
 .tk-tag{opacity:0;transition:opacity 200ms ease}
 .tk.actif .tk-tag{opacity:1}
-.tk.part{opacity:.8}
+
 .tk-num{font:800 6px system-ui,sans-serif;text-anchor:middle}
 .tk-nom{font:800 5.6px system-ui,sans-serif;text-anchor:middle;fill:#fff}
 .fx-pts{font:900 9px system-ui,sans-serif;text-anchor:middle;fill:#ffd84d;paint-order:stroke;stroke:#120a33;stroke-width:2px}
-.ap-ban{position:absolute;left:50%;top:38%;z-index:3;transform:translate(-50%,-50%);font-size:54px;color:#ffd84d;text-shadow:0 4px 0 #000,0 0 24px rgba(255,210,63,.6);white-space:nowrap;pointer-events:none;animation:apBan 1900ms cubic-bezier(.23,1,.32,1) forwards}
-.ap-ban.rate,.ap-ban.arret{font-size:40px;color:#fff}
+.ap-ban{position:absolute;left:50%;top:38%;z-index:3;transform:translate(-50%,-50%);color:#ffd84d;text-shadow:0 4px 0 #000,0 0 24px rgba(255,210,63,.6);pointer-events:none;animation:apBan 1900ms cubic-bezier(.23,1,.32,1) forwards}
+.ap-ban.rate,.ap-ban.arret{color:#fff}
 @keyframes apBan{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
 .ap-eclair{position:absolute;inset:0;z-index:3;background:#fff;pointer-events:none;animation:apEclair 450ms ease-out forwards}
 @keyframes apEclair{from{opacity:.75}to{opacity:0}}
@@ -763,7 +761,7 @@ body.direct .jauge .repere{display:none}
 #actionPlein .ap-calc .tot.prov{color:#cfc6ff;font-size:30px}
 #actionPlein .ap-jauge i{transition:transform 420ms cubic-bezier(.23,1,.32,1)}
 /* tir adverse : le tireur s'élance, sa fiche sous le but */
-.tireur-elan{position:absolute;z-index:3;left:50%;bottom:-4%;width:13%;aspect-ratio:2/3;transform:translate(-150%,0);transform-origin:50% 100%;pointer-events:none}
+.tireur-elan{position:absolute;z-index:3;left:50%;bottom:-4%;aspect-ratio:2/3;transform:translate(-150%,0);transform-origin:50% 100%;pointer-events:none}
 .tireur-elan svg{width:100%;height:100%;overflow:visible}
 .fiche-tireur{background:rgba(12,6,34,.55);border:1.5px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 10px;margin-top:6px;text-align:left}
 .ft-t{font-size:13px;color:#ffd84d;margin-bottom:4px}
@@ -788,13 +786,13 @@ body.direct .jauge .repere{display:none}
 .lec-calc{text-align:center;font-size:15px;margin:4px 0 6px;font-variant-numeric:tabular-nums}
 .lec-calc b{color:#ffd84d;font-size:19px}
 .rf-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:320px;margin:8px auto}
-.rf-c{aspect-ratio:1;border-radius:16px;border:3px solid #000;background:#2e8b47;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15);position:relative;touch-action:manipulation}
-.rf-c.on::after{content:'';position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 40%,#ddd 41% 60%,#111 61% 66%,#fff 67%);border:2px solid #000;animation:rfPop 140ms cubic-bezier(.23,1,.32,1)}
-.rf-c.ok{background:#29c46a}.rf-c.ko{background:#c62828}
+.rf-c{aspect-ratio:1;border-radius:16px;position:relative;touch-action:manipulation}
+.rf-c.on::after{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 40%,#ddd 41% 60%,#111 61% 66%,#fff 67%);border:2px solid #000;animation:rfPop 140ms cubic-bezier(.23,1,.32,1)}
+
 @keyframes rfPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .rf-t{text-align:center;font-size:22px;font-variant-numeric:tabular-nums}
 #atScore{font-variant-numeric:tabular-nums;display:inline-block}
-.ap-ban small{display:block;font-size:17px;letter-spacing:.02em;color:#fff;text-align:center;margin-top:2px}
+.ap-ban small{display:block;letter-spacing:.02em;color:#fff;text-align:center;margin-top:2px}
 .tk-badge .tk-num{font:800 3.8px system-ui,sans-serif;text-anchor:middle}
 /* v44 : écran de match allégé, cartes lisibles */
 #adv.compact{padding-top:6px;padding-bottom:6px;min-height:0}
@@ -832,7 +830,7 @@ button.pz-i:active{transform:scale(.97)}
 .courbe .c-ref{stroke:rgba(255,255,255,.15);stroke-dasharray:3 4}
 .courbe .c-l{fill:none;stroke:#ffd23f;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .courbe .c-p{fill:#ffd23f;stroke:#000;stroke-width:1.5}
-.c-leg{display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:.85;gap:6px}
+.c-leg{display:flex;align-items:center;font-size:11px;opacity:.85;gap:6px}
 .c-leg b{font-size:12px;opacity:1;text-align:center}
 /* vestiaire : à faire aujourd'hui */
 .a-faire{margin:10px 0 4px}
@@ -884,7 +882,7 @@ button.pz-i:active{transform:scale(.97)}
 .rf-c.ok{background:#29c46a;border-style:solid}.rf-c.ko{background:#c62828;border-style:solid}
 @media (prefers-reduced-motion: reduce){.at-fx,.at-secoue{animation:none}.at-fx{opacity:1}}
 /* caméra TV : conclusion de l'action au ralenti */
-.ap-tv{position:absolute;inset:0;z-index:2;background:#0a0820;opacity:0;transform:scale(1.04);transition:opacity 260ms var(--ease-out,ease-out),transform 420ms var(--ease-out,ease-out);overflow:hidden}
+.ap-tv{position:absolute;inset:0;z-index:2;background:#0a0820;transform:scale(1.04);transition:opacity 260ms var(--ease-out,ease-out),transform 420ms var(--ease-out,ease-out);overflow:hidden}
 .ap-tv.on{opacity:1;transform:none}
 .ap-tv.sort{opacity:0;transition-duration:300ms}
 .ap-tv svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -900,7 +898,7 @@ button.pz-i:active{transform:scale(.97)}
 .tv-l3.but{border-left-color:#ff3b3b}.tv-l3.but b{color:#ffd23f;font-size:20px}
 @keyframes tvL3{from{transform:translateX(-105%)}to{transform:none}}
 .ap-tv.fige svg{filter:saturate(.35) contrast(1.08) brightness(.85);transition:filter 300ms}
-.tv-fige{position:absolute;left:50%;top:36%;z-index:3;transform:translate(-50%,-50%);color:#ffd84d;font-size:30px;text-align:center;white-space:nowrap;text-shadow:0 3px 0 #000;animation:tvFige 520ms var(--ease-out,ease-out) both}
+.tv-fige{position:absolute;left:50%;top:36%;z-index:3;transform:translate(-50%,-50%);color:#ffd84d;text-align:center;text-shadow:0 3px 0 #000;animation:tvFige 520ms var(--ease-out,ease-out) both}
 .tv-fige small{display:block;font-size:13px;color:#fff;margin-top:4px}
 @keyframes tvFige{from{opacity:0;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .ap-score,.ap-comm{z-index:4}
@@ -981,7 +979,7 @@ button.pz-i:active{transform:scale(.97)}
 button.une{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;position:relative}
 .une-lire{position:absolute;right:10px;top:8px;font-size:10px;font-weight:800;opacity:.55;letter-spacing:.06em;text-transform:uppercase}
 .une.une-rev{box-shadow:inset 3px 0 0 #ff6a3a}
-.journal-page{background:#f4efe3;color:#1d1a14;border-radius:6px;padding:14px 14px 12px;text-align:left;font-family:Georgia,'Times New Roman',serif;box-shadow:0 0 0 1px #c9bfa8;max-height:78vh;overflow:auto}
+.journal-page{background:#f4efe3;color:#1d1a14;border-radius:6px;padding:14px 14px 12px;text-align:left;font-family:Georgia,"Times New Roman",serif;box-shadow:0 0 0 1px #c9bfa8;max-height:78vh;overflow:auto}
 .jp-tete{border-bottom:3px double #1d1a14;padding-bottom:6px;margin-bottom:8px;text-align:center}
 .jp-nom{font-size:24px;font-weight:900;letter-spacing:-.02em;font-family:Georgia,serif}
 .jp-date{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.7;font-family:system-ui,sans-serif}
@@ -1030,19 +1028,17 @@ button.une{display:block;width:100%;text-align:left;font:inherit;color:inherit;c
 @media (prefers-reduced-motion: reduce){.carte.r-epique::after{animation:none}}
 /* la ligne d'aide garde toujours la même hauteur : la main ne saute plus */
 #possibles{height:28px;min-height:28px;align-items:center;overflow:hidden;position:relative}
-#possibles button.pz-i{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:2px 8px}
+#possibles button.pz-i{text-overflow:ellipsis;max-width:100%}
 #possibles .pz-carton{position:absolute;inset:0;margin:auto;height:24px;padding:2px 10px;z-index:2;background:#3a2c08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #possibles:empty{display:flex}
 #action .ruban{min-height:48px;display:flex;align-items:center;justify-content:center}
-#action .detail{height:58px;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+#action .detail{height:58px;overflow:hidden;display:flex}
 @media (max-height:700px){#action .detail{height:50px}#action .ruban{min-height:40px}}
 .toast{pointer-events:none}
 body.match .toast{bottom:auto;top:calc(110px + env(safe-area-inset-top))}
 /* ===== identité jeu de cartes ===== */
 /* dos de carte : violet profond, losanges dorés, médaillon */
-.dos{position:absolute;inset:-3px;border-radius:14px;border:3px solid #000;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  background:radial-gradient(circle at 50% 42%,rgba(255,210,63,.35),transparent 45%),repeating-linear-gradient(45deg,rgba(255,210,63,.18) 0 2px,transparent 2px 10px),repeating-linear-gradient(-45deg,rgba(255,210,63,.18) 0 2px,transparent 2px 10px),linear-gradient(160deg,#3b2390,#1c1240);
-  box-shadow:inset 0 0 0 3px #1c1240,inset 0 0 0 5px #ffd23f;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none}
+.dos{position:absolute;inset:-3px;border-radius:14px;border:3px solid #000;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:radial-gradient(circle at 50% 42%,rgba(255,210,63,.35),transparent 45%),repeating-linear-gradient(45deg,rgba(255,210,63,.18) 0 2px,transparent 2px 10px),repeating-linear-gradient(-45deg,rgba(255,210,63,.18) 0 2px,transparent 2px 10px),linear-gradient(160deg,#3b2390,#1c1240);box-shadow:inset 0 0 0 3px #1c1240,inset 0 0 0 5px #ffd23f;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none}
 .dos-m{width:42%;aspect-ratio:1;border-radius:50%;background:#ffd23f;box-shadow:0 0 0 3px #000,0 3px 0 3px #000;display:flex}.dos-m svg{width:100%;height:100%}
 .dos-t{font-size:8px;color:#ffd23f;letter-spacing:.06em;text-shadow:0 1px 0 #000}
 /* distribution : la carte arrive face cachée et se retourne */
@@ -1145,15 +1141,15 @@ body.theme-coupe #action::after{border-color:rgba(255,210,63,.4)}
 body.theme-europe #tableau{background:linear-gradient(#2a3248,#11162a);box-shadow:0 4px 0 #000,inset 0 2px 0 rgba(255,255,255,.2),0 0 0 2px rgba(220,230,255,.45)}
 body.theme-europe #action{background:radial-gradient(circle at 15% 20%,rgba(255,255,255,.12) 0 1px,transparent 2px),radial-gradient(circle at 70% 35%,rgba(255,255,255,.12) 0 1px,transparent 2px),radial-gradient(circle at 40% 75%,rgba(255,255,255,.1) 0 1px,transparent 2px),radial-gradient(120% 90% at 50% 0%,rgba(120,140,200,.45),transparent 70%),linear-gradient(#1a2038,#0c0f20)}
 body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
-.carte .port{position:absolute;right:4px;bottom:20px;z-index:3;line-height:0;pointer-events:none}
+.carte .port{position:absolute;z-index:3;line-height:0;pointer-events:none}
 .carte .port .portrait-j{width:24px;height:24px;box-shadow:0 1px 0 rgba(0,0,0,.5)}
-.carte.mini .port .portrait-j{width:18px;height:18px}.carte.mini .port{bottom:16px;right:2px}
-.carte.grande .port .portrait-j{width:34px;height:34px}.carte.grande .port{bottom:24px;right:6px}
+.carte.mini .port .portrait-j{width:18px;height:18px}
+.carte.grande .port .portrait-j{width:34px;height:34px}
 .carte.off .port{opacity:.6}
 /* cartes validées : la place reste, la carte n'est plus dans la main */
 #main .carte.jouee{visibility:hidden;animation:none}
 /* détail du calcul : les pastilles s'enchaînent sur une même ligne et passent à la ligne, sans jamais déborder du tapis */
-#action .detail{flex-direction:row;flex-wrap:wrap;align-content:center;justify-content:center;gap:3px;overflow-y:auto;scrollbar-width:none}
+#action .detail{flex-direction:row;flex-wrap:wrap;gap:3px;overflow-y:auto;scrollbar-width:none}
 #action .detail::-webkit-scrollbar{display:none}
 #action .dc-ligne{display:contents}
 #action .dc{font-size:10.5px;padding:1px 6px;line-height:1.35}
@@ -1163,8 +1159,8 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .joueur .j-id b{white-space:normal;line-height:1.15}
 .carte .sp.effet{max-height:26px}
 /* ===== mise en page des cartes en colonne : plus aucun élément ne se superpose, même avec une grande police ===== */
-.carte{padding-bottom:19px;overflow:hidden}
-.carte .art{flex:0 0 auto;width:auto;height:40%;max-width:60%;aspect-ratio:1;margin-top:6%}
+.carte{padding-bottom:19px}
+.carte .art{max-width:60%;margin-top:6%}
 .carte .haut{margin-top:2px;line-height:1.05;flex-shrink:0}
 .carte .sp{flex-shrink:0;line-height:1.1;margin-top:0}
 .carte .pips{position:static;margin-top:auto;margin-bottom:3px;flex-shrink:0;bottom:auto}
@@ -1173,8 +1169,8 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .carte.grande .port{top:7px;right:7px;bottom:auto}
 .carte.mini{padding-bottom:15px}
 .carte{overflow:visible}
-.carte .art{flex:1 1 0;min-height:0;height:auto;max-height:44%;width:auto;aspect-ratio:1;display:flex;justify-content:center}
-.carte .art img{height:100%;width:auto;max-width:100%;object-fit:contain}
+.carte .art{display:flex;justify-content:center}
+.carte .art img{max-width:100%}
 /* les coéquipiers sans carte restent en retrait visuel : l'œil suit ceux qui jouent */
 .tk.part{opacity:.62}
 .fps{position:fixed;left:6px;top:calc(4px + env(safe-area-inset-top));z-index:200;padding:2px 7px;border-radius:8px;background:rgba(0,0,0,.7);color:#fff;font:700 11px system-ui,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
@@ -1189,9 +1185,9 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 #possibles button.pz-i .ic{display:inline-block;vertical-align:-3px;margin-right:3px}
 .tk-tag.on{opacity:1}
 /* sélection : le liseré blanc gagne toujours, même sur une carte rare, épique ou légendaire */
-#main .carte.sel{box-shadow:0 0 0 3px #fff,0 0 18px 4px rgba(255,210,63,.8),0 8px 0 #000;transform:translateY(-12px) scale(1.04)}
+#main .carte.sel{box-shadow:0 0 0 3px #fff,0 0 18px 4px rgba(255,210,63,.8),0 8px 0 #000}
 #main .carte.sel.r-legendaire{box-shadow:0 0 0 3px #fff,0 0 22px 6px rgba(255,210,63,.9),0 8px 0 #000}
-#main .carte.sel:active{transform:translateY(-10px) scale(1.02)}
+
 /* détail du calcul : jamais de ligne cachée en haut ; si ça ne tient pas, les pastilles rapetissent */
 #action .detail{align-content:flex-start;justify-content:center}
 .carte.mini .sp.effet{max-height:32px;line-height:1}
@@ -1208,7 +1204,7 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .prochain .pm-club .blason,.prochain .pm-club svg{max-width:46px;max-height:52px}
 .prochain .pm-club b{font-size:15px}.prochain .pm-club small{font-size:11px}
 .prochain .pm-vs{font-size:20px}
-.prochain .pm-infos{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;padding:0 8px}
+.prochain .pm-infos{overflow-x:auto;scrollbar-width:none;padding:0 8px}
 .prochain .pm-infos::-webkit-scrollbar{display:none}
 .prochain .pm-infos .chip{flex-shrink:0}
 .pm-plus{margin:2px 12px 4px;font-size:12px}
@@ -1240,7 +1236,7 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 #main .carte{isolation:isolate;z-index:0}
 #main .carte.sel{z-index:6}
 .carte .art{flex:0 0 auto;height:42%;max-height:none;width:auto;aspect-ratio:1;min-height:0}
-#main .carte .art{height:40%;margin-top:max(5%,14px)}
+#main .carte .art{height:40%}
 .carte .art img{width:100%;height:100%;object-fit:contain}
 /* v59 : écran de fin compact, les récompenses d'abord, le récap ensuite */
 .frise-mini{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:4px 0 2px}
@@ -1268,7 +1264,7 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .gr-l{display:grid;grid-template-columns:22px 24px 1fr auto 28px;align-items:center;gap:6px;padding:4px 4px;border-radius:8px;font-size:13.5px;font-variant-numeric:tabular-nums}
 .gr-l.q{background:rgba(255,230,128,.10)}
 .gr-l.moi{outline:2px solid var(--jaune);outline-offset:-2px}
-.gr-l .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gr-l .nm{min-width:0}
 .gr-l .st{opacity:.7;font-size:12px}
 .gr-l .pt{text-align:right}
 .gr-next{font-style:normal;font-size:11px;padding:1px 6px;border-radius:8px;background:#ffe680;color:#1c1240;margin-left:4px}
@@ -1284,7 +1280,7 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .sel-bloc{margin:6px 0 10px}
 .sel-appeles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
 .sel-j{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:10px;background:rgba(0,0,0,.22);text-align:center;min-width:0}
-.sel-j b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sel-j small{font-size:11px;opacity:.75}
+.sel-j b{max-width:100%}.sel-j small{font-size:11px;opacity:.75}
 .ei-t2{font-size:20px;color:#ffe680;-webkit-text-stroke:1.5px #0b1640;paint-order:stroke;margin-top:2px}
 .palm.exploit{color:#ffe680}
 .gr-l .nm{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;overflow-wrap:anywhere}
@@ -1305,7 +1301,7 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .sv-h.v{background:#1f7a43}.sv-h.d{background:#8a2b2b}
 .sv-pente{display:flex;align-items:center;gap:8px;margin:6px 4px 10px;font-size:12px;opacity:.9}
 .sv-pente i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.15);position:relative;overflow:hidden}
-.sv-pente i::after{content:'';position:absolute;inset:0;width:var(--p);background:linear-gradient(90deg,#ffd84d,#ff5c5c)}
+.sv-pente i::after{content:"";position:absolute;inset:0;width:var(--p);background:linear-gradient(90deg,#ffd84d,#ff5c5c)}
 .coupe-ligne.modes{background:linear-gradient(135deg,#8a2b2b,#3a1430)}
 .fj-dist{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .chip.or{background:#6b4f12;border-color:var(--jaune)}
@@ -1334,7 +1330,7 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .jauge .repere.flou{width:0;border:0;background:none;box-shadow:none}
 /* v65 : jauge thermomètre. Piste colorée en veilleuse, partie atteinte allumée, ballon-curseur */
 .jauge.thermo{background:var(--piste);overflow:visible}
-.jauge.thermo::before{content:'';position:absolute;inset:0;border-radius:8px;background:rgba(11,6,32,.45);z-index:0}
+.jauge.thermo::before{content:"";position:absolute;inset:0;border-radius:8px;background:rgba(11,6,32,.45);z-index:0}
 .jauge.thermo .rempli,.jauge.libre .rempli{transform:none;clip-path:inset(0 100% 0 0);transition:clip-path 250ms var(--ease-out);box-shadow:none;border-radius:8px}
 .jauge.libre .rempli{background:linear-gradient(#5cc0ff,#1f7fd1)}
 .jauge .curseur{position:absolute;top:50%;left:0;width:0;height:0;z-index:3;transition:left 250ms var(--ease-out);pointer-events:none}
@@ -1346,7 +1342,7 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .jauge.thermo .repere.occ[data-l]::after{color:#ffb84d}
 .jauge.thermo .repere.but[data-l]::after{color:#7dff9a}
 #actionPlein .ap-jauge.thermo{background:var(--piste)}
-#actionPlein .ap-jauge.thermo::before{content:'';position:absolute;inset:0;border-radius:6px;background:rgba(11,6,32,.45)}
+#actionPlein .ap-jauge.thermo::before{content:"";position:absolute;inset:0;border-radius:6px;background:rgba(11,6,32,.45)}
 #actionPlein .ap-jauge.thermo i{transform:none;clip-path:inset(0 100% 0 0);transition:clip-path 420ms cubic-bezier(.23,1,.32,1)}
 @media (prefers-reduced-motion: reduce){.jauge .curseur,.jauge.thermo .rempli{transition:none}}
 /* v66 : salaires, évolutions, annonces, étude adverse */
@@ -1684,7 +1680,7 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .pioche-choix{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
 .pioche-choix h1{margin:0}.pioche-choix p{margin:0}
 .pc-cartes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
-.pc-cartes .carte{width:100%;transition:transform 160ms var(--ease-out)}
+.pc-cartes .carte{width:100%}
 .pc-cartes .carte:active{transform:scale(.95)}
 .effets-actifs.moments .chip.plus{background:rgba(255,255,255,.18)}
 /* v80 : l'action file jusqu'au geste décisif */
@@ -1707,24 +1703,18 @@ body.theme-europe #action::after{border-color:rgba(220,230,255,.35)}
 .effets-actifs.moments .chip img{flex:0 0 auto}
 .match-vue:has(.cartes-adv){gap:5px}.match-vue:has(.cartes-adv) #main{padding-top:6px}
 /* v80 : petits écrans (hauteur < 780) : tout le match tient sans défilement */
-@media (max-height:780px){
-  .match-vue,.match-vue:has(.cartes-adv){gap:5px;padding-top:6px}
+@media (max-height:780px){.match-vue,.match-vue:has(.cartes-adv){gap:5px;padding-top:6px}
   #action{padding:5px 8px;gap:4px}
   #action .ruban{min-height:34px;font-size:15px}
-  #action .detail{height:40px}
+  
   #action .calcul .n{font-size:30px}
   #adv{padding:5px 8px}#adv .sous{font-size:11.5px;line-height:1.2}
   #actions{min-height:44px}
-  #main{gap:6px 6px;padding-top:4px}
-  #main .carte{aspect-ratio:1}
-}
-@media (max-height:780px){
-  #tableau{padding:3px 10px}
+  #main{padding-top:4px}}
+@media (max-height:780px){#tableau{padding:3px 10px}
   #action .detail{height:36px}
   .carte-adv{padding-top:2px;padding-bottom:2px}.carte-adv small{line-height:1.1}
-  #possibles button.pz-i{max-height:24px}
-  #main .carte{aspect-ratio:1.06}
-}
+  #possibles button.pz-i{max-height:24px}}
 @media (max-height:780px){.carte-adv img{width:22px;height:22px}#main .carte{aspect-ratio:1.12}#main{gap:5px}}
 /* v80.1 : cartes de la main toutes à la même hauteur (fixée par ajusterMain), sélection moins haute pour ne pas chevaucher */
 #main .carte{height:var(--hc,auto);aspect-ratio:auto;min-height:0}
@@ -1746,7 +1736,7 @@ body.sans-main #actions:not(:has(button)){display:none}
 /* v83 : pioche, on marque les cartes gardées */
 .pc-cartes .carte{opacity:.55;transition:transform 160ms var(--ease-out),opacity 160ms var(--ease-out)}
 .pc-cartes .carte.garde{opacity:1;transform:translateY(-6px);outline:3px solid #ffd23f;outline-offset:2px;border-radius:12px}
-.pc-cartes .carte.garde::after{content:'✓';position:absolute;inset:-10px -8px auto auto;border:0;box-shadow:none;animation:none;background-image:none;opacity:1;transform:none;width:24px;height:24px;border-radius:50%;background:#ffd23f;color:#1c1240;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;z-index:3}
+.pc-cartes .carte.garde::after{content:"✓";position:absolute;inset:-10px -8px auto auto;border:0;box-shadow:none;animation:none;background-image:none;opacity:1;transform:none;width:24px;height:24px;border-radius:50%;background:#ffd23f;color:#1c1240;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;z-index:3}
 /* v85 : plus de voile sombre pendant les actions. La vue TV arrive et repart en coupe franche (plus de fondu
    qui superposait deux images), le fond de l'écran d'action est opaque dès la première image (seul son contenu
    apparaît en fondu), et les messages éphémères ne passent plus par-dessus l'action. */
@@ -1756,6 +1746,8 @@ body.sans-main #actions:not(:has(button)){display:none}
 #actionPlein>*{opacity:0;transition:opacity 200ms var(--ease-out)}
 #actionPlein.on>*{opacity:1}
 body:has(#actionPlein) .toast{display:none}
+/* v86 : dans la main (hauteur imposée), l'image se réduit pour que le bandeau du nom reste dans la carte, même avec un sous-titre et une grande police */
+#main .carte .art{flex:1 1 0;min-height:0;width:auto;max-width:56%;aspect-ratio:auto;object-fit:contain;margin-top:4%}
 
 </style>
 </head>
@@ -2093,9 +2085,18 @@ function nouvelleCarte(t, ji, r) {
   if (c.r === 'legendaire') c.sp = true;
   return c;
 }
+// v86 : une nouvelle carrière découvre les mécaniques petit à petit (les anciennes sauvegardes gardent tout)
+const DEBLOCAGE = { pioche: 2, moments: 2, annonce: 3 };
+const debloque = k => !C || !C.deblocage || C.saison >= (DEBLOCAGE[k] || 1);
+function texteDeblocage() {
+  if (!C || !C.deblocage || C.journee !== 0) return '';
+  if (C.saison === 2) return 'Deux nouveautés cette saison ! Les <b>moments du match</b> (la météo, la pelouse, le public, la fatigue…) changent la valeur de certaines cartes : touche les pastilles en haut pour les lire. Et à la <b>pioche</b>, c’est toi qui choisis les cartes que tu gardes.';
+  if (C.saison === 3) return 'Tu commences à bien les connaître : à la pioche, je t’annoncerai maintenant <b>par où l’adversaire attaquera ensuite</b>. Garde la bonne carte pour le lire !';
+  return '';
+}
 function nouvelleCarriere(clubId) {
   const pays = clubPar(clubId).pays;
-  C = { v: 2, vuV69: true, vuV75: true, vuV77: true, refonteV80: true, pays, club: clubId, saison: 1, div: 3, journee: 0, nid: 0, pieces: 40, stars: ['capitaine'], niveaux: {}, effectif: [], cartes: [], journal: [], palmares: [], trophees: [], vus: {}, rival: null, boutique: null, divisions: {}, coupes: {}, qualifEurope: null };
+  C = { v: 2, vuV69: true, vuV75: true, vuV77: true, refonteV80: true, deblocage: true, pays, club: clubId, saison: 1, div: 3, journee: 0, nid: 0, pieces: 40, stars: ['capitaine'], niveaux: {}, effectif: [], cartes: [], journal: [], palmares: [], trophees: [], vus: {}, rival: null, boutique: null, divisions: {}, coupes: {}, qualifEurope: null };
   GABARIT.forEach(g => C.effectif.push({ nom: nomJoueur(), p: g.p, l: g.l, k: g.k, note: rnd(3), buts: 0, matchs: 0 }));
   C.effectif.forEach((j, i) => initJoueur(j, i));
   repartirTraits(C.effectif); C.traitsV75 = true;
@@ -2675,9 +2676,9 @@ function momentsMeteo() {
   if (pel) { const T = {}; Object.keys(TYPES).filter(t => !estConsigne(t)).forEach(t => (T[t] = pel)); out.push({ id: 'pelouse', court: 'pelouse', ic: 'pousse', txt: `Ta pelouse : toutes tes cartes +${pel} à domicile`, chip: `Pelouse : cartes +${pel}`, types: T }); }
   return out;
 }
-const momentsActifs = () => (S && !S.tuto && S.comp !== 'direct' && !S.auto ? MOMENTS.filter(m => m.actif()) : []);
+const momentsActifs = () => (S && !S.tuto && S.comp !== 'direct' && !S.auto && debloque('moments') ? MOMENTS.filter(m => m.actif()) : []);
 // tous les effets de situation qui changent la valeur des cartes : moments, météo, pelouse (la météo vaut aussi en match simulé)
-const effetsSituation = () => (S ? (S.tuto ? [] : momentsMeteo()).concat(momentsActifs()) : []);
+const effetsSituation = () => (S ? (S.tuto || !debloque('moments') ? [] : momentsMeteo()).concat(momentsActifs()) : []);
 // ceux qui concernent le côté qui joue (attaque ou défense), pour les afficher
 const momentsDuCote = att => effetsSituation().filter(m => Object.keys(m.types).some(t => !!TYPES[t].att === att && m.types[t]));
 function compteTypes(cartes) {
@@ -5091,7 +5092,7 @@ function accueil() {
     <button class="btn sec" id="bRegles">Comment jouer</button>
     ${urlCloud() ? '<button class="btn sec" id="bCoop">Carrière coop</button>' : ''}
     ${!sv && urlCloud() ? '<button class="lien" id="bRecup">J’ai déjà une carrière sur un autre téléphone</button>' : ''}
-    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v85.</p>
+    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v86.</p>
   </div>`, 'plein');
   const go = () => { Son.init(); Son.clic(); };
   on('bRecup', () => { go(); ecranRecup(); });
@@ -5259,6 +5260,7 @@ function vestiaire() {
   const conseil = !ligue ? (m.comp === 'eur' ? (m.groupe ? `${m.nom}, phase de groupes, match ${cp.g.j + 1} sur 3 contre ${opp.nom}. Les 2 premiers du groupe passent en quart. Ici, un nul compte : pas de tirs au but.` : `${m.nom}, ${m.tour.toLowerCase()} contre ${opp.nom}. Les grands clubs d'Europe ne font pas de cadeau. En cas d'égalité : tirs au but.`) : `${m.nom}, ${m.tour.toLowerCase()}. ${C.divisions[opp.id] < C.div ? `${opp.nom} joue au-dessus de nous : un exploit, ça se prépare.` : `Sur le papier on est favoris. Méfiance quand même.`} En cas d'égalité : tirs au but.`)
     : selNeuve() ? `${TOURNOIS[etatSelection().k].nom} cette saison ! ${surnomSel().charAt(0).toUpperCase() + surnomSel().slice(1)} t’appellent : c’est toi le sélectionneur. Touche la grande tuile du tournoi, juste au-dessus, pour le jouer quand tu veux.`
         : derby ? `Le derby contre ${opp.nom}. Toute la ville ne parle que de ça. Ne me fais pas honte.`
+    : C.journee === 0 && texteDeblocage() ? texteDeblocage()
     : C.journee === 0 ? (C.saison > 1 && C.formation.jeunes.length ? `Nouvelle saison. Passe voir le centre de formation, des gamins viennent d'arriver.` : `Premier match de la saison. Lis bien le style de l'adversaire avant de jouer.`)
       : C.nouveautesV80 ? `Grand ménage au club ! Plus de consignes, de couleurs ni de stars : une carte vaut maintenant la note de son joueur, plus sa rareté. Je prépare ton paquet de 32 cartes avant chaque match, l’action file jusqu’au geste décisif, et à la pioche, tu choisis quelle carte laisser. Tout est expliqué dans le menu ≡, Quoi de neuf.`
       : C.migre ? `Le championnat a changé : on joue maintenant contre tous les vrais clubs de la division, en matchs aller. Ton paquet, tes stars et tes pièces sont intactes. On repart du début de saison.`
@@ -6442,9 +6444,9 @@ function rafraichirTableau() { const s = document.querySelector('#tableau .sc');
 // On annonce aussi, à peu près, comment ils attaqueront ensuite : de quoi choisir quoi garder.
 function choixPioche(suite) {
   if (S.tf >= NB_TF) return suite(); // le match est fini : pas de pioche pour rien
-  if (S.auto || S.tuto || S.comp === 'direct' || (navigator.webdriver && !window.PIOCHE_TEST)) { piocher(PIOCHE_TF, true); return suite(); }
+  if (S.auto || S.tuto || S.comp === 'direct' || !debloque('pioche') || (navigator.webdriver && !window.PIOCHE_TEST)) { piocher(PIOCHE_TF, true); return suite(); }
   const O = offrePioche(); if (!O || O.cartes.length <= O.place) { if (O) O.cartes.forEach(c => S.main.push(c)); return suite(); }
-  const att = enAttaque(), prochain = !att && S.intentionSuivante && lectureDe(S.intentionSuivante);
+  const att = enAttaque(), prochain = !att && debloque('annonce') && S.intentionSuivante && lectureDe(S.intentionSuivante);
   const n = O.place, txtBtn = k => (k === n ? `Garder ces ${n} carte${n > 1 ? 's' : ''}` : `Choisis encore ${n - k} carte${n - k > 1 ? 's' : ''}`);
   modal(`<div class="pioche-choix"><h1 class="lil">Pioche</h1><p>Touche les ${n} carte${n > 1 ? 's' : ''} que tu gardes.</p>
     <div class="pc-cartes">${O.cartes.map(c => carteHTML({ ...c, val: valeurCarte(c) }, { cls: 'mini', disc: true })).join('')}</div>
@@ -6973,8 +6975,32 @@ const COMM = {
   interception: ['{n} coupe la trajectoire !', 'Interception de {n} !'],
   tacle: ['Tacle de {n} !', '{n} glisse et gêne le porteur'],
   gardien: ['{n} se place sur sa ligne', '{n} est prêt'],
-  doubleParade: ['{n} est sur tous les ballons', '{n} se démultiplie']
+  doubleParade: ['{n} est sur tous les ballons', '{n} se démultiplie'],
+  // v86 : nouveaux gestes
+  uneDeuxVrai: ['Une-deux entre {n} et {m} !', '{n} joue en remise avec {m} et file', 'Une-deux express de {n} !'],
+  reprise: ['Reprise de volée de {n} !', '{n} reprend le ballon en pleine course !', 'Volée immédiate de {n} !'],
+  maillotSubi: ['{n} se fait tirer le maillot… et se libère !', 'On tire le maillot de {n}, il résiste !', '{n} traîne son défenseur accroché au maillot !'],
+  maillot: ['{n} tire le maillot de son attaquant !', 'Tirage de maillot de {n}, l’arbitre laisse jouer', '{n} s’accroche au maillot !'],
+  sombrero: ['Sombrero de {n} !', '{n} lobe son défenseur et récupère derrière !', 'Coup du chapeau de {n} !'],
+  tacleRetour: ['Retour de {n} !', '{n} revient de nulle part !', 'Course de {n} pour revenir tacler'],
+  poings: ['{n} boxe le ballon des deux poings !', 'Sortie aérienne de {n} !', '{n} dégage des poings']
 };
+// v86 : un joueur en tire un autre par le maillot (bras tendu qui suit les deux joueurs pendant d ms)
+function fxTirage(sc, tireur, tire, d, coul) {
+  // bras tendu (contour noir), main serrée sur le maillot, tissu qui s'étire en pointe, petits traits d'effort
+  const g = el('g', {}, sc.fx), bord = el('line', { stroke: '#000', 'stroke-width': 4, 'stroke-linecap': 'round' }, g), l = el('line', { stroke: coul || '#fff', 'stroke-width': 2.6, 'stroke-linecap': 'round' }, g);
+  const tissu = el('path', { fill: '#fff', stroke: '#000', 'stroke-width': 0.5, opacity: 0.95 }, g), m = el('circle', { r: 2, fill: '#e9b98f', stroke: '#000', 'stroke-width': 0.5 }, g);
+  const traits = el('path', { fill: 'none', stroke: '#fff', 'stroke-width': 0.9, 'stroke-linecap': 'round' }, g);
+  return tween(d, u => {
+    const [ax, ay] = ecran(tireur), [bx, by] = ecran(tire), k = 0.78, hx = ax + (bx - ax) * k, hy = ay + (by - ay) * k;
+    const e = 1 + 0.5 * Math.sin(u * Math.PI * 5), dx = (bx - hx) * e, dy = (by - hy) * e;
+    for (const L of [bord, l]) { L.setAttribute('x1', ax.toFixed(1)); L.setAttribute('y1', ay.toFixed(1)); L.setAttribute('x2', hx.toFixed(1)); L.setAttribute('y2', hy.toFixed(1)); }
+    tissu.setAttribute('d', `M${(hx + dx * 0.9 - dy * 0.35).toFixed(1)} ${(hy + dy * 0.9 + dx * 0.35).toFixed(1)} L${hx.toFixed(1)} ${hy.toFixed(1)} L${(hx + dx * 0.9 + dy * 0.35).toFixed(1)} ${(hy + dy * 0.9 - dx * 0.35).toFixed(1)} Z`);
+    m.setAttribute('cx', hx.toFixed(1)); m.setAttribute('cy', hy.toFixed(1));
+    const t = 3 + 2 * Math.sin(u * Math.PI * 8);
+    traits.setAttribute('d', `M${(bx + 6).toFixed(1)} ${(by - 6).toFixed(1)} l${t.toFixed(1)} ${(-t).toFixed(1)} M${(bx + 8).toFixed(1)} ${by.toFixed(1)} l${(t + 1).toFixed(1)} 0 M${(bx + 6).toFixed(1)} ${(by + 6).toFixed(1)} l${t.toFixed(1)} ${t.toFixed(1)}`);
+  }, true).then(() => g.remove());
+}
 const phrase = (k, n, m) => { const L = COMM[k]; return L[Math.floor(Math.random() * L.length)].replace('{n}', n).replace('{m}', m || ''); };
 const nomCourt = ji => { const n = (C.effectif[ji] || {}).nom || ''; const p = n.split(' '); return p.length > 1 ? p.slice(1).join(' ') : n; };
 
@@ -7255,7 +7281,8 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
     case 'passe': {
       if (lui && lui !== moi) {
         const dist = Math.hypot(lui.x - moi.x, (lui.y - moi.y) * 1.9), loin = dist > 75;
-        const v = loin && Math.random() < 0.6 ? 'longue' : dist < 34 && Math.random() < 0.35 ? 'talon' : unDe(['sol', 'profondeur', 'sol']);
+        const v = window.PASSE_TEST || (loin && Math.random() < 0.6 ? 'longue' : dist < 34 && Math.random() < 0.35 ? 'talon' : dist < 70 && Math.random() < 0.3 ? 'uneDeux' : unDe(['sol', 'profondeur', 'sol']));
+        sc.dernierePasse = v;
         if (v === 'talon') {
           // talonnade : il laisse filer et dévie du talon, le receveur part dans l'intervalle
           sc.dire(0, 0, phrase('talon', nom, nomCourt(suivant.ji)));
@@ -7265,6 +7292,18 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
           await contact(touche); fxTrace(sc, ecran(B), proj(rx, ry));
           await aller(B, rx, ry, 360, frappe);
           sc.porteur = suivant.ji; break;
+        }
+        if (v === 'uneDeux') {
+          // une-deux : il donne à son partenaire, qui remise en une touche ; il a pris le défenseur de vitesse et reçoit derrière lui
+          sc.dire(0, 0, phrase('uneDeuxVrai', nom, nomCourt(suivant.ji)));
+          const d = defDevant(sc, moi), px = borne(lui.x + 4, 60, 250), py = lui.y, nx = avant(Math.max(moi.x, d.x), 18, 262), ny = borne(moi.y + (py - moi.y) * 0.25, 10, 90);
+          aller(lui, px, py, 260);
+          await attendre(60); await contact(touche); fxTrace(sc, ecran(B), proj(px - 4.5, py));
+          await passerA(sc, { x: px - 4.5, y: py }, 300);
+          const course = courbe(moi, nx, ny, 560, moi.y < 50 ? -6 : 6); aller(d, d.x - 3, d.y + (ny - d.y) * 0.2, 500); vaciller(d, 420);
+          await attendre(120); await contact(() => Son.touche()); fxTrace(sc, ecran(B), proj(nx + 4.5, ny));
+          await passerA(sc, { x: nx + 4.5, y: ny }, 340); await course;
+          sc.porteur = c.ji; break; // le ballon lui revient : la carte suivante repartira de lui
         }
         sc.dire(0, 0, phrase(v === 'longue' ? 'passeLongue' : v === 'profondeur' ? 'passeProf' : 'passe', nom, nomCourt(suivant.ji)));
         if (v === 'profondeur') {
@@ -7303,13 +7342,26 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
         await courbe(moi, nx, ny, dur * 0.7, bend); fxDrapeau(sc, nx, ny); Son.sifflet(false); sc.dire(0, 0, `${nom} est hors-jeu`);
         await attendre(700); await aller(B, moi.x + 4.5, moi.y, 120); break;
       }
+      if (window.COURSE_TEST === 'maillot' || (!window.COURSE_TEST && Math.random() < 0.25)) {
+        // un défenseur le rattrape et le tire par le maillot : il ralentit, puis s'arrache
+        sc.dire(0, 0, phrase('maillotSubi', nom));
+        const dm = plusProche(sc.eux.def.concat(sc.eux.mil || []), moi), mx = moi.x + (nx - moi.x) * 0.45, my = moi.y + (ny - moi.y) * 0.45;
+        await Promise.all([courbe(moi, mx, my, dur * 0.45, bend), courbe(B, mx + 7, my, dur * 0.44, bend, doux), aller(dm, mx - 11, my + (my < 50 ? 3 : -3), dur * 0.4)]);
+        const tz0 = sc.cam.tz; sc.cam.tz = 1.6;
+        const t = fxTirage(sc, dm, moi, 760, sc.coul.euxC1);
+        await Promise.all([aller(moi, mx + 4, my, 760), aller(dm, mx - 7, my + (my < 50 ? 3 : -3), 760), vaciller(moi, 700), aller(B, mx + 9, my, 760)]); await t;
+        Son.touche(); vaciller(dm, 360); sc.cam.tz = tz0;
+        await Promise.all([courbe(moi, nx, ny, dur * 0.5, bend), courbe(B, nx + 7, ny, dur * 0.48, bend, doux)]);
+        await aller(B, nx + 4.5, ny, 120);
+        break;
+      }
       // le ballon est poussé devant, par petites touches
       await Promise.all([courbe(moi, nx, ny, dur, bend), courbe(B, nx + 7, ny, dur * 0.97, bend, doux), attendre(dur * 0.45).then(() => Son.touche())]);
       await aller(B, nx + 4.5, ny, 120);
       break;
     }
     case 'dribble': {
-      const v = window.DRIBBLE_TEST || (meme ? 'crochet' : unDe(['crochet', 'petitPont', 'roulette'])); // DRIBBLE_TEST : robots de capture
+      const v = window.DRIBBLE_TEST || (meme ? 'crochet' : unDe(['crochet', 'petitPont', 'roulette', 'sombrero'])); // DRIBBLE_TEST : robots de capture
       // pas de texte : le geste se voit en gros plan (vue TV), puis on revient au terrain
       const tz0 = sc.cam.tz;
       const d = defDevant(sc, moi);
@@ -7317,8 +7369,14 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
       await Promise.all([aller(d, fx + 8, fy, 380), aller(moi, fx - 8, my, 380), aller(B, fx - 3.5, my, 380)]);
       const cote = fy > 50 ? -1 : 1, px = avant(fx, 20, 262), py = borne(fy + cote * 16, 12, 88);
       await contact(touche);
-      if (!REDUIT) { sc.nbDribbles = (sc.nbDribbles || 0) + 1; await cameraDribble(sc, v, c.ji); sc.dire(0, 0, '\u00a0'); }
-      if (v === 'petitPont') {
+      if (!REDUIT && v !== 'sombrero') { sc.nbDribbles = (sc.nbDribbles || 0) + 1; await cameraDribble(sc, v, c.ji); sc.dire(0, 0, '\u00a0'); }
+      if (v === 'sombrero') {
+        // il soulève le ballon par-dessus le défenseur et le récupère de l'autre côté
+        sc.dire(0, 0, phrase('sombrero', nom));
+        const l = lober(B, fx + 20, fy, 520, 9); await attendre(80);
+        await Promise.all([l, courbe(moi, fx + 15, fy, 520, cote * 10), tween(300, u => { if (d.saut) d.saut.setAttribute('transform', `scale(${(1 + 0.2 * Math.sin(Math.PI * u)).toFixed(3)})`); })]);
+        vaciller(d, 360); await aller(B, fx + 19.5, fy, 80);
+      } else if (v === 'petitPont') {
         membres(d, 2.6); // il écarte les jambes
         // le ballon passe entre ses jambes, le dribbleur fait le tour
         await Promise.all([aller(B, fx + 22, fy, 320, frappe), courbe(moi, fx + 18, fy, 460, cote * 14), vaciller(d, 420)]);
@@ -7359,9 +7417,9 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
         sc.dire(0, 0, phrase(c.t === 'tete' ? 'tete' : 'frappe', nom));
         sc.cam.tz = 1.55;
         const d = plusProche(sc.eux.def, { x: tx, y: ty }); aller(d, tx + 9, ty + (ty > 50 ? -6 : 6), 420);
-        const apresCentre = (B.h || 0) > 0.5 || (sc.pts[sc.i - 2] && sc.pts[sc.i - 2].c.t === 'centre');
-        const v = c.t === 'tete' ? (Math.random() < 0.35 ? 'plongeante' : 'tete') : apresCentre && Math.random() < 0.75 ? 'volee' : Math.random() < 0.3 ? 'feinteTir' : 'frappe';
-        if (v !== 'tete' && v !== 'frappe') sc.dire(0, 0, phrase(v, nom));
+        const apresCentre = (B.h || 0) > 0.5 || (sc.pts[sc.i - 2] && sc.pts[sc.i - 2].c.t === 'centre') || (sc.dernierePasse === 'longue' && Math.random() < 0.7);
+        const v = window.FRAPPE_TEST || (c.t === 'tete' ? (Math.random() < 0.35 ? 'plongeante' : 'tete') : apresCentre && Math.random() < 0.75 ? 'volee' : Math.random() < 0.3 ? 'feinteTir' : 'frappe');
+        if (v !== 'tete' && v !== 'frappe') sc.dire(0, 0, phrase(v === 'volee' ? (Math.random() < 0.5 ? 'reprise' : 'volee') : v, nom));
         if (v === 'feinteTir') {
           // il arme, le défenseur se jette, il crochète et se remet en position
           await Promise.all([courbe(moi, tx - 10, ty, tempsCourse(moi, tx - 10, ty, 0.09, 300, 520), 3), aller(B, tx - 5.5, ty, tempsCourse(moi, tx - 10, ty, 0.09, 300, 520))]);
@@ -7377,7 +7435,9 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
         } else if (v === 'volee') {
           // le ballon arrive en l'air : il pivote et frappe avant qu'il ne touche le sol
           await Promise.all([courbe(moi, tx - 4.5, ty, tempsCourse(moi, tx - 4.5, ty, 0.09, 280, 480), unDe([-5, 5])), lober(B, tx, ty, 380, 7)]);
-          const a0 = moi.ang; tween(220, u => moi.corps.setAttribute('transform', `rotate(${(a0 + 50 * Math.sin(u * Math.PI)).toFixed(0)})`));
+          // il lève la jambe à hauteur de ballon (ciseau du corps), le ballon part sans toucher le sol
+          const a0 = moi.ang; sauter(moi, 240); tween(240, u => moi.corps.setAttribute('transform', `rotate(${(a0 + 60 * Math.sin(u * Math.PI)).toFixed(0)}) scale(${(1 + 0.15 * Math.sin(u * Math.PI)).toFixed(2)},1)`));
+          const [vx, vy] = ecran(B); fxEtincelle(sc, vx, vy);
         } else {
           await Promise.all([courbe(moi, tx - 4.5, ty, tempsCourse(moi, tx - 4.5, ty, 0.09, 320, 560), unDe([-4, 4])), aller(B, tx, ty, tempsCourse(moi, tx - 4.5, ty, 0.09, 320, 560))]);
           if (c.t === 'tete') sauter(moi, 280);
@@ -7420,6 +7480,17 @@ async function gesteDefense(sc, c, moi, nom, meme, touche) {
   sc.eux.appui.forEach(a => aller(a, Math.max(70, a.x - 18), a.y, 580));
   switch (c.t) {
     case 'marquage': {
+      if (window.DEF_TEST === 'maillot' || (!window.DEF_TEST && Math.random() < 0.3)) {
+        // il s'accroche au maillot du porteur : bras tendu, le porteur ralentit et perd le fil
+        sc.dire(0, 0, phrase('maillot', nom));
+        await Promise.all([avance, courbe(moi, nx + 11, ny + (ny < 50 ? 4 : -4), 560, 3)]);
+        await contact(touche);
+        const tz0 = sc.cam.tz; sc.cam.tz = 1.6; // on zoome sur la faute
+        const t = fxTirage(sc, moi, P, 800, sc.coul.moiC1);
+        await Promise.all([aller(P, P.x - 4, P.y, 800), aller(moi, moi.x - 3, moi.y, 800), vaciller(P, 680), aller(B, B.x - 6, B.y + (ny < 50 ? -5 : 5), 700)]); await t;
+        sc.cam.tz = tz0; await aller(B, pied(sc, P).x, P.y, 220);
+        break;
+      }
       if (Math.random() < 0.4) {
         // duel épaule contre épaule avec le porteur : les deux courent collés, le porteur est déséquilibré
         sc.dire(0, 0, phrase('epaule', nom));
@@ -7450,8 +7521,19 @@ async function gesteDefense(sc, c, moi, nom, meme, touche) {
       break;
     }
     case 'tacle': {
-      const v = unDe(['glisse', 'debout']);
-      sc.dire(0, 0, phrase(v === 'glisse' ? 'tacle' : 'tacleDebout', nom));
+      const v = window.DEF_TEST || unDe(['glisse', 'debout', 'retour']);
+      sc.dire(0, 0, phrase(v === 'glisse' ? 'tacle' : v === 'retour' ? 'tacleRetour' : 'tacleDebout', nom));
+      if (v === 'retour') {
+        // il était battu : il revient de derrière à toute vitesse et tacle par le côté au dernier moment
+        await Promise.all([avance, courbe(moi, nx + 6, ny + (ny < 50 ? 6 : -6), 560, ny < 50 ? 8 : -8)]);
+        moi.plonge = true; poseGlissade(moi, 300);
+        await allerSon(moi, B.x - 1, B.y + (ny < 50 ? 3 : -3), 240, frappe, touche);
+        setTimeout(() => { moi.plonge = false; }, 400 * LENT);
+        const [sx, sy] = ecran(B); fxPoussiere(sc, sx, sy);
+        await Promise.all([vaciller(P, 380), aller(B, B.x - 10, B.y + (ny < 50 ? -12 : 12), 260, frappe)]);
+        await aller(B, pied(sc, P).x, P.y, 300);
+        break;
+      }
       await avance;
       if (v === 'glisse') {
         // tacle glissé : il part de loin, file au ras du sol
@@ -7470,8 +7552,18 @@ async function gesteDefense(sc, c, moi, nom, meme, touche) {
       break;
     }
     case 'gardien': {
-      const v = P.x < 95 && Math.random() < 0.5 ? 'sortie' : 'ligne';
-      sc.dire(0, 0, phrase(meme ? 'doubleParade' : v === 'sortie' ? 'sortie' : 'gardien', nom));
+      const v = window.DEF_TEST || (P.x < 95 && Math.random() < 0.5 ? (Math.random() < 0.4 ? 'poings' : 'sortie') : 'ligne');
+      sc.dire(0, 0, phrase(meme ? 'doubleParade' : v === 'sortie' ? 'sortie' : v === 'poings' ? 'poings' : 'gardien', nom));
+      if (v === 'poings') {
+        // centre aérien : il sort dans la foule et boxe le ballon loin de sa surface
+        const cy = borne(P.y + (P.y < 50 ? 14 : -14), 36, 64);
+        await Promise.all([avance, lober(B, 22, cy, 600, 11)]);
+        await Promise.all([courbe(moi, 18, cy, 300, 0, frappe), sauter(moi, 320)]);
+        await contact(touche); fxEtincelle(sc, ...ecran(B));
+        await lober(B, 70, cy + (cy < 50 ? -20 : 20), 520, 12);
+        await aller(moi, 9, 50, 420);
+        break;
+      }
       await avance;
       if (v === 'sortie') { await courbe(moi, 24, borne(P.y, 38, 62), 360, 0, frappe); await contact(touche); await sauter(moi, 260); await aller(moi, 9, borne(P.y, 44, 56), 420); }
       else { await aller(moi, 9, borne(P.y, 44, 56), 320); await contact(touche); await sauter(moi, 300); }

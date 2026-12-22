@@ -201,9 +201,9 @@ function momentsMeteo() {
   if (pel) { const T = {}; Object.keys(TYPES).filter(t => !estConsigne(t)).forEach(t => (T[t] = pel)); out.push({ id: 'pelouse', court: 'pelouse', ic: 'pousse', txt: `Ta pelouse : toutes tes cartes +${pel} à domicile`, chip: `Pelouse : cartes +${pel}`, types: T }); }
   return out;
 }
-const momentsActifs = () => (S && !S.tuto && S.comp !== 'direct' && !S.auto ? MOMENTS.filter(m => m.actif()) : []);
+const momentsActifs = () => (S && !S.tuto && S.comp !== 'direct' && !S.auto && debloque('moments') ? MOMENTS.filter(m => m.actif()) : []);
 // tous les effets de situation qui changent la valeur des cartes : moments, météo, pelouse (la météo vaut aussi en match simulé)
-const effetsSituation = () => (S ? (S.tuto ? [] : momentsMeteo()).concat(momentsActifs()) : []);
+const effetsSituation = () => (S ? (S.tuto || !debloque('moments') ? [] : momentsMeteo()).concat(momentsActifs()) : []);
 // ceux qui concernent le côté qui joue (attaque ou défense), pour les afficher
 const momentsDuCote = att => effetsSituation().filter(m => Object.keys(m.types).some(t => !!TYPES[t].att === att && m.types[t]));
 function compteTypes(cartes) {

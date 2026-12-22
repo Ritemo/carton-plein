@@ -92,7 +92,7 @@ verif('frappe hors cadre jamais au fond', !issueFrappe('HD', 'rouge', 'G', { ges
   const f = C.cartes.find(c => c.t === 'frappe'); verif('adjoint buteur : +2 sur les Frappes', f && bonusAdjoint('frappe') === 2 && bonusAdjoint('tacle') === 0);
   verif('génération 1 : adversaires +8 %', generation() === 1); }
 // v75 : moments du match, traits, nouvelles combinaisons, corners et coups francs
-{ nouvelleCarriere('amiens'); nouveauMatch(prochainMatch(), false);
+{ nouvelleCarriere('amiens'); delete C.deblocage; nouveauMatch(prochainMatch(), false);
   S.tf = 0; S.type = 'normal'; S.meteo = 'soleil'; S.style = 'contre'; S.adv = []; S.dom = false;
   const passe = C.cartes.find(c => c.t === 'passe'), pj = { ...passe, val: valeurCarte(passe) }, jp = C.effectif[pj.ji]; jp.tr = null;
   verif('début de match : Passes +2', valeurEnMatch(pj, true, { passe: 1 }, [pj]).v === pj.val + 2);
@@ -124,6 +124,10 @@ verif('frappe hors cadre jamais au fond', !issueFrappe('HD', 'rouge', 'G', { ges
   const avantM = S.main.length; validerPioche(O, O.cartes[0].id); verif('la carte laissée retourne sous la pioche', S.main.length === avantM + O.place && S.pioche[0].id === O.cartes[0].id);
   { S.main = S.main.slice(0, 5); const O2 = offrePioche(), g = O2.cartes.slice(1).map(c => c.id), av = S.main.length; garderPioche(O2, g);
     verif('v83 : on garde les cartes choisies', S.main.length === av + O2.place && g.every(id => S.main.some(c => c.id === id)) && S.pioche[0].id === O2.cartes[0].id); }
+  { nouvelleCarriere('amiens'); verif('v86 : nouvelle carrière, saison 1 : pas encore de moments ni de choix de pioche', C.deblocage && !debloque('moments') && !debloque('pioche') && !debloque('annonce'));
+    C.saison = 2; verif('v86 : saison 2 : moments et pioche débloqués, texte de Dédé', debloque('moments') && debloque('pioche') && !debloque('annonce') && texteDeblocage().includes('moments'));
+    C.saison = 3; verif('v86 : saison 3 : annonce de leur prochaine attaque', debloque('annonce'));
+    delete C.deblocage; C.saison = 1; verif('v86 : ancienne sauvegarde : tout reste débloqué', debloque('moments') && debloque('pioche') && debloque('annonce')); }
   verif('v84 : Europe recalée (murs et attaques adverses plus bas)', EUR_MUR < 0.8 && EUR_ATT < 0.85);
   verif('v83 : animations complètes par défaut', reglages().animCourte === false);
   S.meteo = 'pluie'; verif('la météo est un moment', effetsSituation().some(m => m.id === 'meteo'));

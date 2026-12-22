@@ -1,52 +1,48 @@
-const fs=require('fs');
-eval(require('./moteur.js')+`
-function jouerMatchAuto(skill,m){
- nouveauMatch(m,true);
- while(S.phase!=='fin'){
-  if(S.type==='penalty'){ const g=S.main.find(c=>c.t==='gardien'); let p=1/3; if(g&&Math.random()<.5){retirerJouees([g]);p=2/3;} const marque=Math.random()>p; finTempsFort('tirAdverse',null,{marque}); }
-  else {
-   let sel=meilleurCoup().sel;
-   if(Math.random()>skill){ const att=enAttaque(); const m=S.main.filter(c=>TYPES[c.t].att===att); sel=melanger(m).slice(0,1+rnd(Math.min(maxJouees(),m.length||1))); }
-   const r=calcul(sel); const t=issue(r); let tir=null;
-   if(t==='occasion'||t==='tirAdverse') tir={marque:Math.random()<2/3};
-   finTempsFort(t,r,tir); retirerJouees(sel); activerConsignes(sel);
+// Équilibrage : on simule des centaines de temps forts joués au mieux (la meilleure combinaison de la main)
+// dans chaque compétition, et on vérifie que les taux de buts restent dans des fourchettes cibles.
+// Une refonte qui casse l'Europe ou la Ligue 1 fait échouer ce test (CI). Lancer : node tests/equilibre.js [--detail]
+const fs = require('fs'), path = require('path'); let ko = 0; const detail = process.argv.includes('--detail');
+eval(require('./moteur.js') + `
+const lireProfil = f => JSON.parse(fs.readFileSync(path.join(__dirname, 'profils', f), 'utf8'));
+// un match joué au mieux par le robot : à chaque temps fort, la combinaison la plus forte de la main
+function mesurer(charger, adv, n) {
+  const R = { att: { but: 0, occasion: 0, rate: 0, n: 0, ratio: 0 }, def: { stoppe: 0, tirAdverse: 0, butAdverse: 0, n: 0, ratio: 0 } };
+  for (let k = 0; k < n; k++) {
+    charger(); fixerGraine(1000 + k);
+    nouveauMatch(adv ? adv() : prochainMatch(), false);
+    for (let tf = 0; tf < NB_TF; tf++) {
+      if (tf) { S.tf = tf; piocher(PIOCHE_TF, true); preparerTF(); }
+      const best = meilleurCoup(), r = calcul(best.sel), is = issue(r), cote = enAttaque() ? R.att : R.def;
+      cote[is]++; cote.n++; cote.ratio += r.total / S.cible;
+      S.main = S.main.filter(c => !best.sel.includes(c)); S.defausse.push(...best.sel);
+    }
   }
-  S.tf++; piocher(PIOCHE_TF, true); preparerTF();
- }
- return [S.score.p,S.score.ia];
+  for (const c of [R.att, R.def]) { for (const k in c) if (k !== 'n') c[k] = c[k] / c.n; }
+  return R;
 }
-function carriere(skill,saisons,club){
- nouvelleCarriere(club||'amiens'); const res=[];
- for(let s=0;s<saisons;s++){
-  let w=0,d=0,l=0; const div=C.div; const cup={nat:0,eur:0,eurk:null,natw:0,eurw:0};
-  let m;
-  while((m=prochainMatch())){
-   const dl=dilemmeDuJour(); if(dl) resoudreDilemme(dl, Math.random()<.5?'a':'b');
-   const b=C.boutique; if(b.star&&C.stars.length<MAX_STARS){const st=STARS.find(x=>x.id===b.star); if(C.pieces>=PRIX_STAR[st.r]){C.pieces-=PRIX_STAR[st.r];C.stars.push(b.star);}}
-   { const L=fichesOuvertes().sort((x,y)=>(C.niveaux[x.id]||1)-(C.niveaux[y.id]||1)); for(const k of L.slice(0,2)){ const p=prixNiveau(C.niveaux[k.id]||1); if(C.pieces>=p+40){C.pieces-=p; monterFiche(k.id);} } }
-   // formation : promouvoir les jeunes prêts à potentiel >=3, vendre les autres
-   C.formation.jeunes.filter(j=>j.prog>=100).forEach(j=>{ if(j.pot>=3) promouvoir(j.id); else vendreJeune(j.id); });
-   if(CENTRE[C.formation.niveau].prix && C.pieces>CENTRE[C.formation.niveau].prix+100) agrandirCentre();
-   while(C.pieces>=40){ const c=C.cartes.filter(c=>c.niv<RARETES[c.r].max).sort((x,y)=>valeurCarte(y)-valeurCarte(x))[0]; if(!c)break; const cout=RARETES[c.r].prix*c.niv; if(C.pieces<cout)break; C.pieces-=cout; c.niv++; }
-   if(C.mercato&&fenetreMercato()){ const o=C.mercato.liste.filter(x=>x.q>=3&&C.pieces>=x.prix+40).sort((x,y)=>y.q-x.q)[0]; if(o) recruter(o.id); }
-   const [a,bb]=jouerMatchAuto(skill,m);
-   let tab=null; if(m.comp!=='ligue'&&a===bb){ tab=nouvelleSeance(); let moi=true; while(!tab.fini){ tirSeance(tab,moi,pick(['G','C','D'])); moi=!moi; } }
-   if(m.comp==='ligue'){ if(a>bb)w++;else if(a<bb)l++;else d++; }
-   const bl=bilanMatch(tab);
-   if(m.comp==='nat'){cup.nat++; if(bl.coupe.gagne)cup.natw=1;}
-   if(m.comp==='eur'){cup.eur++; cup.eurk=m.k; if(bl.coupe.gagne)cup.eurw=1;}
-   const rec=bl.recompenses; if(rec.length){ const pref=rec.find(o=>o.k==='star')||rec.find(o=>o.k==='fiche')||rec.find(o=>o.k==='niveau')||rec[0]; appliquerRecompense(pref);}
-  }
-  const rang=rangDe(C.club); const fs2=finSaison();
-  res.push({s:s+1,div,w,d,l,rang,issue:fs2.issue,cup,cartes:C.cartes.length});
- }
- return res;
+const pct = x => Math.round(x * 100) + ' %';
+function cas(nom, charger, adv, n, cibles) {
+  const R = mesurer(charger, adv, n), lignes = [];
+  const verifie = (lib, v, [a, b]) => { const bon = v >= a && v <= b; if (!bon) ko++; lignes.push((bon ? '  ok ' : '  ÉCHEC ') + lib + ' ' + pct(v) + ' (cible ' + pct(a) + ' à ' + pct(b) + ')'); };
+  verifie('buts sur nos attaques', R.att.but, cibles.but);
+  verifie('attaques ratées', R.att.rate, cibles.rate);
+  verifie('attaques adverses stoppées', R.def.stoppe, cibles.stoppe);
+  verifie('buts encaissés sur leurs attaques', R.def.butAdverse, cibles.encaisse);
+  console.log(nom + ' (' + n + ' matchs, ratio moyen att ' + R.att.ratio.toFixed(2) + ', déf ' + R.def.ratio.toFixed(2) + ')');
+  if (detail || lignes.some(l => l.includes('ÉCHEC'))) lignes.forEach(l => console.log(l));
 }
+const N = +(process.env.EQ_N || 120);
+const fort = lireProfil('l1_fort.json'), moyen = lireProfil('l1_moyen.json');
+const charge = p => () => { C = migrer(JSON.parse(JSON.stringify(p))); };
+// en Europe : phase de groupes de la Ligue des champions, pour les deux profils
+const chargeEur = p => () => { charge(p)(); C.coupes.eur = { k: 'c1', tour: 0, elim: false, gagne: false, adv: ['de-leverkusen', 'it-napoli', 'it-inter'] }; };
+// Fourchettes : larges, pour attraper les ruptures (un taux divisé par deux), pas les petites variations
+cas('D3, nouvelle carrière', () => { nouvelleCarriere('amiens'); }, null, N, { but: [0.45, 0.9], rate: [0, 0.35], stoppe: [0.2, 0.7], encaisse: [0.05, 0.55] });
+cas('Ligue 1, équipe moyenne', charge(moyen), null, N, { but: [0.35, 0.85], rate: [0, 0.4], stoppe: [0.15, 0.65], encaisse: [0.05, 0.6] });
+cas('Ligue 1, équipe forte', charge(fort), null, N, { but: [0.4, 0.9], rate: [0, 0.35], stoppe: [0.2, 0.7], encaisse: [0.05, 0.55] });
+cas('Europe, équipe forte contre Leverkusen', chargeEur(fort), () => ({ comp: 'eur', opp: 'de-leverkusen', dom: true, groupe: true }), N, { but: [0.2, 0.65], rate: [0, 0.4], stoppe: [0.1, 0.55], encaisse: [0.15, 0.7] });
+cas('Europe, équipe forte contre Naples', chargeEur(fort), () => ({ comp: 'eur', opp: 'it-napoli', dom: false, groupe: true }), N, { but: [0.2, 0.65], rate: [0, 0.4], stoppe: [0.1, 0.55], encaisse: [0.15, 0.7] });
+cas('Europe, équipe moyenne contre Leverkusen', chargeEur(moyen), () => ({ comp: 'eur', opp: 'de-leverkusen', dom: true, groupe: true }), N, { but: [0.1, 0.75], rate: [0, 0.55], stoppe: [0.05, 0.5], encaisse: [0.2, 0.8] }); // jeune club en Europe : la difficulté monte aussi avec les années en Ligue 1
 `);
-const N=+process.argv[2]||200, SA=+process.argv[3]||6;
-for(const skill of [1,0.75]){
- const agg={};
- for(let k=0;k<N;k++){ carriere(skill,SA).forEach(r=>{const key='S'+r.s; const a=agg[key]=agg[key]||{n:0,w:0,d:0,l:0,div:{},natw:0,natr:0,eur:0,eurr:0,eurw:0,cartes:0}; a.n++;a.w+=r.w;a.d+=r.d;a.l+=r.l;a.div[r.div]=(a.div[r.div]||0)+1;a.natw+=r.cup.natw;a.natr+=r.cup.nat; if(r.cup.eurk){a.eur++;a.eurr+=r.cup.eur;a.eurw+=r.cup.eurw;} a.cartes+=r.cartes;}); }
- console.log('skill',skill);
- for(const [k,a] of Object.entries(agg)){ const m=a.w+a.d+a.l; console.log(k,'V/N/D',(a.w/m*100).toFixed(0),(a.d/m*100).toFixed(0),(a.l/m*100).toFixed(0),'div',JSON.stringify(a.div),'coupeNat gagnée',(a.natw/a.n*100).toFixed(0)+'%','matchs nat',(a.natr/a.n).toFixed(1),'| Europe',a.eur,'matchs',(a.eurr/(a.eur||1)).toFixed(1),'gagnée',a.eurw,'| cartes',(a.cartes/a.n).toFixed(0)); }
-}
+console.log(ko ? ko + ' fourchette(s) dépassée(s)' : 'Équilibrage dans les fourchettes');
+process.exit(ko ? 1 : 0);

@@ -146,9 +146,18 @@ function nouvelleCarte(t, ji, r) {
   if (c.r === 'legendaire') c.sp = true;
   return c;
 }
+// v86 : une nouvelle carrière découvre les mécaniques petit à petit (les anciennes sauvegardes gardent tout)
+const DEBLOCAGE = { pioche: 2, moments: 2, annonce: 3 };
+const debloque = k => !C || !C.deblocage || C.saison >= (DEBLOCAGE[k] || 1);
+function texteDeblocage() {
+  if (!C || !C.deblocage || C.journee !== 0) return '';
+  if (C.saison === 2) return 'Deux nouveautés cette saison ! Les <b>moments du match</b> (la météo, la pelouse, le public, la fatigue…) changent la valeur de certaines cartes : touche les pastilles en haut pour les lire. Et à la <b>pioche</b>, c’est toi qui choisis les cartes que tu gardes.';
+  if (C.saison === 3) return 'Tu commences à bien les connaître : à la pioche, je t’annoncerai maintenant <b>par où l’adversaire attaquera ensuite</b>. Garde la bonne carte pour le lire !';
+  return '';
+}
 function nouvelleCarriere(clubId) {
   const pays = clubPar(clubId).pays;
-  C = { v: 2, vuV69: true, vuV75: true, vuV77: true, refonteV80: true, pays, club: clubId, saison: 1, div: 3, journee: 0, nid: 0, pieces: 40, stars: ['capitaine'], niveaux: {}, effectif: [], cartes: [], journal: [], palmares: [], trophees: [], vus: {}, rival: null, boutique: null, divisions: {}, coupes: {}, qualifEurope: null };
+  C = { v: 2, vuV69: true, vuV75: true, vuV77: true, refonteV80: true, deblocage: true, pays, club: clubId, saison: 1, div: 3, journee: 0, nid: 0, pieces: 40, stars: ['capitaine'], niveaux: {}, effectif: [], cartes: [], journal: [], palmares: [], trophees: [], vus: {}, rival: null, boutique: null, divisions: {}, coupes: {}, qualifEurope: null };
   GABARIT.forEach(g => C.effectif.push({ nom: nomJoueur(), p: g.p, l: g.l, k: g.k, note: rnd(3), buts: 0, matchs: 0 }));
   C.effectif.forEach((j, i) => initJoueur(j, i));
   repartirTraits(C.effectif); C.traitsV75 = true;

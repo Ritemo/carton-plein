@@ -60,7 +60,7 @@ try:
         print('reprise', B.evaluate("()=>S && [S.tf, S.score.p, S.score.ia]"))
         ok = jouer_jusqua(B, "()=>!!document.querySelector('.fin-match, #bFinOk, .recomp')"); print('fin', ok)
         B.screenshot(path='/tmp/audit/coop_fin.png')
-        fo = B.query_selector('#bFinOk') or B.query_selector('.recomp'); fo.click(); B.wait_for_timeout(1500)
+        B.wait_for_selector('#bFinOk, .recomp', timeout=8000); fo = B.query_selector('#bFinOk') or B.query_selector('.recomp'); fo.click(); B.wait_for_timeout(1500)
         print('journée coop chez B', B.evaluate("()=>[C.journee, C.coop.relais]"), 'prime B', B.evaluate("()=>profil().bonusSolo"))
         # B revient à son solo : prime versée
         B.evaluate("()=>{quitterCoop(); hub('vestiaire')}"); B.wait_for_timeout(800)

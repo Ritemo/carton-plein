@@ -722,9 +722,9 @@ function rafraichirTableau() { const s = document.querySelector('#tableau .sc');
 // On annonce aussi, à peu près, comment ils attaqueront ensuite : de quoi choisir quoi garder.
 function choixPioche(suite) {
   if (S.tf >= NB_TF) return suite(); // le match est fini : pas de pioche pour rien
-  if (S.auto || S.tuto || S.comp === 'direct' || (navigator.webdriver && !window.PIOCHE_TEST)) { piocher(PIOCHE_TF, true); return suite(); }
+  if (S.auto || S.tuto || S.comp === 'direct' || !debloque('pioche') || (navigator.webdriver && !window.PIOCHE_TEST)) { piocher(PIOCHE_TF, true); return suite(); }
   const O = offrePioche(); if (!O || O.cartes.length <= O.place) { if (O) O.cartes.forEach(c => S.main.push(c)); return suite(); }
-  const att = enAttaque(), prochain = !att && S.intentionSuivante && lectureDe(S.intentionSuivante);
+  const att = enAttaque(), prochain = !att && debloque('annonce') && S.intentionSuivante && lectureDe(S.intentionSuivante);
   const n = O.place, txtBtn = k => (k === n ? `Garder ces ${n} carte${n > 1 ? 's' : ''}` : `Choisis encore ${n - k} carte${n - k > 1 ? 's' : ''}`);
   modal(`<div class="pioche-choix"><h1 class="lil">Pioche</h1><p>Touche les ${n} carte${n > 1 ? 's' : ''} que tu gardes.</p>
     <div class="pc-cartes">${O.cartes.map(c => carteHTML({ ...c, val: valeurCarte(c) }, { cls: 'mini', disc: true })).join('')}</div>
