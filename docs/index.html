@@ -1749,7 +1749,7 @@ body:has(#actionPlein) .toast{display:none}
 /* v86 : dans la main (hauteur imposée), l'image se réduit pour que le bandeau du nom reste dans la carte, même avec un sous-titre et une grande police */
 #main .carte .art{flex:1 1 0;min-height:0;width:auto;max-width:56%;aspect-ratio:auto;object-fit:contain;margin-top:4%}
 /* v88 : le geste de la carte, en petit sous son type */
-.carte .geste-c{font-size:8.5px;font-weight:800;color:#3d2a7a;opacity:.85;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
+.carte .geste-c{font-size:8px;letter-spacing:-.01em;font-weight:800;color:#3d2a7a;opacity:.85;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
 .carte.grande .geste-c{font-size:12px}
 #main.sans-geste .carte .geste-c{display:none}
 
@@ -2007,7 +2007,7 @@ const GESTES_CARTE = {
   ]
 };
 // libellé court sous le nom de la carte (le type est déjà écrit au-dessus)
-const COURT_GESTE = { 'passe:courte': 'Courte', 'passe:profondeur': 'En profondeur', 'centre:aerien': 'Aérien', 'centre:tendu': 'Tendu', 'centre:retrait': 'En retrait',
+const COURT_GESTE = { 'passe:courte': 'Courte', 'passe:profondeur': 'Profondeur', 'passe:transversale': 'Longue', 'tacle:epaule': 'Épaule', 'marquage:culotte': 'Serré', 'interception:anticipation': 'Anticipée', 'course:debordement': 'Débord', 'centre:aerien': 'Aérien', 'centre:tendu': 'Tendu', 'centre:retrait': 'En retrait',
   'frappe:puissante': 'Puissante', 'frappe:reprise': 'Reprise', 'frappe:loin': 'De loin', 'frappe:ciseau': 'Ciseau', 'tete:tete': 'Classique', 'tete:plongeante': 'Plongeante', 'tete:decroise': 'Décroisée',
   'tacle:glisse': 'Glissé', 'tacle:debout': 'Debout', 'tacle:retour': 'De retour', 'marquage:zone': 'En zone', 'marquage:maillot': 'Au maillot',
   'interception:pied': 'Au pied', 'interception:tete': 'De la tête', 'gardien:poings': 'Aux poings' };

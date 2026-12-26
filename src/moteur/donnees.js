@@ -232,7 +232,7 @@ const GESTES_CARTE = {
   ]
 };
 // libellé court sous le nom de la carte (le type est déjà écrit au-dessus)
-const COURT_GESTE = { 'passe:courte': 'Courte', 'passe:profondeur': 'En profondeur', 'centre:aerien': 'Aérien', 'centre:tendu': 'Tendu', 'centre:retrait': 'En retrait',
+const COURT_GESTE = { 'passe:courte': 'Courte', 'passe:profondeur': 'Profondeur', 'passe:transversale': 'Longue', 'tacle:epaule': 'Épaule', 'marquage:culotte': 'Serré', 'interception:anticipation': 'Anticipée', 'course:debordement': 'Débord', 'centre:aerien': 'Aérien', 'centre:tendu': 'Tendu', 'centre:retrait': 'En retrait',
   'frappe:puissante': 'Puissante', 'frappe:reprise': 'Reprise', 'frappe:loin': 'De loin', 'frappe:ciseau': 'Ciseau', 'tete:tete': 'Classique', 'tete:plongeante': 'Plongeante', 'tete:decroise': 'Décroisée',
   'tacle:glisse': 'Glissé', 'tacle:debout': 'Debout', 'tacle:retour': 'De retour', 'marquage:zone': 'En zone', 'marquage:maillot': 'Au maillot',
   'interception:pied': 'Au pied', 'interception:tete': 'De la tête', 'gardien:poings': 'Aux poings' };
