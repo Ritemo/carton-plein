@@ -886,7 +886,7 @@ button.pz-i:active{transform:scale(.97)}
 .tv-l3 span{color:#ffd23f;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
 .tv-l3.but{border-left-color:#ff3b3b}.tv-l3.but b{color:#ffd23f;font-size:20px}
 @keyframes tvL3{from{transform:translateX(-105%)}to{transform:none}}
-.ap-tv.fige svg{filter:saturate(.35) contrast(1.08) brightness(.85);transition:filter 300ms}
+.ap-tv.fige svg{filter:none}
 .tv-fige{position:absolute;left:50%;top:36%;z-index:3;transform:translate(-50%,-50%);color:#ffd84d;text-align:center;text-shadow:0 3px 0 #000;animation:tvFige 520ms var(--ease-out,ease-out) both}
 .tv-fige small{display:block;font-size:13px;color:#fff;margin-top:4px}
 @keyframes tvFige{from{opacity:0;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}

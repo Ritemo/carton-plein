@@ -897,7 +897,7 @@ button.pz-i:active{transform:scale(.97)}
 .tv-l3 span{color:#ffd23f;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
 .tv-l3.but{border-left-color:#ff3b3b}.tv-l3.but b{color:#ffd23f;font-size:20px}
 @keyframes tvL3{from{transform:translateX(-105%)}to{transform:none}}
-.ap-tv.fige svg{filter:saturate(.35) contrast(1.08) brightness(.85);transition:filter 300ms}
+.ap-tv.fige svg{filter:none}
 .tv-fige{position:absolute;left:50%;top:36%;z-index:3;transform:translate(-50%,-50%);color:#ffd84d;text-align:center;text-shadow:0 3px 0 #000;animation:tvFige 520ms var(--ease-out,ease-out) both}
 .tv-fige small{display:block;font-size:13px;color:#fff;margin-top:4px}
 @keyframes tvFige{from{opacity:0;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
@@ -5222,7 +5222,7 @@ function accueil() {
     <button class="btn sec" id="bRegles">Comment jouer</button>
     ${urlCloud() ? '<button class="btn sec" id="bCoop">Carrière coop</button>' : ''}
     ${!sv && urlCloud() ? '<button class="lien" id="bRecup">J’ai déjà une carrière sur un autre téléphone</button>' : ''}
-    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v88.</p>
+    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v89.</p>
   </div>`, 'plein');
   const go = () => { Son.init(); Son.clic(); };
   on('bRecup', () => { go(); ecranRecup(); });
@@ -5307,6 +5307,7 @@ function ecranReglages() {
 }
 // v80 : les annonces de nouveautés quittent le fil de Dédé et vont dans ce carnet
 const QUOI_DE_NEUF = [
+  ['v89', 'Fini le voile sombre', 'Les matchs de nuit et sous la pluie n’assombrissent plus le terrain, et l’image ne s’assombrit plus quand elle se fige avant un tir. Si ta défense va céder, ton gardien ne fait plus semblant de dégager loin : sa sortie aux poings retombe devant le but.'],
   ['v88', 'Les gestes', 'Chaque carte a maintenant son geste : Reprise de volée, Tir de loin, Enroulé, Piqué, Crochet, Petit pont, Tacle glissé, Duel d’épaule, Claquette… Même valeur, mêmes combinaisons, mais +2 quand la situation lui va (appui long sur une carte pour savoir quand), sa propre animation, et l’adversaire lit désormais tes gestes, pas tes types de cartes. Il ne te lit que s’il te reste de quoi varier. Les gestes spectaculaires (Roulette, Sombrero, Ciseau retourné…) sont réservés aux cartes rares et plus.'],
   ['v87', 'Ils lisent ton jeu', 'Dès ta 2e attaque, l’adversaire attend ta façon d’attaquer la plus jouée du match (passes courtes, ailes, dribbles ou profondeur) : ces cartes perdent 40 %. Une combinaison que tu n’as pas encore montrée le surprend (+0,25). En défense, lis-les deux fois de la même façon et ils changent de plan. Une carrière avec héritage a tout débloqué dès le départ.'],
   ['v80', 'La grande refonte', 'Une carte vaut la note de son joueur, plus sa rareté : plus de niveaux de carte, de fiches tactiques, de consignes, de couleurs ni de stars (tes stars sont devenues des traits de joueurs, ou des pièces). Ton paquet de match fait 32 cartes, toujours équilibré, refait avant chaque match. L’action file jusqu’au geste décisif (« Revoir l’action » pour le film complet). À la pioche, tu choisis la carte que tu laisses, et Dédé devine leur prochaine attaque. Quatre onglets : Jouer, Équipe, Club, Compétitions ; les amis sont dans ce menu.'],
@@ -6224,6 +6225,7 @@ async function jouer(force) {
   S.phase = 'calcul'; S.anim = { r, pts: 0, mult: null, total: null };
   zoneAction();
   SCENE = REDUIT ? null : creerScene(r);
+  if (SCENE) SCENE.prevue = S.comp === 'direct' ? null : issue(r); // l'issue est connue d'avance : les gestes ne la contredisent pas
   if (SCENE && SCENE.ov) {
     SCENE.ov.addEventListener('pointerdown', () => accelererAction());
     try { if (!localStorage.getItem('carton-plein-astuce-accel')) { localStorage.setItem('carton-plein-astuce-accel', '1'); setTimeout(() => toast('Touche l’écran pour accélérer l’action'), 900); } } catch (e) { }
@@ -7009,13 +7011,12 @@ function meteoScene(racine, met) {
   const g = el('g', { class: 'ta-meteo', 'pointer-events': 'none' }, racine), parts = [];
   if (met === 'nocturne') {
     g.innerHTML = `<defs><radialGradient id="taSpot"><stop offset="0" stop-color="#fff7c2" stop-opacity=".45"/><stop offset="1" stop-color="#fff7c2" stop-opacity="0"/></radialGradient></defs>`;
-    el('rect', { x: 0, y: 0, width: 190, height: 300, fill: '#050525', opacity: 0.44 }, g);
-    [[0, 0], [190, 0], [0, 300], [190, 300]].forEach(([x, y]) => el('circle', { cx: x, cy: y, r: 120, fill: 'url(#taSpot)' }, g));
+    // v89 : plus de voile sombre sur le terrain (il ne couvrait qu'une partie de l'image quand la caméra bougeait) : juste la lumière des projecteurs
+    [[0, 0], [190, 0], [0, 300], [190, 300]].forEach(([x, y]) => el('circle', { cx: x, cy: y, r: 120, fill: 'url(#taSpot)', opacity: 0.6 }, g));
     return null;
   }
-  if (met === 'soleil') { el('rect', { x: 0, y: 0, width: 190, height: 300, fill: '#fff3b0', opacity: 0.06 }, g); return null; }
+  if (met === 'soleil') return null;
   const n = { pluie: 38, neige: 42, vent: 9 }[met] || 0;
-  if (met === 'pluie') el('rect', { x: 0, y: 0, width: 190, height: 300, fill: '#0b2a4a', opacity: 0.18 }, g);
   for (let i = 0; i < n; i++) {
     const p = { x: hasardFx(-20, 200), y: hasardFx(-10, 310), v: hasardFx(0.8, 1.2) };
     p.e = met === 'pluie' ? el('line', { x1: 0, y1: 0, x2: -2, y2: 7, stroke: 'rgba(200,225,255,.55)', 'stroke-width': 0.7 }, g)
@@ -7105,6 +7106,7 @@ const COMM = {
   culotte: ['{n} lui colle aux basques', 'Marquage à la culotte de {n}', '{n} ne le lâche pas d’une semelle'],
   anticipation: ['{n} a tout lu !', 'Anticipation parfaite de {n}', '{n} coupe la trajectoire'],
   claquette: ['Claquette de {n} !', '{n} détourne du bout des doigts !', 'Envolée de {n} !'],
+  poingsRate: ['{n} boxe… mais pas assez loin !', 'Sortie aux poings de {n}, le ballon retombe devant le but'],
   relance: ['{n} récupère et relance', 'Récupération de {n}, relance immédiate'],
   passeProf: ['{n} glisse en profondeur pour {m}', 'Ballon dans la course de {m}', 'Ouverture de {n} !'],
   passeLongue: ['Transversale de {n} vers {m}', 'Longue passe de {n}', 'Changement d’aile de {n}'],
@@ -7393,6 +7395,8 @@ function appels(sc, moi, lui) {
 async function gesteSuivant(sc, impact) {
   if (!sc || sc.i >= sc.pts.length) { if (impact) impact(); return; }
   const k = sc.i++, P = sc.pts[k], c = P.c, moi = sc.joueurs[c.ji], nom = nomCourt(c.ji), meme = sc.dernier === c.ji;
+  // v89 : la défense va-t-elle échouer ? Alors le dernier geste ne doit pas avoir l'air d'un dégagement réussi
+  sc.rate = !sc.att && !!sc.prevue && sc.prevue !== 'stoppe' && k === sc.pts.length - 1;
   const suivant = sc.pts[k + 1] ? sc.pts[k + 1].c : null, lui = suivant ? sc.joueurs[suivant.ji] : null;
   const puce = sc.ov.querySelector(`.ap-ch[data-i="${k}"]`); if (puce) puce.classList.add('en-cours');
   let fait = false;
@@ -7777,6 +7781,7 @@ async function gesteDefense(sc, c, moi, nom, meme, touche) {
         const l = lober(B, 6, cy + (cy < 50 ? 3 : -3), 460, 8);
         await attendre(250); await Promise.all([aller(moi, 7, cy + (cy < 50 ? 3 : -3), 200), sauter(moi, 340)]);
         await l; touche(); fxEtincelle(sc, ...ecran(B));
+        if (sc.rate) { await lober(B, 22, cy + (cy < 50 ? 10 : -10), 360, 6); await aller(P, 26.5, cy + (cy < 50 ? 10 : -10), 300); await aller(moi, 9, 50, 300); break; } // il détourne… mais le ballon revient
         await lober(B, -6, cy + (cy < 50 ? 8 : -8), 380, 14);
         await aller(moi, 9, 50, 420);
         break;
@@ -7787,6 +7792,14 @@ async function gesteDefense(sc, c, moi, nom, meme, touche) {
         await Promise.all([avance, lober(B, 22, cy, 600, 11)]);
         await Promise.all([courbe(moi, 18, cy, 300, 0, frappe), sauter(moi, 320)]);
         await contact(touche); fxEtincelle(sc, ...ecran(B));
+        if (sc.rate) {
+          // il boxe, mais pas assez loin : le ballon retombe dans les pieds d'un attaquant, le danger reste
+          sc.dire(0, 0, phrase('poingsRate', nom));
+          await lober(B, 34, cy + (cy < 50 ? -6 : 6), 420, 6);
+          await Promise.all([aller(P, 38.5, cy + (cy < 50 ? -6 : 6), 300), aller(moi, 9, 50, 420)]);
+          await aller(B, 34, cy + (cy < 50 ? -6 : 6), 60);
+          break;
+        }
         await lober(B, 70, cy + (cy < 50 ? -20 : 20), 520, 12);
         await aller(moi, 9, 50, 420);
         break;

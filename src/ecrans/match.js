@@ -370,6 +370,7 @@ async function jouer(force) {
   S.phase = 'calcul'; S.anim = { r, pts: 0, mult: null, total: null };
   zoneAction();
   SCENE = REDUIT ? null : creerScene(r);
+  if (SCENE) SCENE.prevue = S.comp === 'direct' ? null : issue(r); // l'issue est connue d'avance : les gestes ne la contredisent pas
   if (SCENE && SCENE.ov) {
     SCENE.ov.addEventListener('pointerdown', () => accelererAction());
     try { if (!localStorage.getItem('carton-plein-astuce-accel')) { localStorage.setItem('carton-plein-astuce-accel', '1'); setTimeout(() => toast('Touche l’écran pour accélérer l’action'), 900); } } catch (e) { }

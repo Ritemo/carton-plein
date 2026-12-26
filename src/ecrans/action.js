@@ -153,13 +153,12 @@ function meteoScene(racine, met) {
   const g = el('g', { class: 'ta-meteo', 'pointer-events': 'none' }, racine), parts = [];
   if (met === 'nocturne') {
     g.innerHTML = `<defs><radialGradient id="taSpot"><stop offset="0" stop-color="#fff7c2" stop-opacity=".45"/><stop offset="1" stop-color="#fff7c2" stop-opacity="0"/></radialGradient></defs>`;
-    el('rect', { x: 0, y: 0, width: 190, height: 300, fill: '#050525', opacity: 0.44 }, g);
-    [[0, 0], [190, 0], [0, 300], [190, 300]].forEach(([x, y]) => el('circle', { cx: x, cy: y, r: 120, fill: 'url(#taSpot)' }, g));
+    // v89 : plus de voile sombre sur le terrain (il ne couvrait qu'une partie de l'image quand la caméra bougeait) : juste la lumière des projecteurs
+    [[0, 0], [190, 0], [0, 300], [190, 300]].forEach(([x, y]) => el('circle', { cx: x, cy: y, r: 120, fill: 'url(#taSpot)', opacity: 0.6 }, g));
     return null;
   }
-  if (met === 'soleil') { el('rect', { x: 0, y: 0, width: 190, height: 300, fill: '#fff3b0', opacity: 0.06 }, g); return null; }
+  if (met === 'soleil') return null;
   const n = { pluie: 38, neige: 42, vent: 9 }[met] || 0;
-  if (met === 'pluie') el('rect', { x: 0, y: 0, width: 190, height: 300, fill: '#0b2a4a', opacity: 0.18 }, g);
   for (let i = 0; i < n; i++) {
     const p = { x: hasardFx(-20, 200), y: hasardFx(-10, 310), v: hasardFx(0.8, 1.2) };
     p.e = met === 'pluie' ? el('line', { x1: 0, y1: 0, x2: -2, y2: 7, stroke: 'rgba(200,225,255,.55)', 'stroke-width': 0.7 }, g)
@@ -249,6 +248,7 @@ const COMM = {
   culotte: ['{n} lui colle aux basques', 'Marquage à la culotte de {n}', '{n} ne le lâche pas d’une semelle'],
   anticipation: ['{n} a tout lu !', 'Anticipation parfaite de {n}', '{n} coupe la trajectoire'],
   claquette: ['Claquette de {n} !', '{n} détourne du bout des doigts !', 'Envolée de {n} !'],
+  poingsRate: ['{n} boxe… mais pas assez loin !', 'Sortie aux poings de {n}, le ballon retombe devant le but'],
   relance: ['{n} récupère et relance', 'Récupération de {n}, relance immédiate'],
   passeProf: ['{n} glisse en profondeur pour {m}', 'Ballon dans la course de {m}', 'Ouverture de {n} !'],
   passeLongue: ['Transversale de {n} vers {m}', 'Longue passe de {n}', 'Changement d’aile de {n}'],
@@ -537,6 +537,8 @@ function appels(sc, moi, lui) {
 async function gesteSuivant(sc, impact) {
   if (!sc || sc.i >= sc.pts.length) { if (impact) impact(); return; }
   const k = sc.i++, P = sc.pts[k], c = P.c, moi = sc.joueurs[c.ji], nom = nomCourt(c.ji), meme = sc.dernier === c.ji;
+  // v89 : la défense va-t-elle échouer ? Alors le dernier geste ne doit pas avoir l'air d'un dégagement réussi
+  sc.rate = !sc.att && !!sc.prevue && sc.prevue !== 'stoppe' && k === sc.pts.length - 1;
   const suivant = sc.pts[k + 1] ? sc.pts[k + 1].c : null, lui = suivant ? sc.joueurs[suivant.ji] : null;
   const puce = sc.ov.querySelector(`.ap-ch[data-i="${k}"]`); if (puce) puce.classList.add('en-cours');
   let fait = false;
@@ -921,6 +923,7 @@ async function gesteDefense(sc, c, moi, nom, meme, touche) {
         const l = lober(B, 6, cy + (cy < 50 ? 3 : -3), 460, 8);
         await attendre(250); await Promise.all([aller(moi, 7, cy + (cy < 50 ? 3 : -3), 200), sauter(moi, 340)]);
         await l; touche(); fxEtincelle(sc, ...ecran(B));
+        if (sc.rate) { await lober(B, 22, cy + (cy < 50 ? 10 : -10), 360, 6); await aller(P, 26.5, cy + (cy < 50 ? 10 : -10), 300); await aller(moi, 9, 50, 300); break; } // il détourne… mais le ballon revient
         await lober(B, -6, cy + (cy < 50 ? 8 : -8), 380, 14);
         await aller(moi, 9, 50, 420);
         break;
@@ -931,6 +934,14 @@ async function gesteDefense(sc, c, moi, nom, meme, touche) {
         await Promise.all([avance, lober(B, 22, cy, 600, 11)]);
         await Promise.all([courbe(moi, 18, cy, 300, 0, frappe), sauter(moi, 320)]);
         await contact(touche); fxEtincelle(sc, ...ecran(B));
+        if (sc.rate) {
+          // il boxe, mais pas assez loin : le ballon retombe dans les pieds d'un attaquant, le danger reste
+          sc.dire(0, 0, phrase('poingsRate', nom));
+          await lober(B, 34, cy + (cy < 50 ? -6 : 6), 420, 6);
+          await Promise.all([aller(P, 38.5, cy + (cy < 50 ? -6 : 6), 300), aller(moi, 9, 50, 420)]);
+          await aller(B, 34, cy + (cy < 50 ? -6 : 6), 60);
+          break;
+        }
         await lober(B, 70, cy + (cy < 50 ? -20 : 20), 520, 12);
         await aller(moi, 9, 50, 420);
         break;

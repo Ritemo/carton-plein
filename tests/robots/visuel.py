@@ -42,7 +42,8 @@ with sync_playwright() as p:
     if any(abs(x) > 6 for x in m['noms']): pb('match', f"bandeau du nom décollé du bas de la carte {m['noms']}")
 
     # action : on joue la meilleure combinaison et on regarde l'écran pendant l'animation
-    pg.evaluate("()=>{ toast('message de test'); const bc=meilleurCoup(); S.sel=bc.sel; afficherMatch(); jouer(); }")
+    # match de nuit : c'est là que le voile sombre apparaissait (v89)
+    pg.evaluate("()=>{ S.meteo='nocturne'; toast('message de test'); const bc=meilleurCoup(); S.sel=bc.sel; afficherMatch(); jouer(); }")
     vu_action = vu_tv = False
     for k in range(60):
         pg.wait_for_timeout(150)
@@ -51,7 +52,9 @@ with sync_playwright() as p:
           const pts=[[0.5,0.3],[0.5,0.5],[0.3,0.6],[0.7,0.4]].map(([x,y])=>document.elementFromPoint(innerWidth*x, innerHeight*y));
           const dessus=pts.filter(e=>e && !ov.contains(e)).map(e=>e.className||e.tagName);
           const toastVu=[...document.querySelectorAll('.toast')].some(t=>getComputedStyle(t).display!=='none');
-          const tv=ov.querySelector('.ap-tv'); return {op:+cs.opacity, bg, dessus, toastVu, tv: tv? +getComputedStyle(tv).opacity : null}; }""")
+          const tv=ov.querySelector('.ap-tv');
+          const voiles=[...ov.querySelectorAll('.ta-meteo rect')].length + [...ov.querySelectorAll('.ap-tv svg')].filter(s=>/brightness\(0/.test(getComputedStyle(s).filter)).length;
+          return {op:+cs.opacity, bg, dessus, toastVu, voiles, tv: tv? +getComputedStyle(tv).opacity : null}; }""")
         if r is None:
             if vu_action: break
             continue
@@ -61,6 +64,7 @@ with sync_playwright() as p:
         if not r['bg']: pb('action', "fond de l'écran d'action transparent")
         if r['dessus']: pb('action', f"élément par-dessus l'action : {r['dessus'][:2]}")
         if r['toastVu']: pb('action', 'un message passe par-dessus l’action')
+        if r['voiles']: pb('action', 'voile sombre sur le terrain (météo ou image figée assombrie)')
         if r['tv'] is not None:
             if not vu_tv: shot('vue_tv')
             vu_tv = True
