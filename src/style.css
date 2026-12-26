@@ -1736,8 +1736,9 @@ body.sans-main #actions:not(:has(button)){display:none}
 #actionPlein.on>*{opacity:1}
 body:has(#actionPlein) .toast{display:none}
 /* v86 : dans la main (hauteur imposée), l'image se réduit pour que le bandeau du nom reste dans la carte, même avec un sous-titre et une grande police */
-#main .carte .art{flex:1 1 0;min-height:0;width:auto;max-width:56%;aspect-ratio:auto;object-fit:contain;margin-top:4%}
+#main .carte .art{flex:1 1 0;min-height:0;width:auto;max-width:56%;aspect-ratio:auto;object-fit:contain;margin-top:max(4%,20px)}
 /* v88 : le geste de la carte, en petit sous son type */
 .carte .geste-c{font-size:8px;letter-spacing:-.01em;font-weight:800;color:#3d2a7a;opacity:.85;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
 .carte.grande .geste-c{font-size:12px}
 #main.sans-geste .carte .geste-c{display:none}
+#main.mini .carte .art{display:none}#main.mini .carte .piece{width:24px;height:24px;font-size:12px;left:-6px;top:-7px;border-width:2px}#main.mini .carte .haut{margin-top:19px}

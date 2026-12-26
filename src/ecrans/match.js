@@ -207,7 +207,7 @@ function stabiliserMain() {
 function ajusterMain() {
   const v = $('#vue'), m = $('#main'); if (!v || !m || !document.body.classList.contains('match')) return;
   const cs = [...m.querySelectorAll('.carte')]; if (!cs.length) return;
-  document.body.classList.remove('serre', 'sans-main'); m.classList.remove('sans-geste'); m.style.removeProperty('--hc');
+  document.body.classList.remove('serre', 'sans-main'); m.classList.remove('sans-geste', 'mini'); m.style.removeProperty('--hc');
   const col = cs[0].getBoundingClientRect().width, nat = Math.round(col / 0.92), rangs = Math.ceil(cs.length / 4);
   m.style.setProperty('--hc', nat + 'px');
   // pendant une occasion, un tir ou un arrêt, la main ne sert pas : si elle fait défiler l'écran, on la range
@@ -222,6 +222,8 @@ function ajusterMain() {
   }
   // v88 : cartes très tassées : on cache le geste écrit sous le type (il reste dans l'appui long), pour que le nom et la valeur ne se chevauchent pas
   m.classList.toggle('sans-geste', parseFloat(m.style.getPropertyValue('--hc')) < nat * 0.86);
+  // et si elles deviennent minuscules (petit écran, grande police, beaucoup d'infos au-dessus) : plus d'image, une pastille plus petite
+  m.classList.toggle('mini', parseFloat(m.style.getPropertyValue('--hc')) < 76);
 }
 addEventListener('resize', () => { if (typeof S !== 'undefined' && S && !S.auto) ajusterMain(); });
 // détail du calcul : d'où viennent les points et le multiplicateur

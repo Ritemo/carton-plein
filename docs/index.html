@@ -1747,11 +1747,12 @@ body.sans-main #actions:not(:has(button)){display:none}
 #actionPlein.on>*{opacity:1}
 body:has(#actionPlein) .toast{display:none}
 /* v86 : dans la main (hauteur imposée), l'image se réduit pour que le bandeau du nom reste dans la carte, même avec un sous-titre et une grande police */
-#main .carte .art{flex:1 1 0;min-height:0;width:auto;max-width:56%;aspect-ratio:auto;object-fit:contain;margin-top:4%}
+#main .carte .art{flex:1 1 0;min-height:0;width:auto;max-width:56%;aspect-ratio:auto;object-fit:contain;margin-top:max(4%,20px)}
 /* v88 : le geste de la carte, en petit sous son type */
 .carte .geste-c{font-size:8px;letter-spacing:-.01em;font-weight:800;color:#3d2a7a;opacity:.85;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
 .carte.grande .geste-c{font-size:12px}
 #main.sans-geste .carte .geste-c{display:none}
+#main.mini .carte .art{display:none}#main.mini .carte .piece{width:24px;height:24px;font-size:12px;left:-6px;top:-7px;border-width:2px}#main.mini .carte .haut{margin-top:19px}
 
 </style>
 </head>
@@ -6060,7 +6061,7 @@ function stabiliserMain() {
 function ajusterMain() {
   const v = $('#vue'), m = $('#main'); if (!v || !m || !document.body.classList.contains('match')) return;
   const cs = [...m.querySelectorAll('.carte')]; if (!cs.length) return;
-  document.body.classList.remove('serre', 'sans-main'); m.classList.remove('sans-geste'); m.style.removeProperty('--hc');
+  document.body.classList.remove('serre', 'sans-main'); m.classList.remove('sans-geste', 'mini'); m.style.removeProperty('--hc');
   const col = cs[0].getBoundingClientRect().width, nat = Math.round(col / 0.92), rangs = Math.ceil(cs.length / 4);
   m.style.setProperty('--hc', nat + 'px');
   // pendant une occasion, un tir ou un arrêt, la main ne sert pas : si elle fait défiler l'écran, on la range
@@ -6075,6 +6076,8 @@ function ajusterMain() {
   }
   // v88 : cartes très tassées : on cache le geste écrit sous le type (il reste dans l'appui long), pour que le nom et la valeur ne se chevauchent pas
   m.classList.toggle('sans-geste', parseFloat(m.style.getPropertyValue('--hc')) < nat * 0.86);
+  // et si elles deviennent minuscules (petit écran, grande police, beaucoup d'infos au-dessus) : plus d'image, une pastille plus petite
+  m.classList.toggle('mini', parseFloat(m.style.getPropertyValue('--hc')) < 76);
 }
 addEventListener('resize', () => { if (typeof S !== 'undefined' && S && !S.auto) ajusterMain(); });
 // détail du calcul : d'où viennent les points et le multiplicateur
