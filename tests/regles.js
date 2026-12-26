@@ -147,7 +147,7 @@ verif('frappe hors cadre jamais au fond', !issueFrappe('HD', 'rouge', 'G', { ges
     verif('v87 : une combinaison pas encore montrée surprend', surprendCombo(combo));
     S.combos = { percee: 1 }; verif('v87 : déjà montrée, plus de surprise', !surprendCombo(combo));
     S.luDef = { tacle: 2 }; verif('v87 : lu deux fois en dribbles, ils n’attaquent plus en dribbles', !poolIntention().some(i => LECTURE.tacle.includes(i)));
-    C.deblocage = true; C.saison = 1; verif('v87 : nouvelle carrière, saison 1 : pas encore de lecture', !gesteLu() && !surprendCombo(COMBOS_ATT[0])); delete C.deblocage; }
+    C.deblocage = true; C.saison = 1; verif('v87 : nouvelle carrière, saison 1 : pas encore de lecture', !gesteLu() && !surprendCombo(COMBOS_ATT[0])); verif('v90 : nouvelle carrière, saison 1 : pas encore de ballons lobés', !debloque('lob')); C.saison = 2; verif('v90 : saison 2 : les ballons lobés arrivent', debloque('lob')); delete C.deblocage; }
   verif('v84 : Europe recalée (murs et attaques adverses plus bas)', EUR_MUR < 0.8 && EUR_ATT < 0.85);
   verif('v83 : animations complètes par défaut', reglages().animCourte === false);
   S.meteo = 'pluie'; verif('la météo est un moment', effetsSituation().some(m => m.id === 'meteo'));

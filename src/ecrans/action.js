@@ -247,6 +247,7 @@ const COMM = {
   ciseau: ['Ciseau retourné de {n} !', '{n} tente l’acrobatie !', 'Retourné de {n} !'],
   culotte: ['{n} lui colle aux basques', 'Marquage à la culotte de {n}', '{n} ne le lâche pas d’une semelle'],
   anticipation: ['{n} a tout lu !', 'Anticipation parfaite de {n}', '{n} coupe la trajectoire'],
+  controle: ['Contrôle orienté de {n}', '{n} se retourne d’un contrôle', '{n} amortit et pivote'],
   claquette: ['Claquette de {n} !', '{n} détourne du bout des doigts !', 'Envolée de {n} !'],
   poingsRate: ['{n} boxe… mais pas assez loin !', 'Sortie aux poings de {n}, le ballon retombe devant le but'],
   relance: ['{n} récupère et relance', 'Récupération de {n}, relance immédiate'],
@@ -724,8 +725,8 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
         const apresCentre = (B.h || 0) > 0.5 || (sc.pts[sc.i - 2] && sc.pts[sc.i - 2].c.t === 'centre') || (sc.dernierePasse === 'longue' && Math.random() < 0.7);
         // v88 : le geste de la carte (Reprise de volée, Tir de loin, Enroulé, Piqué, Ciseau retourné, Tête plongeante…)
         const gc = gesteDe(c);
-        const v = window.FRAPPE_TEST || (c.t === 'tete' ? (gc === 'plongeante' ? 'plongeante' : 'tete') : { reprise: 'volee', loin: 'loin', enroule: 'enroule', pique: 'pique', ciseau: 'ciseau' }[gc] || (Math.random() < 0.3 ? 'feinteTir' : 'frappe'));
-        if (!['tete', 'frappe'].includes(v)) sc.dire(0, 0, phrase(v === 'volee' ? (Math.random() < 0.5 ? 'reprise' : 'volee') : v, nom));
+        const v = window.FRAPPE_TEST || (c.t === 'tete' ? (gc === 'plongeante' ? 'plongeante' : Math.random() < 0.4 ? 'teteSmash' : 'tete') : { reprise: 'volee', loin: 'loin', enroule: 'enroule', pique: 'pique', ciseau: 'ciseau' }[gc] || unDe(['feinteTir', 'controle', 'frappe', 'frappe']));
+        if (!['tete', 'frappe', 'teteSmash'].includes(v)) sc.dire(0, 0, phrase(v === 'volee' ? (Math.random() < 0.5 ? 'reprise' : 'volee') : v, nom));
         if (v === 'loin') {
           // tir de loin : il arme à 25 mètres, la frappe traverse tout le terrain
           const lx = Math.max(Math.min(moi.x + 6, 214), moi.x - 8), ly = borne(moi.y, 30, 70);
@@ -768,6 +769,17 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
           const dj = plusProche(sc.eux.def, moi); await Promise.all([aller(dj, moi.x + 7, moi.y + 2, 220), tween(200, u => moi.corps.setAttribute('transform', `rotate(${(moi.ang - 30 * Math.sin(u * Math.PI)).toFixed(0)})`))]);
           const ny = borne(ty + (ty > 50 ? -9 : 9), 30, 70); vaciller(dj, 380);
           await Promise.all([courbe(moi, tx - 4.5, ny, 300, ty > 50 ? -4 : 4), aller(B, tx, ny, 300)]);
+        } else if (v === 'controle') {
+          // contrôle orienté : il amortit, pivote d'un coup de rein et se met sur son bon pied
+          await Promise.all([courbe(moi, tx - 9, ty, tempsCourse(moi, tx - 9, ty, 0.09, 300, 520), unDe([-3, 3])), aller(B, tx - 6, ty, tempsCourse(moi, tx - 9, ty, 0.09, 300, 520))]);
+          await contact(() => Son.touche()); const a0 = moi.ang, s = ty < 50 ? 1 : -1, ny = borne(ty + s * 7, 30, 70);
+          await Promise.all([tween(240, u => moi.corps.setAttribute('transform', `rotate(${(a0 + s * 110 * Math.sin(u * Math.PI)).toFixed(0)})`)), aller(B, tx - 3, ny, 240, doux)]);
+          await courbe(moi, tx - 6.5, ny, 200, s * 2);
+        } else if (v === 'teteSmash') {
+          // tête smashée : il s'élève plus haut que tout le monde et frappe le ballon vers le sol
+          await Promise.all([courbe(moi, tx - 4.5, ty, tempsCourse(moi, tx - 4.5, ty, 0.09, 300, 520), unDe([-4, 4])), lober(B, tx, ty, 380, 8)]);
+          const a0 = moi.ang; sc.cam.tz = 1.5;
+          await Promise.all([sauter(moi, 340), tween(340, u => moi.corps.setAttribute('transform', `rotate(${a0}) scale(${(1 + 0.4 * Math.sin(u * Math.PI)).toFixed(2)})`))]);
         } else if (v === 'plongeante') {
           // il se jette à l'horizontale, le ballon arrive à hauteur de tête
           await Promise.all([courbe(moi, tx - 12, ty, tempsCourse(moi, tx - 12, ty, 0.09, 300, 520), unDe([-4, 4])), aller(B, tx - 3, ty, 300)]);
@@ -785,8 +797,9 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
           if (c.t === 'tete') sauter(moi, 280);
         }
         if (c.t !== 'tete' && v !== 'plongeante') await poseFrappe(moi, 200);
+        const vTv = v === 'teteSmash' ? 'tete' : v === 'controle' || v === 'feinteTir' ? 'frappe' : v;
         await contact(touche);
-        sc.tireur = { o: moi, t: c.t, ji: c.ji, geste: v, carte: gc }; sc.porteur = c.ji; // le ralenti reprendra le même geste
+        sc.tireur = { o: moi, t: c.t, ji: c.ji, geste: vTv, carte: gc, smash: v === 'teteSmash' }; sc.porteur = c.ji; // le ralenti reprendra le même geste
       } else {
         sc.dire(0, 0, phrase('contre', nom));
         const d = plusProche(sc.eux.def, moi); await aller(d, moi.x + 15, moi.y + 1.5, 300);

@@ -24,7 +24,7 @@ def telephone(b, nom, club):
     pg.goto(F); pg.evaluate(f"()=>{{localStorage.clear();localStorage.setItem('carton-plein-tuto','1');localStorage.setItem('carton-plein-profil',JSON.stringify({{code:Math.random().toString(36).slice(2,10).toUpperCase().padEnd(8,'X'),pseudo:'',niveauChoisi:true}}));localStorage.setItem('carton-plein-rapide','1');localStorage.setItem('carton-plein-cloud','{URL}')}}"); pg.reload(); pg.wait_for_timeout(400)
     pg.evaluate(f"()=>{{nouvelleCarriere('{club}'); C.pieces=11; const p=profil(); p.pseudo='{nom}'; majProfil(p); sauver(); hub('vestiaire')}}"); pg.wait_for_timeout(500)
     return pg
-def jouer_jusqua(pg, cond, limite=300):
+def jouer_jusqua(pg, cond, limite=900):  # les actions complètes (animation + ralenti) durent plusieurs secondes
     for _ in range(limite):
         if pg.evaluate(cond): return True
         pg.evaluate(JOUE); pg.wait_for_timeout(200)
@@ -60,7 +60,13 @@ try:
         print('reprise', B.evaluate("()=>S && [S.tf, S.score.p, S.score.ia]"))
         ok = jouer_jusqua(B, "()=>!!document.querySelector('.fin-match, #bFinOk, .recomp')"); print('fin', ok)
         B.screenshot(path='/tmp/audit/coop_fin.png')
-        B.wait_for_selector('#bFinOk, .recomp', timeout=8000); fo = B.query_selector('#bFinOk') or B.query_selector('.recomp'); fo.click(); B.wait_for_timeout(1500)
+        # la fin de match peut arriver après une dernière animation ou une fenêtre (VAR, moment) : on termine ce qui reste
+        for _ in range(60):
+            if B.query_selector('#bFinOk, .recomp'): break
+            B.evaluate(JOUE); B.wait_for_timeout(400)
+        fo = B.query_selector('#bFinOk') or B.query_selector('.recomp')
+        if not fo: print('ETAT', B.evaluate("()=>[S&&S.phase, S&&S.tf, document.getElementById('ecran').style.display, document.getElementById('ecran').innerText.slice(0,200), [...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>b.id+':'+b.innerText.slice(0,20)).slice(0,12), document.body.innerText.slice(0,500)]")); B.screenshot(path='/tmp/audit/coop_bloque.png')
+        fo.click(); B.wait_for_timeout(1500)
         print('journée coop chez B', B.evaluate("()=>[C.journee, C.coop.relais]"), 'prime B', B.evaluate("()=>profil().bonusSolo"))
         # B revient à son solo : prime versée
         B.evaluate("()=>{quitterCoop(); hub('vestiaire')}"); B.wait_for_timeout(800)

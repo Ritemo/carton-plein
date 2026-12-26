@@ -194,11 +194,11 @@ async function cameraTV(sc, issue) {
     const pEff = att ? (sc.pts.some(p => p.c.t === 'dribble') ? 0.4 : 0.1) : 0.08;
     v = Math.random() < pEff ? 'efface' : att && Math.random() < 0.25 ? 'pique' : unDe(['placee', 'placee', 'puissante']);
   }
-  else if (att) v = unDe(['capte', 'capte', 'repousse', 'repousse', 'poteau', 'cote', 'barre', 'contre']);
+  else if (att) v = unDe(['capte', 'capte', 'repousse', 'repousse', 'poteau', 'cote', 'barre', 'contre', 'claquette', 'arretPied']);
   else {
     // en défense, la fin dépend des cartes jouées : pas toujours le gardien
     const L = ['cote', 'barre'];
-    if (types.has('gardien')) L.push('capte', 'parade', 'parade');
+    if (types.has('gardien')) L.push('capte', 'parade', 'parade', 'claquette', 'arretPied');
     if (types.has('tacle')) L.push('tacle', 'tacle', 'contre');
     if (types.has('marquage')) L.push('contre', 'contre', 'poteau');
     if (types.has('interception')) L.push('intercepte', 'intercepte');
@@ -229,9 +229,31 @@ async function cameraTV(sc, issue) {
   if (geste === 'retournee') sc.dire(0, 0, `Retournée de ${nomTir || 'l’attaquant'} !`);
   if (v === 'efface') sc.dire(0, 0, `${nomTir || 'Il'} efface le gardien…`);
   if (v === 'pique' && geste !== 'frappe') v = 'placee'; // le piqué se joue au sol, du pied
+  // v90 : des finitions variées. Les ballons lobés (piqué, tête lobée) arrivent après la première saison d'une nouvelle carrière.
+  const lob = debloque('lob');
+  if (v === 'pique' && !lob && carte !== 'pique') v = 'placee';
+  if ((v === 'placee' || v === 'puissante') && !window.V_TEST) {
+    const tete = geste === 'tete' || geste === 'plongeante';
+    const pool = tete && sc.tireur && sc.tireur.smash ? ['teteRebond'] : tete ? ['placee', 'placee', 'puissante', 'teteRebond'].concat(lob ? ['teteLobee'] : [])
+      : carte === 'enroule' ? ['placee', 'lucarne', 'lucarne', 'poteauRentrant']
+      : geste === 'loin' ? ['puissante', 'lucarne', 'lucarne', 'rasTerre', 'barreRentrante']
+      : ['placee', 'placee', 'puissante', 'rasTerre', 'rasTerre', 'lucarne', 'lucarne', 'contrePied', 'entreJambes', 'poteauRentrant', 'barreRentrante'];
+    v = unDe(pool);
+  }
+  // ton gardien a une carte Claquette : quand il arrête, c'est du bout des doigts
+  if (!att && (v === 'capte' || v === 'parade') && sc.pts.some(p => p.c.t === 'gardien' && gesteDe(p.c) === 'claquette')) v = 'claquette';
   const NOM_GESTE = { frappe: 'Frappe', loin: 'Frappe de loin', tete: 'Tête', plongeante: 'Tête plongeante', volee: 'Reprise de volée', retournee: 'Retournée' };
-  const haut = v === 'barre' ? true : Math.random() < 0.5, gauche = Math.random() < 0.5, cx = gauche ? 72 : 128, cy = haut ? 117 : 140;
-  const eff = v === 'placee' ? (gauche ? -10 : 10) : v === 'capte' || v === 'parade' || v === 'repousse' ? (gauche ? -5 : 5) : 0;
+  const VHAUT = ['barre', 'lucarne', 'barreRentrante', 'claquette', 'teteLobee'], VBAS = ['rasTerre', 'contrePied', 'entreJambes', 'teteRebond', 'arretPied'];
+  const haut = VHAUT.includes(v) ? true : VBAS.includes(v) ? false : Math.random() < 0.5, gauche = Math.random() < 0.5;
+  let cx = gauche ? 72 : 128, cy = haut ? 117 : 140;
+  if (v === 'lucarne') { cx = gauche ? 61 : 139; cy = 112; }
+  if (v === 'rasTerre' || v === 'arretPied') { cx = gauche ? 64 : 136; cy = 146; }
+  if (v === 'contrePied') { cx = gauche ? 92 : 108; cy = 146; }
+  if (v === 'entreJambes') { cx = 100; cy = 147; }
+  if (v === 'poteauRentrant') { cx = gauche ? TV.G + 2 : TV.D - 2; cy = 130; }
+  if (v === 'barreRentrante') { cy = TV.BARRE + 2; }
+  if (v === 'claquette') { cy = TV.BARRE + 4; cx = gauche ? 80 : 120; }
+  const eff = v === 'placee' || v === 'lucarne' ? (gauche ? -10 : 10) : v === 'capte' || v === 'parade' || v === 'repousse' ? (gauche ? -5 : 5) : 0;
   // abscisse du couloir de tir à une profondeur donnée
   const couloir = y => { const k = borne((280 - y) / (280 - TV.LIGNE), 0, 1); return 108 + (cx - 108) * k + eff * Math.sin(Math.PI * k); };
   const defs = [tvJoueur(monde, { c1: defC[0], c2: defC[1] }), tvJoueur(monde, { c1: defC[0], c2: defC[1], peau: '#8d5a3b' })];
@@ -369,7 +391,56 @@ async function cameraTV(sc, issue) {
       await tvTir(ball, cx, 140, 760, { s1: 0.4, onArrive: () => (att ? Son.but() : (Son.perdu(), Son.oh())) });
     } else
     await frapper();
-    if (v === 'efface') { /* déjà au fond */ } else if (v === 'pique') {
+    const sonBut = () => (att ? Son.but() : (Son.perdu(), Son.oh()));
+    if (v === 'efface') { /* déjà au fond */ } else if (v === 'lucarne') {
+      // en pleine lucarne : le gardien s'envole, la main ne touche que l'air
+      sc.dire(0, 0, att ? `En pleine lucarne !` : 'Lucarne…');
+      setTimeout(() => tvPlonger(gk, cx + (gauche ? 16 : -16), 124, 460, true), 120 * LENT);
+      await tvTir(ball, cx, cy, 600, { effet: eff, s1: 0.38, onArrive: sonBut });
+    } else if (v === 'rasTerre') {
+      // à ras de terre, tendu, au ras du poteau : il plonge trop tard
+      sc.dire(0, 0, att ? 'À ras de terre, au ras du poteau !' : 'À ras de terre…');
+      setTimeout(() => tvPlonger(gk, cx + (gauche ? 14 : -14), 146, 380, false), 170 * LENT);
+      await tvTir(ball, cx, cy, 420, { s1: 0.4, lin: true, prof: TV.LIGNE, onArrive: sonBut });
+    } else if (v === 'contrePied') {
+      // contre-pied : le gardien part d'un côté, le ballon roule tranquillement de l'autre
+      sc.dire(0, 0, att ? 'Contre-pied parfait !' : 'Notre gardien est pris à contre-pied');
+      tvPlonger(gk, 100 + (gauche ? 32 : -32), 142, 380, false);
+      await tvTir(ball, cx, cy, 760, { s1: 0.4, lin: true, prof: TV.LIGNE, onArrive: sonBut });
+    } else if (v === 'entreJambes') {
+      // entre les jambes du gardien : il écarte, le ballon passe dessous
+      sc.dire(0, 0, att ? 'Entre les jambes du gardien !' : 'Entre les jambes de notre gardien…');
+      tween(300, u => { gk.place(100, 149 + 2 * u, 0.86); gk.jambes(10 + 22 * u, -10 - 22 * u); gk.bras(28 + 40 * u, -28 - 40 * u); });
+      await tvTir(ball, cx, cy, 480, { s1: 0.4, lin: true, prof: TV.LIGNE, onArrive: sonBut });
+      tween(260, u => gk.place(100, 149 + 2, 0.86, (gauche ? -1 : 1) * 25 * u));
+    } else if (v === 'poteauRentrant') {
+      // poteau rentrant : ça claque sur le montant… et ça rentre
+      setTimeout(() => tvPlonger(gk, 100 + (gauche ? -24 : 24), 132, 440, true), 110 * LENT);
+      await tvTir(ball, cx, cy, 520, { effet: gauche ? -5 : 5, s1: 0.4 });
+      Son.touche(); fxTvChoc(monde, ball.x, ball.y); fxTvPoteau(D.cadre);
+      sc.dire(0, 0, 'Poteau… rentrant !');
+      await tvTir(ball, cx + (gauche ? 16 : -16), 138, 260, { s1: 0.36, lin: true, prof: TV.LIGNE - 6, onArrive: sonBut });
+    } else if (v === 'barreRentrante') {
+      // sous la barre : le ballon frappe la transversale et rebondit derrière la ligne
+      setTimeout(() => tvPlonger(gk, cx + (gauche ? 10 : -10), 122, 440, true), 120 * LENT);
+      await tvTir(ball, cx, cy, 540, { s1: 0.38 });
+      Son.touche(); fxTvChoc(monde, ball.x, ball.y); fxTvPoteau(D.cadre);
+      sc.dire(0, 0, 'Sous la barre… et dedans !');
+      await tvTir(ball, cx + (gauche ? 4 : -4), 147, 240, { s1: 0.35, lin: true, prof: TV.LIGNE - 6, onArrive: sonBut });
+    } else if (v === 'teteRebond') {
+      // tête smashée vers le sol : le rebond trompe le gardien
+      sc.dire(0, 0, att ? 'Tête smashée, le rebond le trompe !' : 'Le rebond trompe notre gardien…');
+      const xr = 100 + (cx - 100) * 0.6;
+      setTimeout(() => tvPlonger(gk, cx + (gauche ? 10 : -10), 147, 360, false), 60 * LENT);
+      await tvTir(ball, xr, 172, 260, { s1: 0.55, lin: true, prof: 172 });
+      Son.touche(); fxTvChoc(monde, ball.x, ball.y);
+      await tvTir(ball, cx, 126, 380, { s1: 0.38, lob: 6, onArrive: sonBut });
+    } else if (v === 'teteLobee') {
+      // tête lobée : le gardien est sorti, la tête passe par-dessus lui
+      sc.dire(0, 0, att ? 'Une tête lobée, par-dessus le gardien !' : 'Lobé…');
+      tween(380, u => { gk.place(100, 149 + 20 * doux(u), 0.86 + 0.16 * doux(u)); gk.bras(60 * u, -60 * u); });
+      await tvTir(ball, cx, 124, 720, { lob: 40, s1: 0.4, onArrive: sonBut });
+    } else if (v === 'pique') {
       tween(380, u => { gk.place(100, 149 + 24 * doux(u), 0.86 + 0.2 * doux(u)); gk.bras(60 * u, -60 * u); });
       await tvTir(ball, cx, 132, 700, { lob: 46, s1: 0.4, onArrive: () => Son.but() });
     } else {
@@ -408,6 +479,27 @@ async function cameraTV(sc, issue) {
   } else {
     // le gardien part du bon côté : il capte, il repousse, ou il repousse et un défenseur dégage derrière
     await frapper();
+    if (v === 'claquette' || v === 'arretPied') {
+      // v90 : claquette du bout des doigts par-dessus la barre, ou arrêt réflexe du pied sur une frappe rasante
+      const son = () => (att ? (Son.perdu(), Son.oh()) : Son.arret());
+      if (v === 'claquette') {
+        const p = tvPlonger(gk, cx + (gauche ? 4 : -4), 116, 420, true);
+        await tvTir(ball, cx, cy, 520, { effet: eff, s1: 0.4, uSon: 0.97, onArrive: son });
+        await p; fxTvChoc(monde, ball.x, ball.y);
+        await tvTir(ball, ball.x + (gauche ? -6 : 6), 88, 300, { s1: 0.3, lin: true, prof: TV.LIGNE - 16 });
+      } else {
+        tween(260, u => { gk.place(100 + (cx - 100) * 0.45 * doux(u), 150, 0.86, (gauche ? -1 : 1) * 30 * u); gk.jambes((gauche ? -1 : 1) * 70 * u, 10); gk.bras(40, -40); });
+        await tvTir(ball, 100 + (cx - 100) * 0.62, 147, 380, { s1: 0.42, lin: true, prof: TV.LIGNE + 1, uSon: 0.97, onArrive: son });
+        fxTvChoc(monde, ball.x, ball.y);
+        await tvTir(ball, gauche ? 12 : 188, 190, 420, { s1: 0.75, lob: 10, prof: 190 });
+      }
+      normal();
+      banniere(sc, v === 'claquette' ? 'Claquette !' : 'Arrêt du pied !', att ? 'rate' : 'arret', att ? '' : nomGk);
+      sc.dire(0, 0, v === 'claquette' ? (att ? 'Le gardien la sort du bout des doigts !' : 'Claquette par-dessus la barre !') : (att ? 'Le gardien sort la jambe !' : 'Réflexe du pied, quel arrêt !'));
+      if (!att) fxTvFoule(D.foule);
+      await attendre(700);
+      const sf = true; fin(); tv.remove(); await attendre(60); return sf;
+    }
     const parade = tvPlonger(gk, cx + (gauche ? 6 : -6), cy, 400, haut);
     await tvTir(ball, cx + (gauche ? 4 : -4), cy - 2, 520, { effet: eff, s1: 0.42, uSon: 0.97, onArrive: () => (att ? (Son.perdu(), Son.oh()) : Son.arret()) });
     await parade; fxTvChoc(monde, ball.x, ball.y);
