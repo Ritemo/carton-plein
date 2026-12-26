@@ -92,8 +92,37 @@ const CARTES_ADV = {
   surnombre: { nom: 'Surnombre', ic: 'supporters', txt: 'Ton combo défensif −0,5', cote: 'def' },
   rapide: { nom: 'Transition rapide', ic: 'eclair', txt: '1 défenseur de moins cette action', cote: 'def', cartes: -1 },
   lointaine: { nom: 'Frappe de loin', ic: 'frappe', txt: 'Tes Gardiens comptent double', cote: 'def' },
-  star: { nom: 'Le numéro 10', ic: 'etoile', txt: 'Leur attaque est 20 % plus forte', cote: 'def', cible: 1.2 }
+  star: { nom: 'Le numéro 10', ic: 'etoile', txt: 'Leur attaque est 20 % plus forte', cote: 'def', cible: 1.2 },
+  // v87 : ils ont lu ton jeu (texte calculé selon la famille lue)
+  lu: { nom: 'Ils t’ont lu', ic: 'ampoule', txt: '', cote: 'att' }
 };
+// =====================================================================
+// v87 : L'ADVERSAIRE LIT TON JEU. Chaque famille d'attaque jouée pendant le match est notée ;
+// dès ta 2e attaque, il attend la plus jouée (ses cartes −40 %). Une combinaison que tu n'as pas
+// encore montrée dans le match le surprend (+0,25 au multiplicateur). Et en défense, si tu lis deux fois
+// le même type d'attaque, il change de plan. Les Frappes ne sont pas lues : il faut bien finir.
+// =====================================================================
+const FAMILLES_JEU = {
+  court: { nom: 'en passes courtes', types: ['passe'] },
+  ailes: { nom: 'par les ailes', types: ['centre', 'tete'] },
+  solo: { nom: 'en dribbles', types: ['dribble'] },
+  vitesse: { nom: 'en profondeur', types: ['course'] }
+};
+const familleDe = t => Object.keys(FAMILLES_JEU).find(f => FAMILLES_JEU[f].types.includes(t));
+const LU_MALUS = 0.6, SURPRISE = 0.25, LU_SEUIL = 2;
+const lectureActive = () => !!S && !S.tuto && !S.auto && S.comp !== 'direct' && debloque('lecture');
+function familleLue() {
+  if (!lectureActive() || S.tf < 2 || !S.hab || ['penalty', 'cf'].includes(S.type)) return null;
+  if (S.adv.includes('lecture')) return null; // déjà la Lecture du jeu : une seule lecture à la fois
+  const [f, n] = Object.entries(S.hab).sort((a, b) => b[1] - a[1])[0] || [];
+  if (!f || n < LU_SEUIL) return null;
+  const d = reglages().difficulte, p = d === 'facile' ? 0.4 : d === 'difficile' ? 1 : 0.85;
+  return hasard() < p ? f : null;
+}
+// S.aveugle : pour les tests, un joueur qui ne tient pas compte de la lecture adverse
+const surprendCombo = combo => lectureActive() && !S.aveugle && S.tf >= 2 && combo && combo.mult > 1 && combo.id !== 'cf' && S.type !== 'cf' && !(S.combos || {})[combo.id];
+// en défense : les types d'attaque que tu as déjà lus deux fois, ils n'y reviennent plus
+const intentionsEvitees = () => { const L = S && S.luDef; if (!L || !lectureActive()) return []; return Object.keys(L).filter(k => L[k] >= 2).flatMap(k => LECTURE[k] || []); };
 const PREF_STYLE = {
   pressing: ['harcelement', 'marquage', 'rapide'], possession: ['lecture', 'surnombre', 'marquage'], bloc: ['blocbas', 'gardienfeu', 'surnombre'],
   feu: ['harcelement', 'rapide', 'appels'], aerien: ['gardienfeu', 'lointaine', 'surnombre'], contre: ['horsjeu', 'rapide', 'appels'], physique: ['marquage', 'blocbas', 'surnombre']
@@ -119,7 +148,8 @@ function choisirCartesAdv() {
   return out;
 }
 const advActif = k => S && S.adv && S.adv.includes(k) && !S.feinteActive;
-const poolIntention = () => { const st = S.style; return S.ombre && S.ombre.intentions ? [pickPoids(S.ombre.intentions)] : st === 'possession' ? ['tiki', 'unedeux', 'contre', 'unedeux', 'ct', 'profondeur'] : st === 'aerien' ? ['ct', 'ct', 'debord', 'ct', 'contre', 'jeulong'] : ['unedeux', 'contre', 'solo', 'ct', 'tiki', 'debord', 'percee', 'profondeur', 'retrait']; };
+const poolIntention = () => { const P = poolIntentionBrut(), ev = intentionsEvitees(), Q = P.filter(i => !ev.includes(i)); return Q.length ? Q : P; };
+const poolIntentionBrut = () => { const st = S.style; return S.ombre && S.ombre.intentions ? [pickPoids(S.ombre.intentions)] : st === 'possession' ? ['tiki', 'unedeux', 'contre', 'unedeux', 'ct', 'profondeur'] : st === 'aerien' ? ['ct', 'ct', 'debord', 'ct', 'contre', 'jeulong'] : ['unedeux', 'contre', 'solo', 'ct', 'tiki', 'debord', 'percee', 'profondeur', 'retrait']; };
 // la famille d'une attaque adverse, et la carte qui la lit
 const FAMILLE_ATT = { interception: 'en passes courtes', marquage: 'par les ailes, avec des centres', tacle: 'en dribbles' };
 const lectureDe = id => Object.keys(LECTURE).find(k => LECTURE[k].includes(id));
@@ -174,6 +204,8 @@ function preparerTF() {
   S.adv = S.type === 'penalty' || S.tuto === 1 || S.comp === 'direct' ? [] : choisirCartesAdv();
   S.advAnnulee = null;
   if (aStar('anticipe') && S.adv.length) { const mi = S.tf < NB_TF / 2 ? 1 : 2; S.strat = S.strat || {}; if (!S.strat[mi]) { S.strat[mi] = true; S.advAnnulee = S.adv.shift(); } }
+  S.lu = enAttaque() && S.adv ? familleLue() : null;
+  if (S.lu) { S.adv.push('lu'); CARTES_ADV.lu.txt = `Ils t’attendent ${FAMILLES_JEU[S.lu].nom} : ces cartes −40 %`; }
   S.adv.forEach(k => { if (CARTES_ADV[k].cible) S.cible = Math.round(S.cible * CARTES_ADV[k].cible); });
   fixerFourchette();
   S.sel = []; S.phase = 'choix'; S.res = null; S.modeChange = false;
@@ -228,6 +260,7 @@ function valeurEnMatch(c, att, n, cartes) {
     if (advActif('blocbas') && c.t === 'frappe') { v += 3; notes.push('bloc bas +3'); }
     if (advActif('appels') && c.t === 'marquage') { v = 0; notes.push('appels'); }
     if (advActif('lointaine') && c.t === 'gardien') { v *= 2; notes.push('frappe de loin ×2'); }
+    if (att && S.lu && !S.aveugle && advActif('lu') && familleDe(c.t) === S.lu) { v = Math.round(v * LU_MALUS); notes.push('attendu −40 %'); }
     return { c, v, notes };
 }
 function calcul(cartes) {
@@ -249,6 +282,7 @@ function calcul(cartes) {
   if (!att && advActif('surnombre') && valides.length) { mult = Math.max(1, mult - 0.5); bonusMult.push('Surnombre −0,5'); }
   if (S.feinteActive && S.adv && S.adv.length) bonusMult.push('Feinte : cartes adverses annulées');
   if (att && S.type === 'eclair') { mult += 1; bonusMult.push('Éclair +1'); }
+  if (att && valides.length && surprendCombo(combo)) { mult += SURPRISE; bonusMult.push('Surprise +0,25'); }
   // contre-pieds de style : le Tiki-taka use les équipes qui pressent, le Verrou étouffe les contres
   if (att && combo.id === 'tiki' && ['pressing', 'possession', 'feu'].includes(S.style)) { mult += 1; bonusMult.push('Tiki-taka face au pressing +1'); }
   if (!att && combo.id === 'verrou' && ['contre', 'feu', 'physique'].includes(S.style)) { mult += 1; bonusMult.push('Verrou face aux contres +1'); }
@@ -380,6 +414,9 @@ function finTempsFort(type, r, tir) {
     S.combosDef = S.combosDef || {}; S.combosDef[r.combo.id] = (S.combosDef[r.combo.id] || 0) + 1;
     const [id, n] = Object.entries(S.combosDef).sort((a, b) => b[1] - a[1])[0]; S.favoriDef = { id, n };
   }
+  // v87 : ce que l'adversaire retient de ton jeu
+  if (r && r.valides && r.valides.length && TYPES[r.valides[0].t].att) { S.hab = S.hab || {}; r.valides.forEach(c => { const f = familleDe(c.t); if (f) S.hab[f] = (S.hab[f] || 0) + 1; }); }
+  if (r && r.valides && r.valides.length && !TYPES[r.valides[0].t].att && S.intention) { const k = lectureDe(S.intention); if (k && r.valides.some(c => c.t === k)) { S.luDef = S.luDef || {}; S.luDef[k] = (S.luDef[k] || 0) + 1; } }
   // une défense réussie lance la contre-attaque : au temps fort suivant, les Courses valent plus
   S.contreDispo = !enAttaque() && (type === 'stoppe' || (type === 'tirAdverse' && !!tir && !tir.marque));
   // statistiques pour le défi et les objectifs

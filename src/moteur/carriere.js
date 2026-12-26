@@ -147,11 +147,11 @@ function nouvelleCarte(t, ji, r) {
   return c;
 }
 // v86 : une nouvelle carrière découvre les mécaniques petit à petit (les anciennes sauvegardes gardent tout)
-const DEBLOCAGE = { pioche: 2, moments: 2, annonce: 3 };
+const DEBLOCAGE = { pioche: 2, moments: 2, lecture: 2, annonce: 3 };
 const debloque = k => !C || !C.deblocage || C.saison >= (DEBLOCAGE[k] || 1);
 function texteDeblocage() {
   if (!C || !C.deblocage || C.journee !== 0) return '';
-  if (C.saison === 2) return 'Deux nouveautés cette saison ! Les <b>moments du match</b> (la météo, la pelouse, le public, la fatigue…) changent la valeur de certaines cartes : touche les pastilles en haut pour les lire. Et à la <b>pioche</b>, c’est toi qui choisis les cartes que tu gardes.';
+  if (C.saison === 2) return 'Deux nouveautés cette saison ! Les <b>moments du match</b> (la météo, la pelouse, le public, la fatigue…) changent la valeur de certaines cartes : touche les pastilles en haut pour les lire. Et à la <b>pioche</b>, c’est toi qui choisis les cartes que tu gardes. Attention aussi : l’adversaire va <b>lire ton jeu</b>. Si tu attaques toujours de la même façon, il t’attendra : varie et surprends-le !';
   if (C.saison === 3) return 'Tu commences à bien les connaître : à la pioche, je t’annoncerai maintenant <b>par où l’adversaire attaquera ensuite</b>. Garde la bonne carte pour le lire !';
   return '';
 }
@@ -171,6 +171,7 @@ function nouvelleCarriere(clubId) {
   if (HERITAGE_EN_ATTENTE) {
     const H = HERITAGE_EN_ATTENTE; HERITAGE_EN_ATTENTE = null;
     C.heritage = { carrieres: H.carrieres, adjoint: H.adjoint };
+    C.deblocage = false; // v87 : un entraîneur qui a déjà une carrière derrière lui connaît toutes les mécaniques
     C.album = H.album; C.albumPrimes = H.albumPrimes; C.succes = H.succes; C.scenariosOk = H.scenariosOk;
     C.survie = { run: null, record: H.survieRecord, meilleurPts: 0, parties: 0 };
     C.cartes.forEach(c => (c.val = valeurCarte(c)));

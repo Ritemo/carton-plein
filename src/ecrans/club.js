@@ -277,6 +277,7 @@ function ecranReglages() {
 }
 // v80 : les annonces de nouveautés quittent le fil de Dédé et vont dans ce carnet
 const QUOI_DE_NEUF = [
+  ['v87', 'Ils lisent ton jeu', 'Dès ta 2e attaque, l’adversaire attend ta façon d’attaquer la plus jouée du match (passes courtes, ailes, dribbles ou profondeur) : ces cartes perdent 40 %. Une combinaison que tu n’as pas encore montrée le surprend (+0,25). En défense, lis-les deux fois de la même façon et ils changent de plan. Une carrière avec héritage a tout débloqué dès le départ.'],
   ['v80', 'La grande refonte', 'Une carte vaut la note de son joueur, plus sa rareté : plus de niveaux de carte, de fiches tactiques, de consignes, de couleurs ni de stars (tes stars sont devenues des traits de joueurs, ou des pièces). Ton paquet de match fait 32 cartes, toujours équilibré, refait avant chaque match. L’action file jusqu’au geste décisif (« Revoir l’action » pour le film complet). À la pioche, tu choisis la carte que tu laisses, et Dédé devine leur prochaine attaque. Quatre onglets : Jouer, Équipe, Club, Compétitions ; les amis sont dans ce menu.'],
   ['v79', 'Tirs et conseils', 'Occasions moins automatiques (poteaux, réflexes), meilleurs arrêts de ton gardien. Dédé propose une séance après chaque match.'],
   ['v78', 'Coupe du monde et Euro', 'Les saisons de tournoi, une grande tuile au vestiaire t’appelle.'],

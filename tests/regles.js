@@ -128,6 +128,20 @@ verif('frappe hors cadre jamais au fond', !issueFrappe('HD', 'rouge', 'G', { ges
     C.saison = 2; verif('v86 : saison 2 : moments et pioche débloqués, texte de Dédé', debloque('moments') && debloque('pioche') && !debloque('annonce') && texteDeblocage().includes('moments'));
     C.saison = 3; verif('v86 : saison 3 : annonce de leur prochaine attaque', debloque('annonce'));
     delete C.deblocage; C.saison = 1; verif('v86 : ancienne sauvegarde : tout reste débloqué', debloque('moments') && debloque('pioche') && debloque('annonce')); }
+  { nouvelleCarriere('amiens'); const ancien = JSON.parse(JSON.stringify(C)); preparerHeritage(ancien, null); nouvelleCarriere('lens');
+    verif('v87 : carrière avec héritage : tout est débloqué dès la saison 1', !C.deblocage && debloque('pioche') && debloque('lecture') && debloque('annonce')); }
+  { nouvelleCarriere('amiens'); delete C.deblocage; nouveauMatch(prochainMatch(), false); fixerGraine(7);
+    S.hab = { solo: 5, court: 1 }; S.tf = 2; S.inverse = false; let lus = 0;
+    for (let k = 0; k < 40; k++) { piocher(PIOCHE_TF, true); preparerTF(); if (S.lu) { lus++; if (S.lu !== 'solo') lus = -99; } }
+    verif('v87 : il lit ta famille la plus jouée (Dribbles), pas une autre', lus > 20);
+    S.lu = 'solo'; if (!S.adv.includes('lu')) S.adv.push('lu'); S.feinteActive = false;
+    const d = { id: 99001, t: 'dribble', ji: 0, r: 'commune', val: 20 }, v = valeurEnMatch(d, true, {}, [d]); S.lu = null; const v0 = valeurEnMatch(d, true, {}, [d]).v; S.lu = 'solo';
+    verif('v87 : une carte attendue perd 40 %', v.v === Math.round(v0 * 0.6) && v.notes.includes('attendu −40 %'));
+    S.type = 'normal'; S.combos = {}; const combo = COMBOS_ATT.find(k => k.id === 'percee');
+    verif('v87 : une combinaison pas encore montrée surprend', surprendCombo(combo));
+    S.combos = { percee: 1 }; verif('v87 : déjà montrée, plus de surprise', !surprendCombo(combo));
+    S.luDef = { tacle: 2 }; verif('v87 : lu deux fois en dribbles, ils n’attaquent plus en dribbles', !poolIntention().some(i => LECTURE.tacle.includes(i)));
+    C.deblocage = true; C.saison = 1; verif('v87 : nouvelle carrière, saison 1 : pas encore de lecture', !familleLue() && !surprendCombo(COMBOS_ATT[0])); delete C.deblocage; }
   verif('v84 : Europe recalée (murs et attaques adverses plus bas)', EUR_MUR < 0.8 && EUR_ATT < 0.85);
   verif('v83 : animations complètes par défaut', reglages().animCourte === false);
   S.meteo = 'pluie'; verif('la météo est un moment', effetsSituation().some(m => m.id === 'meteo'));
