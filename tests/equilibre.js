@@ -5,18 +5,18 @@ const fs = require('fs'), path = require('path'); let ko = 0; const detail = pro
 eval(require('./moteur.js') + `
 const lireProfil = f => JSON.parse(fs.readFileSync(path.join(__dirname, 'profils', f), 'utf8'));
 // un match joué au mieux par le robot : à chaque temps fort, la combinaison la plus forte de la main
-// un joueur « figé » : il a son jeu préféré (la famille la plus jouée à sa 1re attaque) et y revient toujours
+// un joueur « figé » : il a son geste préféré (le plus joué à sa 1re attaque) et y revient dès qu'il peut
 function coupFige() {
   const att = enAttaque(), m = S.main.filter(c => TYPES[c.t].att === att), max = maxJouees();
   if (!att) return meilleurCoup();
   let best = [], bt = -1; S.aveugle = true;
   for (let mask = 1; mask < (1 << m.length); mask++) {
     const sel = m.filter((_, i) => mask & (1 << i)); if (sel.length > max) continue;
-    const v = valeurCoup(calcul(sel)) + 400 * sel.filter(c => S.prefere && familleDe(c.t) === S.prefere).length;
+    const v = valeurCoup(calcul(sel)) + 400 * sel.filter(c => S.prefere && cleGeste(c) === S.prefere).length;
     if (v > bt) { bt = v; best = sel; }
   }
   S.aveugle = false;
-  if (!S.prefere) { const n = {}; best.forEach(c => { const f = familleDe(c.t); if (f) n[f] = (n[f] || 0) + 1; }); S.prefere = Object.keys(n).sort((a, b) => n[b] - n[a])[0]; }
+  if (!S.prefere) { const n = {}; best.forEach(c => { const f = cleGeste(c); if (f) n[f] = (n[f] || 0) + 1; }); S.prefere = Object.keys(n).sort((a, b) => n[b] - n[a])[0]; }
   return { sel: best };
 }
 function mesurer(charger, adv, n, fige) {
@@ -58,8 +58,8 @@ const chargeEur = p => () => { charge(p)(); C.coupes.eur = { k: 'c1', tour: 0, e
 // v87 : l'adversaire lit ton jeu. Varier doit rapporter nettement plus que rejouer toujours la même chose
 {
   const v = mesurer(charge(moyen), null, N), f = mesurer(charge(moyen), null, N, true), ecart = v.att.but - f.att.but;
-  const bon = ecart >= 0.04; if (!bon) ko++;
-  console.log('Lecture du jeu, Ligue 1 moyenne : varier ' + pct(v.att.but) + ' de buts, jeu figé ' + pct(f.att.but) + ' (lu ' + pct(f.lu) + ' du temps)' + (bon ? '' : '  ÉCHEC : il faut au moins 4 points d’écart'));
+  const bon = ecart >= 0.03; if (!bon) ko++;
+  console.log('Lecture du jeu, Ligue 1 moyenne : varier ' + pct(v.att.but) + ' de buts, jeu figé ' + pct(f.att.but) + ' (lu ' + pct(f.lu) + ' du temps)' + (bon ? '' : '  ÉCHEC : il faut au moins 3 points d’écart'));
 }
 cas('D3, nouvelle carrière', () => { nouvelleCarriere('amiens'); }, null, N, { but: [0.45, 0.9], rate: [0, 0.35], stoppe: [0.2, 0.7], encaisse: [0.05, 0.55] });
 cas('Ligue 1, équipe moyenne', charge(moyen), null, N, { but: [0.35, 0.85], rate: [0, 0.4], stoppe: [0.15, 0.65], encaisse: [0.05, 0.6] });

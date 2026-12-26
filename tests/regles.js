@@ -131,17 +131,23 @@ verif('frappe hors cadre jamais au fond', !issueFrappe('HD', 'rouge', 'G', { ges
   { nouvelleCarriere('amiens'); const ancien = JSON.parse(JSON.stringify(C)); preparerHeritage(ancien, null); nouvelleCarriere('lens');
     verif('v87 : carrière avec héritage : tout est débloqué dès la saison 1', !C.deblocage && debloque('pioche') && debloque('lecture') && debloque('annonce')); }
   { nouvelleCarriere('amiens'); delete C.deblocage; nouveauMatch(prochainMatch(), false); fixerGraine(7);
-    S.hab = { solo: 5, court: 1 }; S.tf = 2; S.inverse = false; let lus = 0;
-    for (let k = 0; k < 40; k++) { piocher(PIOCHE_TF, true); preparerTF(); if (S.lu) { lus++; if (S.lu !== 'solo') lus = -99; } }
-    verif('v87 : il lit ta famille la plus jouée (Dribbles), pas une autre', lus > 20);
-    S.lu = 'solo'; if (!S.adv.includes('lu')) S.adv.push('lu'); S.feinteActive = false;
-    const d = { id: 99001, t: 'dribble', ji: 0, r: 'commune', val: 20 }, v = valeurEnMatch(d, true, {}, [d]); S.lu = null; const v0 = valeurEnMatch(d, true, {}, [d]).v; S.lu = 'solo';
+    const mk = (id, t, g) => ({ id, t, g, ji: 0, r: 'commune', val: 20 });
+    S.hab = { 'dribble:crochet': 5, 'passe:courte': 1 }; S.tf = 2; S.inverse = false; let lus = 0;
+    for (let k = 0; k < 40; k++) { S.main = [mk(99001, 'dribble', 'crochet'), mk(99002, 'passe', 'courte'), mk(99003, 'frappe', 'loin')]; preparerTF(); if (S.lu) { lus++; if (S.lu !== 'dribble:crochet') lus = -99; } }
+    verif('v88 : il lit ton geste le plus joué (Crochet), pas un autre', lus > 20);
+    let jamais = true; for (let k = 0; k < 30; k++) { S.main = [mk(99001, 'dribble', 'crochet'), mk(99004, 'dribble', 'crochet'), mk(99002, 'passe', 'courte')]; preparerTF(); if (S.lu) jamais = false; }
+    verif('v88 : pas de lecture si tu n’as pas deux autres cartes pour varier', jamais);
+    S.lu = 'dribble:crochet'; if (!S.adv.includes('lu')) S.adv.push('lu'); S.feinteActive = false;
+    const d = mk(99001, 'dribble', 'crochet'), d2 = mk(99005, 'dribble', 'petitpont'), v = valeurEnMatch(d, true, {}, [d]); S.lu = null; const v0 = valeurEnMatch(d, true, {}, [d]).v; S.lu = 'dribble:crochet';
     verif('v87 : une carte attendue perd 40 %', v.v === Math.round(v0 * 0.6) && v.notes.includes('attendu −40 %'));
+    verif('v88 : un autre geste du même type n’est pas visé', valeurEnMatch(d2, true, {}, [d2]).v === valeurEnMatch(d2, true, {}, [d2]).v && !valeurEnMatch(d2, true, {}, [d2]).notes.includes('attendu −40 %'));
+    const f = mk(99006, 'frappe', 'reprise'), avec = valeurEnMatch(f, true, { frappe: 1, centre: 1 }, [f]).v, sans = valeurEnMatch(f, true, { frappe: 1 }, [f]).v;
+    verif('v88 : la Reprise de volée prend +2 avec un Centre', avec === sans + 2);
     S.type = 'normal'; S.combos = {}; const combo = COMBOS_ATT.find(k => k.id === 'percee');
     verif('v87 : une combinaison pas encore montrée surprend', surprendCombo(combo));
     S.combos = { percee: 1 }; verif('v87 : déjà montrée, plus de surprise', !surprendCombo(combo));
     S.luDef = { tacle: 2 }; verif('v87 : lu deux fois en dribbles, ils n’attaquent plus en dribbles', !poolIntention().some(i => LECTURE.tacle.includes(i)));
-    C.deblocage = true; C.saison = 1; verif('v87 : nouvelle carrière, saison 1 : pas encore de lecture', !familleLue() && !surprendCombo(COMBOS_ATT[0])); delete C.deblocage; }
+    C.deblocage = true; C.saison = 1; verif('v87 : nouvelle carrière, saison 1 : pas encore de lecture', !gesteLu() && !surprendCombo(COMBOS_ATT[0])); delete C.deblocage; }
   verif('v84 : Europe recalée (murs et attaques adverses plus bas)', EUR_MUR < 0.8 && EUR_ATT < 0.85);
   verif('v83 : animations complètes par défaut', reglages().animCourte === false);
   S.meteo = 'pluie'; verif('la météo est un moment', effetsSituation().some(m => m.id === 'meteo'));

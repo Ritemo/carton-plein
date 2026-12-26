@@ -165,3 +165,85 @@ function tirageRarete(div) {
 }
 const fmt = n => String(Math.round(n * 100) / 100).replace('.', ',');
 
+
+// ---------- v88 : les gestes ----------
+// Chaque carte a un geste précis, fixé une fois pour toutes : même valeur, mêmes combinaisons, mais
+// un petit bonus (+2) quand la situation lui va, sa propre animation, et c'est le geste que l'adversaire lit.
+// r : rareté minimale de la carte pour ce geste. si(n, att) : la situation où il rapporte +2 (n : cartes jouées par type).
+const RANG_RARETE = { commune: 0, rare: 1, epique: 2, legendaire: 3 };
+const intentionEn = L => () => !!S && !!S.intention && L.includes(S.intention);
+const GESTES_CARTE = {
+  passe: [
+    { id: 'courte', nom: 'Passe courte', qd: 'avec 2 Passes', si: n => (n.passe || 0) >= 2 },
+    { id: 'profondeur', nom: 'Passe en profondeur', qd: 'avec une Course', si: n => !!n.course },
+    { id: 'transversale', nom: 'Transversale', qd: 'avec un Centre', si: n => !!n.centre },
+    { id: 'talonnade', nom: 'Talonnade', r: 'rare', qd: 'avec une Frappe', si: n => !!n.frappe }
+  ],
+  course: [
+    { id: 'appel', nom: 'Appel', qd: 'avec une Passe', si: n => !!n.passe },
+    { id: 'diagonale', nom: 'Diagonale', qd: 'avec une Frappe', si: n => !!n.frappe },
+    { id: 'debordement', nom: 'Débordement', qd: 'avec un Centre', si: n => !!n.centre }
+  ],
+  dribble: [
+    { id: 'crochet', nom: 'Crochet', qd: 'avec une Frappe', si: n => !!n.frappe },
+    { id: 'petitpont', nom: 'Petit pont', qd: 'contre une équipe qui presse', si: () => !!S && ['pressing', 'feu'].includes(S.style) },
+    { id: 'roulette', nom: 'Roulette', r: 'rare', qd: 'avec 2 Dribbles', si: n => (n.dribble || 0) >= 2 },
+    { id: 'sombrero', nom: 'Sombrero', r: 'rare', qd: 'contre un bloc bas', si: () => !!S && (S.style === 'bloc' || (S.adv || []).includes('blocbas')) }
+  ],
+  centre: [
+    { id: 'aerien', nom: 'Centre aérien', qd: 'avec une Tête', si: n => !!n.tete },
+    { id: 'tendu', nom: 'Centre tendu', qd: 'avec une Course', si: n => !!n.course },
+    { id: 'retrait', nom: 'Centre en retrait', qd: 'avec une Frappe', si: n => !!n.frappe }
+  ],
+  frappe: [
+    { id: 'puissante', nom: 'Frappe puissante', qd: 'en 2e mi-temps', si: () => !!S && S.tf >= 3 },
+    { id: 'reprise', nom: 'Reprise de volée', qd: 'avec un Centre', si: n => !!n.centre },
+    { id: 'loin', nom: 'Tir de loin', qd: 'contre un bloc bas', si: () => !!S && (S.style === 'bloc' || (S.adv || []).includes('blocbas')) },
+    { id: 'enroule', nom: 'Enroulé', qd: 'sur coup franc ou corner', si: () => !!S && ['cf', 'corner'].includes(S.type) },
+    { id: 'pique', nom: 'Piqué', r: 'rare', qd: 'avec une Course', si: n => !!n.course },
+    { id: 'ciseau', nom: 'Ciseau retourné', r: 'epique', qd: 'avec un Centre', si: n => !!n.centre }
+  ],
+  tete: [
+    { id: 'tete', nom: 'Tête', qd: 'sur corner', si: () => !!S && S.type === 'corner' },
+    { id: 'plongeante', nom: 'Tête plongeante', qd: 'avec une Course', si: n => !!n.course },
+    { id: 'decroise', nom: 'Tête décroisée', r: 'rare', qd: 'avec 2 Centres ou plus', si: n => (n.centre || 0) >= 2 }
+  ],
+  tacle: [
+    { id: 'glisse', nom: 'Tacle glissé', qd: 'contre les dribbles', si: intentionEn(['solo', 'percee']) },
+    { id: 'debout', nom: 'Tacle debout', qd: 'avec un Gardien', si: n => !!n.gardien },
+    { id: 'epaule', nom: 'Duel d’épaule', qd: 'contre une attaque en profondeur', si: intentionEn(['profondeur', 'contre', 'jeulong']) },
+    { id: 'retour', nom: 'Tacle de retour', r: 'rare', qd: 'quand tu es mené', si: () => !!S && S.score.p < S.score.ia }
+  ],
+  marquage: [
+    { id: 'zone', nom: 'Marquage de zone', qd: 'contre les centres', si: intentionEn(['ct', 'debord', 'retrait']) },
+    { id: 'culotte', nom: 'À la culotte', qd: 'avec un Tacle', si: n => !!n.tacle },
+    { id: 'maillot', nom: 'Tirage de maillot', qd: 'en fin de match', si: () => !!S && S.tf >= 4 }
+  ],
+  interception: [
+    { id: 'pied', nom: 'Interception', qd: 'contre les passes courtes', si: intentionEn(['tiki', 'unedeux']) },
+    { id: 'tete', nom: 'Jaillissement de la tête', qd: 'contre le jeu long', si: intentionEn(['jeulong', 'ct', 'debord']) },
+    { id: 'anticipation', nom: 'Anticipation', r: 'rare', qd: 'avec un Marquage', si: n => !!n.marquage }
+  ],
+  gardien: [
+    { id: 'ligne', nom: 'Parade', qd: 'avec 2 défenseurs', si: n => (n.tacle || 0) + (n.marquage || 0) + (n.interception || 0) >= 2 },
+    { id: 'sortie', nom: 'Sortie', qd: 'contre une attaque en profondeur', si: intentionEn(['profondeur', 'contre', 'percee']) },
+    { id: 'poings', nom: 'Sortie aux poings', qd: 'contre les centres', si: intentionEn(['ct', 'debord', 'jeulong']) },
+    { id: 'claquette', nom: 'Claquette', r: 'rare', qd: 'en fin de match', si: () => !!S && S.tf >= 4 }
+  ]
+};
+// libellé court sous le nom de la carte (le type est déjà écrit au-dessus)
+const COURT_GESTE = { 'passe:courte': 'Courte', 'passe:profondeur': 'En profondeur', 'centre:aerien': 'Aérien', 'centre:tendu': 'Tendu', 'centre:retrait': 'En retrait',
+  'frappe:puissante': 'Puissante', 'frappe:reprise': 'Reprise', 'frappe:loin': 'De loin', 'frappe:ciseau': 'Ciseau', 'tete:tete': 'Classique', 'tete:plongeante': 'Plongeante', 'tete:decroise': 'Décroisée',
+  'tacle:glisse': 'Glissé', 'tacle:debout': 'Debout', 'tacle:retour': 'De retour', 'marquage:zone': 'En zone', 'marquage:maillot': 'Au maillot',
+  'interception:pied': 'Au pied', 'interception:tete': 'De la tête', 'gardien:poings': 'Aux poings' };
+const libelleGeste = c => { const G = infoGeste(c); return G ? COURT_GESTE[c.t + ':' + G.id] || G.nom : ''; };
+const BONUS_GESTE = 2;
+// le geste d'une carte : celui qu'elle a reçu, ou un tirage fixe d'après son numéro (toujours le même pour la même carte)
+function gestesPossibles(t, r) { return (GESTES_CARTE[t] || []).filter(g => RANG_RARETE[r || 'commune'] >= RANG_RARETE[g.r || 'commune']); }
+function tirerGeste(c) {
+  const L = gestesPossibles(c.t, c.r); if (!L.length) return null;
+  const h = (Math.imul((c.id || 0) + 1, 2654435761) + (c.ji || 0) * 97 + (c.t || '').length * 13) >>> 0;
+  return L[h % L.length].id;
+}
+const gesteDe = c => (c && GESTES_CARTE[c.t] ? (c.g && GESTES_CARTE[c.t].some(g => g.id === c.g) ? c.g : tirerGeste(c)) : null);
+const infoGeste = c => { const g = gesteDe(c); return g ? GESTES_CARTE[c.t].find(x => x.id === g) : null; };

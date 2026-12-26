@@ -71,6 +71,7 @@ function migrer(c) { // sauvegardes de la v7 et de la v8
   if (!c.vuV77) { c.vuV77 = true; c.nouveautesV77 = true; }
   if (!c.traitsV75) { c.traitsV75 = true; repartirTraits(c.effectif); }
   if (!c.refonteV80) migrationV80(c);
+  (c.cartes || []).forEach(k => { if (!k.g && GESTES_CARTE[k.t]) k.g = tirerGeste(k); }); // v88 : chaque carte reçoit son geste, fixé une fois pour toutes
   C = av;
   c.v = 10; return c;
 }
@@ -144,6 +145,7 @@ function preparerHeritage(c, adjoint) {
 function nouvelleCarte(t, ji, r) {
   const c = { id: C.nid++, t, ji, r: r || 'commune', niv: 1 };
   if (c.r === 'legendaire') c.sp = true;
+  if (GESTES_CARTE[t]) c.g = tirerGeste(c);
   return c;
 }
 // v86 : une nouvelle carrière découvre les mécaniques petit à petit (les anciennes sauvegardes gardent tout)

@@ -6,6 +6,7 @@
 // la difficulté aussi (+2,5 % par saison au lieu de +10 %), et chaque division a son réglage (simulations v79 / v80)
 const DIFF = { 3: 0.85, 2: 1.5, 1: 2.15, j: 0.02, s: 0.025, r: 0.25 };
 const EUR_MUR = 0.74, EUR_ATT = 0.78;
+const GESTE_MUR = 1.05, GESTE_ATT = 1.04;
 const MUR_DIV = { 3: 0.83, 2: 0.79, 1: 0.74 }, ATT_DIV = { 3: 1, 2: 0.8, 1: 0.62 };
 // réputation (années en élite) : +15 % la 1re année, puis +5 % par an, plafonné à +30 %
 const bonusReputation = n => (n > 0 ? 1 + Math.min(0.1, 0.05 + 0.02 * (n - 1)) : 1);
@@ -93,29 +94,27 @@ const CARTES_ADV = {
   rapide: { nom: 'Transition rapide', ic: 'eclair', txt: '1 défenseur de moins cette action', cote: 'def', cartes: -1 },
   lointaine: { nom: 'Frappe de loin', ic: 'frappe', txt: 'Tes Gardiens comptent double', cote: 'def' },
   star: { nom: 'Le numéro 10', ic: 'etoile', txt: 'Leur attaque est 20 % plus forte', cote: 'def', cible: 1.2 },
-  // v87 : ils ont lu ton jeu (texte calculé selon la famille lue)
+  // v87 : ils ont lu ton jeu (texte calculé selon le geste lu)
   lu: { nom: 'Ils t’ont lu', ic: 'ampoule', txt: '', cote: 'att' }
 };
 // =====================================================================
-// v87 : L'ADVERSAIRE LIT TON JEU. Chaque famille d'attaque jouée pendant le match est notée ;
-// dès ta 2e attaque, il attend la plus jouée (ses cartes −40 %). Une combinaison que tu n'as pas
-// encore montrée dans le match le surprend (+0,25 au multiplicateur). Et en défense, si tu lis deux fois
-// le même type d'attaque, il change de plan. Les Frappes ne sont pas lues : il faut bien finir.
+// v87-v88 : L'ADVERSAIRE LIT TON JEU. Chaque geste joué en attaque pendant le match est noté (Tir de loin,
+// Crochet, Passe en profondeur…) ; dès ta 2e attaque, il attend le plus joué (ces cartes −40 %), mais seulement
+// s'il te reste au moins deux autres cartes d'attaque pour varier. Une combinaison que tu n'as pas encore montrée
+// le surprend (+0,25 au multiplicateur). En défense, si tu le lis deux fois de la même façon, il change de plan.
 // =====================================================================
-const FAMILLES_JEU = {
-  court: { nom: 'en passes courtes', types: ['passe'] },
-  ailes: { nom: 'par les ailes', types: ['centre', 'tete'] },
-  solo: { nom: 'en dribbles', types: ['dribble'] },
-  vitesse: { nom: 'en profondeur', types: ['course'] }
-};
-const familleDe = t => Object.keys(FAMILLES_JEU).find(f => FAMILLES_JEU[f].types.includes(t));
-const LU_MALUS = 0.6, SURPRISE = 0.25, LU_SEUIL = 2;
+const cleGeste = c => (c && GESTES_CARTE[c.t] ? c.t + ':' + gesteDe(c) : null);
+const nomCle = k => { const [t, g] = (k || ':').split(':'); const G = (GESTES_CARTE[t] || []).find(x => x.id === g); return G ? G.nom : ''; };
+const LU_MALUS = 0.6, SURPRISE = 0.25, LU_SEUIL = 1;
 const lectureActive = () => !!S && !S.tuto && !S.auto && S.comp !== 'direct' && debloque('lecture');
-function familleLue() {
+function gesteLu() {
   if (!lectureActive() || S.tf < 2 || !S.hab || ['penalty', 'cf'].includes(S.type)) return null;
-  if (S.adv.includes('lecture')) return null; // déjà la Lecture du jeu : une seule lecture à la fois
-  const [f, n] = Object.entries(S.hab).sort((a, b) => b[1] - a[1])[0] || [];
+  // le geste le plus montré ; à égalité, le plus récent (celui qu'ils ont encore en tête)
+  const T = S.habT || {}, [f, n] = Object.entries(S.hab).sort((a, b) => b[1] - a[1] || (T[b[0]] || 0) - (T[a[0]] || 0))[0] || [];
   if (!f || n < LU_SEUIL) return null;
+  // il faut que ce soit utile (tu as ce geste en main) et juste (au moins deux autres cartes d'attaque pour varier)
+  const jouables = S.main.filter(c => TYPES[c.t].att === true);
+  if (!jouables.some(c => cleGeste(c) === f) || jouables.filter(c => cleGeste(c) !== f).length < 2) return null;
   const d = reglages().difficulte, p = d === 'facile' ? 0.4 : d === 'difficile' ? 1 : 0.85;
   return hasard() < p ? f : null;
 }
@@ -196,6 +195,8 @@ function preparerTF() {
   // v75 : les moments du match, les traits et les nouvelles combinaisons rendent les cartes plus fortes quand on les joue bien ;
   // en échange, murs et attaques adverses montent un peu (mesuré sur 300 matchs : on retrouve les taux de la v74)
   if (!S.auto && !S.tuto && S.comp !== 'direct') S.cible = Math.round(S.cible * (enAttaque() ? 1.05 : 1.06));
+  // v88 : les gestes (+2 quand la situation leur va) rendent les cartes un peu plus fortes : murs et attaques recalés d'autant
+  if (!S.auto && !S.tuto && S.comp !== 'direct') S.cible = Math.round(S.cible * (enAttaque() ? GESTE_MUR : GESTE_ATT));
   if (!S.tuto && S.comp !== 'direct' && S.comp !== 'defi') { const d = Math.min(3, Math.max(1, C.div || 3)); S.cible = Math.round(S.cible * (enAttaque() ? MUR_DIV[d] : ATT_DIV[d])); }
   // v84 : l'Europe (et les matchs à élimination de la sélection) avait perdu ses multiplicateurs à la refonte v80 : murs et attaques recalés
   if (!S.tuto && (S.comp === 'eur' || (S.comp === 'selection' && S.selKO))) S.cible = Math.round(S.cible * (enAttaque() ? EUR_MUR : EUR_ATT));
@@ -204,8 +205,8 @@ function preparerTF() {
   S.adv = S.type === 'penalty' || S.tuto === 1 || S.comp === 'direct' ? [] : choisirCartesAdv();
   S.advAnnulee = null;
   if (aStar('anticipe') && S.adv.length) { const mi = S.tf < NB_TF / 2 ? 1 : 2; S.strat = S.strat || {}; if (!S.strat[mi]) { S.strat[mi] = true; S.advAnnulee = S.adv.shift(); } }
-  S.lu = enAttaque() && S.adv ? familleLue() : null;
-  if (S.lu) { S.adv.push('lu'); CARTES_ADV.lu.txt = `Ils t’attendent ${FAMILLES_JEU[S.lu].nom} : ces cartes −40 %`; }
+  S.lu = enAttaque() && S.adv ? gesteLu() : null;
+  if (S.lu) { S.adv.push('lu'); CARTES_ADV.lu.txt = `Ils attendent ton geste « ${nomCle(S.lu)} » : −40 %`; }
   S.adv.forEach(k => { if (CARTES_ADV[k].cible) S.cible = Math.round(S.cible * CARTES_ADV[k].cible); });
   fixerFourchette();
   S.sel = []; S.phase = 'choix'; S.res = null; S.modeChange = false;
@@ -250,6 +251,8 @@ function valeurEnMatch(c, att, n, cartes) {
     effetsSituation().forEach(m => { const b = m.types[c.t]; if (b) { v = Math.max(0, v + b); notes.push(`${m.court} ${b > 0 ? '+' : ''}${b}`); } });
     // le trait du joueur (renard, flèche, métronome...)
     const tr = bonusTrait(c, att, n, cartes); if (tr.b) { v = Math.max(0, v + tr.b); notes.push(tr.note); }
+    // v88 : le geste de la carte, quand la situation lui va
+    const G = !S.tuto && infoGeste(c); if (G && G.si(n, att)) { v += BONUS_GESTE; notes.push(`${G.nom} +${BONUS_GESTE}`); }
     if (att && S.type === 'corner' && (S.cornerZone || !cornerInteractif()) && zoneCorner().types.includes(c.t)) { v *= 2; notes.push('corner ×2'); }
     if (c.t === 'gardien' && c.sp && SPECIAUX.gardien.double) { v *= 2; notes.push('×2'); }
     if (!att && ((LECTURE[c.t] && LECTURE[c.t].includes(S.intention)) || (c.sp && SPECIAUX[c.t].lectureTout))) { v *= 2; notes.push('lecture ×2'); }
@@ -260,7 +263,7 @@ function valeurEnMatch(c, att, n, cartes) {
     if (advActif('blocbas') && c.t === 'frappe') { v += 3; notes.push('bloc bas +3'); }
     if (advActif('appels') && c.t === 'marquage') { v = 0; notes.push('appels'); }
     if (advActif('lointaine') && c.t === 'gardien') { v *= 2; notes.push('frappe de loin ×2'); }
-    if (att && S.lu && !S.aveugle && advActif('lu') && familleDe(c.t) === S.lu) { v = Math.round(v * LU_MALUS); notes.push('attendu −40 %'); }
+    if (att && S.lu && !S.aveugle && advActif('lu') && cleGeste(c) === S.lu) { v = Math.round(v * LU_MALUS); notes.push('attendu −40 %'); }
     return { c, v, notes };
 }
 function calcul(cartes) {
@@ -415,7 +418,7 @@ function finTempsFort(type, r, tir) {
     const [id, n] = Object.entries(S.combosDef).sort((a, b) => b[1] - a[1])[0]; S.favoriDef = { id, n };
   }
   // v87 : ce que l'adversaire retient de ton jeu
-  if (r && r.valides && r.valides.length && TYPES[r.valides[0].t].att) { S.hab = S.hab || {}; r.valides.forEach(c => { const f = familleDe(c.t); if (f) S.hab[f] = (S.hab[f] || 0) + 1; }); }
+  if (r && r.valides && r.valides.length && TYPES[r.valides[0].t].att) { S.hab = S.hab || {}; S.habT = S.habT || {}; r.valides.forEach(c => { const f = cleGeste(c); if (f) { S.hab[f] = (S.hab[f] || 0) + 1; S.habT[f] = S.tf; } }); }
   if (r && r.valides && r.valides.length && !TYPES[r.valides[0].t].att && S.intention) { const k = lectureDe(S.intention); if (k && r.valides.some(c => c.t === k)) { S.luDef = S.luDef || {}; S.luDef[k] = (S.luDef[k] || 0) + 1; } }
   // une défense réussie lance la contre-attaque : au temps fort suivant, les Courses valent plus
   S.contreDispo = !enAttaque() && (type === 'stoppe' || (type === 'tirAdverse' && !!tir && !tir.marque));

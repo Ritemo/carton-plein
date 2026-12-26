@@ -1748,6 +1748,10 @@ body.sans-main #actions:not(:has(button)){display:none}
 body:has(#actionPlein) .toast{display:none}
 /* v86 : dans la main (hauteur imposée), l'image se réduit pour que le bandeau du nom reste dans la carte, même avec un sous-titre et une grande police */
 #main .carte .art{flex:1 1 0;min-height:0;width:auto;max-width:56%;aspect-ratio:auto;object-fit:contain;margin-top:4%}
+/* v88 : le geste de la carte, en petit sous son type */
+.carte .geste-c{font-size:8.5px;font-weight:800;color:#3d2a7a;opacity:.85;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
+.carte.grande .geste-c{font-size:12px}
+#main.sans-geste .carte .geste-c{display:none}
 
 </style>
 </head>
@@ -1937,6 +1941,88 @@ function tirageRarete(div) {
 const fmt = n => String(Math.round(n * 100) / 100).replace('.', ',');
 
 
+// ---------- v88 : les gestes ----------
+// Chaque carte a un geste précis, fixé une fois pour toutes : même valeur, mêmes combinaisons, mais
+// un petit bonus (+2) quand la situation lui va, sa propre animation, et c'est le geste que l'adversaire lit.
+// r : rareté minimale de la carte pour ce geste. si(n, att) : la situation où il rapporte +2 (n : cartes jouées par type).
+const RANG_RARETE = { commune: 0, rare: 1, epique: 2, legendaire: 3 };
+const intentionEn = L => () => !!S && !!S.intention && L.includes(S.intention);
+const GESTES_CARTE = {
+  passe: [
+    { id: 'courte', nom: 'Passe courte', qd: 'avec 2 Passes', si: n => (n.passe || 0) >= 2 },
+    { id: 'profondeur', nom: 'Passe en profondeur', qd: 'avec une Course', si: n => !!n.course },
+    { id: 'transversale', nom: 'Transversale', qd: 'avec un Centre', si: n => !!n.centre },
+    { id: 'talonnade', nom: 'Talonnade', r: 'rare', qd: 'avec une Frappe', si: n => !!n.frappe }
+  ],
+  course: [
+    { id: 'appel', nom: 'Appel', qd: 'avec une Passe', si: n => !!n.passe },
+    { id: 'diagonale', nom: 'Diagonale', qd: 'avec une Frappe', si: n => !!n.frappe },
+    { id: 'debordement', nom: 'Débordement', qd: 'avec un Centre', si: n => !!n.centre }
+  ],
+  dribble: [
+    { id: 'crochet', nom: 'Crochet', qd: 'avec une Frappe', si: n => !!n.frappe },
+    { id: 'petitpont', nom: 'Petit pont', qd: 'contre une équipe qui presse', si: () => !!S && ['pressing', 'feu'].includes(S.style) },
+    { id: 'roulette', nom: 'Roulette', r: 'rare', qd: 'avec 2 Dribbles', si: n => (n.dribble || 0) >= 2 },
+    { id: 'sombrero', nom: 'Sombrero', r: 'rare', qd: 'contre un bloc bas', si: () => !!S && (S.style === 'bloc' || (S.adv || []).includes('blocbas')) }
+  ],
+  centre: [
+    { id: 'aerien', nom: 'Centre aérien', qd: 'avec une Tête', si: n => !!n.tete },
+    { id: 'tendu', nom: 'Centre tendu', qd: 'avec une Course', si: n => !!n.course },
+    { id: 'retrait', nom: 'Centre en retrait', qd: 'avec une Frappe', si: n => !!n.frappe }
+  ],
+  frappe: [
+    { id: 'puissante', nom: 'Frappe puissante', qd: 'en 2e mi-temps', si: () => !!S && S.tf >= 3 },
+    { id: 'reprise', nom: 'Reprise de volée', qd: 'avec un Centre', si: n => !!n.centre },
+    { id: 'loin', nom: 'Tir de loin', qd: 'contre un bloc bas', si: () => !!S && (S.style === 'bloc' || (S.adv || []).includes('blocbas')) },
+    { id: 'enroule', nom: 'Enroulé', qd: 'sur coup franc ou corner', si: () => !!S && ['cf', 'corner'].includes(S.type) },
+    { id: 'pique', nom: 'Piqué', r: 'rare', qd: 'avec une Course', si: n => !!n.course },
+    { id: 'ciseau', nom: 'Ciseau retourné', r: 'epique', qd: 'avec un Centre', si: n => !!n.centre }
+  ],
+  tete: [
+    { id: 'tete', nom: 'Tête', qd: 'sur corner', si: () => !!S && S.type === 'corner' },
+    { id: 'plongeante', nom: 'Tête plongeante', qd: 'avec une Course', si: n => !!n.course },
+    { id: 'decroise', nom: 'Tête décroisée', r: 'rare', qd: 'avec 2 Centres ou plus', si: n => (n.centre || 0) >= 2 }
+  ],
+  tacle: [
+    { id: 'glisse', nom: 'Tacle glissé', qd: 'contre les dribbles', si: intentionEn(['solo', 'percee']) },
+    { id: 'debout', nom: 'Tacle debout', qd: 'avec un Gardien', si: n => !!n.gardien },
+    { id: 'epaule', nom: 'Duel d’épaule', qd: 'contre une attaque en profondeur', si: intentionEn(['profondeur', 'contre', 'jeulong']) },
+    { id: 'retour', nom: 'Tacle de retour', r: 'rare', qd: 'quand tu es mené', si: () => !!S && S.score.p < S.score.ia }
+  ],
+  marquage: [
+    { id: 'zone', nom: 'Marquage de zone', qd: 'contre les centres', si: intentionEn(['ct', 'debord', 'retrait']) },
+    { id: 'culotte', nom: 'À la culotte', qd: 'avec un Tacle', si: n => !!n.tacle },
+    { id: 'maillot', nom: 'Tirage de maillot', qd: 'en fin de match', si: () => !!S && S.tf >= 4 }
+  ],
+  interception: [
+    { id: 'pied', nom: 'Interception', qd: 'contre les passes courtes', si: intentionEn(['tiki', 'unedeux']) },
+    { id: 'tete', nom: 'Jaillissement de la tête', qd: 'contre le jeu long', si: intentionEn(['jeulong', 'ct', 'debord']) },
+    { id: 'anticipation', nom: 'Anticipation', r: 'rare', qd: 'avec un Marquage', si: n => !!n.marquage }
+  ],
+  gardien: [
+    { id: 'ligne', nom: 'Parade', qd: 'avec 2 défenseurs', si: n => (n.tacle || 0) + (n.marquage || 0) + (n.interception || 0) >= 2 },
+    { id: 'sortie', nom: 'Sortie', qd: 'contre une attaque en profondeur', si: intentionEn(['profondeur', 'contre', 'percee']) },
+    { id: 'poings', nom: 'Sortie aux poings', qd: 'contre les centres', si: intentionEn(['ct', 'debord', 'jeulong']) },
+    { id: 'claquette', nom: 'Claquette', r: 'rare', qd: 'en fin de match', si: () => !!S && S.tf >= 4 }
+  ]
+};
+// libellé court sous le nom de la carte (le type est déjà écrit au-dessus)
+const COURT_GESTE = { 'passe:courte': 'Courte', 'passe:profondeur': 'En profondeur', 'centre:aerien': 'Aérien', 'centre:tendu': 'Tendu', 'centre:retrait': 'En retrait',
+  'frappe:puissante': 'Puissante', 'frappe:reprise': 'Reprise', 'frappe:loin': 'De loin', 'frappe:ciseau': 'Ciseau', 'tete:tete': 'Classique', 'tete:plongeante': 'Plongeante', 'tete:decroise': 'Décroisée',
+  'tacle:glisse': 'Glissé', 'tacle:debout': 'Debout', 'tacle:retour': 'De retour', 'marquage:zone': 'En zone', 'marquage:maillot': 'Au maillot',
+  'interception:pied': 'Au pied', 'interception:tete': 'De la tête', 'gardien:poings': 'Aux poings' };
+const libelleGeste = c => { const G = infoGeste(c); return G ? COURT_GESTE[c.t + ':' + G.id] || G.nom : ''; };
+const BONUS_GESTE = 2;
+// le geste d'une carte : celui qu'elle a reçu, ou un tirage fixe d'après son numéro (toujours le même pour la même carte)
+function gestesPossibles(t, r) { return (GESTES_CARTE[t] || []).filter(g => RANG_RARETE[r || 'commune'] >= RANG_RARETE[g.r || 'commune']); }
+function tirerGeste(c) {
+  const L = gestesPossibles(c.t, c.r); if (!L.length) return null;
+  const h = (Math.imul((c.id || 0) + 1, 2654435761) + (c.ji || 0) * 97 + (c.t || '').length * 13) >>> 0;
+  return L[h % L.length].id;
+}
+const gesteDe = c => (c && GESTES_CARTE[c.t] ? (c.g && GESTES_CARTE[c.t].some(g => g.id === c.g) ? c.g : tirerGeste(c)) : null);
+const infoGeste = c => { const g = gesteDe(c); return g ? GESTES_CARTE[c.t].find(x => x.id === g) : null; };
+
 // =====================================================================
 // CARRIÈRE (C) : sauvegarde, saison, récompenses, fin de match, fin de saison
 // =====================================================================
@@ -2010,6 +2096,7 @@ function migrer(c) { // sauvegardes de la v7 et de la v8
   if (!c.vuV77) { c.vuV77 = true; c.nouveautesV77 = true; }
   if (!c.traitsV75) { c.traitsV75 = true; repartirTraits(c.effectif); }
   if (!c.refonteV80) migrationV80(c);
+  (c.cartes || []).forEach(k => { if (!k.g && GESTES_CARTE[k.t]) k.g = tirerGeste(k); }); // v88 : chaque carte reçoit son geste, fixé une fois pour toutes
   C = av;
   c.v = 10; return c;
 }
@@ -2083,6 +2170,7 @@ function preparerHeritage(c, adjoint) {
 function nouvelleCarte(t, ji, r) {
   const c = { id: C.nid++, t, ji, r: r || 'commune', niv: 1 };
   if (c.r === 'legendaire') c.sp = true;
+  if (GESTES_CARTE[t]) c.g = tirerGeste(c);
   return c;
 }
 // v86 : une nouvelle carrière découvre les mécaniques petit à petit (les anciennes sauvegardes gardent tout)
@@ -2482,6 +2570,7 @@ function accepterOffre(id) {
 // la difficulté aussi (+2,5 % par saison au lieu de +10 %), et chaque division a son réglage (simulations v79 / v80)
 const DIFF = { 3: 0.85, 2: 1.5, 1: 2.15, j: 0.02, s: 0.025, r: 0.25 };
 const EUR_MUR = 0.74, EUR_ATT = 0.78;
+const GESTE_MUR = 1.05, GESTE_ATT = 1.04;
 const MUR_DIV = { 3: 0.83, 2: 0.79, 1: 0.74 }, ATT_DIV = { 3: 1, 2: 0.8, 1: 0.62 };
 // réputation (années en élite) : +15 % la 1re année, puis +5 % par an, plafonné à +30 %
 const bonusReputation = n => (n > 0 ? 1 + Math.min(0.1, 0.05 + 0.02 * (n - 1)) : 1);
@@ -2569,29 +2658,27 @@ const CARTES_ADV = {
   rapide: { nom: 'Transition rapide', ic: 'eclair', txt: '1 défenseur de moins cette action', cote: 'def', cartes: -1 },
   lointaine: { nom: 'Frappe de loin', ic: 'frappe', txt: 'Tes Gardiens comptent double', cote: 'def' },
   star: { nom: 'Le numéro 10', ic: 'etoile', txt: 'Leur attaque est 20 % plus forte', cote: 'def', cible: 1.2 },
-  // v87 : ils ont lu ton jeu (texte calculé selon la famille lue)
+  // v87 : ils ont lu ton jeu (texte calculé selon le geste lu)
   lu: { nom: 'Ils t’ont lu', ic: 'ampoule', txt: '', cote: 'att' }
 };
 // =====================================================================
-// v87 : L'ADVERSAIRE LIT TON JEU. Chaque famille d'attaque jouée pendant le match est notée ;
-// dès ta 2e attaque, il attend la plus jouée (ses cartes −40 %). Une combinaison que tu n'as pas
-// encore montrée dans le match le surprend (+0,25 au multiplicateur). Et en défense, si tu lis deux fois
-// le même type d'attaque, il change de plan. Les Frappes ne sont pas lues : il faut bien finir.
+// v87-v88 : L'ADVERSAIRE LIT TON JEU. Chaque geste joué en attaque pendant le match est noté (Tir de loin,
+// Crochet, Passe en profondeur…) ; dès ta 2e attaque, il attend le plus joué (ces cartes −40 %), mais seulement
+// s'il te reste au moins deux autres cartes d'attaque pour varier. Une combinaison que tu n'as pas encore montrée
+// le surprend (+0,25 au multiplicateur). En défense, si tu le lis deux fois de la même façon, il change de plan.
 // =====================================================================
-const FAMILLES_JEU = {
-  court: { nom: 'en passes courtes', types: ['passe'] },
-  ailes: { nom: 'par les ailes', types: ['centre', 'tete'] },
-  solo: { nom: 'en dribbles', types: ['dribble'] },
-  vitesse: { nom: 'en profondeur', types: ['course'] }
-};
-const familleDe = t => Object.keys(FAMILLES_JEU).find(f => FAMILLES_JEU[f].types.includes(t));
-const LU_MALUS = 0.6, SURPRISE = 0.25, LU_SEUIL = 2;
+const cleGeste = c => (c && GESTES_CARTE[c.t] ? c.t + ':' + gesteDe(c) : null);
+const nomCle = k => { const [t, g] = (k || ':').split(':'); const G = (GESTES_CARTE[t] || []).find(x => x.id === g); return G ? G.nom : ''; };
+const LU_MALUS = 0.6, SURPRISE = 0.25, LU_SEUIL = 1;
 const lectureActive = () => !!S && !S.tuto && !S.auto && S.comp !== 'direct' && debloque('lecture');
-function familleLue() {
+function gesteLu() {
   if (!lectureActive() || S.tf < 2 || !S.hab || ['penalty', 'cf'].includes(S.type)) return null;
-  if (S.adv.includes('lecture')) return null; // déjà la Lecture du jeu : une seule lecture à la fois
-  const [f, n] = Object.entries(S.hab).sort((a, b) => b[1] - a[1])[0] || [];
+  // le geste le plus montré ; à égalité, le plus récent (celui qu'ils ont encore en tête)
+  const T = S.habT || {}, [f, n] = Object.entries(S.hab).sort((a, b) => b[1] - a[1] || (T[b[0]] || 0) - (T[a[0]] || 0))[0] || [];
   if (!f || n < LU_SEUIL) return null;
+  // il faut que ce soit utile (tu as ce geste en main) et juste (au moins deux autres cartes d'attaque pour varier)
+  const jouables = S.main.filter(c => TYPES[c.t].att === true);
+  if (!jouables.some(c => cleGeste(c) === f) || jouables.filter(c => cleGeste(c) !== f).length < 2) return null;
   const d = reglages().difficulte, p = d === 'facile' ? 0.4 : d === 'difficile' ? 1 : 0.85;
   return hasard() < p ? f : null;
 }
@@ -2672,6 +2759,8 @@ function preparerTF() {
   // v75 : les moments du match, les traits et les nouvelles combinaisons rendent les cartes plus fortes quand on les joue bien ;
   // en échange, murs et attaques adverses montent un peu (mesuré sur 300 matchs : on retrouve les taux de la v74)
   if (!S.auto && !S.tuto && S.comp !== 'direct') S.cible = Math.round(S.cible * (enAttaque() ? 1.05 : 1.06));
+  // v88 : les gestes (+2 quand la situation leur va) rendent les cartes un peu plus fortes : murs et attaques recalés d'autant
+  if (!S.auto && !S.tuto && S.comp !== 'direct') S.cible = Math.round(S.cible * (enAttaque() ? GESTE_MUR : GESTE_ATT));
   if (!S.tuto && S.comp !== 'direct' && S.comp !== 'defi') { const d = Math.min(3, Math.max(1, C.div || 3)); S.cible = Math.round(S.cible * (enAttaque() ? MUR_DIV[d] : ATT_DIV[d])); }
   // v84 : l'Europe (et les matchs à élimination de la sélection) avait perdu ses multiplicateurs à la refonte v80 : murs et attaques recalés
   if (!S.tuto && (S.comp === 'eur' || (S.comp === 'selection' && S.selKO))) S.cible = Math.round(S.cible * (enAttaque() ? EUR_MUR : EUR_ATT));
@@ -2680,8 +2769,8 @@ function preparerTF() {
   S.adv = S.type === 'penalty' || S.tuto === 1 || S.comp === 'direct' ? [] : choisirCartesAdv();
   S.advAnnulee = null;
   if (aStar('anticipe') && S.adv.length) { const mi = S.tf < NB_TF / 2 ? 1 : 2; S.strat = S.strat || {}; if (!S.strat[mi]) { S.strat[mi] = true; S.advAnnulee = S.adv.shift(); } }
-  S.lu = enAttaque() && S.adv ? familleLue() : null;
-  if (S.lu) { S.adv.push('lu'); CARTES_ADV.lu.txt = `Ils t’attendent ${FAMILLES_JEU[S.lu].nom} : ces cartes −40 %`; }
+  S.lu = enAttaque() && S.adv ? gesteLu() : null;
+  if (S.lu) { S.adv.push('lu'); CARTES_ADV.lu.txt = `Ils attendent ton geste « ${nomCle(S.lu)} » : −40 %`; }
   S.adv.forEach(k => { if (CARTES_ADV[k].cible) S.cible = Math.round(S.cible * CARTES_ADV[k].cible); });
   fixerFourchette();
   S.sel = []; S.phase = 'choix'; S.res = null; S.modeChange = false;
@@ -2726,6 +2815,8 @@ function valeurEnMatch(c, att, n, cartes) {
     effetsSituation().forEach(m => { const b = m.types[c.t]; if (b) { v = Math.max(0, v + b); notes.push(`${m.court} ${b > 0 ? '+' : ''}${b}`); } });
     // le trait du joueur (renard, flèche, métronome...)
     const tr = bonusTrait(c, att, n, cartes); if (tr.b) { v = Math.max(0, v + tr.b); notes.push(tr.note); }
+    // v88 : le geste de la carte, quand la situation lui va
+    const G = !S.tuto && infoGeste(c); if (G && G.si(n, att)) { v += BONUS_GESTE; notes.push(`${G.nom} +${BONUS_GESTE}`); }
     if (att && S.type === 'corner' && (S.cornerZone || !cornerInteractif()) && zoneCorner().types.includes(c.t)) { v *= 2; notes.push('corner ×2'); }
     if (c.t === 'gardien' && c.sp && SPECIAUX.gardien.double) { v *= 2; notes.push('×2'); }
     if (!att && ((LECTURE[c.t] && LECTURE[c.t].includes(S.intention)) || (c.sp && SPECIAUX[c.t].lectureTout))) { v *= 2; notes.push('lecture ×2'); }
@@ -2736,7 +2827,7 @@ function valeurEnMatch(c, att, n, cartes) {
     if (advActif('blocbas') && c.t === 'frappe') { v += 3; notes.push('bloc bas +3'); }
     if (advActif('appels') && c.t === 'marquage') { v = 0; notes.push('appels'); }
     if (advActif('lointaine') && c.t === 'gardien') { v *= 2; notes.push('frappe de loin ×2'); }
-    if (att && S.lu && !S.aveugle && advActif('lu') && familleDe(c.t) === S.lu) { v = Math.round(v * LU_MALUS); notes.push('attendu −40 %'); }
+    if (att && S.lu && !S.aveugle && advActif('lu') && cleGeste(c) === S.lu) { v = Math.round(v * LU_MALUS); notes.push('attendu −40 %'); }
     return { c, v, notes };
 }
 function calcul(cartes) {
@@ -2891,7 +2982,7 @@ function finTempsFort(type, r, tir) {
     const [id, n] = Object.entries(S.combosDef).sort((a, b) => b[1] - a[1])[0]; S.favoriDef = { id, n };
   }
   // v87 : ce que l'adversaire retient de ton jeu
-  if (r && r.valides && r.valides.length && TYPES[r.valides[0].t].att) { S.hab = S.hab || {}; r.valides.forEach(c => { const f = familleDe(c.t); if (f) S.hab[f] = (S.hab[f] || 0) + 1; }); }
+  if (r && r.valides && r.valides.length && TYPES[r.valides[0].t].att) { S.hab = S.hab || {}; S.habT = S.habT || {}; r.valides.forEach(c => { const f = cleGeste(c); if (f) { S.hab[f] = (S.hab[f] || 0) + 1; S.habT[f] = S.tf; } }); }
   if (r && r.valides && r.valides.length && !TYPES[r.valides[0].t].att && S.intention) { const k = lectureDe(S.intention); if (k && r.valides.some(c => c.t === k)) { S.luDef = S.luDef || {}; S.luDef[k] = (S.luDef[k] || 0) + 1; } }
   // une défense réussie lance la contre-attaque : au temps fort suivant, les Courses valent plus
   S.contreDispo = !enAttaque() && (type === 'stoppe' || (type === 'tirAdverse' && !!tir && !tir.marque));
@@ -5042,7 +5133,7 @@ function carteHTML(c, opts) {
   const st = `--k:${k};` + (opts.style || '');
   const et = opts.disc && !cons && typeof etatJoueur === 'function' ? etatJoueur(c.ji) : '';
   const badge = et ? `<span class="etat-j ${et}" title="${{ jaune: 'Déjà averti : un tacle raté = rouge', averti: 'À l’œil de l’arbitre', souffle: 'Essoufflé : risque de blessure s’il rejoue' }[et]}"></span>` : '';
-  return `<${tag} class="carte t-${c.t} r-${c.r} ${cons ? 'consigne' : `k-${kl}`} ${opts.cls || ''}" data-id="${c.id}" style="${st}">${badge}${opts.dos ? DOS_CARTE : ''}${!cons && j && (opts.portrait || /grande/.test(opts.cls || '')) ? `<span class="port">${portraitSVG(j, 24)}</span>` : ''}<span class="art">${img(ICT[c.t])}</span><span class="haut lil ${T.nom.length > 10 ? 'long' : ''}">${T.nom}</span>${sp}${cons ? '' : `<span class="piece lil ${opts.final != null ? (opts.final > v ? 'up' : opts.final < v ? 'down' : '') : ''}">${opts.final != null ? opts.final : v}</span>`}${opts.plus ? `<span class="plus lil">${opts.plus}</span>` : ''}<span class="nom">${j && !cons ? `<i class="lg lg-${j.l}" title="${NOM_LIGNE[j.l]}">${j.l[0]}</i>` : ''}${j ? j.nom.replace(/^[A-ZÉÈÀ]\.\s*/, '') : ''}</span>${pips}</${tag}>`;
+  return `<${tag} class="carte t-${c.t} r-${c.r} ${cons ? 'consigne' : `k-${kl}`} ${opts.cls || ''}" data-id="${c.id}" style="${st}">${badge}${opts.dos ? DOS_CARTE : ''}${!cons && j && (opts.portrait || /grande/.test(opts.cls || '')) ? `<span class="port">${portraitSVG(j, 24)}</span>` : ''}<span class="art">${img(ICT[c.t])}</span><span class="haut lil ${T.nom.length > 10 ? 'long' : ''}">${T.nom}</span>${sp}${!cons && !c.sp && infoGeste(c) ? `<span class="geste-c">${libelleGeste(c)}</span>` : ''}${cons ? '' : `<span class="piece lil ${opts.final != null ? (opts.final > v ? 'up' : opts.final < v ? 'down' : '') : ''}">${opts.final != null ? opts.final : v}</span>`}${opts.plus ? `<span class="plus lil">${opts.plus}</span>` : ''}<span class="nom">${j && !cons ? `<i class="lg lg-${j.l}" title="${NOM_LIGNE[j.l]}">${j.l[0]}</i>` : ''}${j ? j.nom.replace(/^[A-ZÉÈÀ]\.\s*/, '') : ''}</span>${pips}</${tag}>`;
 }
 function bulle(qui, txt) { return `<div class="bulle">${img(qui === 'president' ? 'president' : 'dede', 'portrait')}<div><b class="lil">${qui === 'president' ? 'Le président' : 'Dédé, l’intendant'}</b><p>${txt}</p></div></div>`; }
 // Célébrations : but (le buteur fait la roue) et arrêt (gants + ballon dévié)
@@ -5130,7 +5221,7 @@ function accueil() {
     <button class="btn sec" id="bRegles">Comment jouer</button>
     ${urlCloud() ? '<button class="btn sec" id="bCoop">Carrière coop</button>' : ''}
     ${!sv && urlCloud() ? '<button class="lien" id="bRecup">J’ai déjà une carrière sur un autre téléphone</button>' : ''}
-    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v87.</p>
+    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v88.</p>
   </div>`, 'plein');
   const go = () => { Son.init(); Son.clic(); };
   on('bRecup', () => { go(); ecranRecup(); });
@@ -5215,6 +5306,7 @@ function ecranReglages() {
 }
 // v80 : les annonces de nouveautés quittent le fil de Dédé et vont dans ce carnet
 const QUOI_DE_NEUF = [
+  ['v88', 'Les gestes', 'Chaque carte a maintenant son geste : Reprise de volée, Tir de loin, Enroulé, Piqué, Crochet, Petit pont, Tacle glissé, Duel d’épaule, Claquette… Même valeur, mêmes combinaisons, mais +2 quand la situation lui va (appui long sur une carte pour savoir quand), sa propre animation, et l’adversaire lit désormais tes gestes, pas tes types de cartes. Il ne te lit que s’il te reste de quoi varier. Les gestes spectaculaires (Roulette, Sombrero, Ciseau retourné…) sont réservés aux cartes rares et plus.'],
   ['v87', 'Ils lisent ton jeu', 'Dès ta 2e attaque, l’adversaire attend ta façon d’attaquer la plus jouée du match (passes courtes, ailes, dribbles ou profondeur) : ces cartes perdent 40 %. Une combinaison que tu n’as pas encore montrée le surprend (+0,25). En défense, lis-les deux fois de la même façon et ils changent de plan. Une carrière avec héritage a tout débloqué dès le départ.'],
   ['v80', 'La grande refonte', 'Une carte vaut la note de son joueur, plus sa rareté : plus de niveaux de carte, de fiches tactiques, de consignes, de couleurs ni de stars (tes stars sont devenues des traits de joueurs, ou des pièces). Ton paquet de match fait 32 cartes, toujours équilibré, refait avant chaque match. L’action file jusqu’au geste décisif (« Revoir l’action » pour le film complet). À la pioche, tu choisis la carte que tu laisses, et Dédé devine leur prochaine attaque. Quatre onglets : Jouer, Équipe, Club, Compétitions ; les amis sont dans ce menu.'],
   ['v79', 'Tirs et conseils', 'Occasions moins automatiques (poteaux, réflexes), meilleurs arrêts de ton gardien. Dédé propose une séance après chaque match.'],
@@ -5488,7 +5580,7 @@ function ficheCarte(id) {
   const c = C.cartes.find(x => x.id === id); if (!c) return;
   Son.clic();
   const R = RARETES[c.r], j = C.effectif[c.ji], joue = dansPaquet().has(c.id), prix = 40, max = (j.note || 0) >= NOTE_MAX, peut = !max && C.pieces >= prix && !COOP;
-  const sp = c.sp ? `<p class="sp-txt"><b>${SPECIAUX[c.t].nom}</b> : ${SPECIAUX[c.t].txt}</p>` : '';
+  const G = infoGeste(c), sp = (c.sp ? `<p class="sp-txt"><b>${SPECIAUX[c.t].nom}</b> : ${SPECIAUX[c.t].txt}</p>` : '') + (G ? `<p class="sp-txt"><b>${G.nom}</b> : +${BONUS_GESTE} ${G.qd}</p>` : '');
   modal(`<div class="fiche">${carteHTML(c, { cls: 'grande', tag: 'div' })}<div><p class="rar r-${c.r}">${R.nom}${R.bonus ? ` · +${R.bonus}` : ''}</p><p><b>${j.nom}</b>, ${j.p.toLowerCase()} · note +${j.note || 0} · ${j.buts} but${j.buts > 1 ? 's' : ''}</p>${sp}
     <p class="petit">${joue ? 'Elle est dans ton paquet de match.' : 'En réserve : une carte plus forte du même type joue à sa place.'} Une carte vaut la note de son joueur, plus sa rareté : fais progresser le joueur pour la renforcer.</p></div></div>
     <div class="btns col"><button class="btn" id="mXp" ${peut ? '' : 'disabled'}>${max ? 'Note maximale atteinte' : `Séance particulière : +20 expérience (${prix} ${img('piece', 'mini-piece')})`}</button><button class="btn sec" id="mFer">Fermer</button></div>`, () => {
@@ -5968,7 +6060,7 @@ function stabiliserMain() {
 function ajusterMain() {
   const v = $('#vue'), m = $('#main'); if (!v || !m || !document.body.classList.contains('match')) return;
   const cs = [...m.querySelectorAll('.carte')]; if (!cs.length) return;
-  document.body.classList.remove('serre', 'sans-main'); m.style.removeProperty('--hc');
+  document.body.classList.remove('serre', 'sans-main'); m.classList.remove('sans-geste'); m.style.removeProperty('--hc');
   const col = cs[0].getBoundingClientRect().width, nat = Math.round(col / 0.92), rangs = Math.ceil(cs.length / 4);
   m.style.setProperty('--hc', nat + 'px');
   // pendant une occasion, un tir ou un arrêt, la main ne sert pas : si elle fait défiler l'écran, on la range
@@ -5981,6 +6073,8 @@ function ajusterMain() {
     if (ac && S.phase === 'choix') { const cle = S.tf + ':serre'; if (!S.hSerre || S.hSerre.cle !== cle) S.hSerre = { cle, h: 0 }; ac.style.minHeight = ''; S.hSerre.h = Math.max(S.hSerre.h, ac.offsetHeight); ac.style.minHeight = S.hSerre.h + 'px'; }
     ajuste();
   }
+  // v88 : cartes très tassées : on cache le geste écrit sous le type (il reste dans l'appui long), pour que le nom et la valeur ne se chevauchent pas
+  m.classList.toggle('sans-geste', parseFloat(m.style.getPropertyValue('--hc')) < nat * 0.86);
 }
 addEventListener('resize', () => { if (typeof S !== 'undefined' && S && !S.auto) ajusterMain(); });
 // détail du calcul : d'où viennent les points et le multiplicateur
@@ -6752,7 +6846,8 @@ function detailCarteMatch(c) {
   const L = [...S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), c], { v, notes } = utile ? valeurEnMatch(c, att, compteTypes(L), L) : { v: c.val, notes: [] };
   const R = RARETES[c.r], base = `Base ${T.base}, ${j ? `${j.nom} +${j.note}${estCadre(j) ? ' (+1 cadre)' : ''}, ` : ''}${R.nom.toLowerCase()} +${R.bonus}${c.sp && SPECIAUX[c.t].plus ? `, ${SPECIAUX[c.t].nom} +${SPECIAUX[c.t].plus}` : ''} = ${c.val}.`;
   const ici = !utile ? `Ne sert pas ${att ? 'en attaque' : 'en défense'} : elle reste en main.` : v === c.val ? 'Ici, elle vaut sa valeur normale.' : `Ici, elle vaut <b>${v}</b>${notes && notes.length ? ` : ${notes.join(', ')}` : ''}.`;
-  infoBulle(ICT[c.t], `${T.nom}${c.sp ? ` · ${SPECIAUX[c.t].nom}` : ''}`, `${base}<br>${ici}`);
+  const G = infoGeste(c), ge = G ? `<br>Geste : <b>${G.nom}</b>, +${BONUS_GESTE} ${G.qd}.` : '';
+  infoBulle(ICT[c.t], `${T.nom}${c.sp ? ` · ${SPECIAUX[c.t].nom}` : ''}`, `${base}${ge}<br>${ici}`);
 }
 function infoBulle(ic, titre, txt) { Son.clic(); modal(`${img(ic, 'grande-ic')}<h1 class="lil">${titre}</h1><p>${txt}</p><div class="btns"><button class="btn" id="ibOk">OK</button></div>`, () => ($('#ibOk').onclick = fermerModal)); }
 
@@ -6999,6 +7094,14 @@ const COMM = {
   plongeante: ['Tête plongeante de {n} !', '{n} se jette !'],
   feinteTir: ['{n} feinte la frappe…', 'Crochet de {n} avant de tirer'],
   epaule: ['Duel épaule contre épaule pour {n}', '{n} met le corps'],
+  debordement: ['{n} déborde le long de la ligne !', '{n} prend le couloir et file', 'Débordement de {n}'],
+  loin: ['{n} tente sa chance de loin !', 'Frappe lointaine de {n} !', '{n} arme de 25 mètres'],
+  enroule: ['{n} enroule sa frappe !', 'Frappe brossée de {n}', '{n} ouvre le pied'],
+  pique: ['{n} tente le piqué !', 'Petite balle piquée de {n}', '{n} lobe le gardien !'],
+  ciseau: ['Ciseau retourné de {n} !', '{n} tente l’acrobatie !', 'Retourné de {n} !'],
+  culotte: ['{n} lui colle aux basques', 'Marquage à la culotte de {n}', '{n} ne le lâche pas d’une semelle'],
+  anticipation: ['{n} a tout lu !', 'Anticipation parfaite de {n}', '{n} coupe la trajectoire'],
+  claquette: ['Claquette de {n} !', '{n} détourne du bout des doigts !', 'Envolée de {n} !'],
   relance: ['{n} récupère et relance', 'Récupération de {n}, relance immédiate'],
   passeProf: ['{n} glisse en profondeur pour {m}', 'Ballon dans la course de {m}', 'Ouverture de {n} !'],
   passeLongue: ['Transversale de {n} vers {m}', 'Longue passe de {n}', 'Changement d’aile de {n}'],
@@ -7321,7 +7424,8 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
     case 'passe': {
       if (lui && lui !== moi) {
         const dist = Math.hypot(lui.x - moi.x, (lui.y - moi.y) * 1.9), loin = dist > 75;
-        const v = window.PASSE_TEST || (loin && Math.random() < 0.6 ? 'longue' : dist < 34 && Math.random() < 0.35 ? 'talon' : dist < 70 && Math.random() < 0.3 ? 'uneDeux' : unDe(['sol', 'profondeur', 'sol']));
+        // v88 : le geste de la carte décide de l'animation (la Passe courte se joue parfois en une-deux)
+        const g = gesteDe(c), v = window.PASSE_TEST || (g === 'transversale' ? 'longue' : g === 'talonnade' ? 'talon' : g === 'profondeur' ? 'profondeur' : dist < 70 && Math.random() < 0.35 ? 'uneDeux' : 'sol');
         sc.dernierePasse = v;
         if (v === 'talon') {
           // talonnade : il laisse filer et dévie du talon, le receveur part dans l'intervalle
@@ -7371,7 +7475,18 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
       break;
     }
     case 'course': {
-      const v = meme ? 'longue' : unDe(['droite', 'diagonale', 'diagonale']);
+      const g = gesteDe(c), v = window.COURSE_TEST === 'debord' || g === 'debordement' ? 'debord' : g === 'diagonale' ? 'diagonale' : meme ? 'longue' : 'droite';
+      if (v === 'debord') {
+        // débordement : il file le long de la ligne de touche, le défenseur court après lui sans le rattraper
+        sc.dire(0, 0, phrase('debordement', nom));
+        const ty = moi.y < 50 ? 7 : 93, nx = avant(moi.x, 50, 258), d = plusProche(sc.eux.def, { x: nx, y: ty });
+        await contact(touche);
+        const dur = tempsCourse(moi, nx, ty, 0.07, 640, 900);
+        aller(d, nx - 12, ty + (ty < 50 ? 6 : -6), dur * 1.05);
+        await Promise.all([courbe(moi, nx, ty, dur, ty < 50 ? -5 : 5), courbe(B, nx + 7, ty, dur * 0.97, ty < 50 ? -5 : 5, doux), attendre(dur * 0.3).then(() => Son.touche()), attendre(dur * 0.65).then(() => Son.touche())]);
+        vaciller(d, 300); await aller(B, nx + 4.5, ty, 120);
+        break;
+      }
       sc.dire(0, 0, phrase(v === 'diagonale' ? 'diagonale' : meme ? 'longue' : 'course', nom));
       const nx = avant(moi.x, meme ? 44 : 34, 262), ny = v === 'diagonale' ? borne(moi.y + (50 - moi.y) * 0.45, 14, 86) : moi.y;
       await contact(touche);
@@ -7401,7 +7516,7 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
       break;
     }
     case 'dribble': {
-      const v = window.DRIBBLE_TEST || (meme ? 'crochet' : unDe(['crochet', 'petitPont', 'roulette', 'sombrero'])); // DRIBBLE_TEST : robots de capture
+      const v = window.DRIBBLE_TEST || ({ crochet: 'crochet', petitpont: 'petitPont', roulette: 'roulette', sombrero: 'sombrero' }[gesteDe(c)] || 'crochet'); // DRIBBLE_TEST : robots de capture
       // pas de texte : le geste se voit en gros plan (vue TV), puis on revient au terrain
       const tz0 = sc.cam.tz;
       const d = defDevant(sc, moi);
@@ -7433,7 +7548,7 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
     case 'centre': {
       // le corner : pas de course, il frappe depuis le poteau de corner vers la zone choisie
       const cz = sc.corner && !sc.cornerFait ? sc.corner : null; if (cz) sc.cornerFait = true;
-      const v = cz ? (cz === 'retrait' ? 'retrait' : 'haut') : c.enroule ? 'haut' : unDe(['haut', 'haut', 'tendu', 'retrait']), aile = cz ? moi.y : moi.y < 50 ? 12 : 88, wx = cz ? moi.x : v === 'retrait' ? Math.max(282, moi.x) : Math.max(moi.x + 6, borne(moi.x + 24, 200, 254));
+      const v = cz ? (cz === 'retrait' ? 'retrait' : 'haut') : c.enroule ? 'haut' : ({ aerien: 'haut', tendu: 'tendu', retrait: 'retrait' }[gesteDe(c)] || 'haut'), aile = cz ? moi.y : moi.y < 50 ? 12 : 88, wx = cz ? moi.x : v === 'retrait' ? Math.max(282, moi.x) : Math.max(moi.x + 6, borne(moi.x + 24, 200, 254));
       if (cz) { sc.dire(0, 0, `${nom} tire le corner`); sc.cam.tz = 1.35; await attendre(520); }
       else {
         sc.dire(0, 0, c.enroule ? `${nom} enroule un centre du pied` : phrase(v === 'haut' ? 'centre' : v === 'tendu' ? 'centreTendu' : 'retrait', nom));
@@ -7458,8 +7573,46 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
         sc.cam.tz = 1.55;
         const d = plusProche(sc.eux.def, { x: tx, y: ty }); aller(d, tx + 9, ty + (ty > 50 ? -6 : 6), 420);
         const apresCentre = (B.h || 0) > 0.5 || (sc.pts[sc.i - 2] && sc.pts[sc.i - 2].c.t === 'centre') || (sc.dernierePasse === 'longue' && Math.random() < 0.7);
-        const v = window.FRAPPE_TEST || (c.t === 'tete' ? (Math.random() < 0.35 ? 'plongeante' : 'tete') : apresCentre && Math.random() < 0.75 ? 'volee' : Math.random() < 0.3 ? 'feinteTir' : 'frappe');
-        if (v !== 'tete' && v !== 'frappe') sc.dire(0, 0, phrase(v === 'volee' ? (Math.random() < 0.5 ? 'reprise' : 'volee') : v, nom));
+        // v88 : le geste de la carte (Reprise de volée, Tir de loin, Enroulé, Piqué, Ciseau retourné, Tête plongeante…)
+        const gc = gesteDe(c);
+        const v = window.FRAPPE_TEST || (c.t === 'tete' ? (gc === 'plongeante' ? 'plongeante' : 'tete') : { reprise: 'volee', loin: 'loin', enroule: 'enroule', pique: 'pique', ciseau: 'ciseau' }[gc] || (Math.random() < 0.3 ? 'feinteTir' : 'frappe'));
+        if (!['tete', 'frappe'].includes(v)) sc.dire(0, 0, phrase(v === 'volee' ? (Math.random() < 0.5 ? 'reprise' : 'volee') : v, nom));
+        if (v === 'loin') {
+          // tir de loin : il arme à 25 mètres, la frappe traverse tout le terrain
+          const lx = Math.max(Math.min(moi.x + 6, 214), moi.x - 8), ly = borne(moi.y, 30, 70);
+          await Promise.all([courbe(moi, lx - 4.5, ly, tempsCourse(moi, lx - 4.5, ly, 0.09, 300, 520), unDe([-4, 4])), aller(B, lx, ly, tempsCourse(moi, lx - 4.5, ly, 0.09, 300, 520))]);
+          sc.cam.tz = 1.3; await poseFrappe(moi, 260); await contact(touche);
+          sc.tireur = { o: moi, t: c.t, ji: c.ji, geste: 'loin', carte: gc }; sc.porteur = c.ji;
+          break;
+        }
+        if (v === 'enroule') {
+          // enroulé : il ouvre le pied, le ballon tourne autour du défenseur vers le petit filet
+          await Promise.all([courbe(moi, tx - 8, ty, tempsCourse(moi, tx - 8, ty, 0.09, 320, 520), unDe([-4, 4])), aller(B, tx - 3.5, ty, tempsCourse(moi, tx - 8, ty, 0.09, 320, 520))]);
+          const a0 = moi.ang; await Promise.all([poseFrappe(moi, 220), tween(220, u => moi.corps.setAttribute('transform', `rotate(${(a0 + (ty < 50 ? 1 : -1) * 22 * Math.sin(u * Math.PI)).toFixed(0)})`))]);
+          await contact(touche); const ex = Math.min(tx + 18, 268), ey = borne(ty + (ty < 50 ? 12 : -12), 38, 62);
+          fxTrace(sc, ecran(B), proj(ex, ey)); await courbe(B, ex, ey, 360, ty < 50 ? -14 : 14, frappe);
+          sc.tireur = { o: moi, t: c.t, ji: c.ji, geste: 'frappe', carte: gc }; sc.porteur = c.ji;
+          break;
+        }
+        if (v === 'pique') {
+          // piqué : seul face au gardien, il le voit avancer et glisse le ballon par-dessus
+          await Promise.all([courbe(moi, tx - 2, ty, tempsCourse(moi, tx - 2, ty, 0.09, 300, 520), unDe([-3, 3])), aller(B, tx + 2.5, ty, tempsCourse(moi, tx - 2, ty, 0.09, 300, 520))]);
+          const gk = sc.eux.gk; if (gk) aller(gk, Math.max(gk.x - 14, tx + 12), ty, 320);
+          await attendre(200); await contact(touche); sc.cam.tz = 1.6;
+          await lober(B, Math.min(tx + 16, 270), ty, 380, 9);
+          sc.tireur = { o: moi, t: c.t, ji: c.ji, geste: 'frappe', carte: gc }; sc.porteur = c.ji;
+          break;
+        }
+        if (v === 'ciseau') {
+          // ciseau retourné : dos au but, il se couche en l'air et reprend le ballon par-dessus sa tête
+          await Promise.all([courbe(moi, tx - 1, ty, tempsCourse(moi, tx - 1, ty, 0.09, 280, 480), unDe([-4, 4])), lober(B, tx + 2, ty, 420, 9)]);
+          const a0 = moi.ang; sc.cam.tz = 1.7; moi.plonge = true;
+          await Promise.all([sauter(moi, 380), tween(380, u => moi.corps.setAttribute('transform', `rotate(${(a0 + 180 * doux(u)).toFixed(0)}) scale(${(1 + 0.3 * Math.sin(u * Math.PI)).toFixed(2)})`))]);
+          const [vx, vy] = ecran(B); fxEtincelle(sc, vx, vy); await contact(touche);
+          setTimeout(() => { moi.plonge = false; }, 500 * LENT);
+          sc.tireur = { o: moi, t: c.t, ji: c.ji, geste: 'retournee', carte: gc }; sc.porteur = c.ji;
+          break;
+        }
         if (v === 'feinteTir') {
           // il arme, le défenseur se jette, il crochète et se remet en position
           await Promise.all([courbe(moi, tx - 10, ty, tempsCourse(moi, tx - 10, ty, 0.09, 300, 520), 3), aller(B, tx - 5.5, ty, tempsCourse(moi, tx - 10, ty, 0.09, 300, 520))]);
@@ -7484,7 +7637,7 @@ async function gesteAttaque(sc, c, moi, nom, meme, suivant, lui, touche) {
         }
         if (c.t !== 'tete' && v !== 'plongeante') await poseFrappe(moi, 200);
         await contact(touche);
-        sc.tireur = { o: moi, t: c.t, ji: c.ji, geste: v }; sc.porteur = c.ji; // le ralenti reprendra le même geste
+        sc.tireur = { o: moi, t: c.t, ji: c.ji, geste: v, carte: gc }; sc.porteur = c.ji; // le ralenti reprendra le même geste
       } else {
         sc.dire(0, 0, phrase('contre', nom));
         const d = plusProche(sc.eux.def, moi); await aller(d, moi.x + 15, moi.y + 1.5, 300);
@@ -7520,7 +7673,8 @@ async function gesteDefense(sc, c, moi, nom, meme, touche) {
   sc.eux.appui.forEach(a => aller(a, Math.max(70, a.x - 18), a.y, 580));
   switch (c.t) {
     case 'marquage': {
-      if (window.DEF_TEST === 'maillot' || (!window.DEF_TEST && Math.random() < 0.3)) {
+      const gm = window.DEF_TEST || gesteDe(c);
+      if (gm === 'maillot') {
         // il s'accroche au maillot du porteur : bras tendu, le porteur ralentit et perd le fil
         sc.dire(0, 0, phrase('maillot', nom));
         await Promise.all([avance, courbe(moi, nx + 11, ny + (ny < 50 ? 4 : -4), 560, 3)]);
@@ -7531,12 +7685,13 @@ async function gesteDefense(sc, c, moi, nom, meme, touche) {
         sc.cam.tz = tz0; await aller(B, pied(sc, P).x, P.y, 220);
         break;
       }
-      if (Math.random() < 0.4) {
-        // duel épaule contre épaule avec le porteur : les deux courent collés, le porteur est déséquilibré
-        sc.dire(0, 0, phrase('epaule', nom));
-        await Promise.all([avance, courbe(moi, nx + 2, ny + (ny < 50 ? 7 : -7), 560, 3)]);
+      if (gm === 'culotte') {
+        // à la culotte : il colle au porteur pendant toute son avancée, comme son ombre, puis lui chipe le ballon
+        sc.dire(0, 0, phrase('culotte', nom));
+        const ox = 5, oy = ny < 50 ? 5 : -5;
+        await Promise.all([avance, courbe(moi, nx + ox, ny + oy, 560, 2)]);
         await contact(touche);
-        await Promise.all([vaciller(P, 360), vaciller(moi, 300), aller(B, B.x - 3, B.y + (ny < 50 ? -4 : 4), 260, frappe)]);
+        await Promise.all([aller(moi, P.x - 1, P.y + oy * 0.4, 200), vaciller(P, 380), aller(B, P.x - 8, P.y + oy * 1.4, 260, frappe)]);
         await aller(B, pied(sc, P).x, P.y, 220);
         break;
       }
@@ -7548,8 +7703,17 @@ async function gesteDefense(sc, c, moi, nom, meme, touche) {
       break;
     }
     case 'interception': {
-      const v = unDe(['pied', 'tete']);
-      sc.dire(0, 0, phrase(v === 'tete' ? 'intercTete' : 'interception', nom));
+      const v = window.DEF_TEST || gesteDe(c) || 'pied';
+      sc.dire(0, 0, phrase(v === 'tete' ? 'intercTete' : v === 'anticipation' ? 'anticipation' : 'interception', nom));
+      if (v === 'anticipation') {
+        // anticipation : il a lu la passe avant qu'elle parte, il se place devant le receveur et attend le ballon
+        const ap = sc.eux.appui[0];
+        await Promise.all([avance, courbe(moi, ap.x - 7, ap.y + (ap.y < 50 ? 2 : -2), 500, 4)]);
+        await contact(() => Son.touche()); fxTrace(sc, ecran(B), proj(ap.x - 3, ap.y));
+        await allerSon(B, moi.x + 3, moi.y, 300, frappe, touche); vaciller(ap, 320);
+        await aller(B, pied(sc, P).x, P.y, 340, frappe);
+        break;
+      }
       await avance;
       const ap = sc.eux.appui[0], mx = (P.x + ap.x) / 2, my = (P.y + ap.y) / 2;
       courbe(moi, mx, my, 360, 5);
@@ -7561,7 +7725,16 @@ async function gesteDefense(sc, c, moi, nom, meme, touche) {
       break;
     }
     case 'tacle': {
-      const v = window.DEF_TEST || unDe(['glisse', 'debout', 'retour']);
+      const v = window.DEF_TEST || gesteDe(c) || 'debout';
+      if (v === 'epaule') {
+        // duel d'épaule : les deux courent collés, épaule contre épaule, le porteur est déséquilibré
+        sc.dire(0, 0, phrase('epaule', nom));
+        await Promise.all([avance, courbe(moi, nx + 2, ny + (ny < 50 ? 7 : -7), 560, 3)]);
+        await contact(touche); const tz0 = sc.cam.tz; sc.cam.tz = 1.5;
+        await Promise.all([aller(moi, P.x + 1, P.y + (ny < 50 ? 3.5 : -3.5), 160), vaciller(P, 360), vaciller(moi, 300), aller(B, B.x - 3, B.y + (ny < 50 ? -4 : 4), 260, frappe)]);
+        sc.cam.tz = tz0; await aller(B, pied(sc, P).x, P.y, 220);
+        break;
+      }
       sc.dire(0, 0, phrase(v === 'glisse' ? 'tacle' : v === 'retour' ? 'tacleRetour' : 'tacleDebout', nom));
       if (v === 'retour') {
         // il était battu : il revient de derrière à toute vitesse et tacle par le côté au dernier moment
@@ -7592,8 +7765,19 @@ async function gesteDefense(sc, c, moi, nom, meme, touche) {
       break;
     }
     case 'gardien': {
-      const v = window.DEF_TEST || (P.x < 95 && Math.random() < 0.5 ? (Math.random() < 0.4 ? 'poings' : 'sortie') : 'ligne');
-      sc.dire(0, 0, phrase(meme ? 'doubleParade' : v === 'sortie' ? 'sortie' : v === 'poings' ? 'poings' : 'gardien', nom));
+      const v = window.DEF_TEST || gesteDe(c) || 'ligne';
+      sc.dire(0, 0, phrase(meme ? 'doubleParade' : v === 'sortie' ? 'sortie' : v === 'poings' ? 'poings' : v === 'claquette' ? 'claquette' : 'gardien', nom));
+      if (v === 'claquette') {
+        // claquette : la frappe file sous la barre, il s'envole et la détourne du bout des doigts par-dessus
+        const cy = borne(P.y, 42, 58);
+        await avance; await contact(() => Son.frappe());
+        const l = lober(B, 6, cy + (cy < 50 ? 3 : -3), 460, 8);
+        await attendre(250); await Promise.all([aller(moi, 7, cy + (cy < 50 ? 3 : -3), 200), sauter(moi, 340)]);
+        await l; touche(); fxEtincelle(sc, ...ecran(B));
+        await lober(B, -6, cy + (cy < 50 ? 8 : -8), 380, 14);
+        await aller(moi, 9, 50, 420);
+        break;
+      }
       if (v === 'poings') {
         // centre aérien : il sort dans la foule et boxe le ballon loin de sa surface
         const cy = borne(P.y + (P.y < 50 ? 14 : -14), 36, 64);
@@ -7917,14 +8101,18 @@ async function cameraTV(sc, issue) {
   if (v !== 'tacle' && v !== 'intercepte') {
     if (att) {
       const tt = sc.tireur ? sc.tireur.t : dernier, g0 = sc.tireur && sc.tireur.geste;
-      if (g0) geste = ['plongeante', 'volee', 'tete'].includes(g0) ? g0 : sc.tireur.o && sc.tireur.o.x < 242 ? 'loin' : 'frappe'; else
+      if (g0) geste = ['plongeante', 'volee', 'tete', 'loin', 'retournee'].includes(g0) ? g0 : sc.tireur.o && sc.tireur.o.x < 242 ? 'loin' : 'frappe'; else
       if (tt === 'tete' || dernier === 'tete') geste = Math.random() < 0.3 ? 'plongeante' : 'tete';
       else if (precedent === 'centre' || dernier === 'centre') geste = Math.random() < 0.7 ? 'volee' : 'frappe';
       else if (sc.tireur && sc.tireur.o && sc.tireur.o.x < 242) geste = 'loin';
     } else geste = unDe(['frappe', 'frappe', 'tete', 'loin', 'volee']);
   }
   // reprise acrobatique : après un centre, parfois (ou toujours avec une Tête Retournée), il tente la retournée
-  if (geste === 'volee' && (sc.pts.some(p => p.c.t === 'tete' && p.c.sp) || Math.random() < 0.25)) geste = 'retournee';
+  const carte = sc.tireur && sc.tireur.carte; // v88 : le geste de la carte (le ralenti montre le même)
+  if (geste === 'volee' && !carte && (sc.pts.some(p => p.c.t === 'tete' && p.c.sp) || Math.random() < 0.25)) geste = 'retournee';
+  if (att && carte === 'pique' && (v === 'placee' || v === 'puissante' || v === 'efface')) v = 'pique';
+  if (att && carte === 'enroule' && (v === 'puissante' || v === 'pique' || v === 'efface')) v = 'placee';
+  if (att && carte && carte !== 'pique' && v === 'pique') v = 'placee';
   if (window.GESTE_TEST) geste = window.GESTE_TEST; // réservé aux robots de capture
   if (window.V_TEST) v = window.V_TEST;
   if (v === 'efface' && geste !== 'frappe' && geste !== 'loin') v = 'placee'; // on n'efface le gardien que balle au pied

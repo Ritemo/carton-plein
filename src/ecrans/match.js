@@ -207,7 +207,7 @@ function stabiliserMain() {
 function ajusterMain() {
   const v = $('#vue'), m = $('#main'); if (!v || !m || !document.body.classList.contains('match')) return;
   const cs = [...m.querySelectorAll('.carte')]; if (!cs.length) return;
-  document.body.classList.remove('serre', 'sans-main'); m.style.removeProperty('--hc');
+  document.body.classList.remove('serre', 'sans-main'); m.classList.remove('sans-geste'); m.style.removeProperty('--hc');
   const col = cs[0].getBoundingClientRect().width, nat = Math.round(col / 0.92), rangs = Math.ceil(cs.length / 4);
   m.style.setProperty('--hc', nat + 'px');
   // pendant une occasion, un tir ou un arrêt, la main ne sert pas : si elle fait défiler l'écran, on la range
@@ -220,6 +220,8 @@ function ajusterMain() {
     if (ac && S.phase === 'choix') { const cle = S.tf + ':serre'; if (!S.hSerre || S.hSerre.cle !== cle) S.hSerre = { cle, h: 0 }; ac.style.minHeight = ''; S.hSerre.h = Math.max(S.hSerre.h, ac.offsetHeight); ac.style.minHeight = S.hSerre.h + 'px'; }
     ajuste();
   }
+  // v88 : cartes très tassées : on cache le geste écrit sous le type (il reste dans l'appui long), pour que le nom et la valeur ne se chevauchent pas
+  m.classList.toggle('sans-geste', parseFloat(m.style.getPropertyValue('--hc')) < nat * 0.86);
 }
 addEventListener('resize', () => { if (typeof S !== 'undefined' && S && !S.auto) ajusterMain(); });
 // détail du calcul : d'où viennent les points et le multiplicateur
@@ -991,6 +993,7 @@ function detailCarteMatch(c) {
   const L = [...S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), c], { v, notes } = utile ? valeurEnMatch(c, att, compteTypes(L), L) : { v: c.val, notes: [] };
   const R = RARETES[c.r], base = `Base ${T.base}, ${j ? `${j.nom} +${j.note}${estCadre(j) ? ' (+1 cadre)' : ''}, ` : ''}${R.nom.toLowerCase()} +${R.bonus}${c.sp && SPECIAUX[c.t].plus ? `, ${SPECIAUX[c.t].nom} +${SPECIAUX[c.t].plus}` : ''} = ${c.val}.`;
   const ici = !utile ? `Ne sert pas ${att ? 'en attaque' : 'en défense'} : elle reste en main.` : v === c.val ? 'Ici, elle vaut sa valeur normale.' : `Ici, elle vaut <b>${v}</b>${notes && notes.length ? ` : ${notes.join(', ')}` : ''}.`;
-  infoBulle(ICT[c.t], `${T.nom}${c.sp ? ` · ${SPECIAUX[c.t].nom}` : ''}`, `${base}<br>${ici}`);
+  const G = infoGeste(c), ge = G ? `<br>Geste : <b>${G.nom}</b>, +${BONUS_GESTE} ${G.qd}.` : '';
+  infoBulle(ICT[c.t], `${T.nom}${c.sp ? ` · ${SPECIAUX[c.t].nom}` : ''}`, `${base}${ge}<br>${ici}`);
 }
 function infoBulle(ic, titre, txt) { Son.clic(); modal(`${img(ic, 'grande-ic')}<h1 class="lil">${titre}</h1><p>${txt}</p><div class="btns"><button class="btn" id="ibOk">OK</button></div>`, () => ($('#ibOk').onclick = fermerModal)); }

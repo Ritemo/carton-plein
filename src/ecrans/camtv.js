@@ -211,14 +211,18 @@ async function cameraTV(sc, issue) {
   if (v !== 'tacle' && v !== 'intercepte') {
     if (att) {
       const tt = sc.tireur ? sc.tireur.t : dernier, g0 = sc.tireur && sc.tireur.geste;
-      if (g0) geste = ['plongeante', 'volee', 'tete'].includes(g0) ? g0 : sc.tireur.o && sc.tireur.o.x < 242 ? 'loin' : 'frappe'; else
+      if (g0) geste = ['plongeante', 'volee', 'tete', 'loin', 'retournee'].includes(g0) ? g0 : sc.tireur.o && sc.tireur.o.x < 242 ? 'loin' : 'frappe'; else
       if (tt === 'tete' || dernier === 'tete') geste = Math.random() < 0.3 ? 'plongeante' : 'tete';
       else if (precedent === 'centre' || dernier === 'centre') geste = Math.random() < 0.7 ? 'volee' : 'frappe';
       else if (sc.tireur && sc.tireur.o && sc.tireur.o.x < 242) geste = 'loin';
     } else geste = unDe(['frappe', 'frappe', 'tete', 'loin', 'volee']);
   }
   // reprise acrobatique : après un centre, parfois (ou toujours avec une Tête Retournée), il tente la retournée
-  if (geste === 'volee' && (sc.pts.some(p => p.c.t === 'tete' && p.c.sp) || Math.random() < 0.25)) geste = 'retournee';
+  const carte = sc.tireur && sc.tireur.carte; // v88 : le geste de la carte (le ralenti montre le même)
+  if (geste === 'volee' && !carte && (sc.pts.some(p => p.c.t === 'tete' && p.c.sp) || Math.random() < 0.25)) geste = 'retournee';
+  if (att && carte === 'pique' && (v === 'placee' || v === 'puissante' || v === 'efface')) v = 'pique';
+  if (att && carte === 'enroule' && (v === 'puissante' || v === 'pique' || v === 'efface')) v = 'placee';
+  if (att && carte && carte !== 'pique' && v === 'pique') v = 'placee';
   if (window.GESTE_TEST) geste = window.GESTE_TEST; // réservé aux robots de capture
   if (window.V_TEST) v = window.V_TEST;
   if (v === 'efface' && geste !== 'frappe' && geste !== 'loin') v = 'placee'; // on n'efface le gardien que balle au pied
