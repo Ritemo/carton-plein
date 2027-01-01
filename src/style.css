@@ -1742,3 +1742,34 @@ body:has(#actionPlein) .toast{display:none}
 .carte.grande .geste-c{font-size:12px}
 #main.sans-geste .carte .geste-c{display:none}
 #main.mini .carte .art{display:none}#main.mini .carte .piece{width:24px;height:24px;font-size:12px;left:-6px;top:-7px;border-width:2px}#main.mini .carte .haut{margin-top:19px}
+/* v91 : arbre de l'entraîneur et quêtes */
+.arbre-tete{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#3a2a6b,#5b3fa0);color:#fff;border-radius:16px;padding:12px 14px;margin:8px 0 12px}
+.arbre-tete small{display:block;opacity:.85;font-size:12px;margin-top:2px}
+.arbre-pts{margin-left:auto;text-align:center;font-size:30px;line-height:1;color:#ffd84a}
+.arbre-pts small{display:block;font-size:11px;color:#fff;opacity:.8}
+.branche{background:#fff;border-radius:14px;padding:10px;margin-bottom:10px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.br-t{display:flex;align-items:center;gap:6px;margin-bottom:8px;color:#3a2a6b}
+.br-n{display:flex;align-items:stretch;gap:0}
+.br-lien{flex:0 0 8px;align-self:center;height:3px;background:#d6cfee}
+.noeud{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left;border:2px solid #e4def5;background:#f7f5fc;border-radius:12px;padding:7px 7px 6px;color:#3a2a6b;font:inherit;position:relative;transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+.noeud:active{transform:scale(.97)}
+.noeud b{font-size:12.5px;line-height:1.1}
+.noeud small{font-size:10.5px;line-height:1.25;opacity:.85}
+.noeud .n-cout{margin-top:auto;font-size:11px;font-weight:800;color:#8a7fb3}
+.noeud.dispo{border-color:#ffc93c;background:#fff8df;box-shadow:0 0 0 3px rgba(255,201,60,.25)}
+.noeud.pris{border-color:#3bb273;background:#e9f8f0}
+.noeud.pris .n-cout{color:#2a8f58}
+.noeud.bloque{opacity:.55}
+.noeud.capa b{color:#b5650a}
+.quetes{background:#fff;border-radius:14px;padding:10px 12px;margin:10px 0}
+.quetes.compact{padding:8px 10px}
+.quete{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #efeaf9;color:#3a2a6b;font-size:13px}
+.quete:first-of-type{border-top:0}
+.quete .q-t{flex:1;min-width:0;line-height:1.25}
+.q-barre{height:5px;background:#eee8fb;border-radius:3px;margin-top:4px;overflow:hidden}
+.q-barre i{display:block;height:100%;background:linear-gradient(90deg,#7b5fd1,#ffc93c);border-radius:3px}
+.q-n{font-variant-numeric:tabular-nums;font-size:14px;color:#5b3fa0}
+.quete.ok .q-n{color:#2a8f58}
+.btn.rond.capa{background:#ffc93c;color:#3a2a6b;border-color:#e0a800}
+.seg{position:relative}.seg .seg-pt{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#e94b4b}
+.noeud b{font-size:12px;overflow-wrap:anywhere}

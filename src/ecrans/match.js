@@ -36,6 +36,7 @@ function afficherMatch() {
     <div id="stars"><span class="star meteo">${img(METEOS[S.meteo].ic)}</span></div></div>
     <div id="adv"></div>
     ${S.advAnnulee ? `<div class="effets-actifs"><span class="chip on">${img('ampoule')}Le Stratège a lu : ${CARTES_ADV[S.advAnnulee].nom} annulé</span></div>` : ''}
+    ${S.capaActive ? `<div class="effets-actifs"><span class="chip on">⚡ ${NOEUD[S.capaActive].nom}</span></div>` : ''}
     ${!enAttaque() && intentionsEvitees().length ? `<div class="effets-actifs"><span class="chip on">${img('ampoule')}Tu les as trop bien lus : ils changent de plan</span></div>` : ''}
     ${S.adv && S.adv.length ? `<div class="cartes-adv">${S.adv.map(k => { const A = CARTES_ADV[k]; const txt = k === 'lecture' && S.favori ? `${comboPar(S.favori.id).nom} : −1 au combo` : A.txt; return `<div class="carte-adv ${k === 'star' ? 'star' : ''}">${img(A.ic)}<div><b>${k === 'star' ? `Le numéro 10 de ${S.eq.ia.nom}` : A.nom}</b><small>${txt}</small></div></div>`; }).join('')}</div>` : ''}
     ${S.actif && S.actif.src.length ? `<div class="effets-actifs">${S.actif.src.map(t => `<span class="chip on">${img('etincelles')}${t}</span>`).join('')}</div>` : ''}
@@ -102,7 +103,7 @@ function zoneAction() {
     if (ph === 'choix') {
       if (S.modeChange) bt.innerHTML = `<button class="btn" id="bChg">Valider l'échange</button><button class="btn sec" id="bAnn">Annuler</button>`;
       else if (!S.sel.length && !S.changements && !S.main.some(c => TYPES[c.t].att === att || TYPES[c.t].consigne)) bt.innerHTML = `<button class="btn gros" id="bPasse">${att ? 'Pas de carte d’attaque : passer' : 'Pas de défenseur : subir'}</button>`;
-      else bt.innerHTML = `<button class="btn gros" id="bJouer" ${S.sel.length ? '' : 'disabled'}>${att ? 'Attaquer' : 'Défendre'}</button><button class="btn sec" id="bChg" ${S.changements ? '' : 'disabled'} aria-label="Changer des cartes">🔄 ${S.changements}</button><button class="btn rond" id="bAide2" aria-label="Combinaisons">?</button>`;
+      else bt.innerHTML = `<button class="btn gros" id="bJouer" ${S.sel.length ? '' : 'disabled'}>${att ? 'Attaquer' : 'Défendre'}</button><button class="btn sec" id="bChg" ${S.changements ? '' : 'disabled'} aria-label="Changer des cartes">🔄 ${S.changements}</button>${capacitesDispo().length ? '<button class="btn rond capa" id="bCapa" aria-label="Capacité d’entraîneur">⚡</button>' : ''}<button class="btn rond" id="bAide2" aria-label="Combinaisons">?</button>`;
     }
   } else if (ph === 'corner') {
     const P = profilCorner(S.opp), main = S.main.filter(c => TYPES[c.t].att);
@@ -176,7 +177,7 @@ function zoneAction() {
     appuiLong(el, () => { const c = S.main.find(x => x.id === +el.dataset.id); if (c) { el.dataset.lp = '1'; detailCarteMatch(c); } });
   });
   const on = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = f; };
-  on('bJouer', jouer); on('bPasse', () => jouer(true)); on('bChg', changer); on('bAnn', () => { S.modeChange = false; S.sel = []; zoneAction(); }); on('bSuite', suiteTF); on('bRevoir', revoirAction); on('bAide2', aideCombos);
+  on('bJouer', jouer); on('bPasse', () => jouer(true)); on('bChg', changer); on('bAnn', () => { S.modeChange = false; S.sel = []; zoneAction(); }); on('bSuite', suiteTF); on('bRevoir', revoirAction); on('bAide2', aideCombos); on('bCapa', choisirCapa);
   ac.querySelectorAll('[data-cz]').forEach(b => (b.onclick = () => {
     Son.init(); Son.clic(); choisirZoneCorner(b.dataset.cz); S.phase = 'choix';
     if (S.cornerCouvert) { Son.perdu(); toast(`Ils t’attendaient ${ZONES_CORNER[S.cornerZone].ou} : −25 %`); } else Son.mult();
@@ -996,7 +997,7 @@ function detailCarteMatch(c) {
   const L = [...S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), c], { v, notes } = utile ? valeurEnMatch(c, att, compteTypes(L), L) : { v: c.val, notes: [] };
   const R = RARETES[c.r], base = `Base ${T.base}, ${j ? `${j.nom} +${j.note}${estCadre(j) ? ' (+1 cadre)' : ''}, ` : ''}${R.nom.toLowerCase()} +${R.bonus}${c.sp && SPECIAUX[c.t].plus ? `, ${SPECIAUX[c.t].nom} +${SPECIAUX[c.t].plus}` : ''} = ${c.val}.`;
   const ici = !utile ? `Ne sert pas ${att ? 'en attaque' : 'en défense'} : elle reste en main.` : v === c.val ? 'Ici, elle vaut sa valeur normale.' : `Ici, elle vaut <b>${v}</b>${notes && notes.length ? ` : ${notes.join(', ')}` : ''}.`;
-  const G = infoGeste(c), ge = G ? `<br>Geste : <b>${G.nom}</b>, +${BONUS_GESTE} ${G.qd}.` : '';
+  const G = infoGeste(c), Q = quetesEnCours().find(q => q.ji === c.ji && !q.fini), ge = (G ? `<br>Geste : <b>${G.nom}</b>, +${BONUS_GESTE} ${G.qd}.` : '') + (Q ? `<br>Quête : ${QUETES[Q.k].txt('', Q)} (${Q.n}/${Q.cible}).` : '');
   infoBulle(ICT[c.t], `${T.nom}${c.sp ? ` · ${SPECIAUX[c.t].nom}` : ''}`, `${base}${ge}<br>${ici}`);
 }
 function infoBulle(ic, titre, txt) { Son.clic(); modal(`${img(ic, 'grande-ic')}<h1 class="lil">${titre}</h1><p>${txt}</p><div class="btns"><button class="btn" id="ibOk">OK</button></div>`, () => ($('#ibOk').onclick = fermerModal)); }

@@ -110,7 +110,7 @@ const lectureActive = () => !!S && !S.tuto && !S.auto && S.comp !== 'direct' && 
 function gesteLu() {
   if (!lectureActive() || S.tf < 2 || !S.hab || ['penalty', 'cf'].includes(S.type)) return null;
   // le geste le plus montré ; à égalité, le plus récent (celui qu'ils ont encore en tête)
-  const T = S.habT || {}, [f, n] = Object.entries(S.hab).sort((a, b) => b[1] - a[1] || (T[b[0]] || 0) - (T[a[0]] || 0))[0] || [];
+  const T = S.habT || {}, [f, n] = Object.entries(S.hab).filter(([k]) => !(arbreActif('p2') && k.startsWith('passe:'))).sort((a, b) => b[1] - a[1] || (T[b[0]] || 0) - (T[a[0]] || 0))[0] || [];
   if (!f || n < LU_SEUIL) return null;
   // il faut que ce soit utile (tu as ce geste en main) et juste (au moins deux autres cartes d'attaque pour varier)
   const jouables = S.main.filter(c => TYPES[c.t].att === true);
@@ -177,7 +177,7 @@ function preparerTF() {
   const i = Math.floor(S.tf / 2), f = facteurAdversaire(S.opp), st = S.style;
   S.minute = Math.round(8 + S.tf * 14 + rnd(6));
   S.type = tirerTypeTF(S.tf);
-  S.cornerZone = null; S.cornerDef = null; S.cornerCouvert = false; S.geste = null;
+  S.cornerZone = null; S.cornerDef = null; S.cornerCouvert = false; S.geste = null; S.capaActive = null;
   if (enAttaque()) {
     // coup franc : 2 cartes et un combo fixe, il ne profite pas des fiches ni des grosses combinaisons ;
     // son mur suit donc la difficulté moins vite (f^0,65 au lieu de f : en Ligue 1, une vraie occasion, un but avec une bonne Frappe), sinon il devient impossible en Ligue 1
@@ -187,7 +187,7 @@ function preparerTF() {
     // v80 : on devine déjà comment ils attaqueront ensuite (annoncé à la pioche, juste 7 fois sur 10)
     S.intentionSuivante = pick(poolIntention());
   } else {
-    S.intention = S.intentionSuivante && hasard() < 0.7 ? S.intentionSuivante : pick(poolIntention()); S.intentionSuivante = null;
+    S.intention = S.intentionSuivante && (arbreActif('m2') || hasard() < 0.7) ? S.intentionSuivante : pick(poolIntention()); S.intentionSuivante = null;
     let m = (100 - i * 10 + rnd(17) - 8) * f;
     if (st === 'feu') m *= 1.1; if (st === 'bloc') m *= 0.9; if (st === 'contre') m *= 1.15;
     S.cible = Math.round(m);
@@ -219,7 +219,7 @@ function preparerTF() {
 // =====================================================================
 const MOMENTS = [
   { id: 'debut', court: 'début', ic: 'sablier', txt: 'Début de match : Passes +2', chip: 'Début : Passes +2', types: { passe: 2 }, actif: () => S.tf === 0 },
-  { id: 'contre', court: 'contre', ic: 'eclair', txt: 'Contre-attaque : Courses +4', chip: 'Contre : Courses +4', types: { course: 4 }, actif: () => enAttaque() && !!S.contreDispo },
+  { id: 'contre', court: 'contre', ic: 'eclair', get txt() { return `Contre-attaque : Courses +${arbreActif('c2') ? 6 : 4}`; }, get chip() { return `Contre : Courses +${arbreActif('c2') ? 6 : 4}`; }, get types() { return { course: arbreActif('c2') ? 6 : 4 }; }, actif: () => enAttaque() && !!S.contreDispo },
   { id: 'mene', court: 'mené', ic: 'feu', txt: 'Mené en 2e mi-temps : Frappes +4', chip: 'Mené : Frappes +4', types: { frappe: 4 }, actif: () => S.tf >= NB_TF / 2 && S.score.p < S.score.ia },
   { id: 'devant', court: 'on tient', ic: 'bouclier', txt: 'Devant en 2e mi-temps : Marquages +3', chip: 'Devant : Marquages +3', types: { marquage: 3 }, actif: () => S.tf >= NB_TF / 2 && S.score.p > S.score.ia },
   { id: 'lourds', court: 'défense lourde', ic: 'dribble', txt: 'Défense lourde en face : Dribbles +3', chip: 'Lourds : Dribbles +3', types: { dribble: 3 }, actif: () => S.style === 'physique' },
@@ -253,6 +253,8 @@ function valeurEnMatch(c, att, n, cartes) {
     const tr = bonusTrait(c, att, n, cartes); if (tr.b) { v = Math.max(0, v + tr.b); notes.push(tr.note); }
     // v88 : le geste de la carte, quand la situation lui va
     const G = !S.tuto && infoGeste(c); if (G && G.si(n, att)) { v += BONUS_GESTE; notes.push(`${G.nom} +${BONUS_GESTE}`); }
+    // v91 : l'arbre de l'entraîneur
+    const ar = bonusArbre(c, att); if (ar.b) { v += ar.b; notes.push(...ar.notes); }
     if (att && S.type === 'corner' && (S.cornerZone || !cornerInteractif()) && zoneCorner().types.includes(c.t)) { v *= 2; notes.push('corner ×2'); }
     if (c.t === 'gardien' && c.sp && SPECIAUX.gardien.double) { v *= 2; notes.push('×2'); }
     if (!att && ((LECTURE[c.t] && LECTURE[c.t].includes(S.intention)) || (c.sp && SPECIAUX[c.t].lectureTout))) { v *= 2; notes.push('lecture ×2'); }
@@ -263,7 +265,7 @@ function valeurEnMatch(c, att, n, cartes) {
     if (advActif('blocbas') && c.t === 'frappe') { v += 3; notes.push('bloc bas +3'); }
     if (advActif('appels') && c.t === 'marquage') { v = 0; notes.push('appels'); }
     if (advActif('lointaine') && c.t === 'gardien') { v *= 2; notes.push('frappe de loin ×2'); }
-    if (att && S.lu && !S.aveugle && advActif('lu') && cleGeste(c) === S.lu) { v = Math.round(v * LU_MALUS); notes.push('attendu −40 %'); }
+    if (att && S.lu && !S.aveugle && advActif('lu') && cleGeste(c) === S.lu && !(c.t === 'passe' && arbreActif('p2'))) { v = Math.round(v * LU_MALUS); notes.push('attendu −40 %'); }
     return { c, v, notes };
 }
 function calcul(cartes) {
@@ -284,7 +286,8 @@ function calcul(cartes) {
   if (!att && advActif('jeudirect') && S.favoriDef && combo.id === S.favoriDef.id && combo.mult > 1) { mult = Math.max(1, mult - 1); bonusMult.push('Jeu direct −1'); }
   if (!att && advActif('surnombre') && valides.length) { mult = Math.max(1, mult - 0.5); bonusMult.push('Surnombre −0,5'); }
   if (S.feinteActive && S.adv && S.adv.length) bonusMult.push('Feinte : cartes adverses annulées');
-  if (att && S.type === 'eclair') { mult += 1; bonusMult.push('Éclair +1'); }
+  if (att && S.type === 'eclair') { mult += 1; bonusMult.push(S.capaActive === 'c3' ? 'Contre éclair +1' : 'Éclair +1'); }
+  if (att && S.capaActive === 'p3' && (n.passe || 0) >= 2) { mult += 1; bonusMult.push('Tiki-taka +1'); }
   if (att && valides.length && surprendCombo(combo)) { mult += SURPRISE; bonusMult.push('Surprise +0,25'); }
   // contre-pieds de style : le Tiki-taka use les équipes qui pressent, le Verrou étouffe les contres
   if (att && combo.id === 'tiki' && ['pressing', 'possession', 'feu'].includes(S.style)) { mult += 1; bonusMult.push('Tiki-taka face au pressing +1'); }
@@ -417,6 +420,8 @@ function finTempsFort(type, r, tir) {
     S.combosDef = S.combosDef || {}; S.combosDef[r.combo.id] = (S.combosDef[r.combo.id] || 0) + 1;
     const [id, n] = Object.entries(S.combosDef).sort((a, b) => b[1] - a[1])[0]; S.favoriDef = { id, n };
   }
+  // v91 : les défenseurs en quête comptent leurs attaques stoppées
+  if (type === 'stoppe' && r && r.valides) [...new Set(r.valides.filter(c => !TYPES[c.t].att).map(c => c.ji))].forEach(ji => avancerQuete(ji, 'stop', 1));
   // v87 : ce que l'adversaire retient de ton jeu
   if (r && r.valides && r.valides.length && TYPES[r.valides[0].t].att) { S.hab = S.hab || {}; S.habT = S.habT || {}; r.valides.forEach(c => { const f = cleGeste(c); if (f) { S.hab[f] = (S.hab[f] || 0) + 1; S.habT[f] = S.tf; } }); }
   if (r && r.valides && r.valides.length && !TYPES[r.valides[0].t].att && S.intention) { const k = lectureDe(S.intention); if (k && r.valides.some(c => c.t === k)) { S.luDef = S.luDef || {}; S.luDef[k] = (S.luDef[k] || 0) + 1; } }
@@ -428,7 +433,7 @@ function finTempsFort(type, r, tir) {
   if (reussi && r && r.consignes && r.consignes.length) S.stats.consigneUtile = true;
   // met à jour le score selon l'issue
   let marque = '';
-  if (type === 'but' || (type === 'occasion' && tir && tir.marque)) { S.score.p++; marque = 'p'; S.buteurs.push(buteurDe(r)); if (r && r.combo) S.stats.butsCombos.push(r.combo.id); if (S.tf < NB_TF / 2) S.stats.but1mt = true; }
+  if (type === 'but' || (type === 'occasion' && tir && tir.marque)) { S.score.p++; marque = 'p'; const bj = buteurDe(r); S.buteurs.push(bj); avancerQuete(bj, r && r.valides.some(c => c.ji === bj && c.t === 'tete') ? 'tete' : 'buts', 1); if (r && r.combo) S.stats.butsCombos.push(r.combo.id); if (S.tf < NB_TF / 2) S.stats.but1mt = true; }
   if (type === 'butAdverse' || (type === 'tirAdverse' && tir && tir.marque)) { S.score.ia++; marque = 'ia'; }
   if (type === 'stoppe' || (type === 'tirAdverse' && tir && !tir.marque)) S.stats.arrets++;
   // frise du match (résumé de fin de match)

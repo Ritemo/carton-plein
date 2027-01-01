@@ -277,6 +277,7 @@ function ecranReglages() {
 }
 // v80 : les annonces de nouveautés quittent le fil de Dédé et vont dans ce carnet
 const QUOI_DE_NEUF = [
+  ['v91', 'Ton entraîneur et les quêtes', 'Onglet Club, Entraîneur : un point à chaque nouvelle saison et un par trophée, à placer dans cinq branches (Jeu de passes, Contre-attaque, Muraille, Formation, Meneur d’hommes). Au bout de chaque branche, une capacité à utiliser une fois par match avec le bouton ⚡. Tu ne pourras pas tout prendre : choisis ton style. Et chaque saison, deux joueurs ont une quête : réussie, +1 à leur note ; ratée, ils sont déçus. Ta carrière actuelle reçoit jusqu’à 6 points pour commencer.'],
   ['v90', 'Des buts tous différents', 'Lucarne, à ras de terre, contre-pied, entre les jambes du gardien, poteau rentrant, sous la barre, tête smashée qui rebondit, tête lobée… Les arrêts aussi changent : claquette par-dessus la barre, réflexe du pied. Et sur le terrain : contrôle orienté avant de frapper, tête smashée. Dans une nouvelle carrière, les ballons lobés arrivent à partir de la saison 2.'],
   ['v89', 'Fini le voile sombre', 'Les matchs de nuit et sous la pluie n’assombrissent plus le terrain, et l’image ne s’assombrit plus quand elle se fige avant un tir. Si ta défense va céder, ton gardien ne fait plus semblant de dégager loin : sa sortie aux poings retombe devant le but.'],
   ['v88', 'Les gestes', 'Chaque carte a maintenant son geste : Reprise de volée, Tir de loin, Enroulé, Piqué, Crochet, Petit pont, Tacle glissé, Duel d’épaule, Claquette… Même valeur, mêmes combinaisons, mais +2 quand la situation lui va (appui long sur une carte pour savoir quand), sa propre animation, et l’adversaire lit désormais tes gestes, pas tes types de cartes. Il ne te lit que s’il te reste de quoi varier. Les gestes spectaculaires (Roulette, Sombrero, Ciseau retourné…) sont réservés aux cartes rares et plus.'],
@@ -319,6 +320,7 @@ function regles() {
 let NAV_PREC = null;
 function hub(onglet) {
   ONGLET = onglet || ONGLET; document.body.className = 'hub'; Son.tension(0); Musique.entrer();
+  assurerQuetes();
   verifierSucces();
   barreHaut();
   const cl = clubPar(C.club);
@@ -365,6 +367,7 @@ function vestiaire() {
     : selNeuve() ? `${TOURNOIS[etatSelection().k].nom} cette saison ! ${surnomSel().charAt(0).toUpperCase() + surnomSel().slice(1)} t’appellent : c’est toi le sélectionneur. Touche la grande tuile du tournoi, juste au-dessus, pour le jouer quand tu veux.`
         : derby ? `Le derby contre ${opp.nom}. Toute la ville ne parle que de ça. Ne me fais pas honte.`
     : C.journee === 0 && texteDeblocage() ? texteDeblocage()
+    : C.journee === 0 && texteQuetes() ? texteQuetes()
     : C.journee === 0 ? (C.saison > 1 && C.formation.jeunes.length ? `Nouvelle saison. Passe voir le centre de formation, des gamins viennent d'arriver.` : `Premier match de la saison. Lis bien le style de l'adversaire avant de jouer.`)
       : C.nouveautesV80 ? `Grand ménage au club ! Plus de consignes, de couleurs ni de stars : une carte vaut maintenant la note de son joueur, plus sa rareté. Je prépare ton paquet de 32 cartes avant chaque match, l’action file jusqu’au geste décisif, et à la pioche, tu choisis quelle carte laisser. Tout est expliqué dans le menu ≡, Quoi de neuf.`
       : C.migre ? `Le championnat a changé : on joue maintenant contre tous les vrais clubs de la division, en matchs aller. Ton paquet, tes stars et tes pièces sont intactes. On repart du début de saison.`
@@ -379,7 +382,7 @@ function vestiaire() {
   const sousOpp = ligue ? `${rangDe(opp.id)}e · ${C.classement[opp.id].pts} pts` : opp.pays !== C.pays ? `${drapeau(opp.pays, 16)} ${nomDiv(C.divisions[opp.id] || opp.div, opp.pays)}` : nomDiv(C.divisions[opp.id]);
   const rep = C.ansD1 ? `<span class="chip">${img('etoile')}Réputation ${C.ansD1}</span>` : '';
   // à faire aujourd'hui : petites tuiles côte à côte sous le match
-  const aFaire = [pressePrete() && !COOP && !SCEN ? `<button class="coupe-ligne presse" id="bPresse" data-merc="1">${img('journal')}<b class="lil">Presse</b><small>Les journalistes t’attendent</small></button>` : '', carteSelectionVestiaire(), carteEntrainement(), carteModesHTML()].filter(Boolean);
+  const aFaire = [pressePrete() && !COOP && !SCEN ? `<button class="coupe-ligne presse" id="bPresse" data-merc="1">${img('journal')}<b class="lil">Presse</b><small>Les journalistes t’attendent</small></button>` : '', carteSelectionVestiaire(), carteEntrainement(), carteModesHTML(), C.arbre && C.arbre.pts && !SCEN && !COOP ? `<button class="coupe-ligne arbre-t" id="bArbre" data-merc="1">${img('capitaine')}<b class="lil">Entraîneur</b><small>${C.arbre.pts} point${C.arbre.pts > 1 ? 's' : ''} à placer</small></button>` : ''].filter(Boolean);
   vue(`<div class="page">${bandeauCoop()}${bandeauScenario()}
     <div class="prochain ${derby ? 'derby' : ''} ${rv ? 'rivalite' : ''} ${finale ? 'finale' : ''} ${!ligue ? 'coupe ' + (m.comp === 'eur' ? 'europe' : '') : ''}">
       ${finale ? `<div class="pm-ruban lil">${img('trophee')} Finale</div>` : ''}
@@ -392,6 +395,7 @@ function vestiaire() {
       <button class="btn gros large" id="bJouer">${COOP && C.coop.relais ? 'Jouer la 2e mi-temps' : COOP ? 'Jouer la 1re mi-temps' : ligue ? 'Jouer le match' : 'Jouer le ' + m.tour.toLowerCase()}</button>
     </div>
     ${aFaire.length ? `<div class="a-faire"><div class="af-t lil">Aujourd’hui</div><div class="af-tuiles n${aFaire.length}">${aFaire.join('')}</div></div>` : ''}
+    ${!SCEN && !COOP ? quetesHTML(true) : ''}
     ${bulle('dede', conseil)}
     ${C.offres && C.offres.length && C.journee === 0 && !COOP ? `<button class="coupe-ligne mercato" id="bOffres" data-merc="1">${img('poignee')}<b class="lil">${C.offres.length} club${C.offres.length > 1 ? 's' : ''} te ${C.offres.length > 1 ? 'veulent' : 'veut'}</b><small>Voir les offres avant le 1er match</small></button>` : ''}
     ${fenetreMercato() ? `<button class="coupe-ligne mercato" id="bMerc" data-merc="1">${img('poignee')}<b class="lil">Mercato ${fenetreMercato() === 'ete' ? 'd’été' : 'd’hiver'} ouvert</b><small>${C.mercato ? C.mercato.liste.length : 0} joueurs à recruter</small></button>` : ''}
@@ -414,6 +418,7 @@ function vestiaire() {
   on('bSelection', () => { Son.clic(); ecranSelection(); });
   on('bModes', () => { Son.clic(); ecranModes(); });
   on('bPresse', () => { Son.clic(); conferencePresse(); });
+  on('bArbre', () => { Son.clic(); SEG_CLUB = 'entraineur'; hub('formation'); });
   const bm = $('#bMerc'); if (bm) bm.onclick = () => { Son.clic(); SEG_EFF = 'mercato'; hub('effectif'); };
   document.querySelectorAll('.coupe-ligne:not([data-merc])').forEach(b => (b.onclick = () => { Son.clic(); SEG = b.dataset.cl ? 'ligue' : 'coupes'; hub('competitions'); }));
 }
@@ -747,9 +752,11 @@ function installations(segs) {
 }
 function formation() {
   // v80 : l'onglet Club regroupe la boutique, les installations et l'album
-  if (!['boutique', 'installations', 'album'].includes(SEG_CLUB)) SEG_CLUB = 'boutique';
-  const segs = `<div class="segments">${[['boutique', 'Boutique'], ['installations', 'Installations'], ['album', 'Album']].map(([k, n]) => `<button class="seg ${SEG_CLUB === k ? 'on' : ''}" data-gc="${k}">${n}</button>`).join('')}</div>`;
+  if (!['boutique', 'entraineur', 'installations', 'album'].includes(SEG_CLUB)) SEG_CLUB = 'boutique';
+  const pts = C.arbre && C.arbre.pts && !SCEN && !COOP;
+  const segs = `<div class="segments">${[['boutique', 'Boutique'], ['entraineur', 'Entraîneur'], ['installations', 'Installations'], ['album', 'Album']].filter(([k]) => k !== 'entraineur' || (!SCEN && !COOP)).map(([k, n]) => `<button class="seg ${SEG_CLUB === k ? 'on' : ''}" data-gc="${k}">${n}${k === 'entraineur' && pts ? '<i class="seg-pt"></i>' : ''}</button>`).join('')}</div>`;
   const brancher = () => document.querySelectorAll('[data-gc]').forEach(b => (b.onclick = () => { Son.clic(); SEG_CLUB = b.dataset.gc; formation(); }));
+  if (SEG_CLUB === 'entraineur' && !SCEN && !COOP) { entraineur(segs); return brancher(); }
   if (SEG_CLUB === 'installations') { installations(segs); return brancher(); }
   if (SEG_CLUB === 'album') { vue(`<div class="page">${segs}${albumHTML()}${succesHTML()}</div>`); return brancher(); }
   boutique(segs); brancher();

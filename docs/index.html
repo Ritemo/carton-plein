@@ -1753,6 +1753,37 @@ body:has(#actionPlein) .toast{display:none}
 .carte.grande .geste-c{font-size:12px}
 #main.sans-geste .carte .geste-c{display:none}
 #main.mini .carte .art{display:none}#main.mini .carte .piece{width:24px;height:24px;font-size:12px;left:-6px;top:-7px;border-width:2px}#main.mini .carte .haut{margin-top:19px}
+/* v91 : arbre de l'entraîneur et quêtes */
+.arbre-tete{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#3a2a6b,#5b3fa0);color:#fff;border-radius:16px;padding:12px 14px;margin:8px 0 12px}
+.arbre-tete small{display:block;opacity:.85;font-size:12px;margin-top:2px}
+.arbre-pts{margin-left:auto;text-align:center;font-size:30px;line-height:1;color:#ffd84a}
+.arbre-pts small{display:block;font-size:11px;color:#fff;opacity:.8}
+.branche{background:#fff;border-radius:14px;padding:10px;margin-bottom:10px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.br-t{display:flex;align-items:center;gap:6px;margin-bottom:8px;color:#3a2a6b}
+.br-n{display:flex;align-items:stretch;gap:0}
+.br-lien{flex:0 0 8px;align-self:center;height:3px;background:#d6cfee}
+.noeud{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left;border:2px solid #e4def5;background:#f7f5fc;border-radius:12px;padding:7px 7px 6px;color:#3a2a6b;font:inherit;position:relative;transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+.noeud:active{transform:scale(.97)}
+.noeud b{font-size:12.5px;line-height:1.1}
+.noeud small{font-size:10.5px;line-height:1.25;opacity:.85}
+.noeud .n-cout{margin-top:auto;font-size:11px;font-weight:800;color:#8a7fb3}
+.noeud.dispo{border-color:#ffc93c;background:#fff8df;box-shadow:0 0 0 3px rgba(255,201,60,.25)}
+.noeud.pris{border-color:#3bb273;background:#e9f8f0}
+.noeud.pris .n-cout{color:#2a8f58}
+.noeud.bloque{opacity:.55}
+.noeud.capa b{color:#b5650a}
+.quetes{background:#fff;border-radius:14px;padding:10px 12px;margin:10px 0}
+.quetes.compact{padding:8px 10px}
+.quete{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #efeaf9;color:#3a2a6b;font-size:13px}
+.quete:first-of-type{border-top:0}
+.quete .q-t{flex:1;min-width:0;line-height:1.25}
+.q-barre{height:5px;background:#eee8fb;border-radius:3px;margin-top:4px;overflow:hidden}
+.q-barre i{display:block;height:100%;background:linear-gradient(90deg,#7b5fd1,#ffc93c);border-radius:3px}
+.q-n{font-variant-numeric:tabular-nums;font-size:14px;color:#5b3fa0}
+.quete.ok .q-n{color:#2a8f58}
+.btn.rond.capa{background:#ffc93c;color:#3a2a6b;border-color:#e0a800}
+.seg{position:relative}.seg .seg-pt{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#e94b4b}
+.noeud b{font-size:12px;overflow-wrap:anywhere}
 
 </style>
 </head>
@@ -2096,6 +2127,7 @@ function migrer(c) { // sauvegardes de la v7 et de la v8
   if (!c.vuV75) { c.vuV75 = true; c.nouveautesV75 = true; }
   if (!c.vuV77) { c.vuV77 = true; c.nouveautesV77 = true; }
   if (!c.traitsV75) { c.traitsV75 = true; repartirTraits(c.effectif); }
+  initArbre(c); // v91 : l'arbre de l'entraîneur
   if (!c.refonteV80) migrationV80(c);
   (c.cartes || []).forEach(k => { if (!k.g && GESTES_CARTE[k.t]) k.g = tirerGeste(k); }); // v88 : chaque carte reçoit son geste, fixé une fois pour toutes
   C = av;
@@ -2185,7 +2217,7 @@ function texteDeblocage() {
 }
 function nouvelleCarriere(clubId) {
   const pays = clubPar(clubId).pays;
-  C = { v: 2, vuV69: true, vuV75: true, vuV77: true, refonteV80: true, deblocage: true, pays, club: clubId, saison: 1, div: 3, journee: 0, nid: 0, pieces: 40, stars: ['capitaine'], niveaux: {}, effectif: [], cartes: [], journal: [], palmares: [], trophees: [], vus: {}, rival: null, boutique: null, divisions: {}, coupes: {}, qualifEurope: null };
+  C = { v: 2, vuV69: true, vuV75: true, vuV77: true, refonteV80: true, deblocage: true, arbre: { pts: 1, pris: {}, gagnes: 0 }, pays, club: clubId, saison: 1, div: 3, journee: 0, nid: 0, pieces: 40, stars: ['capitaine'], niveaux: {}, effectif: [], cartes: [], journal: [], palmares: [], trophees: [], vus: {}, rival: null, boutique: null, divisions: {}, coupes: {}, qualifEurope: null };
   GABARIT.forEach(g => C.effectif.push({ nom: nomJoueur(), p: g.p, l: g.l, k: g.k, note: rnd(3), buts: 0, matchs: 0 }));
   C.effectif.forEach((j, i) => initJoueur(j, i));
   repartirTraits(C.effectif); C.traitsV75 = true;
@@ -2200,6 +2232,7 @@ function nouvelleCarriere(clubId) {
     const H = HERITAGE_EN_ATTENTE; HERITAGE_EN_ATTENTE = null;
     C.heritage = { carrieres: H.carrieres, adjoint: H.adjoint };
     C.deblocage = false; // v87 : un entraîneur qui a déjà une carrière derrière lui connaît toutes les mécaniques
+    C.arbre = { pts: 3, pris: {}, gagnes: 0 }; // v91 : l'expérience, en points d'entraîneur pour une nouvelle construction
     C.album = H.album; C.albumPrimes = H.albumPrimes; C.succes = H.succes; C.scenariosOk = H.scenariosOk;
     C.survie = { run: null, record: H.survieRecord, meilleurPts: 0, parties: 0 };
     C.cartes.forEach(c => (c.val = valeurCarte(c)));
@@ -2417,7 +2450,8 @@ function bilanMatch(tab) {
   C.pieces += gain;
   S.buteurs.forEach(ji => C.effectif[ji] && C.effectif[ji].buts++);
   C.effectif.forEach(j => j.matchs++);
-  const progres = progresserJoueurs(), discipline = bilanDiscipline();
+  if (gc === 0) { const gk = gardienTitulaire(); if (gk) avancerQuete(gk.i, 'zero', 1); }
+  const progres = progresserJoueurs().concat(S.quetesReussies || []), discipline = bilanDiscipline();
   const une = titreJournal(gp, gc, coupe, tab);
   const sc = `${clubPar(C.club).court} ${gp} - ${gc} ${clubPar(opp).court}` + (tab ? ` (t.a.b. ${tab.p}-${tab.ia})` : '');
   const hd = typeof hommeDuMatch === 'function' ? hommeDuMatch() : null;
@@ -2511,6 +2545,7 @@ function finSaison() {
   const objectifsSaison = (C.objectifs || []).map(o => ({ txt: OBJ_SAISON[o.id].txt(o), fait: o.fait, prime: OBJ_SAISON[o.id].prime }));
   C.palmares.push({ s: C.saison, div: C.div, pays: C.pays, club: C.club, rang, nb, issue: issueS, coupes: coupesSaison });
   const distinctions = distinctionsSaison(rang);
+  const bilanQ = bilanQuetes(), pepite = pepitesEte();
   const retraites = vieillir(); initSaga();
   const legendes = ajouterLegendes(retraites), verdict = verdictPresident();
   Object.values(C.rivalites || {}).forEach(R => (R.a = Math.round(R.a * 0.7 * 10) / 10)); // les rancœurs s'apaisent un peu chaque été
@@ -2540,7 +2575,11 @@ function finSaison() {
   if (avant === 1) C.ansD1 = (C.ansD1 || 0) + 1;
   C.div = C.divisions[C.club];
   if (C.divisions[C.rival] !== C.div || (aGroupes(C.pays, C.div) && C.groupes[C.rival] !== C.groupes[C.club]) || (derbyNaturel() && derbyNaturel() !== C.rival)) C.rival = choisirRival();
+  // v91 : un point d'entraîneur par saison, un de plus par trophée de la saison
+  const nbTroph = (C.trophees || []).filter(t => t.s === C.saison).length;
   C.saison++;
+  gagnerPointArbre(1 + nbTroph, nbTroph ? `une nouvelle saison et ${nbTroph} trophée${nbTroph > 1 ? 's' : ''}` : 'une nouvelle saison');
+  C.quetesBilan = { s: C.saison, txt: bilanQ.concat(pepite ? [pepite] : []), pts: 1 + nbTroph };
   C.pieces += { montee: 80, champion: 150, europe: 100, maintien: 40, descente: 30 }[issueS];
   const salaires = payerSalaires();
   if (C.renforts) Object.keys(C.renforts).forEach(id => { C.renforts[id] = Math.round(C.renforts[id] * 50) / 100; if (C.renforts[id] < 0.02) delete C.renforts[id]; });
@@ -2675,7 +2714,7 @@ const lectureActive = () => !!S && !S.tuto && !S.auto && S.comp !== 'direct' && 
 function gesteLu() {
   if (!lectureActive() || S.tf < 2 || !S.hab || ['penalty', 'cf'].includes(S.type)) return null;
   // le geste le plus montré ; à égalité, le plus récent (celui qu'ils ont encore en tête)
-  const T = S.habT || {}, [f, n] = Object.entries(S.hab).sort((a, b) => b[1] - a[1] || (T[b[0]] || 0) - (T[a[0]] || 0))[0] || [];
+  const T = S.habT || {}, [f, n] = Object.entries(S.hab).filter(([k]) => !(arbreActif('p2') && k.startsWith('passe:'))).sort((a, b) => b[1] - a[1] || (T[b[0]] || 0) - (T[a[0]] || 0))[0] || [];
   if (!f || n < LU_SEUIL) return null;
   // il faut que ce soit utile (tu as ce geste en main) et juste (au moins deux autres cartes d'attaque pour varier)
   const jouables = S.main.filter(c => TYPES[c.t].att === true);
@@ -2742,7 +2781,7 @@ function preparerTF() {
   const i = Math.floor(S.tf / 2), f = facteurAdversaire(S.opp), st = S.style;
   S.minute = Math.round(8 + S.tf * 14 + rnd(6));
   S.type = tirerTypeTF(S.tf);
-  S.cornerZone = null; S.cornerDef = null; S.cornerCouvert = false; S.geste = null;
+  S.cornerZone = null; S.cornerDef = null; S.cornerCouvert = false; S.geste = null; S.capaActive = null;
   if (enAttaque()) {
     // coup franc : 2 cartes et un combo fixe, il ne profite pas des fiches ni des grosses combinaisons ;
     // son mur suit donc la difficulté moins vite (f^0,65 au lieu de f : en Ligue 1, une vraie occasion, un but avec une bonne Frappe), sinon il devient impossible en Ligue 1
@@ -2752,7 +2791,7 @@ function preparerTF() {
     // v80 : on devine déjà comment ils attaqueront ensuite (annoncé à la pioche, juste 7 fois sur 10)
     S.intentionSuivante = pick(poolIntention());
   } else {
-    S.intention = S.intentionSuivante && hasard() < 0.7 ? S.intentionSuivante : pick(poolIntention()); S.intentionSuivante = null;
+    S.intention = S.intentionSuivante && (arbreActif('m2') || hasard() < 0.7) ? S.intentionSuivante : pick(poolIntention()); S.intentionSuivante = null;
     let m = (100 - i * 10 + rnd(17) - 8) * f;
     if (st === 'feu') m *= 1.1; if (st === 'bloc') m *= 0.9; if (st === 'contre') m *= 1.15;
     S.cible = Math.round(m);
@@ -2784,7 +2823,7 @@ function preparerTF() {
 // =====================================================================
 const MOMENTS = [
   { id: 'debut', court: 'début', ic: 'sablier', txt: 'Début de match : Passes +2', chip: 'Début : Passes +2', types: { passe: 2 }, actif: () => S.tf === 0 },
-  { id: 'contre', court: 'contre', ic: 'eclair', txt: 'Contre-attaque : Courses +4', chip: 'Contre : Courses +4', types: { course: 4 }, actif: () => enAttaque() && !!S.contreDispo },
+  { id: 'contre', court: 'contre', ic: 'eclair', get txt() { return `Contre-attaque : Courses +${arbreActif('c2') ? 6 : 4}`; }, get chip() { return `Contre : Courses +${arbreActif('c2') ? 6 : 4}`; }, get types() { return { course: arbreActif('c2') ? 6 : 4 }; }, actif: () => enAttaque() && !!S.contreDispo },
   { id: 'mene', court: 'mené', ic: 'feu', txt: 'Mené en 2e mi-temps : Frappes +4', chip: 'Mené : Frappes +4', types: { frappe: 4 }, actif: () => S.tf >= NB_TF / 2 && S.score.p < S.score.ia },
   { id: 'devant', court: 'on tient', ic: 'bouclier', txt: 'Devant en 2e mi-temps : Marquages +3', chip: 'Devant : Marquages +3', types: { marquage: 3 }, actif: () => S.tf >= NB_TF / 2 && S.score.p > S.score.ia },
   { id: 'lourds', court: 'défense lourde', ic: 'dribble', txt: 'Défense lourde en face : Dribbles +3', chip: 'Lourds : Dribbles +3', types: { dribble: 3 }, actif: () => S.style === 'physique' },
@@ -2818,6 +2857,8 @@ function valeurEnMatch(c, att, n, cartes) {
     const tr = bonusTrait(c, att, n, cartes); if (tr.b) { v = Math.max(0, v + tr.b); notes.push(tr.note); }
     // v88 : le geste de la carte, quand la situation lui va
     const G = !S.tuto && infoGeste(c); if (G && G.si(n, att)) { v += BONUS_GESTE; notes.push(`${G.nom} +${BONUS_GESTE}`); }
+    // v91 : l'arbre de l'entraîneur
+    const ar = bonusArbre(c, att); if (ar.b) { v += ar.b; notes.push(...ar.notes); }
     if (att && S.type === 'corner' && (S.cornerZone || !cornerInteractif()) && zoneCorner().types.includes(c.t)) { v *= 2; notes.push('corner ×2'); }
     if (c.t === 'gardien' && c.sp && SPECIAUX.gardien.double) { v *= 2; notes.push('×2'); }
     if (!att && ((LECTURE[c.t] && LECTURE[c.t].includes(S.intention)) || (c.sp && SPECIAUX[c.t].lectureTout))) { v *= 2; notes.push('lecture ×2'); }
@@ -2828,7 +2869,7 @@ function valeurEnMatch(c, att, n, cartes) {
     if (advActif('blocbas') && c.t === 'frappe') { v += 3; notes.push('bloc bas +3'); }
     if (advActif('appels') && c.t === 'marquage') { v = 0; notes.push('appels'); }
     if (advActif('lointaine') && c.t === 'gardien') { v *= 2; notes.push('frappe de loin ×2'); }
-    if (att && S.lu && !S.aveugle && advActif('lu') && cleGeste(c) === S.lu) { v = Math.round(v * LU_MALUS); notes.push('attendu −40 %'); }
+    if (att && S.lu && !S.aveugle && advActif('lu') && cleGeste(c) === S.lu && !(c.t === 'passe' && arbreActif('p2'))) { v = Math.round(v * LU_MALUS); notes.push('attendu −40 %'); }
     return { c, v, notes };
 }
 function calcul(cartes) {
@@ -2849,7 +2890,8 @@ function calcul(cartes) {
   if (!att && advActif('jeudirect') && S.favoriDef && combo.id === S.favoriDef.id && combo.mult > 1) { mult = Math.max(1, mult - 1); bonusMult.push('Jeu direct −1'); }
   if (!att && advActif('surnombre') && valides.length) { mult = Math.max(1, mult - 0.5); bonusMult.push('Surnombre −0,5'); }
   if (S.feinteActive && S.adv && S.adv.length) bonusMult.push('Feinte : cartes adverses annulées');
-  if (att && S.type === 'eclair') { mult += 1; bonusMult.push('Éclair +1'); }
+  if (att && S.type === 'eclair') { mult += 1; bonusMult.push(S.capaActive === 'c3' ? 'Contre éclair +1' : 'Éclair +1'); }
+  if (att && S.capaActive === 'p3' && (n.passe || 0) >= 2) { mult += 1; bonusMult.push('Tiki-taka +1'); }
   if (att && valides.length && surprendCombo(combo)) { mult += SURPRISE; bonusMult.push('Surprise +0,25'); }
   // contre-pieds de style : le Tiki-taka use les équipes qui pressent, le Verrou étouffe les contres
   if (att && combo.id === 'tiki' && ['pressing', 'possession', 'feu'].includes(S.style)) { mult += 1; bonusMult.push('Tiki-taka face au pressing +1'); }
@@ -2982,6 +3024,8 @@ function finTempsFort(type, r, tir) {
     S.combosDef = S.combosDef || {}; S.combosDef[r.combo.id] = (S.combosDef[r.combo.id] || 0) + 1;
     const [id, n] = Object.entries(S.combosDef).sort((a, b) => b[1] - a[1])[0]; S.favoriDef = { id, n };
   }
+  // v91 : les défenseurs en quête comptent leurs attaques stoppées
+  if (type === 'stoppe' && r && r.valides) [...new Set(r.valides.filter(c => !TYPES[c.t].att).map(c => c.ji))].forEach(ji => avancerQuete(ji, 'stop', 1));
   // v87 : ce que l'adversaire retient de ton jeu
   if (r && r.valides && r.valides.length && TYPES[r.valides[0].t].att) { S.hab = S.hab || {}; S.habT = S.habT || {}; r.valides.forEach(c => { const f = cleGeste(c); if (f) { S.hab[f] = (S.hab[f] || 0) + 1; S.habT[f] = S.tf; } }); }
   if (r && r.valides && r.valides.length && !TYPES[r.valides[0].t].att && S.intention) { const k = lectureDe(S.intention); if (k && r.valides.some(c => c.t === k)) { S.luDef = S.luDef || {}; S.luDef[k] = (S.luDef[k] || 0) + 1; } }
@@ -2993,7 +3037,7 @@ function finTempsFort(type, r, tir) {
   if (reussi && r && r.consignes && r.consignes.length) S.stats.consigneUtile = true;
   // met à jour le score selon l'issue
   let marque = '';
-  if (type === 'but' || (type === 'occasion' && tir && tir.marque)) { S.score.p++; marque = 'p'; S.buteurs.push(buteurDe(r)); if (r && r.combo) S.stats.butsCombos.push(r.combo.id); if (S.tf < NB_TF / 2) S.stats.but1mt = true; }
+  if (type === 'but' || (type === 'occasion' && tir && tir.marque)) { S.score.p++; marque = 'p'; const bj = buteurDe(r); S.buteurs.push(bj); avancerQuete(bj, r && r.valides.some(c => c.ji === bj && c.t === 'tete') ? 'tete' : 'buts', 1); if (r && r.combo) S.stats.butsCombos.push(r.combo.id); if (S.tf < NB_TF / 2) S.stats.but1mt = true; }
   if (type === 'butAdverse' || (type === 'tirAdverse' && tir && tir.marque)) { S.score.ia++; marque = 'ia'; }
   if (type === 'stoppe' || (type === 'tirAdverse' && tir && !tir.marque)) S.stats.arrets++;
   // frise du match (résumé de fin de match)
@@ -4316,7 +4360,7 @@ function initJoueur(j, i) {
   return j;
 }
 // cartes jouées pendant ce match, par joueur (rempli à chaque temps fort)
-function noterJoueurs(r) { if (!S || S.tuto) return; S.xpMatch = S.xpMatch || {}; r.valides.forEach(c => (S.xpMatch[c.ji] = (S.xpMatch[c.ji] || 0) + 1)); }
+function noterJoueurs(r) { if (!S || S.tuto) return; S.xpMatch = S.xpMatch || {}; r.valides.forEach(c => { S.xpMatch[c.ji] = (S.xpMatch[c.ji] || 0) + 1; avancerQuete(c.ji, 'cartes', 1); }); }
 // fin de match (carrière) : expérience, montées de note, nouveaux cadres
 function progresserJoueurs() {
   const gains = Object.assign({}, S.xpMatch || {}), progres = [];
@@ -4326,7 +4370,7 @@ function progresserJoueurs() {
     const j = C.effectif[ji]; if (!j || j.vendu || j.parti) return;
     initJoueur(j, ji);
     const cadreAvant = estCadre(j);
-    j.jm++; j.jmS = (j.jmS || 0) + 1; j.xp += Math.round(n * bonus);
+    j.jm++; j.jmS = (j.jmS || 0) + 1; j.xp += Math.round(n * bonus * (arbrePris('f1') && (j.age || 30) <= 21 ? 1.5 : 1));
     while (j.note < NOTE_MAX && j.xp >= seuilXP(j.note)) { j.xp -= seuilXP(j.note); j.note++; progres.push({ nom: j.nom, txt: `passe à +${j.note}` }); }
     if (!cadreAvant && estCadre(j)) progres.push({ nom: j.nom, txt: 'devient un cadre du club (+1)' });
   });
@@ -4411,6 +4455,169 @@ function repartirTraits(effectif) {
     const pool = Object.keys(TRAITS).filter(k => (TRAITS[k].postes ? TRAITS[k].postes.includes(j.p) : (j.age || 0) >= 30));
     if (pool.length) { j.tr = pool[(h >>> 8) % pool.length]; n++; }
   }
+}
+
+// =====================================================================
+// v91 : LA DIMENSION RPG. Deux piliers :
+// 1. L'ARBRE DE L'ENTRAÎNEUR (toi) : des points gagnés à chaque nouvelle saison et à chaque trophée,
+//    à placer dans cinq branches. On ne peut pas tout prendre : deux carrières ne se jouent plus pareil.
+//    Au bout de chaque branche, une capacité utilisable une fois par match.
+// 2. LES QUÊTES DE JOUEURS : chaque saison, deux joueurs ont un objectif personnel.
+//    Réussi : +1 à sa note et une prime. Raté : il est déçu et perd l'expérience accumulée.
+// =====================================================================
+const ARBRE = [
+  { id: 'passes', nom: 'Jeu de passes', ic: 'passe', noeuds: [
+    { id: 'p1', nom: 'Jeu court', txt: 'Tes Passes +1 en attaque.' },
+    { id: 'p2', nom: 'Circulation', txt: 'L’adversaire ne lit jamais tes Passes.' },
+    { id: 'p3', nom: 'Tiki-taka', capa: 'att', txt: 'Une fois par match : combinaison +1 si tu joues au moins 2 Passes.' }
+  ] },
+  { id: 'contre', nom: 'Contre-attaque', ic: 'eclair', noeuds: [
+    { id: 'c1', nom: 'Transitions', txt: 'Tes Courses +1 en attaque.' },
+    { id: 'c2', nom: 'Projection', txt: 'En contre-attaque, tes Courses prennent +6 au lieu de +4.' },
+    { id: 'c3', nom: 'Contre éclair', capa: 'att', txt: 'Une fois par match : ton attaque devient une attaque éclair (combinaison +1).' }
+  ] },
+  { id: 'muraille', nom: 'Muraille', ic: 'bouclier', noeuds: [
+    { id: 'm1', nom: 'Bloc compact', txt: 'Tes Tacles et Marquages +1.' },
+    { id: 'm2', nom: 'Vigilance', txt: 'L’annonce de leur prochaine attaque est toujours juste.' },
+    { id: 'm3', nom: 'Verrou', capa: 'def', txt: 'Une fois par match : leur attaque −15 % sur cette action.' }
+  ] },
+  { id: 'formation', nom: 'Formation', ic: 'pousse', noeuds: [
+    { id: 'f1', nom: 'Éducateurs', txt: 'Tes joueurs de 21 ans et moins gagnent 50 % d’expérience en plus.' },
+    { id: 'f2', nom: 'Pépites', txt: 'Chaque été, ton meilleur jeune (21 ans et moins) prend +1.' },
+    { id: 'f3', nom: 'Coup de jeune', capa: 'tous', txt: 'Une fois par match : pioche 2 cartes de plus.' }
+  ] },
+  { id: 'meneur', nom: 'Meneur d’hommes', ic: 'capitaine', noeuds: [
+    { id: 'h1', nom: 'Discours', txt: 'Mené au score en 2e mi-temps : toutes tes cartes +1.' },
+    { id: 'h2', nom: 'Forteresse', txt: 'À domicile : toutes tes cartes +1.' },
+    { id: 'h3', nom: 'Coup de gueule', capa: 'tous', txt: 'Une fois par match : toutes tes cartes +3 sur cette action.' }
+  ] }
+];
+const NOEUD = {}; ARBRE.forEach(b => b.noeuds.forEach((n, i) => (NOEUD[n.id] = Object.assign(n, { branche: b.id, rang: i, cout: i === 2 ? 2 : 1 }))));
+const COUT_OUBLI = 40;
+// points de départ d'une sauvegarde d'avant la v91 : une saison, un point, plus les trophées (plafonné pour garder le choix)
+function initArbre(c) {
+  if (c.arbre) return;
+  c.arbre = { pts: Math.min(6, 1 + Math.max(0, (c.saison || 1) - 1) + ((c.trophees || []).length ? 1 : 0)), pris: {}, gagnes: 0 };
+}
+const arbrePris = id => !!(C && C.arbre && C.arbre.pris[id]);
+// effets en match : jamais au tuto, en match simulé ni en duel entre amis
+const arbreActif = id => arbrePris(id) && !!S && !S.tuto && !S.auto && S.comp !== 'direct';
+function peutPrendre(id) {
+  const n = NOEUD[id]; if (!n || !C.arbre || C.arbre.pris[id]) return false;
+  const b = ARBRE.find(x => x.id === n.branche);
+  return C.arbre.pts >= n.cout && (n.rang === 0 || !!C.arbre.pris[b.noeuds[n.rang - 1].id]);
+}
+function prendreNoeud(id) { if (!peutPrendre(id)) return false; C.arbre.pts -= NOEUD[id].cout; C.arbre.pris[id] = true; sauver(); return true; }
+function oublierArbre() {
+  if (!C.arbre || C.pieces < COUT_OUBLI || !Object.keys(C.arbre.pris).length) return false;
+  C.pieces -= COUT_OUBLI;
+  Object.keys(C.arbre.pris).forEach(id => (C.arbre.pts += NOEUD[id].cout));
+  C.arbre.pris = {}; sauver(); return true;
+}
+function gagnerPointArbre(n, pourquoi) { initArbre(C); C.arbre.pts += n; C.arbre.gagnes = (C.arbre.gagnes || 0) + n; C.arbre.dernier = pourquoi; }
+
+// ---------- en match : bonus passifs ----------
+function bonusArbre(c, att) {
+  if (!S || S.tuto || S.auto || S.comp === 'direct' || !C || !C.arbre) return { b: 0, notes: [] };
+  let b = 0; const notes = [];
+  const add = (v, t) => { b += v; notes.push(t); };
+  if (att && c.t === 'passe' && arbreActif('p1')) add(1, 'Jeu court +1');
+  if (att && c.t === 'course' && arbreActif('c1')) add(1, 'Transitions +1');
+  if (!att && (c.t === 'tacle' || c.t === 'marquage') && arbreActif('m1')) add(1, 'Bloc compact +1');
+  if (arbreActif('h1') && S.tf >= NB_TF / 2 && S.score.p < S.score.ia) add(1, 'Discours +1');
+  if (arbreActif('h2') && S.dom) add(1, 'Forteresse +1');
+  if (S.capaActive === 'h3') add(3, 'Coup de gueule +3');
+  return { b, notes };
+}
+// ---------- en match : capacités (une fois chacune) ----------
+function capacitesDispo() {
+  if (!S || S.tuto || S.auto || S.comp === 'direct' || S.phase !== 'choix' || S.capaActive || !C || !C.arbre) return [];
+  const att = enAttaque();
+  return Object.keys(C.arbre.pris).filter(id => NOEUD[id].capa && !(S.capaUtil || {})[id] && (NOEUD[id].capa === 'tous' || (NOEUD[id].capa === 'att') === att) && !(id === 'c3' && ['penalty', 'cf'].includes(S.type)));
+}
+function activerCapa(id) {
+  if (!capacitesDispo().includes(id)) return false;
+  S.capaUtil = S.capaUtil || {}; S.capaUtil[id] = true; S.capaActive = id;
+  if (id === 'c3') S.type = 'eclair';
+  if (id === 'm3') S.cible = Math.round(S.cible * 0.85);
+  if (id === 'f3') piocher(2, true);
+  return true;
+}
+
+// ---------- quêtes de joueurs ----------
+const QUETES = {
+  buts: { txt: (n, q) => `marquer ${q.cible} buts`, court: 'buts', ic: 'ballon' },
+  tete: { txt: (n, q) => `marquer ${q.cible} buts de la tête`, court: 'buts de la tête', ic: 'ballon' },
+  cartes: { txt: (n, q) => `jouer ${q.cible} cartes dans la saison`, court: 'cartes jouées', ic: 'maillot' },
+  stop: { txt: (n, q) => `stopper ${q.cible} attaques`, court: 'attaques stoppées', ic: 'bouclier' },
+  zero: { txt: (n, q) => `finir ${q.cible} matchs sans encaisser`, court: 'matchs sans encaisser', ic: 'gardien' }
+};
+const PRIME_QUETE = 25;
+// les matchs qui restent : une quête donnée en cours de saison (sauvegarde d'avant la v91) vise moins haut
+function nbMatchsSaison() { const n = (C.calendrier || []).length || 14; return Math.max(4, n - (C.journee || 0)); }
+function genererQuetes() {
+  const M = nbMatchsSaison(), libres = C.effectif.map((j, i) => ({ j, i })).filter(o => !o.j.parti && !o.j.vendu);
+  const L = [], pris = new Set();
+  const ajoute = (o, k, cible) => { if (!o || pris.has(o.i)) return; pris.add(o.i); L.push({ ji: o.i, k, cible: Math.max(2, Math.round(cible)), n: 0 }); };
+  // 1. un attaquant : des buts, ou des buts de la tête pour un Buteur qui a des cartes Tête
+  const atts = libres.filter(o => o.j.l === 'ATT').sort((a, b) => (b.j.note || 0) - (a.j.note || 0));
+  const a = atts[Math.floor(hasard() * Math.min(3, atts.length))];
+  if (a) { const tete = a.j.p === 'Buteur' && (C.cartes || []).some(c => c.ji === a.i && c.t === 'tete') && hasard() < 0.5; ajoute(a, tete ? 'tete' : 'buts', tete ? M * 0.2 : M * 0.4); }
+  // 2. un autre profil : un jeune qui veut du temps de jeu, un défenseur, ou le gardien
+  const jeunes = libres.filter(o => (o.j.age || 30) <= 22 && o.j.p !== 'Gardien');
+  const defs = libres.filter(o => o.j.l === 'DEF' && o.j.p !== 'Gardien');
+  const gk = gardienTitulaire();
+  const choix = [jeunes.length ? 'cartes' : null, defs.length ? 'stop' : null, gk ? 'zero' : null].filter(Boolean);
+  const k = choix[Math.floor(hasard() * choix.length)];
+  if (k === 'cartes') ajoute(jeunes[Math.floor(hasard() * jeunes.length)], 'cartes', M * 1.1);
+  if (k === 'stop') ajoute(defs[Math.floor(hasard() * defs.length)], 'stop', M * 0.6);
+  if (k === 'zero') ajoute(gk, 'zero', M * 0.25);
+  return L;
+}
+function assurerQuetes() {
+  if (!C || SCEN || COOP) return;
+  if (!C.quetes || C.quetes.s !== C.saison) C.quetes = { s: C.saison, L: genererQuetes() };
+}
+const quetesEnCours = () => (C && C.quetes && C.quetes.s === C.saison ? C.quetes.L : []);
+// avance une quête ; renvoie un message de réussite le cas échéant
+function avancerQuete(ji, k, n) {
+  if (!S || S.tuto || S.auto || S.comp === 'direct' || SCEN || COOP) return;
+  quetesEnCours().forEach(q => {
+    if (q.fini || q.ji !== ji || (q.k !== k && !(k === 'tete' && q.k === 'buts'))) return;
+    q.n += n;
+    if (q.n >= q.cible) {
+      q.fini = true; q.ok = true;
+      const j = C.effectif[ji]; let txt = `quête réussie : ${QUETES[q.k].txt(j.nom, q)}`;
+      if (j.note < NOTE_MAX) { j.note++; txt += ` (+1, passe à +${j.note})`; } else { C.pieces += 40; txt += ' (+40 pièces)'; }
+      C.pieces += PRIME_QUETE;
+      S.quetesReussies = (S.quetesReussies || []).concat({ nom: j.nom, txt: txt + ` · prime ${PRIME_QUETE} pièces` });
+    }
+  });
+}
+// fin de saison : les quêtes ratées laissent des traces
+function bilanQuetes() {
+  const L = quetesEnCours(), out = [];
+  L.forEach(q => {
+    const j = C.effectif[q.ji]; if (!j) return;
+    if (q.ok) out.push(`${j.nom} a réussi sa quête (${QUETES[q.k].txt(j.nom, q)}).`);
+    else { q.fini = true; q.ok = false; j.xp = 0; out.push(`${j.nom} est déçu : ${q.n} sur ${q.cible} pour ${QUETES[q.k].txt(j.nom, q)}. Il repart de zéro en expérience.`); }
+  });
+  return out;
+}
+// été, branche Formation : le meilleur jeune prend +1
+function pepitesEte() {
+  if (!arbrePris('f2')) return null;
+  const J = C.effectif.filter(j => !j.parti && !j.vendu && (j.age || 30) <= 21 && j.note < NOTE_MAX).sort((a, b) => b.note - a.note || (b.xp || 0) - (a.xp || 0))[0];
+  if (!J) return null; J.note++; return `${J.nom} (pépite) passe à +${J.note}`;
+}
+// Dédé, le jour de la reprise : le bilan des quêtes et les nouvelles
+function texteQuetes() {
+  if (!C || SCEN || COOP || C.journee !== 0) return '';
+  assurerQuetes();
+  const B = C.quetesBilan && C.quetesBilan.s === C.saison ? C.quetesBilan : null;
+  const L = quetesEnCours().map(q => `<b>${C.effectif[q.ji].nom}</b> veut ${QUETES[q.k].txt('', q)}`);
+  if (!L.length && !B) return '';
+  return `${B && B.txt.length ? B.txt.join(' ') + ' ' : ''}${B ? `Tu gagnes ${B.pts} point${B.pts > 1 ? 's' : ''} d’entraîneur (onglet Club). ` : ''}${L.length ? 'Cette saison, ' + L.join(', et ') + '.' : ''}`;
 }
 
 // =====================================================================
@@ -5222,7 +5429,7 @@ function accueil() {
     <button class="btn sec" id="bRegles">Comment jouer</button>
     ${urlCloud() ? '<button class="btn sec" id="bCoop">Carrière coop</button>' : ''}
     ${!sv && urlCloud() ? '<button class="lien" id="bRecup">J’ai déjà une carrière sur un autre téléphone</button>' : ''}
-    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v90.</p>
+    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v91.</p>
   </div>`, 'plein');
   const go = () => { Son.init(); Son.clic(); };
   on('bRecup', () => { go(); ecranRecup(); });
@@ -5307,6 +5514,7 @@ function ecranReglages() {
 }
 // v80 : les annonces de nouveautés quittent le fil de Dédé et vont dans ce carnet
 const QUOI_DE_NEUF = [
+  ['v91', 'Ton entraîneur et les quêtes', 'Onglet Club, Entraîneur : un point à chaque nouvelle saison et un par trophée, à placer dans cinq branches (Jeu de passes, Contre-attaque, Muraille, Formation, Meneur d’hommes). Au bout de chaque branche, une capacité à utiliser une fois par match avec le bouton ⚡. Tu ne pourras pas tout prendre : choisis ton style. Et chaque saison, deux joueurs ont une quête : réussie, +1 à leur note ; ratée, ils sont déçus. Ta carrière actuelle reçoit jusqu’à 6 points pour commencer.'],
   ['v90', 'Des buts tous différents', 'Lucarne, à ras de terre, contre-pied, entre les jambes du gardien, poteau rentrant, sous la barre, tête smashée qui rebondit, tête lobée… Les arrêts aussi changent : claquette par-dessus la barre, réflexe du pied. Et sur le terrain : contrôle orienté avant de frapper, tête smashée. Dans une nouvelle carrière, les ballons lobés arrivent à partir de la saison 2.'],
   ['v89', 'Fini le voile sombre', 'Les matchs de nuit et sous la pluie n’assombrissent plus le terrain, et l’image ne s’assombrit plus quand elle se fige avant un tir. Si ta défense va céder, ton gardien ne fait plus semblant de dégager loin : sa sortie aux poings retombe devant le but.'],
   ['v88', 'Les gestes', 'Chaque carte a maintenant son geste : Reprise de volée, Tir de loin, Enroulé, Piqué, Crochet, Petit pont, Tacle glissé, Duel d’épaule, Claquette… Même valeur, mêmes combinaisons, mais +2 quand la situation lui va (appui long sur une carte pour savoir quand), sa propre animation, et l’adversaire lit désormais tes gestes, pas tes types de cartes. Il ne te lit que s’il te reste de quoi varier. Les gestes spectaculaires (Roulette, Sombrero, Ciseau retourné…) sont réservés aux cartes rares et plus.'],
@@ -5349,6 +5557,7 @@ function regles() {
 let NAV_PREC = null;
 function hub(onglet) {
   ONGLET = onglet || ONGLET; document.body.className = 'hub'; Son.tension(0); Musique.entrer();
+  assurerQuetes();
   verifierSucces();
   barreHaut();
   const cl = clubPar(C.club);
@@ -5395,6 +5604,7 @@ function vestiaire() {
     : selNeuve() ? `${TOURNOIS[etatSelection().k].nom} cette saison ! ${surnomSel().charAt(0).toUpperCase() + surnomSel().slice(1)} t’appellent : c’est toi le sélectionneur. Touche la grande tuile du tournoi, juste au-dessus, pour le jouer quand tu veux.`
         : derby ? `Le derby contre ${opp.nom}. Toute la ville ne parle que de ça. Ne me fais pas honte.`
     : C.journee === 0 && texteDeblocage() ? texteDeblocage()
+    : C.journee === 0 && texteQuetes() ? texteQuetes()
     : C.journee === 0 ? (C.saison > 1 && C.formation.jeunes.length ? `Nouvelle saison. Passe voir le centre de formation, des gamins viennent d'arriver.` : `Premier match de la saison. Lis bien le style de l'adversaire avant de jouer.`)
       : C.nouveautesV80 ? `Grand ménage au club ! Plus de consignes, de couleurs ni de stars : une carte vaut maintenant la note de son joueur, plus sa rareté. Je prépare ton paquet de 32 cartes avant chaque match, l’action file jusqu’au geste décisif, et à la pioche, tu choisis quelle carte laisser. Tout est expliqué dans le menu ≡, Quoi de neuf.`
       : C.migre ? `Le championnat a changé : on joue maintenant contre tous les vrais clubs de la division, en matchs aller. Ton paquet, tes stars et tes pièces sont intactes. On repart du début de saison.`
@@ -5409,7 +5619,7 @@ function vestiaire() {
   const sousOpp = ligue ? `${rangDe(opp.id)}e · ${C.classement[opp.id].pts} pts` : opp.pays !== C.pays ? `${drapeau(opp.pays, 16)} ${nomDiv(C.divisions[opp.id] || opp.div, opp.pays)}` : nomDiv(C.divisions[opp.id]);
   const rep = C.ansD1 ? `<span class="chip">${img('etoile')}Réputation ${C.ansD1}</span>` : '';
   // à faire aujourd'hui : petites tuiles côte à côte sous le match
-  const aFaire = [pressePrete() && !COOP && !SCEN ? `<button class="coupe-ligne presse" id="bPresse" data-merc="1">${img('journal')}<b class="lil">Presse</b><small>Les journalistes t’attendent</small></button>` : '', carteSelectionVestiaire(), carteEntrainement(), carteModesHTML()].filter(Boolean);
+  const aFaire = [pressePrete() && !COOP && !SCEN ? `<button class="coupe-ligne presse" id="bPresse" data-merc="1">${img('journal')}<b class="lil">Presse</b><small>Les journalistes t’attendent</small></button>` : '', carteSelectionVestiaire(), carteEntrainement(), carteModesHTML(), C.arbre && C.arbre.pts && !SCEN && !COOP ? `<button class="coupe-ligne arbre-t" id="bArbre" data-merc="1">${img('capitaine')}<b class="lil">Entraîneur</b><small>${C.arbre.pts} point${C.arbre.pts > 1 ? 's' : ''} à placer</small></button>` : ''].filter(Boolean);
   vue(`<div class="page">${bandeauCoop()}${bandeauScenario()}
     <div class="prochain ${derby ? 'derby' : ''} ${rv ? 'rivalite' : ''} ${finale ? 'finale' : ''} ${!ligue ? 'coupe ' + (m.comp === 'eur' ? 'europe' : '') : ''}">
       ${finale ? `<div class="pm-ruban lil">${img('trophee')} Finale</div>` : ''}
@@ -5422,6 +5632,7 @@ function vestiaire() {
       <button class="btn gros large" id="bJouer">${COOP && C.coop.relais ? 'Jouer la 2e mi-temps' : COOP ? 'Jouer la 1re mi-temps' : ligue ? 'Jouer le match' : 'Jouer le ' + m.tour.toLowerCase()}</button>
     </div>
     ${aFaire.length ? `<div class="a-faire"><div class="af-t lil">Aujourd’hui</div><div class="af-tuiles n${aFaire.length}">${aFaire.join('')}</div></div>` : ''}
+    ${!SCEN && !COOP ? quetesHTML(true) : ''}
     ${bulle('dede', conseil)}
     ${C.offres && C.offres.length && C.journee === 0 && !COOP ? `<button class="coupe-ligne mercato" id="bOffres" data-merc="1">${img('poignee')}<b class="lil">${C.offres.length} club${C.offres.length > 1 ? 's' : ''} te ${C.offres.length > 1 ? 'veulent' : 'veut'}</b><small>Voir les offres avant le 1er match</small></button>` : ''}
     ${fenetreMercato() ? `<button class="coupe-ligne mercato" id="bMerc" data-merc="1">${img('poignee')}<b class="lil">Mercato ${fenetreMercato() === 'ete' ? 'd’été' : 'd’hiver'} ouvert</b><small>${C.mercato ? C.mercato.liste.length : 0} joueurs à recruter</small></button>` : ''}
@@ -5444,6 +5655,7 @@ function vestiaire() {
   on('bSelection', () => { Son.clic(); ecranSelection(); });
   on('bModes', () => { Son.clic(); ecranModes(); });
   on('bPresse', () => { Son.clic(); conferencePresse(); });
+  on('bArbre', () => { Son.clic(); SEG_CLUB = 'entraineur'; hub('formation'); });
   const bm = $('#bMerc'); if (bm) bm.onclick = () => { Son.clic(); SEG_EFF = 'mercato'; hub('effectif'); };
   document.querySelectorAll('.coupe-ligne:not([data-merc])').forEach(b => (b.onclick = () => { Son.clic(); SEG = b.dataset.cl ? 'ligue' : 'coupes'; hub('competitions'); }));
 }
@@ -5777,9 +5989,11 @@ function installations(segs) {
 }
 function formation() {
   // v80 : l'onglet Club regroupe la boutique, les installations et l'album
-  if (!['boutique', 'installations', 'album'].includes(SEG_CLUB)) SEG_CLUB = 'boutique';
-  const segs = `<div class="segments">${[['boutique', 'Boutique'], ['installations', 'Installations'], ['album', 'Album']].map(([k, n]) => `<button class="seg ${SEG_CLUB === k ? 'on' : ''}" data-gc="${k}">${n}</button>`).join('')}</div>`;
+  if (!['boutique', 'entraineur', 'installations', 'album'].includes(SEG_CLUB)) SEG_CLUB = 'boutique';
+  const pts = C.arbre && C.arbre.pts && !SCEN && !COOP;
+  const segs = `<div class="segments">${[['boutique', 'Boutique'], ['entraineur', 'Entraîneur'], ['installations', 'Installations'], ['album', 'Album']].filter(([k]) => k !== 'entraineur' || (!SCEN && !COOP)).map(([k, n]) => `<button class="seg ${SEG_CLUB === k ? 'on' : ''}" data-gc="${k}">${n}${k === 'entraineur' && pts ? '<i class="seg-pt"></i>' : ''}</button>`).join('')}</div>`;
   const brancher = () => document.querySelectorAll('[data-gc]').forEach(b => (b.onclick = () => { Son.clic(); SEG_CLUB = b.dataset.gc; formation(); }));
+  if (SEG_CLUB === 'entraineur' && !SCEN && !COOP) { entraineur(segs); return brancher(); }
   if (SEG_CLUB === 'installations') { installations(segs); return brancher(); }
   if (SEG_CLUB === 'album') { vue(`<div class="page">${segs}${albumHTML()}${succesHTML()}</div>`); return brancher(); }
   boutique(segs); brancher();
@@ -5892,6 +6106,7 @@ function afficherMatch() {
     <div id="stars"><span class="star meteo">${img(METEOS[S.meteo].ic)}</span></div></div>
     <div id="adv"></div>
     ${S.advAnnulee ? `<div class="effets-actifs"><span class="chip on">${img('ampoule')}Le Stratège a lu : ${CARTES_ADV[S.advAnnulee].nom} annulé</span></div>` : ''}
+    ${S.capaActive ? `<div class="effets-actifs"><span class="chip on">⚡ ${NOEUD[S.capaActive].nom}</span></div>` : ''}
     ${!enAttaque() && intentionsEvitees().length ? `<div class="effets-actifs"><span class="chip on">${img('ampoule')}Tu les as trop bien lus : ils changent de plan</span></div>` : ''}
     ${S.adv && S.adv.length ? `<div class="cartes-adv">${S.adv.map(k => { const A = CARTES_ADV[k]; const txt = k === 'lecture' && S.favori ? `${comboPar(S.favori.id).nom} : −1 au combo` : A.txt; return `<div class="carte-adv ${k === 'star' ? 'star' : ''}">${img(A.ic)}<div><b>${k === 'star' ? `Le numéro 10 de ${S.eq.ia.nom}` : A.nom}</b><small>${txt}</small></div></div>`; }).join('')}</div>` : ''}
     ${S.actif && S.actif.src.length ? `<div class="effets-actifs">${S.actif.src.map(t => `<span class="chip on">${img('etincelles')}${t}</span>`).join('')}</div>` : ''}
@@ -5958,7 +6173,7 @@ function zoneAction() {
     if (ph === 'choix') {
       if (S.modeChange) bt.innerHTML = `<button class="btn" id="bChg">Valider l'échange</button><button class="btn sec" id="bAnn">Annuler</button>`;
       else if (!S.sel.length && !S.changements && !S.main.some(c => TYPES[c.t].att === att || TYPES[c.t].consigne)) bt.innerHTML = `<button class="btn gros" id="bPasse">${att ? 'Pas de carte d’attaque : passer' : 'Pas de défenseur : subir'}</button>`;
-      else bt.innerHTML = `<button class="btn gros" id="bJouer" ${S.sel.length ? '' : 'disabled'}>${att ? 'Attaquer' : 'Défendre'}</button><button class="btn sec" id="bChg" ${S.changements ? '' : 'disabled'} aria-label="Changer des cartes">🔄 ${S.changements}</button><button class="btn rond" id="bAide2" aria-label="Combinaisons">?</button>`;
+      else bt.innerHTML = `<button class="btn gros" id="bJouer" ${S.sel.length ? '' : 'disabled'}>${att ? 'Attaquer' : 'Défendre'}</button><button class="btn sec" id="bChg" ${S.changements ? '' : 'disabled'} aria-label="Changer des cartes">🔄 ${S.changements}</button>${capacitesDispo().length ? '<button class="btn rond capa" id="bCapa" aria-label="Capacité d’entraîneur">⚡</button>' : ''}<button class="btn rond" id="bAide2" aria-label="Combinaisons">?</button>`;
     }
   } else if (ph === 'corner') {
     const P = profilCorner(S.opp), main = S.main.filter(c => TYPES[c.t].att);
@@ -6032,7 +6247,7 @@ function zoneAction() {
     appuiLong(el, () => { const c = S.main.find(x => x.id === +el.dataset.id); if (c) { el.dataset.lp = '1'; detailCarteMatch(c); } });
   });
   const on = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = f; };
-  on('bJouer', jouer); on('bPasse', () => jouer(true)); on('bChg', changer); on('bAnn', () => { S.modeChange = false; S.sel = []; zoneAction(); }); on('bSuite', suiteTF); on('bRevoir', revoirAction); on('bAide2', aideCombos);
+  on('bJouer', jouer); on('bPasse', () => jouer(true)); on('bChg', changer); on('bAnn', () => { S.modeChange = false; S.sel = []; zoneAction(); }); on('bSuite', suiteTF); on('bRevoir', revoirAction); on('bAide2', aideCombos); on('bCapa', choisirCapa);
   ac.querySelectorAll('[data-cz]').forEach(b => (b.onclick = () => {
     Son.init(); Son.clic(); choisirZoneCorner(b.dataset.cz); S.phase = 'choix';
     if (S.cornerCouvert) { Son.perdu(); toast(`Ils t’attendaient ${ZONES_CORNER[S.cornerZone].ou} : −25 %`); } else Son.mult();
@@ -6852,7 +7067,7 @@ function detailCarteMatch(c) {
   const L = [...S.sel.filter(x => x.id !== c.id && TYPES[x.t].att === att), c], { v, notes } = utile ? valeurEnMatch(c, att, compteTypes(L), L) : { v: c.val, notes: [] };
   const R = RARETES[c.r], base = `Base ${T.base}, ${j ? `${j.nom} +${j.note}${estCadre(j) ? ' (+1 cadre)' : ''}, ` : ''}${R.nom.toLowerCase()} +${R.bonus}${c.sp && SPECIAUX[c.t].plus ? `, ${SPECIAUX[c.t].nom} +${SPECIAUX[c.t].plus}` : ''} = ${c.val}.`;
   const ici = !utile ? `Ne sert pas ${att ? 'en attaque' : 'en défense'} : elle reste en main.` : v === c.val ? 'Ici, elle vaut sa valeur normale.' : `Ici, elle vaut <b>${v}</b>${notes && notes.length ? ` : ${notes.join(', ')}` : ''}.`;
-  const G = infoGeste(c), ge = G ? `<br>Geste : <b>${G.nom}</b>, +${BONUS_GESTE} ${G.qd}.` : '';
+  const G = infoGeste(c), Q = quetesEnCours().find(q => q.ji === c.ji && !q.fini), ge = (G ? `<br>Geste : <b>${G.nom}</b>, +${BONUS_GESTE} ${G.qd}.` : '') + (Q ? `<br>Quête : ${QUETES[Q.k].txt('', Q)} (${Q.n}/${Q.cible}).` : '');
   infoBulle(ICT[c.t], `${T.nom}${c.sp ? ` · ${SPECIAUX[c.t].nom}` : ''}`, `${base}${ge}<br>${ici}`);
 }
 function infoBulle(ic, titre, txt) { Son.clic(); modal(`${img(ic, 'grande-ic')}<h1 class="lil">${titre}</h1><p>${txt}</p><div class="btns"><button class="btn" id="ibOk">OK</button></div>`, () => ($('#ibOk').onclick = fermerModal)); }
@@ -10768,6 +10983,61 @@ function uneJournal(eq, R, m) {
     <button class="btn gros" id="pOk">Retour au vestiaire</button></div></div>`, 'plein');
   Son.piece && Son.piece();
   $('#pOk').onclick = () => { Son.clic(); hub('vestiaire'); };
+}
+
+// =====================================================================
+// v91 : ÉCRAN DE L'ENTRAÎNEUR (onglet Club) : l'arbre de compétences et les quêtes de la saison
+// =====================================================================
+function quetesHTML(compact) {
+  assurerQuetes();
+  const L = quetesEnCours(); if (!L.length) return '';
+  const ligne = q => {
+    const j = C.effectif[q.ji]; if (!j) return '';
+    const pc = Math.min(100, Math.round((q.n / q.cible) * 100));
+    return `<div class="quete ${q.ok ? 'ok' : ''}">${img(QUETES[q.k].ic, 'mini-ic')}<div class="q-t"><b>${j.nom}</b> veut ${QUETES[q.k].txt(j.nom, q)}<div class="q-barre"><i style="width:${pc}%"></i></div></div><span class="q-n lil">${q.ok ? '✓' : `${q.n}/${q.cible}`}</span></div>`;
+  };
+  return `<div class="quetes ${compact ? 'compact' : ''}"><div class="af-t lil">Quêtes de la saison</div>${L.map(ligne).join('')}${compact ? '' : `<p class="astuce">Réussie : +1 à la note du joueur et ${PRIME_QUETE} pièces. Ratée à la fin de la saison : il est déçu et repart de zéro en expérience.</p>`}</div>`;
+}
+function entraineur(segs) {
+  initArbre(C);
+  const A = C.arbre;
+  const noeud = (b, n) => {
+    const pris = !!A.pris[n.id], ok = peutPrendre(n.id);
+    const bloque = !pris && n.rang > 0 && !A.pris[b.noeuds[n.rang - 1].id];
+    return `<button class="noeud ${pris ? 'pris' : ok ? 'dispo' : ''} ${bloque ? 'bloque' : ''} ${n.capa ? 'capa' : ''}" data-noeud="${n.id}">
+      <b class="lil">${n.capa ? '⚡ ' : ''}${n.nom}</b><small>${n.txt}</small><span class="n-cout">${pris ? '✓' : `${n.cout} pt${n.cout > 1 ? 's' : ''}`}</span></button>`;
+  };
+  const branches = ARBRE.map(b => `<div class="branche"><div class="br-t">${img(b.ic, 'mini-ic')}<b class="lil">${b.nom}</b></div><div class="br-n">${b.noeuds.map(n => noeud(b, n)).join('<i class="br-lien"></i>')}</div></div>`).join('');
+  const nbPris = Object.keys(A.pris).length;
+  vue(`<div class="page">${segs}
+    <div class="arbre-tete"><div><b class="lil">Ton entraîneur</b><small>Un point à chaque nouvelle saison, un de plus par trophée. Tu ne pourras pas tout prendre : choisis ton style.</small></div><span class="arbre-pts lil">${A.pts}<small>point${A.pts > 1 ? 's' : ''}</small></span></div>
+    ${branches}
+    ${nbPris ? `<button class="btn sec large" id="bOubli" ${C.pieces < COUT_OUBLI ? 'disabled' : ''}>Changer de philosophie (tout récupérer) · ${COUT_OUBLI} ${img('piece', 'mini-piece')}</button>` : ''}
+    ${quetesHTML(false)}</div>`);
+  document.querySelectorAll('[data-noeud]').forEach(bt => (bt.onclick = () => {
+    const n = NOEUD[bt.dataset.noeud];
+    if (A.pris[n.id]) return infoBulle(ARBRE.find(b => b.id === n.branche).ic, n.nom, n.txt + (n.capa ? '<br><br>Pendant un match, touche le bouton ⚡ à côté de « Attaquer » pour l’utiliser.' : ''));
+    if (!peutPrendre(n.id)) return infoBulle(ARBRE.find(b => b.id === n.branche).ic, n.nom, n.txt + `<br><br>${n.rang > 0 && !A.pris[ARBRE.find(b => b.id === n.branche).noeuds[n.rang - 1].id] ? 'Prends d’abord le palier précédent de cette branche.' : `Il te faut ${n.cout} point${n.cout > 1 ? 's' : ''}.`}`);
+    Son.clic();
+    modal(`${img(ARBRE.find(b => b.id === n.branche).ic, 'grande-ic')}<h1 class="lil">${n.nom}</h1><p>${n.txt}</p><div class="btns"><button class="btn" id="mPrendre">Prendre (${n.cout} pt${n.cout > 1 ? 's' : ''})</button><button class="btn sec" id="mNon">Plus tard</button></div>`, () => {
+      $('#mNon').onclick = fermerModal;
+      $('#mPrendre').onclick = () => { if (prendreNoeud(n.id)) { fermerModal(); Son.jingle(); toast(`${n.nom} : acquis`); formation(); } };
+    });
+  }));
+  const bo = $('#bOubli');
+  if (bo) bo.onclick = () => modal(`<h1 class="lil">Changer de philosophie</h1><p>Tu récupères tous tes points pour les replacer autrement. Ça coûte ${COUT_OUBLI} pièces.</p><div class="btns"><button class="btn" id="mOui">Tout récupérer</button><button class="btn sec" id="mNon">Non</button></div>`, () => {
+    $('#mNon').onclick = fermerModal;
+    $('#mOui').onclick = () => { if (oublierArbre()) { fermerModal(); barreHaut(); formation(); } };
+  });
+}
+// bouton ⚡ du match : choisir une capacité pour l'action en cours
+function choisirCapa() {
+  const L = capacitesDispo(); if (!L.length) return;
+  Son.clic();
+  modal(`<h1 class="lil">Capacité d’entraîneur</h1><p>Une seule fois par match chacune, pour l’action en cours.</p><div class="btns col">${L.map(id => `<button class="btn" data-capa="${id}"><b>⚡ ${NOEUD[id].nom}</b><br><small>${NOEUD[id].txt.replace('Une fois par match : ', '')}</small></button>`).join('')}<button class="btn sec" id="mNon">Pas maintenant</button></div>`, () => {
+    $('#mNon').onclick = fermerModal;
+    document.querySelectorAll('[data-capa]').forEach(b => (b.onclick = () => { if (activerCapa(b.dataset.capa)) { fermerModal(); Son.jingle(); afficherMatch(); } }));
+  });
 }
 
 document.documentElement.style.setProperty('--feu', `url(${IMG.feu})`);

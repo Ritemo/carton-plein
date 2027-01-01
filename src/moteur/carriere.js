@@ -70,6 +70,7 @@ function migrer(c) { // sauvegardes de la v7 et de la v8
   if (!c.vuV75) { c.vuV75 = true; c.nouveautesV75 = true; }
   if (!c.vuV77) { c.vuV77 = true; c.nouveautesV77 = true; }
   if (!c.traitsV75) { c.traitsV75 = true; repartirTraits(c.effectif); }
+  initArbre(c); // v91 : l'arbre de l'entraîneur
   if (!c.refonteV80) migrationV80(c);
   (c.cartes || []).forEach(k => { if (!k.g && GESTES_CARTE[k.t]) k.g = tirerGeste(k); }); // v88 : chaque carte reçoit son geste, fixé une fois pour toutes
   C = av;
@@ -159,7 +160,7 @@ function texteDeblocage() {
 }
 function nouvelleCarriere(clubId) {
   const pays = clubPar(clubId).pays;
-  C = { v: 2, vuV69: true, vuV75: true, vuV77: true, refonteV80: true, deblocage: true, pays, club: clubId, saison: 1, div: 3, journee: 0, nid: 0, pieces: 40, stars: ['capitaine'], niveaux: {}, effectif: [], cartes: [], journal: [], palmares: [], trophees: [], vus: {}, rival: null, boutique: null, divisions: {}, coupes: {}, qualifEurope: null };
+  C = { v: 2, vuV69: true, vuV75: true, vuV77: true, refonteV80: true, deblocage: true, arbre: { pts: 1, pris: {}, gagnes: 0 }, pays, club: clubId, saison: 1, div: 3, journee: 0, nid: 0, pieces: 40, stars: ['capitaine'], niveaux: {}, effectif: [], cartes: [], journal: [], palmares: [], trophees: [], vus: {}, rival: null, boutique: null, divisions: {}, coupes: {}, qualifEurope: null };
   GABARIT.forEach(g => C.effectif.push({ nom: nomJoueur(), p: g.p, l: g.l, k: g.k, note: rnd(3), buts: 0, matchs: 0 }));
   C.effectif.forEach((j, i) => initJoueur(j, i));
   repartirTraits(C.effectif); C.traitsV75 = true;
@@ -174,6 +175,7 @@ function nouvelleCarriere(clubId) {
     const H = HERITAGE_EN_ATTENTE; HERITAGE_EN_ATTENTE = null;
     C.heritage = { carrieres: H.carrieres, adjoint: H.adjoint };
     C.deblocage = false; // v87 : un entraîneur qui a déjà une carrière derrière lui connaît toutes les mécaniques
+    C.arbre = { pts: 3, pris: {}, gagnes: 0 }; // v91 : l'expérience, en points d'entraîneur pour une nouvelle construction
     C.album = H.album; C.albumPrimes = H.albumPrimes; C.succes = H.succes; C.scenariosOk = H.scenariosOk;
     C.survie = { run: null, record: H.survieRecord, meilleurPts: 0, parties: 0 };
     C.cartes.forEach(c => (c.val = valeurCarte(c)));
@@ -391,7 +393,8 @@ function bilanMatch(tab) {
   C.pieces += gain;
   S.buteurs.forEach(ji => C.effectif[ji] && C.effectif[ji].buts++);
   C.effectif.forEach(j => j.matchs++);
-  const progres = progresserJoueurs(), discipline = bilanDiscipline();
+  if (gc === 0) { const gk = gardienTitulaire(); if (gk) avancerQuete(gk.i, 'zero', 1); }
+  const progres = progresserJoueurs().concat(S.quetesReussies || []), discipline = bilanDiscipline();
   const une = titreJournal(gp, gc, coupe, tab);
   const sc = `${clubPar(C.club).court} ${gp} - ${gc} ${clubPar(opp).court}` + (tab ? ` (t.a.b. ${tab.p}-${tab.ia})` : '');
   const hd = typeof hommeDuMatch === 'function' ? hommeDuMatch() : null;
@@ -485,6 +488,7 @@ function finSaison() {
   const objectifsSaison = (C.objectifs || []).map(o => ({ txt: OBJ_SAISON[o.id].txt(o), fait: o.fait, prime: OBJ_SAISON[o.id].prime }));
   C.palmares.push({ s: C.saison, div: C.div, pays: C.pays, club: C.club, rang, nb, issue: issueS, coupes: coupesSaison });
   const distinctions = distinctionsSaison(rang);
+  const bilanQ = bilanQuetes(), pepite = pepitesEte();
   const retraites = vieillir(); initSaga();
   const legendes = ajouterLegendes(retraites), verdict = verdictPresident();
   Object.values(C.rivalites || {}).forEach(R => (R.a = Math.round(R.a * 0.7 * 10) / 10)); // les rancœurs s'apaisent un peu chaque été
@@ -514,7 +518,11 @@ function finSaison() {
   if (avant === 1) C.ansD1 = (C.ansD1 || 0) + 1;
   C.div = C.divisions[C.club];
   if (C.divisions[C.rival] !== C.div || (aGroupes(C.pays, C.div) && C.groupes[C.rival] !== C.groupes[C.club]) || (derbyNaturel() && derbyNaturel() !== C.rival)) C.rival = choisirRival();
+  // v91 : un point d'entraîneur par saison, un de plus par trophée de la saison
+  const nbTroph = (C.trophees || []).filter(t => t.s === C.saison).length;
   C.saison++;
+  gagnerPointArbre(1 + nbTroph, nbTroph ? `une nouvelle saison et ${nbTroph} trophée${nbTroph > 1 ? 's' : ''}` : 'une nouvelle saison');
+  C.quetesBilan = { s: C.saison, txt: bilanQ.concat(pepite ? [pepite] : []), pts: 1 + nbTroph };
   C.pieces += { montee: 80, champion: 150, europe: 100, maintien: 40, descente: 30 }[issueS];
   const salaires = payerSalaires();
   if (C.renforts) Object.keys(C.renforts).forEach(id => { C.renforts[id] = Math.round(C.renforts[id] * 50) / 100; if (C.renforts[id] < 0.02) delete C.renforts[id]; });

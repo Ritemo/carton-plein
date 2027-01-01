@@ -164,6 +164,35 @@ verif('frappe hors cadre jamais au fond', !issueFrappe('HD', 'rouge', 'G', { ges
   verif('migration v80 : fiches et star sans trait remboursées', M.pieces > pAv && Object.keys(M.niveaux).length === 0 && M.stars.length === 0);
   verif('migration v80 : le Renard devient un trait', M.effectif.some(x => x.tr === 'renard')); }
 verif('ligues réelles complètes', CLUBS.filter(c => c.pays === 'fr' && c.div === 1).length === 18);
+// ---------- v91 : arbre de l'entraîneur et quêtes ----------
+{ nouvelleCarriere('amiens'); delete C.deblocage;
+  verif('v91 : une nouvelle carrière commence avec 1 point d’entraîneur', C.arbre && C.arbre.pts === 1);
+  verif('v91 : on ne saute pas un palier', !peutPrendre('p2') && !peutPrendre('p3'));
+  verif('v91 : prendre un palier coûte son point', prendreNoeud('p1') && C.arbre.pts === 0 && C.arbre.pris.p1);
+  gagnerPointArbre(3, 'test'); verif('v91 : la capacité du bout de branche coûte 2 points', prendreNoeud('p2') && C.arbre.pts === 2 && prendreNoeud('p3') && C.arbre.pts === 0);
+  nouveauMatch(prochainMatch(), false); fixerGraine(3); S.tf = 0; S.inverse = false; piocher(PIOCHE_TF, true); preparerTF();
+  const pa = { id: 99101, t: 'passe', g: 'courte', ji: 0, r: 'commune', val: 20 };
+  const avec = valeurEnMatch(pa, true, { passe: 1 }, [pa]); delete C.arbre.pris.p1; const sans = valeurEnMatch(pa, true, { passe: 1 }, [pa]); C.arbre.pris.p1 = true;
+  verif('v91 : Jeu court : Passes +1', avec.v === sans.v + 1 && avec.notes.includes('Jeu court +1'));
+  S.lu = 'passe:courte'; if (!S.adv.includes('lu')) S.adv.push('lu'); S.feinteActive = false;
+  verif('v91 : Circulation : une Passe n’est jamais lue', !valeurEnMatch(pa, true, { passe: 1 }, [pa]).notes.includes('attendu −40 %')); S.lu = null;
+  S.phase = 'choix'; const att = enAttaque();
+  verif('v91 : la capacité Tiki-taka est proposée en attaque', !att || capacitesDispo().includes('p3'));
+  if (att) { activerCapa('p3'); verif('v91 : une capacité ne sert qu’une fois par match', !capacitesDispo().includes('p3')); }
+  gagnerPointArbre(4, 'test'); prendreNoeud('h1'); prendreNoeud('h2'); prendreNoeud('h3'); S.capaActive = null; S.phase = 'choix';
+  verif('v91 : Coup de gueule : toutes les cartes +3', activerCapa('h3') && valeurEnMatch(pa, att, { passe: 1 }, [pa]).notes.includes('Coup de gueule +3'));
+  const or = C.pieces; verif('v91 : changer de philosophie rend tous les points', (C.pieces = 100, oublierArbre()) && !Object.keys(C.arbre.pris).length && C.arbre.pts === 8); C.pieces = or;
+}
+{ nouvelleCarriere('amiens'); delete C.deblocage; assurerQuetes();
+  verif('v91 : deux quêtes de joueurs par saison', quetesEnCours().length === 2 && quetesEnCours().every(q => q.cible >= 2));
+  const q = quetesEnCours()[0], j = C.effectif[q.ji], n0 = j.note, p0 = C.pieces;
+  nouveauMatch(prochainMatch(), false); for (let k = 0; k < q.cible; k++) avancerQuete(q.ji, q.k, 1);
+  verif('v91 : quête réussie : +1 à la note et une prime', q.ok && j.note === Math.min(NOTE_MAX, n0 + 1) && C.pieces >= p0 + PRIME_QUETE && (S.quetesReussies || []).length === 1);
+  const q2 = quetesEnCours()[1], j2 = C.effectif[q2.ji]; j2.xp = 7; const B = bilanQuetes();
+  verif('v91 : quête ratée à la fin de la saison : il repart de zéro', !q2.ok && j2.xp === 0 && B.length === 2);
+  const vieux = JSON.parse(JSON.stringify(C)); delete vieux.arbre; vieux.saison = 9; vieux.trophees = [{ s: 2 }]; const m = migrer(vieux);
+  verif('v91 : une ancienne sauvegarde reçoit des points (plafonnés à 6)', m.arbre && m.arbre.pts === 6 && !Object.keys(m.arbre.pris).length); C = JSON.parse(JSON.stringify(C));
+}
 `);
 const html = fs.existsSync(__dirname + '/../docs/index.html') ? fs.readFileSync(__dirname + '/../docs/index.html', 'utf8') : '';
 verif('jeu assemblé (python3 build.py)', html.length > 100000);

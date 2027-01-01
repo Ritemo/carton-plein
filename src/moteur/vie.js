@@ -16,7 +16,7 @@ function initJoueur(j, i) {
   return j;
 }
 // cartes jouées pendant ce match, par joueur (rempli à chaque temps fort)
-function noterJoueurs(r) { if (!S || S.tuto) return; S.xpMatch = S.xpMatch || {}; r.valides.forEach(c => (S.xpMatch[c.ji] = (S.xpMatch[c.ji] || 0) + 1)); }
+function noterJoueurs(r) { if (!S || S.tuto) return; S.xpMatch = S.xpMatch || {}; r.valides.forEach(c => { S.xpMatch[c.ji] = (S.xpMatch[c.ji] || 0) + 1; avancerQuete(c.ji, 'cartes', 1); }); }
 // fin de match (carrière) : expérience, montées de note, nouveaux cadres
 function progresserJoueurs() {
   const gains = Object.assign({}, S.xpMatch || {}), progres = [];
@@ -26,7 +26,7 @@ function progresserJoueurs() {
     const j = C.effectif[ji]; if (!j || j.vendu || j.parti) return;
     initJoueur(j, ji);
     const cadreAvant = estCadre(j);
-    j.jm++; j.jmS = (j.jmS || 0) + 1; j.xp += Math.round(n * bonus);
+    j.jm++; j.jmS = (j.jmS || 0) + 1; j.xp += Math.round(n * bonus * (arbrePris('f1') && (j.age || 30) <= 21 ? 1.5 : 1));
     while (j.note < NOTE_MAX && j.xp >= seuilXP(j.note)) { j.xp -= seuilXP(j.note); j.note++; progres.push({ nom: j.nom, txt: `passe à +${j.note}` }); }
     if (!cadreAvant && estCadre(j)) progres.push({ nom: j.nom, txt: 'devient un cadre du club (+1)' });
   });

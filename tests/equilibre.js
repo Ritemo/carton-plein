@@ -66,6 +66,14 @@ cas('Ligue 1, équipe moyenne', charge(moyen), null, N, { but: [0.35, 0.85], rat
 cas('Ligue 1, équipe forte', charge(fort), null, N, { but: [0.4, 0.9], rate: [0, 0.35], stoppe: [0.2, 0.7], encaisse: [0.05, 0.55] });
 cas('Europe, équipe forte contre Leverkusen', chargeEur(fort), () => ({ comp: 'eur', opp: 'de-leverkusen', dom: true, groupe: true }), N, { but: [0.2, 0.65], rate: [0, 0.4], stoppe: [0.1, 0.55], encaisse: [0.15, 0.7] });
 cas('Europe, équipe forte contre Naples', chargeEur(fort), () => ({ comp: 'eur', opp: 'it-napoli', dom: false, groupe: true }), N, { but: [0.2, 0.65], rate: [0, 0.4], stoppe: [0.1, 0.55], encaisse: [0.15, 0.7] });
+// v91 : un arbre d'entraîneur bien rempli (6 points, tout en passifs) renforce sans casser le jeu
+{
+  const arbre = P => () => { charge(P)(); C.arbre = { pts: 0, pris: { h1: true, h2: true, p1: true, p2: true, m1: true, m2: true } }; };
+  const base = mesurer(charge(moyen), null, N), A = mesurer(arbre(moyen), null, N);
+  const dA = A.att.but - base.att.but, dD = A.def.stoppe - base.def.stoppe, bon = dA <= 0.12 && dD <= 0.12 && dA >= 0;
+  if (!bon) ko++;
+  console.log('Arbre d’entraîneur (6 points), Ligue 1 moyenne : buts ' + pct(base.att.but) + ' → ' + pct(A.att.but) + ', attaques stoppées ' + pct(base.def.stoppe) + ' → ' + pct(A.def.stoppe) + (bon ? '' : '  ÉCHEC : l’arbre doit aider sans dépasser +12 points'));
+}
 cas('Europe, équipe moyenne contre Leverkusen', chargeEur(moyen), () => ({ comp: 'eur', opp: 'de-leverkusen', dom: true, groupe: true }), N, { but: [0.1, 0.75], rate: [0, 0.55], stoppe: [0.05, 0.5], encaisse: [0.2, 0.8] }); // jeune club en Europe : la difficulté monte aussi avec les années en Ligue 1
 `);
 console.log(ko ? ko + ' fourchette(s) dépassée(s)' : 'Équilibrage dans les fourchettes');
