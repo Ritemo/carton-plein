@@ -158,5 +158,5 @@ function texteQuetes() {
   const B = C.quetesBilan && C.quetesBilan.s === C.saison ? C.quetesBilan : null;
   const L = quetesEnCours().map(q => `<b>${C.effectif[q.ji].nom}</b> veut ${QUETES[q.k].txt('', q)}`);
   if (!L.length && !B) return '';
-  return `${B && B.txt.length ? B.txt.join(' ') + ' ' : ''}${B ? `Tu gagnes ${B.pts} point${B.pts > 1 ? 's' : ''} d’entraîneur (onglet Club). ` : ''}${L.length ? 'Cette saison, ' + L.join(', et ') + '.' : ''}`;
+  return `${B && B.txt.length ? B.txt.join(' ') + ' ' : ''}${B ? `Tu gagnes ${B.pts} point${B.pts > 1 ? 's' : ''} d’entraîneur (onglet Club, Coach). ` : ''}${L.length ? 'Cette saison, ' + L.join(', et ') + '.' : ''}`;
 }

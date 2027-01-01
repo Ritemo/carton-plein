@@ -4617,7 +4617,7 @@ function texteQuetes() {
   const B = C.quetesBilan && C.quetesBilan.s === C.saison ? C.quetesBilan : null;
   const L = quetesEnCours().map(q => `<b>${C.effectif[q.ji].nom}</b> veut ${QUETES[q.k].txt('', q)}`);
   if (!L.length && !B) return '';
-  return `${B && B.txt.length ? B.txt.join(' ') + ' ' : ''}${B ? `Tu gagnes ${B.pts} point${B.pts > 1 ? 's' : ''} d’entraîneur (onglet Club). ` : ''}${L.length ? 'Cette saison, ' + L.join(', et ') + '.' : ''}`;
+  return `${B && B.txt.length ? B.txt.join(' ') + ' ' : ''}${B ? `Tu gagnes ${B.pts} point${B.pts > 1 ? 's' : ''} d’entraîneur (onglet Club, Coach). ` : ''}${L.length ? 'Cette saison, ' + L.join(', et ') + '.' : ''}`;
 }
 
 // =====================================================================
@@ -5514,7 +5514,7 @@ function ecranReglages() {
 }
 // v80 : les annonces de nouveautés quittent le fil de Dédé et vont dans ce carnet
 const QUOI_DE_NEUF = [
-  ['v91', 'Ton entraîneur et les quêtes', 'Onglet Club, Entraîneur : un point à chaque nouvelle saison et un par trophée, à placer dans cinq branches (Jeu de passes, Contre-attaque, Muraille, Formation, Meneur d’hommes). Au bout de chaque branche, une capacité à utiliser une fois par match avec le bouton ⚡. Tu ne pourras pas tout prendre : choisis ton style. Et chaque saison, deux joueurs ont une quête : réussie, +1 à leur note ; ratée, ils sont déçus. Ta carrière actuelle reçoit jusqu’à 6 points pour commencer.'],
+  ['v91', 'Ton entraîneur et les quêtes', 'Onglet Club, Coach : un point à chaque nouvelle saison et un par trophée, à placer dans cinq branches (Jeu de passes, Contre-attaque, Muraille, Formation, Meneur d’hommes). Au bout de chaque branche, une capacité à utiliser une fois par match avec le bouton ⚡. Tu ne pourras pas tout prendre : choisis ton style. Et chaque saison, deux joueurs ont une quête : réussie, +1 à leur note ; ratée, ils sont déçus. Ta carrière actuelle reçoit jusqu’à 6 points pour commencer.'],
   ['v90', 'Des buts tous différents', 'Lucarne, à ras de terre, contre-pied, entre les jambes du gardien, poteau rentrant, sous la barre, tête smashée qui rebondit, tête lobée… Les arrêts aussi changent : claquette par-dessus la barre, réflexe du pied. Et sur le terrain : contrôle orienté avant de frapper, tête smashée. Dans une nouvelle carrière, les ballons lobés arrivent à partir de la saison 2.'],
   ['v89', 'Fini le voile sombre', 'Les matchs de nuit et sous la pluie n’assombrissent plus le terrain, et l’image ne s’assombrit plus quand elle se fige avant un tir. Si ta défense va céder, ton gardien ne fait plus semblant de dégager loin : sa sortie aux poings retombe devant le but.'],
   ['v88', 'Les gestes', 'Chaque carte a maintenant son geste : Reprise de volée, Tir de loin, Enroulé, Piqué, Crochet, Petit pont, Tacle glissé, Duel d’épaule, Claquette… Même valeur, mêmes combinaisons, mais +2 quand la situation lui va (appui long sur une carte pour savoir quand), sa propre animation, et l’adversaire lit désormais tes gestes, pas tes types de cartes. Il ne te lit que s’il te reste de quoi varier. Les gestes spectaculaires (Roulette, Sombrero, Ciseau retourné…) sont réservés aux cartes rares et plus.'],
@@ -5991,7 +5991,7 @@ function formation() {
   // v80 : l'onglet Club regroupe la boutique, les installations et l'album
   if (!['boutique', 'entraineur', 'installations', 'album'].includes(SEG_CLUB)) SEG_CLUB = 'boutique';
   const pts = C.arbre && C.arbre.pts && !SCEN && !COOP;
-  const segs = `<div class="segments">${[['boutique', 'Boutique'], ['entraineur', 'Entraîneur'], ['installations', 'Installations'], ['album', 'Album']].filter(([k]) => k !== 'entraineur' || (!SCEN && !COOP)).map(([k, n]) => `<button class="seg ${SEG_CLUB === k ? 'on' : ''}" data-gc="${k}">${n}${k === 'entraineur' && pts ? '<i class="seg-pt"></i>' : ''}</button>`).join('')}</div>`;
+  const segs = `<div class="segments">${[['boutique', 'Boutique'], ['entraineur', 'Coach'], ['installations', 'Stade'], ['album', 'Album']].filter(([k]) => k !== 'entraineur' || (!SCEN && !COOP)).map(([k, n]) => `<button class="seg ${SEG_CLUB === k ? 'on' : ''}" data-gc="${k}">${n}${k === 'entraineur' && pts ? '<i class="seg-pt"></i>' : ''}</button>`).join('')}</div>`;
   const brancher = () => document.querySelectorAll('[data-gc]').forEach(b => (b.onclick = () => { Son.clic(); SEG_CLUB = b.dataset.gc; formation(); }));
   if (SEG_CLUB === 'entraineur' && !SCEN && !COOP) { entraineur(segs); return brancher(); }
   if (SEG_CLUB === 'installations') { installations(segs); return brancher(); }
