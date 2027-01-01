@@ -26,7 +26,7 @@ function progresserJoueurs() {
     const j = C.effectif[ji]; if (!j || j.vendu || j.parti) return;
     initJoueur(j, ji);
     const cadreAvant = estCadre(j);
-    j.jm++; j.jmS = (j.jmS || 0) + 1; j.xp += Math.round(n * bonus * (arbrePris('f1') && (j.age || 30) <= 21 ? 1.5 : 1));
+    j.jm++; j.jmS = (j.jmS || 0) + 1; j.xp += Math.round(n * bonus * (arbrePris('f1') && (j.age || 30) <= 21 ? 2 : 1));
     while (j.note < NOTE_MAX && j.xp >= seuilXP(j.note)) { j.xp -= seuilXP(j.note); j.note++; progres.push({ nom: j.nom, txt: `passe à +${j.note}` }); }
     if (!cadreAvant && estCadre(j)) progres.push({ nom: j.nom, txt: 'devient un cadre du club (+1)' });
   });

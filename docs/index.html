@@ -1784,6 +1784,24 @@ body:has(#actionPlein) .toast{display:none}
 .btn.rond.capa{background:#ffc93c;color:#3a2a6b;border-color:#e0a800}
 .seg{position:relative}.seg .seg-pt{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#e94b4b}
 .noeud b{font-size:12px;overflow-wrap:anywhere}
+/* v92 : tuto du coach */
+.arbre-tete .tc-aide{flex:0 0 auto;width:32px;height:32px;min-height:0;font-size:16px;padding:0;background:#ffd84a;color:#3a2a6b}
+.tuto-coach{text-align:center}
+.tuto-coach p{margin:10px 0 6px}
+.tc-demo{display:flex;justify-content:center;gap:10px;margin:8px 0 4px;pointer-events:none}
+.tc-demo .quetes{flex:1;text-align:left;margin:0}
+.tc-br{width:100%}
+.tc-br .noeud{padding:6px 5px}
+.tc-pts{background:#3a2a6b;color:#ffd84a;border-radius:12px;padding:8px 12px;font-size:24px;line-height:1}
+.tc-pts small{display:block;color:#fff;font-size:11px}
+.tc-barre{display:flex;gap:8px;align-items:center}
+.tc-points{display:flex;justify-content:center;gap:6px;margin:8px 0}
+.tc-points i{width:8px;height:8px;border-radius:50%;background:#d6cfee;transition:transform 200ms cubic-bezier(.23,1,.32,1)}
+.tc-points i.on{background:#5b3fa0;transform:scale(1.3)}
+.btn.rond.capa.nouveau{animation:capaPulse 1.4s cubic-bezier(.23,1,.32,1) infinite}
+@keyframes capaPulse{0%{box-shadow:0 0 0 0 rgba(255,201,60,.7)}70%{box-shadow:0 0 0 12px rgba(255,201,60,0)}100%{box-shadow:0 0 0 0 rgba(255,201,60,0)}}
+@media (prefers-reduced-motion:reduce){.btn.rond.capa.nouveau{animation:none}}
+.btn.rond.capa .capa-ic{width:22px;height:22px;display:block;margin:auto}
 
 </style>
 </head>
@@ -2823,7 +2841,7 @@ function preparerTF() {
 // =====================================================================
 const MOMENTS = [
   { id: 'debut', court: 'début', ic: 'sablier', txt: 'Début de match : Passes +2', chip: 'Début : Passes +2', types: { passe: 2 }, actif: () => S.tf === 0 },
-  { id: 'contre', court: 'contre', ic: 'eclair', get txt() { return `Contre-attaque : Courses +${arbreActif('c2') ? 6 : 4}`; }, get chip() { return `Contre : Courses +${arbreActif('c2') ? 6 : 4}`; }, get types() { return { course: arbreActif('c2') ? 6 : 4 }; }, actif: () => enAttaque() && !!S.contreDispo },
+  { id: 'contre', court: 'contre', ic: 'eclair', get txt() { return `Contre-attaque : Courses +${arbreActif('c2') ? 8 : 4}`; }, get chip() { return `Contre : Courses +${arbreActif('c2') ? 8 : 4}`; }, get types() { return { course: arbreActif('c2') ? 8 : 4 }; }, actif: () => enAttaque() && !!S.contreDispo },
   { id: 'mene', court: 'mené', ic: 'feu', txt: 'Mené en 2e mi-temps : Frappes +4', chip: 'Mené : Frappes +4', types: { frappe: 4 }, actif: () => S.tf >= NB_TF / 2 && S.score.p < S.score.ia },
   { id: 'devant', court: 'on tient', ic: 'bouclier', txt: 'Devant en 2e mi-temps : Marquages +3', chip: 'Devant : Marquages +3', types: { marquage: 3 }, actif: () => S.tf >= NB_TF / 2 && S.score.p > S.score.ia },
   { id: 'lourds', court: 'défense lourde', ic: 'dribble', txt: 'Défense lourde en face : Dribbles +3', chip: 'Lourds : Dribbles +3', types: { dribble: 3 }, actif: () => S.style === 'physique' },
@@ -2890,8 +2908,8 @@ function calcul(cartes) {
   if (!att && advActif('jeudirect') && S.favoriDef && combo.id === S.favoriDef.id && combo.mult > 1) { mult = Math.max(1, mult - 1); bonusMult.push('Jeu direct −1'); }
   if (!att && advActif('surnombre') && valides.length) { mult = Math.max(1, mult - 0.5); bonusMult.push('Surnombre −0,5'); }
   if (S.feinteActive && S.adv && S.adv.length) bonusMult.push('Feinte : cartes adverses annulées');
-  if (att && S.type === 'eclair') { mult += 1; bonusMult.push(S.capaActive === 'c3' ? 'Contre éclair +1' : 'Éclair +1'); }
-  if (att && S.capaActive === 'p3' && (n.passe || 0) >= 2) { mult += 1; bonusMult.push('Tiki-taka +1'); }
+  if (att && S.type === 'eclair') { const ce = S.capaActive === 'c3'; mult += ce ? 1.5 : 1; bonusMult.push(ce ? 'Contre éclair +1,5' : 'Éclair +1'); }
+  if (att && S.capaActive === 'p3' && (n.passe || 0) >= 2) { mult += 1.5; bonusMult.push('Tiki-taka +1,5'); }
   if (att && valides.length && surprendCombo(combo)) { mult += SURPRISE; bonusMult.push('Surprise +0,25'); }
   // contre-pieds de style : le Tiki-taka use les équipes qui pressent, le Verrou étouffe les contres
   if (att && combo.id === 'tiki' && ['pressing', 'possession', 'feu'].includes(S.style)) { mult += 1; bonusMult.push('Tiki-taka face au pressing +1'); }
@@ -4370,7 +4388,7 @@ function progresserJoueurs() {
     const j = C.effectif[ji]; if (!j || j.vendu || j.parti) return;
     initJoueur(j, ji);
     const cadreAvant = estCadre(j);
-    j.jm++; j.jmS = (j.jmS || 0) + 1; j.xp += Math.round(n * bonus * (arbrePris('f1') && (j.age || 30) <= 21 ? 1.5 : 1));
+    j.jm++; j.jmS = (j.jmS || 0) + 1; j.xp += Math.round(n * bonus * (arbrePris('f1') && (j.age || 30) <= 21 ? 2 : 1));
     while (j.note < NOTE_MAX && j.xp >= seuilXP(j.note)) { j.xp -= seuilXP(j.note); j.note++; progres.push({ nom: j.nom, txt: `passe à +${j.note}` }); }
     if (!cadreAvant && estCadre(j)) progres.push({ nom: j.nom, txt: 'devient un cadre du club (+1)' });
   });
@@ -4467,29 +4485,29 @@ function repartirTraits(effectif) {
 // =====================================================================
 const ARBRE = [
   { id: 'passes', nom: 'Jeu de passes', ic: 'passe', noeuds: [
-    { id: 'p1', nom: 'Jeu court', txt: 'Tes Passes +1 en attaque.' },
+    { id: 'p1', nom: 'Jeu court', txt: 'Tes Passes +3 en attaque.' },
     { id: 'p2', nom: 'Circulation', txt: 'L’adversaire ne lit jamais tes Passes.' },
-    { id: 'p3', nom: 'Tiki-taka', capa: 'att', txt: 'Une fois par match : combinaison +1 si tu joues au moins 2 Passes.' }
+    { id: 'p3', nom: 'Tiki-taka', capa: 'att', txt: 'Une fois par match : combinaison +1,5 si tu joues au moins 2 Passes.' }
   ] },
   { id: 'contre', nom: 'Contre-attaque', ic: 'eclair', noeuds: [
-    { id: 'c1', nom: 'Transitions', txt: 'Tes Courses +1 en attaque.' },
-    { id: 'c2', nom: 'Projection', txt: 'En contre-attaque, tes Courses prennent +6 au lieu de +4.' },
-    { id: 'c3', nom: 'Contre éclair', capa: 'att', txt: 'Une fois par match : ton attaque devient une attaque éclair (combinaison +1).' }
+    { id: 'c1', nom: 'Transitions', txt: 'Tes Courses +3 en attaque.' },
+    { id: 'c2', nom: 'Projection', txt: 'En contre-attaque, tes Courses prennent +8 au lieu de +4.' },
+    { id: 'c3', nom: 'Contre éclair', capa: 'att', txt: 'Une fois par match : ton attaque devient une attaque éclair (combinaison +1,5).' }
   ] },
   { id: 'muraille', nom: 'Muraille', ic: 'bouclier', noeuds: [
-    { id: 'm1', nom: 'Bloc compact', txt: 'Tes Tacles et Marquages +1.' },
+    { id: 'm1', nom: 'Bloc compact', txt: 'Tes Tacles et Marquages +3.' },
     { id: 'm2', nom: 'Vigilance', txt: 'L’annonce de leur prochaine attaque est toujours juste.' },
-    { id: 'm3', nom: 'Verrou', capa: 'def', txt: 'Une fois par match : leur attaque −15 % sur cette action.' }
+    { id: 'm3', nom: 'Verrou', capa: 'def', txt: 'Une fois par match : leur attaque −30 % sur cette action.' }
   ] },
   { id: 'formation', nom: 'Formation', ic: 'pousse', noeuds: [
-    { id: 'f1', nom: 'Éducateurs', txt: 'Tes joueurs de 21 ans et moins gagnent 50 % d’expérience en plus.' },
-    { id: 'f2', nom: 'Pépites', txt: 'Chaque été, ton meilleur jeune (21 ans et moins) prend +1.' },
-    { id: 'f3', nom: 'Coup de jeune', capa: 'tous', txt: 'Une fois par match : pioche 2 cartes de plus.' }
+    { id: 'f1', nom: 'Éducateurs', txt: 'Tes joueurs de 21 ans et moins gagnent deux fois plus d’expérience.' },
+    { id: 'f2', nom: 'Pépites', txt: 'Chaque été, tes deux meilleurs jeunes (21 ans et moins) prennent +1.' },
+    { id: 'f3', nom: 'Coup de jeune', capa: 'tous', txt: 'Une fois par match : pioche 3 cartes de plus.' }
   ] },
   { id: 'meneur', nom: 'Meneur d’hommes', ic: 'capitaine', noeuds: [
-    { id: 'h1', nom: 'Discours', txt: 'Mené au score en 2e mi-temps : toutes tes cartes +1.' },
-    { id: 'h2', nom: 'Forteresse', txt: 'À domicile : toutes tes cartes +1.' },
-    { id: 'h3', nom: 'Coup de gueule', capa: 'tous', txt: 'Une fois par match : toutes tes cartes +3 sur cette action.' }
+    { id: 'h1', nom: 'Discours', txt: 'Mené ou à égalité en 2e mi-temps : toutes tes cartes +2.' },
+    { id: 'h2', nom: 'Forteresse', txt: 'À domicile : toutes tes cartes +2.' },
+    { id: 'h3', nom: 'Coup de gueule', capa: 'tous', txt: 'Une fois par match : toutes tes cartes +6 sur cette action.' }
   ] }
 ];
 const NOEUD = {}; ARBRE.forEach(b => b.noeuds.forEach((n, i) => (NOEUD[n.id] = Object.assign(n, { branche: b.id, rang: i, cout: i === 2 ? 2 : 1 }))));
@@ -4521,12 +4539,12 @@ function bonusArbre(c, att) {
   if (!S || S.tuto || S.auto || S.comp === 'direct' || !C || !C.arbre) return { b: 0, notes: [] };
   let b = 0; const notes = [];
   const add = (v, t) => { b += v; notes.push(t); };
-  if (att && c.t === 'passe' && arbreActif('p1')) add(1, 'Jeu court +1');
-  if (att && c.t === 'course' && arbreActif('c1')) add(1, 'Transitions +1');
-  if (!att && (c.t === 'tacle' || c.t === 'marquage') && arbreActif('m1')) add(1, 'Bloc compact +1');
-  if (arbreActif('h1') && S.tf >= NB_TF / 2 && S.score.p < S.score.ia) add(1, 'Discours +1');
-  if (arbreActif('h2') && S.dom) add(1, 'Forteresse +1');
-  if (S.capaActive === 'h3') add(3, 'Coup de gueule +3');
+  if (att && c.t === 'passe' && arbreActif('p1')) add(3, 'Jeu court +3');
+  if (att && c.t === 'course' && arbreActif('c1')) add(3, 'Transitions +3');
+  if (!att && (c.t === 'tacle' || c.t === 'marquage') && arbreActif('m1')) add(3, 'Bloc compact +3');
+  if (arbreActif('h1') && S.tf >= NB_TF / 2 && S.score.p <= S.score.ia) add(2, 'Discours +2');
+  if (arbreActif('h2') && S.dom) add(2, 'Forteresse +2');
+  if (S.capaActive === 'h3') add(6, 'Coup de gueule +6');
   return { b, notes };
 }
 // ---------- en match : capacités (une fois chacune) ----------
@@ -4539,8 +4557,8 @@ function activerCapa(id) {
   if (!capacitesDispo().includes(id)) return false;
   S.capaUtil = S.capaUtil || {}; S.capaUtil[id] = true; S.capaActive = id;
   if (id === 'c3') S.type = 'eclair';
-  if (id === 'm3') S.cible = Math.round(S.cible * 0.85);
-  if (id === 'f3') piocher(2, true);
+  if (id === 'm3') S.cible = Math.round(S.cible * 0.7);
+  if (id === 'f3') piocher(3, true);
   return true;
 }
 
@@ -4607,8 +4625,8 @@ function bilanQuetes() {
 // été, branche Formation : le meilleur jeune prend +1
 function pepitesEte() {
   if (!arbrePris('f2')) return null;
-  const J = C.effectif.filter(j => !j.parti && !j.vendu && (j.age || 30) <= 21 && j.note < NOTE_MAX).sort((a, b) => b.note - a.note || (b.xp || 0) - (a.xp || 0))[0];
-  if (!J) return null; J.note++; return `${J.nom} (pépite) passe à +${J.note}`;
+  const L = C.effectif.filter(j => !j.parti && !j.vendu && (j.age || 30) <= 21 && j.note < NOTE_MAX).sort((a, b) => b.note - a.note || (b.xp || 0) - (a.xp || 0)).slice(0, 2);
+  if (!L.length) return null; L.forEach(J => J.note++); return L.map(J => `${J.nom} (pépite) passe à +${J.note}`).join(', ');
 }
 // Dédé, le jour de la reprise : le bilan des quêtes et les nouvelles
 function texteQuetes() {
@@ -5429,7 +5447,7 @@ function accueil() {
     <button class="btn sec" id="bRegles">Comment jouer</button>
     ${urlCloud() ? '<button class="btn sec" id="bCoop">Carrière coop</button>' : ''}
     ${!sv && urlCloud() ? '<button class="lien" id="bRecup">J’ai déjà une carrière sur un autre téléphone</button>' : ''}
-    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v91.</p>
+    <p class="credit">Émoticônes 3D Fluent Emoji (Microsoft, licence MIT). Bruitages : SFX Kit de Wyzowl (CC0). Noms de clubs réels, écussons et joueurs inventés. Version v92.</p>
   </div>`, 'plein');
   const go = () => { Son.init(); Son.clic(); };
   on('bRecup', () => { go(); ecranRecup(); });
@@ -5514,6 +5532,7 @@ function ecranReglages() {
 }
 // v80 : les annonces de nouveautés quittent le fil de Dédé et vont dans ce carnet
 const QUOI_DE_NEUF = [
+  ['v92', 'Un coach qui pèse', 'Les bonus de l’arbre sont bien plus forts : Passes, Courses, Tacles et Marquages +3, Discours et Forteresse +2, Coup de gueule +6, Verrou −30 %, Tiki-taka et Contre éclair +1,5, Coup de jeune 3 cartes. Et un petit tuto t’explique tout à ta première visite dans Coach (bouton ? pour le revoir).'],
   ['v91', 'Ton entraîneur et les quêtes', 'Onglet Club, Coach : un point à chaque nouvelle saison et un par trophée, à placer dans cinq branches (Jeu de passes, Contre-attaque, Muraille, Formation, Meneur d’hommes). Au bout de chaque branche, une capacité à utiliser une fois par match avec le bouton ⚡. Tu ne pourras pas tout prendre : choisis ton style. Et chaque saison, deux joueurs ont une quête : réussie, +1 à leur note ; ratée, ils sont déçus. Ta carrière actuelle reçoit jusqu’à 6 points pour commencer.'],
   ['v90', 'Des buts tous différents', 'Lucarne, à ras de terre, contre-pied, entre les jambes du gardien, poteau rentrant, sous la barre, tête smashée qui rebondit, tête lobée… Les arrêts aussi changent : claquette par-dessus la barre, réflexe du pied. Et sur le terrain : contrôle orienté avant de frapper, tête smashée. Dans une nouvelle carrière, les ballons lobés arrivent à partir de la saison 2.'],
   ['v89', 'Fini le voile sombre', 'Les matchs de nuit et sous la pluie n’assombrissent plus le terrain, et l’image ne s’assombrit plus quand elle se fige avant un tir. Si ta défense va céder, ton gardien ne fait plus semblant de dégager loin : sa sortie aux poings retombe devant le but.'],
@@ -6173,7 +6192,7 @@ function zoneAction() {
     if (ph === 'choix') {
       if (S.modeChange) bt.innerHTML = `<button class="btn" id="bChg">Valider l'échange</button><button class="btn sec" id="bAnn">Annuler</button>`;
       else if (!S.sel.length && !S.changements && !S.main.some(c => TYPES[c.t].att === att || TYPES[c.t].consigne)) bt.innerHTML = `<button class="btn gros" id="bPasse">${att ? 'Pas de carte d’attaque : passer' : 'Pas de défenseur : subir'}</button>`;
-      else bt.innerHTML = `<button class="btn gros" id="bJouer" ${S.sel.length ? '' : 'disabled'}>${att ? 'Attaquer' : 'Défendre'}</button><button class="btn sec" id="bChg" ${S.changements ? '' : 'disabled'} aria-label="Changer des cartes">🔄 ${S.changements}</button>${capacitesDispo().length ? '<button class="btn rond capa" id="bCapa" aria-label="Capacité d’entraîneur">⚡</button>' : ''}<button class="btn rond" id="bAide2" aria-label="Combinaisons">?</button>`;
+      else bt.innerHTML = `<button class="btn gros" id="bJouer" ${S.sel.length ? '' : 'disabled'}>${att ? 'Attaquer' : 'Défendre'}</button><button class="btn sec" id="bChg" ${S.changements ? '' : 'disabled'} aria-label="Changer des cartes">🔄 ${S.changements}</button>${capacitesDispo().length ? `<button class="btn rond capa ${localStorage.getItem('carton-plein-capa-vue') ? '' : 'nouveau'}" id="bCapa" aria-label="Capacité d’entraîneur">${img('eclair', 'capa-ic')}</button>` : ''}<button class="btn rond" id="bAide2" aria-label="Combinaisons">?</button>`;
     }
   } else if (ph === 'corner') {
     const P = profilCorner(S.opp), main = S.main.filter(c => TYPES[c.t].att);
@@ -11010,7 +11029,7 @@ function entraineur(segs) {
   const branches = ARBRE.map(b => `<div class="branche"><div class="br-t">${img(b.ic, 'mini-ic')}<b class="lil">${b.nom}</b></div><div class="br-n">${b.noeuds.map(n => noeud(b, n)).join('<i class="br-lien"></i>')}</div></div>`).join('');
   const nbPris = Object.keys(A.pris).length;
   vue(`<div class="page">${segs}
-    <div class="arbre-tete"><div><b class="lil">Ton entraîneur</b><small>Un point à chaque nouvelle saison, un de plus par trophée. Tu ne pourras pas tout prendre : choisis ton style.</small></div><span class="arbre-pts lil">${A.pts}<small>point${A.pts > 1 ? 's' : ''}</small></span></div>
+    <div class="arbre-tete"><button class="btn rond petit tc-aide" id="bTutoCoach" aria-label="Comment ça marche">?</button><div><b class="lil">Ton entraîneur</b><small>Un point à chaque nouvelle saison, un de plus par trophée. Tu ne pourras pas tout prendre : choisis ton style.</small></div><span class="arbre-pts lil">${A.pts}<small>point${A.pts > 1 ? 's' : ''}</small></span></div>
     ${branches}
     ${nbPris ? `<button class="btn sec large" id="bOubli" ${C.pieces < COUT_OUBLI ? 'disabled' : ''}>Changer de philosophie (tout récupérer) · ${COUT_OUBLI} ${img('piece', 'mini-piece')}</button>` : ''}
     ${quetesHTML(false)}</div>`);
@@ -11024,6 +11043,8 @@ function entraineur(segs) {
       $('#mPrendre').onclick = () => { if (prendreNoeud(n.id)) { fermerModal(); Son.jingle(); toast(`${n.nom} : acquis`); formation(); } };
     });
   }));
+  $('#bTutoCoach').onclick = () => { Son.clic(); tutoCoach(0); };
+  if (!tutoCoachVu()) setTimeout(() => tutoCoach(0), 250);
   const bo = $('#bOubli');
   if (bo) bo.onclick = () => modal(`<h1 class="lil">Changer de philosophie</h1><p>Tu récupères tous tes points pour les replacer autrement. Ça coûte ${COUT_OUBLI} pièces.</p><div class="btns"><button class="btn" id="mOui">Tout récupérer</button><button class="btn sec" id="mNon">Non</button></div>`, () => {
     $('#mNon').onclick = fermerModal;
@@ -11033,12 +11054,38 @@ function entraineur(segs) {
 // bouton ⚡ du match : choisir une capacité pour l'action en cours
 function choisirCapa() {
   const L = capacitesDispo(); if (!L.length) return;
+  try { localStorage.setItem('carton-plein-capa-vue', '1'); } catch (e) { }
   Son.clic();
   modal(`<h1 class="lil">Capacité d’entraîneur</h1><p>Une seule fois par match chacune, pour l’action en cours.</p><div class="btns col">${L.map(id => `<button class="btn" data-capa="${id}"><b>⚡ ${NOEUD[id].nom}</b><br><small>${NOEUD[id].txt.replace('Une fois par match : ', '')}</small></button>`).join('')}<button class="btn sec" id="mNon">Pas maintenant</button></div>`, () => {
     $('#mNon').onclick = fermerModal;
     document.querySelectorAll('[data-capa]').forEach(b => (b.onclick = () => { if (activerCapa(b.dataset.capa)) { fermerModal(); Son.jingle(); afficherMatch(); } }));
   });
 }
+
+// ---------- v92 : le tuto du coach (à la première visite, et avec le bouton ?) ----------
+const CLE_TUTO_COACH = 'carton-plein-tuto-coach';
+const PAGES_TUTO_COACH = [
+  { ic: 'capitaine', t: 'Ton entraîneur, c’est toi', txt: 'Chaque nouvelle saison te donne <b>1 point</b>, et chaque trophée <b>1 de plus</b>. Tu les places ici pour donner un style à ton équipe.',
+    demo: () => `<div class="tc-pts lil">+1 <small>par saison</small></div><div class="tc-pts lil">+1 <small>par trophée</small></div>` },
+  { ic: 'tactique', t: 'Choisis ta voie', txt: 'Chaque branche se prend palier par palier. Le palier doré est disponible, le vert est acquis. Tout l’arbre coûte 20 points : <b>il faut choisir</b>. Tu pourras changer d’avis plus tard contre des pièces.',
+    demo: () => `<div class="br-n tc-br"><span class="noeud pris"><b>Jeu court</b><small>Passes +3</small><span class="n-cout">✓</span></span><i class="br-lien"></i><span class="noeud dispo"><b>Circulation</b><small>jamais lu</small><span class="n-cout">1 pt</span></span><i class="br-lien"></i><span class="noeud bloque capa"><b>⚡ Tiki-taka</b><small>combo +1,5</small><span class="n-cout">2 pts</span></span></div>` },
+  { ic: 'eclair', t: 'Les capacités ⚡', txt: 'Au bout de chaque branche, une capacité. En match, quand elle est prête, un bouton <b>⚡</b> apparaît à côté de « Attaquer ». Elle agit sur l’action en cours, <b>une fois par match</b>.',
+    demo: () => `<div class="tc-barre"><span class="btn gros">Attaquer</span><span class="btn rond capa nouveau">${img('eclair', 'capa-ic')}</span><span class="btn rond">?</span></div>` },
+  { ic: 'etoile', t: 'Les quêtes de joueurs', txt: 'Chaque saison, deux joueurs ont un objectif. Fais-les jouer ! Réussi : <b>+1 à leur note</b> et 25 pièces. Raté à la fin de la saison : ils sont déçus et perdent leur expérience.',
+    demo: () => `<div class="quetes compact"><div class="quete">${img('ballon', 'mini-ic')}<div class="q-t"><b>Koné</b> veut marquer 6 buts<div class="q-barre"><i style="width:50%"></i></div></div><span class="q-n lil">3/6</span></div></div>` }
+];
+function tutoCoach(i, fin) {
+  const P = PAGES_TUTO_COACH[i], der = i === PAGES_TUTO_COACH.length - 1;
+  modal(`<div class="tuto-coach">${img(P.ic, 'grande-ic')}<h1 class="lil">${P.t}</h1><div class="tc-demo">${P.demo()}</div><p>${P.txt}</p>
+    <div class="tc-points">${PAGES_TUTO_COACH.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="btns">${i ? '<button class="btn sec" id="tcPrec">Retour</button>' : '<button class="btn sec" id="tcPasser">Passer</button>'}<button class="btn" id="tcSuiv">${der ? 'C’est parti' : 'Suivant'}</button></div></div>`, () => {
+    const fermer = () => { try { localStorage.setItem(CLE_TUTO_COACH, '1'); } catch (e) { } fermerModal(); if (fin) fin(); };
+    $('#tcSuiv').onclick = () => { Son.clic(); der ? fermer() : tutoCoach(i + 1, fin); };
+    if ($('#tcPrec')) $('#tcPrec').onclick = () => { Son.clic(); tutoCoach(i - 1, fin); };
+    if ($('#tcPasser')) $('#tcPasser').onclick = fermer;
+  });
+}
+const tutoCoachVu = () => { try { return !!localStorage.getItem(CLE_TUTO_COACH); } catch (e) { return true; } };
 
 document.documentElement.style.setProperty('--feu', `url(${IMG.feu})`);
 // Appli installable seulement sur le site du jeu (GitHub Pages), pas dans l'aperçu claude.ai

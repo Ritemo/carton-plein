@@ -219,7 +219,7 @@ function preparerTF() {
 // =====================================================================
 const MOMENTS = [
   { id: 'debut', court: 'début', ic: 'sablier', txt: 'Début de match : Passes +2', chip: 'Début : Passes +2', types: { passe: 2 }, actif: () => S.tf === 0 },
-  { id: 'contre', court: 'contre', ic: 'eclair', get txt() { return `Contre-attaque : Courses +${arbreActif('c2') ? 6 : 4}`; }, get chip() { return `Contre : Courses +${arbreActif('c2') ? 6 : 4}`; }, get types() { return { course: arbreActif('c2') ? 6 : 4 }; }, actif: () => enAttaque() && !!S.contreDispo },
+  { id: 'contre', court: 'contre', ic: 'eclair', get txt() { return `Contre-attaque : Courses +${arbreActif('c2') ? 8 : 4}`; }, get chip() { return `Contre : Courses +${arbreActif('c2') ? 8 : 4}`; }, get types() { return { course: arbreActif('c2') ? 8 : 4 }; }, actif: () => enAttaque() && !!S.contreDispo },
   { id: 'mene', court: 'mené', ic: 'feu', txt: 'Mené en 2e mi-temps : Frappes +4', chip: 'Mené : Frappes +4', types: { frappe: 4 }, actif: () => S.tf >= NB_TF / 2 && S.score.p < S.score.ia },
   { id: 'devant', court: 'on tient', ic: 'bouclier', txt: 'Devant en 2e mi-temps : Marquages +3', chip: 'Devant : Marquages +3', types: { marquage: 3 }, actif: () => S.tf >= NB_TF / 2 && S.score.p > S.score.ia },
   { id: 'lourds', court: 'défense lourde', ic: 'dribble', txt: 'Défense lourde en face : Dribbles +3', chip: 'Lourds : Dribbles +3', types: { dribble: 3 }, actif: () => S.style === 'physique' },
@@ -286,8 +286,8 @@ function calcul(cartes) {
   if (!att && advActif('jeudirect') && S.favoriDef && combo.id === S.favoriDef.id && combo.mult > 1) { mult = Math.max(1, mult - 1); bonusMult.push('Jeu direct −1'); }
   if (!att && advActif('surnombre') && valides.length) { mult = Math.max(1, mult - 0.5); bonusMult.push('Surnombre −0,5'); }
   if (S.feinteActive && S.adv && S.adv.length) bonusMult.push('Feinte : cartes adverses annulées');
-  if (att && S.type === 'eclair') { mult += 1; bonusMult.push(S.capaActive === 'c3' ? 'Contre éclair +1' : 'Éclair +1'); }
-  if (att && S.capaActive === 'p3' && (n.passe || 0) >= 2) { mult += 1; bonusMult.push('Tiki-taka +1'); }
+  if (att && S.type === 'eclair') { const ce = S.capaActive === 'c3'; mult += ce ? 1.5 : 1; bonusMult.push(ce ? 'Contre éclair +1,5' : 'Éclair +1'); }
+  if (att && S.capaActive === 'p3' && (n.passe || 0) >= 2) { mult += 1.5; bonusMult.push('Tiki-taka +1,5'); }
   if (att && valides.length && surprendCombo(combo)) { mult += SURPRISE; bonusMult.push('Surprise +0,25'); }
   // contre-pieds de style : le Tiki-taka use les équipes qui pressent, le Verrou étouffe les contres
   if (att && combo.id === 'tiki' && ['pressing', 'possession', 'feu'].includes(S.style)) { mult += 1; bonusMult.push('Tiki-taka face au pressing +1'); }

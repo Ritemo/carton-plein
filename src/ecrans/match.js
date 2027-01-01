@@ -103,7 +103,7 @@ function zoneAction() {
     if (ph === 'choix') {
       if (S.modeChange) bt.innerHTML = `<button class="btn" id="bChg">Valider l'échange</button><button class="btn sec" id="bAnn">Annuler</button>`;
       else if (!S.sel.length && !S.changements && !S.main.some(c => TYPES[c.t].att === att || TYPES[c.t].consigne)) bt.innerHTML = `<button class="btn gros" id="bPasse">${att ? 'Pas de carte d’attaque : passer' : 'Pas de défenseur : subir'}</button>`;
-      else bt.innerHTML = `<button class="btn gros" id="bJouer" ${S.sel.length ? '' : 'disabled'}>${att ? 'Attaquer' : 'Défendre'}</button><button class="btn sec" id="bChg" ${S.changements ? '' : 'disabled'} aria-label="Changer des cartes">🔄 ${S.changements}</button>${capacitesDispo().length ? '<button class="btn rond capa" id="bCapa" aria-label="Capacité d’entraîneur">⚡</button>' : ''}<button class="btn rond" id="bAide2" aria-label="Combinaisons">?</button>`;
+      else bt.innerHTML = `<button class="btn gros" id="bJouer" ${S.sel.length ? '' : 'disabled'}>${att ? 'Attaquer' : 'Défendre'}</button><button class="btn sec" id="bChg" ${S.changements ? '' : 'disabled'} aria-label="Changer des cartes">🔄 ${S.changements}</button>${capacitesDispo().length ? `<button class="btn rond capa ${localStorage.getItem('carton-plein-capa-vue') ? '' : 'nouveau'}" id="bCapa" aria-label="Capacité d’entraîneur">${img('eclair', 'capa-ic')}</button>` : ''}<button class="btn rond" id="bAide2" aria-label="Combinaisons">?</button>`;
     }
   } else if (ph === 'corner') {
     const P = profilCorner(S.opp), main = S.main.filter(c => TYPES[c.t].att);

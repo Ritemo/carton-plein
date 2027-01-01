@@ -173,14 +173,14 @@ verif('ligues réelles complètes', CLUBS.filter(c => c.pays === 'fr' && c.div =
   nouveauMatch(prochainMatch(), false); fixerGraine(3); S.tf = 0; S.inverse = false; piocher(PIOCHE_TF, true); preparerTF();
   const pa = { id: 99101, t: 'passe', g: 'courte', ji: 0, r: 'commune', val: 20 };
   const avec = valeurEnMatch(pa, true, { passe: 1 }, [pa]); delete C.arbre.pris.p1; const sans = valeurEnMatch(pa, true, { passe: 1 }, [pa]); C.arbre.pris.p1 = true;
-  verif('v91 : Jeu court : Passes +1', avec.v === sans.v + 1 && avec.notes.includes('Jeu court +1'));
+  verif('v92 : Jeu court : Passes +3', avec.v === sans.v + 3 && avec.notes.includes('Jeu court +3'));
   S.lu = 'passe:courte'; if (!S.adv.includes('lu')) S.adv.push('lu'); S.feinteActive = false;
   verif('v91 : Circulation : une Passe n’est jamais lue', !valeurEnMatch(pa, true, { passe: 1 }, [pa]).notes.includes('attendu −40 %')); S.lu = null;
   S.phase = 'choix'; const att = enAttaque();
   verif('v91 : la capacité Tiki-taka est proposée en attaque', !att || capacitesDispo().includes('p3'));
   if (att) { activerCapa('p3'); verif('v91 : une capacité ne sert qu’une fois par match', !capacitesDispo().includes('p3')); }
   gagnerPointArbre(4, 'test'); prendreNoeud('h1'); prendreNoeud('h2'); prendreNoeud('h3'); S.capaActive = null; S.phase = 'choix';
-  verif('v91 : Coup de gueule : toutes les cartes +3', activerCapa('h3') && valeurEnMatch(pa, att, { passe: 1 }, [pa]).notes.includes('Coup de gueule +3'));
+  verif('v92 : Coup de gueule : toutes les cartes +6', activerCapa('h3') && valeurEnMatch(pa, att, { passe: 1 }, [pa]).notes.includes('Coup de gueule +6'));
   const or = C.pieces; verif('v91 : changer de philosophie rend tous les points', (C.pieces = 100, oublierArbre()) && !Object.keys(C.arbre.pris).length && C.arbre.pts === 8); C.pieces = or;
 }
 { nouvelleCarriere('amiens'); delete C.deblocage; assurerQuetes();

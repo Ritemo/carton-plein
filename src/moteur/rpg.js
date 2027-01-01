@@ -8,29 +8,29 @@
 // =====================================================================
 const ARBRE = [
   { id: 'passes', nom: 'Jeu de passes', ic: 'passe', noeuds: [
-    { id: 'p1', nom: 'Jeu court', txt: 'Tes Passes +1 en attaque.' },
+    { id: 'p1', nom: 'Jeu court', txt: 'Tes Passes +3 en attaque.' },
     { id: 'p2', nom: 'Circulation', txt: 'L’adversaire ne lit jamais tes Passes.' },
-    { id: 'p3', nom: 'Tiki-taka', capa: 'att', txt: 'Une fois par match : combinaison +1 si tu joues au moins 2 Passes.' }
+    { id: 'p3', nom: 'Tiki-taka', capa: 'att', txt: 'Une fois par match : combinaison +1,5 si tu joues au moins 2 Passes.' }
   ] },
   { id: 'contre', nom: 'Contre-attaque', ic: 'eclair', noeuds: [
-    { id: 'c1', nom: 'Transitions', txt: 'Tes Courses +1 en attaque.' },
-    { id: 'c2', nom: 'Projection', txt: 'En contre-attaque, tes Courses prennent +6 au lieu de +4.' },
-    { id: 'c3', nom: 'Contre éclair', capa: 'att', txt: 'Une fois par match : ton attaque devient une attaque éclair (combinaison +1).' }
+    { id: 'c1', nom: 'Transitions', txt: 'Tes Courses +3 en attaque.' },
+    { id: 'c2', nom: 'Projection', txt: 'En contre-attaque, tes Courses prennent +8 au lieu de +4.' },
+    { id: 'c3', nom: 'Contre éclair', capa: 'att', txt: 'Une fois par match : ton attaque devient une attaque éclair (combinaison +1,5).' }
   ] },
   { id: 'muraille', nom: 'Muraille', ic: 'bouclier', noeuds: [
-    { id: 'm1', nom: 'Bloc compact', txt: 'Tes Tacles et Marquages +1.' },
+    { id: 'm1', nom: 'Bloc compact', txt: 'Tes Tacles et Marquages +3.' },
     { id: 'm2', nom: 'Vigilance', txt: 'L’annonce de leur prochaine attaque est toujours juste.' },
-    { id: 'm3', nom: 'Verrou', capa: 'def', txt: 'Une fois par match : leur attaque −15 % sur cette action.' }
+    { id: 'm3', nom: 'Verrou', capa: 'def', txt: 'Une fois par match : leur attaque −30 % sur cette action.' }
   ] },
   { id: 'formation', nom: 'Formation', ic: 'pousse', noeuds: [
-    { id: 'f1', nom: 'Éducateurs', txt: 'Tes joueurs de 21 ans et moins gagnent 50 % d’expérience en plus.' },
-    { id: 'f2', nom: 'Pépites', txt: 'Chaque été, ton meilleur jeune (21 ans et moins) prend +1.' },
-    { id: 'f3', nom: 'Coup de jeune', capa: 'tous', txt: 'Une fois par match : pioche 2 cartes de plus.' }
+    { id: 'f1', nom: 'Éducateurs', txt: 'Tes joueurs de 21 ans et moins gagnent deux fois plus d’expérience.' },
+    { id: 'f2', nom: 'Pépites', txt: 'Chaque été, tes deux meilleurs jeunes (21 ans et moins) prennent +1.' },
+    { id: 'f3', nom: 'Coup de jeune', capa: 'tous', txt: 'Une fois par match : pioche 3 cartes de plus.' }
   ] },
   { id: 'meneur', nom: 'Meneur d’hommes', ic: 'capitaine', noeuds: [
-    { id: 'h1', nom: 'Discours', txt: 'Mené au score en 2e mi-temps : toutes tes cartes +1.' },
-    { id: 'h2', nom: 'Forteresse', txt: 'À domicile : toutes tes cartes +1.' },
-    { id: 'h3', nom: 'Coup de gueule', capa: 'tous', txt: 'Une fois par match : toutes tes cartes +3 sur cette action.' }
+    { id: 'h1', nom: 'Discours', txt: 'Mené ou à égalité en 2e mi-temps : toutes tes cartes +2.' },
+    { id: 'h2', nom: 'Forteresse', txt: 'À domicile : toutes tes cartes +2.' },
+    { id: 'h3', nom: 'Coup de gueule', capa: 'tous', txt: 'Une fois par match : toutes tes cartes +6 sur cette action.' }
   ] }
 ];
 const NOEUD = {}; ARBRE.forEach(b => b.noeuds.forEach((n, i) => (NOEUD[n.id] = Object.assign(n, { branche: b.id, rang: i, cout: i === 2 ? 2 : 1 }))));
@@ -62,12 +62,12 @@ function bonusArbre(c, att) {
   if (!S || S.tuto || S.auto || S.comp === 'direct' || !C || !C.arbre) return { b: 0, notes: [] };
   let b = 0; const notes = [];
   const add = (v, t) => { b += v; notes.push(t); };
-  if (att && c.t === 'passe' && arbreActif('p1')) add(1, 'Jeu court +1');
-  if (att && c.t === 'course' && arbreActif('c1')) add(1, 'Transitions +1');
-  if (!att && (c.t === 'tacle' || c.t === 'marquage') && arbreActif('m1')) add(1, 'Bloc compact +1');
-  if (arbreActif('h1') && S.tf >= NB_TF / 2 && S.score.p < S.score.ia) add(1, 'Discours +1');
-  if (arbreActif('h2') && S.dom) add(1, 'Forteresse +1');
-  if (S.capaActive === 'h3') add(3, 'Coup de gueule +3');
+  if (att && c.t === 'passe' && arbreActif('p1')) add(3, 'Jeu court +3');
+  if (att && c.t === 'course' && arbreActif('c1')) add(3, 'Transitions +3');
+  if (!att && (c.t === 'tacle' || c.t === 'marquage') && arbreActif('m1')) add(3, 'Bloc compact +3');
+  if (arbreActif('h1') && S.tf >= NB_TF / 2 && S.score.p <= S.score.ia) add(2, 'Discours +2');
+  if (arbreActif('h2') && S.dom) add(2, 'Forteresse +2');
+  if (S.capaActive === 'h3') add(6, 'Coup de gueule +6');
   return { b, notes };
 }
 // ---------- en match : capacités (une fois chacune) ----------
@@ -80,8 +80,8 @@ function activerCapa(id) {
   if (!capacitesDispo().includes(id)) return false;
   S.capaUtil = S.capaUtil || {}; S.capaUtil[id] = true; S.capaActive = id;
   if (id === 'c3') S.type = 'eclair';
-  if (id === 'm3') S.cible = Math.round(S.cible * 0.85);
-  if (id === 'f3') piocher(2, true);
+  if (id === 'm3') S.cible = Math.round(S.cible * 0.7);
+  if (id === 'f3') piocher(3, true);
   return true;
 }
 
@@ -148,8 +148,8 @@ function bilanQuetes() {
 // été, branche Formation : le meilleur jeune prend +1
 function pepitesEte() {
   if (!arbrePris('f2')) return null;
-  const J = C.effectif.filter(j => !j.parti && !j.vendu && (j.age || 30) <= 21 && j.note < NOTE_MAX).sort((a, b) => b.note - a.note || (b.xp || 0) - (a.xp || 0))[0];
-  if (!J) return null; J.note++; return `${J.nom} (pépite) passe à +${J.note}`;
+  const L = C.effectif.filter(j => !j.parti && !j.vendu && (j.age || 30) <= 21 && j.note < NOTE_MAX).sort((a, b) => b.note - a.note || (b.xp || 0) - (a.xp || 0)).slice(0, 2);
+  if (!L.length) return null; L.forEach(J => J.note++); return L.map(J => `${J.nom} (pépite) passe à +${J.note}`).join(', ');
 }
 // Dédé, le jour de la reprise : le bilan des quêtes et les nouvelles
 function texteQuetes() {

@@ -11,6 +11,7 @@ JOUE = """() => {
   if (!S) return 'aucun';
   const ph = S.phase;
   if (document.getElementById('ecran').style.display === 'flex') { const b = document.querySelector('#mGo,#eA'); if (b) b.click(); return 'modal'; }
+  if (ph === 'corner') { const z = document.querySelector('[data-cz]'); if (z) z.click(); return ph; }
   if (ph === 'choix') { const b = meilleurCoup(false); S.sel = b.sel; if (!S.sel.length) { jouer(true); return ph; } jouer(); return ph; }
   if (ph === 'occasion') { if (!S.tirEtat || !S.tirEtat.zone) { choisirZone('BG'); return ph; } JAUGE.pos = 0.5; frapper(); return ph; }
   if (ph === 'tirAdverse' || ph === 'penalty') { if (!S.tirEtat || !S.tirEtat.col) { plonger('G'); return ph; } JAUGE.pos = 0.5; plongeon(); return ph; }
